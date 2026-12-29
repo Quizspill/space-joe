@@ -1,13 +1,15 @@
 // The shared material library. Format and ids: src/CONTRACT.md. Reference values: STYLE_GUIDE.md "Materials".
 // Tiling materials expect real-size UVs: 1 UV unit = 64 mm (a 512 px map would give 8 texels per mm).
-import { rng, noise, fbm, scratches, fill, orm, normalTex, paint, tex, smooth, clamp01 } from './tex.js';
+import { rng, noise, fbm, fill, orm, normalTex, paint, tex, smooth, clamp01 } from './tex.js';
+import { FINE, FONT, once, aluminium, steel, plastic } from './surfaces.js';
+import { TOOLS } from './tools.js';
+import { BOARDS } from './boards.js';
+import { SPEAKERS } from './speakers.js';
+import { JOE } from './joe.js';
 import { names } from '../data/names.js';
 
 const { mango, zapnada } = names.companies, { pulse15 } = mango.devices;
 const BACK_MM = [69.9, 145.4]; // back panel size, keeps the logo undistorted
-const FONT = 'system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-// Very shallow relief would round away to nothing in 8 bits, so it is stored 4 times too steep and scaled back here.
-const FINE = 0.25;
 
 // ---------- shared surface layers ----------
 
@@ -187,38 +189,6 @@ function benchMat() {
 
 // ---------- small parts ----------
 
-// Bead-blasted, anodised aluminium. 512 px = 32 mm: beads are finer than the usual 8 texels per mm can show.
-function aluminium() {
-  const S = 512, fine = noise(S, S, 51), bead = noise(S, 400, 52), cloud = fbm(S, 3, 4, 53), touch = fbm(S, 7, 3, 54);
-  const height = fine.map((f, i) => f * 0.5 + bead[i] * 0.5);
-  return {
-    baseColorMap: fill(S, S, 'srgb', 'repeat', (i, x, y, c) => { const t = 244 + cloud[i] * 7 + height[i] * 7; c[0] = t; c[1] = t; c[2] = t + cloud[i] * 2; }),
-    ormMap: orm(S, S, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.86 + height[i] * 0.05 + cloud[i] * 0.03 + smooth(0.1, 0.8, touch[i]) * 0.11; c[2] = 1; }),
-    normalMap: normalTex(height, S, S, 0.2),
-  };
-}
-
-// Polished steel with hairline handling marks. 256 px = 32 mm.
-function steel() {
-  const S = 256, hair = scratches(S, 150, 70, 61), cloud = fbm(S, 4, 4, 62), micro = noise(S, S, 63);
-  return {
-    baseColorMap: fill(S, S, 'srgb', 'repeat', (i, x, y, c) => { const t = 247 + cloud[i] * 5; c[0] = t + 1; c[1] = t; c[2] = t - 2; }),
-    ormMap: orm(S, S, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.62 + cloud[i] * 0.1 + hair[i] * 0.16 + micro[i] * 0.04; c[2] = 1; }),
-    normalMap: normalTex(hair.map((d, i) => micro[i] * 0.08 - d * 0.5), S, S, 0.48),
-  };
-}
-
-// Fine-moulded matte plastic. 256 px = 32 mm.
-function plastic() {
-  const S = 256, grain = noise(S, 200, 71), fine = noise(S, S, 72), cloud = fbm(S, 4, 3, 73);
-  const height = grain.map((g, i) => g * 0.7 + fine[i] * 0.3);
-  return {
-    baseColorMap: fill(S, S, 'srgb', 'repeat', (i, x, y, c) => { const t = 242 + cloud[i] * 6 + height[i] * 6; c[0] = t; c[1] = t; c[2] = t; }),
-    ormMap: orm(S, S, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.88 + height[i] * 0.07 + cloud[i] * 0.05; c[2] = 0; }),
-    normalMap: normalTex(height, S, S, 0.3),
-  };
-}
-
 // Lathe-turned steel ring. u runs once around, v across the profile (keep the u repeat whole, or a seam shows), so grooves run around the ring.
 function turnedRing() {
   const S = 256, line = noise(S, 90, 81), chatter = noise(S, 24, 82), micro = noise(S, S, 83);
@@ -280,37 +250,43 @@ function mesh() {
   };
 }
 
-export function buildMaterials() {
-  const smudge = smudgeField();
-  // Clean glass is 0.2 in this map and a strong finger mark about 0.6, so a roughness factor of 0.25 gives 0.05 to 0.15.
-  const glassOrm = orm(512, 1024, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.17 + smudge[i] * 0.95; c[2] = 0; });
-  const alu = aluminium(), st = steel(), pl = plastic();
-  const tile32 = { uvScale: [2, 2] }; // repeat every 32 mm
-  const glass = { metallic: 0, ormMap: glassOrm, ior: 1.5 };
+const smudge = once(smudgeField);
+// Clean glass is 0.2 in this map and a strong finger mark about 0.6, so a roughness factor of 0.25 gives 0.05 to 0.15.
+const glass = once(() => ({ metallic: 0, ior: 1.5, ormMap: orm(512, 1024, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.17 + smudge()[i] * 0.95; c[2] = 0; }) }));
+const tile32 = { uvScale: [2, 2] }; // repeat every 32 mm
 
-  return {
-    alu_frame: { baseColor: [0.235, 0.24, 0.255, 1], metallic: 1, roughness: 0.42, ...alu, ...tile32, normalScale: FINE * 0.5 },
-    sim_tray: { baseColor: [0.25, 0.255, 0.27, 1], metallic: 1, roughness: 0.36, ...alu, ...tile32, normalScale: FINE * 0.35 },
-    antenna_band: { baseColor: [0.115, 0.118, 0.127, 1], metallic: 0, roughness: 0.6, ...pl, ...tile32, normalScale: FINE * 0.8 },
+const PHONE = {
+  alu_frame: () => ({ baseColor: [0.235, 0.24, 0.255, 1], metallic: 1, roughness: 0.42, ...aluminium(), ...tile32, normalScale: FINE * 0.5 }),
+  sim_tray: () => ({ baseColor: [0.25, 0.255, 0.27, 1], metallic: 1, roughness: 0.36, ...aluminium(), ...tile32, normalScale: FINE * 0.35 }),
+  antenna_band: () => ({ baseColor: [0.115, 0.118, 0.127, 1], metallic: 0, roughness: 0.6, ...plastic(), ...tile32, normalScale: FINE * 0.8 }),
+  glass_back: () => backGlass(smudge()),
+  camera_plateau_glass: () => ({ ...glass(), baseColor: [0.078, 0.112, 0.17, 1], roughness: 0.3, uvScale: [0.86, 0.17] }),
+  cover_glass: () => ({ ...glass(), baseColor: [0.02, 0.022, 0.025, 1], roughness: 0.25, transparent: true, opacity: 0.06 }),
+  display_panel: () => ({ ...glass(), baseColor: [0.004, 0.004, 0.005, 1], roughness: 0.25, emissive: [1, 1, 1], emissiveMap: lockScreen(), emissiveIntensity: 1.3 }),
+  display_border: () => ({ ...glass(), baseColor: [0.004, 0.004, 0.0045, 1], roughness: 0.25 }),
+  sensor_window: () => ({ ...glass(), baseColor: [0.014, 0.006, 0.01, 1], roughness: 0.3, uvScale: [0.06, 0.03] }),
+  lens_ring: () => ({ baseColor: [0.56, 0.565, 0.58, 1], metallic: 1, roughness: 0.3, ...turnedRing(), uvScale: [3, 0.5], normalScale: 1 }),
+  lens_glass: () => ({ baseColor: [1, 1, 1, 1], metallic: 1, roughness: 0.1, ...lens(), transparent: true, opacity: 0.3, clearcoat: 1, clearcoatRoughness: 0.03 }),
+  flash_lens: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 0, roughness: 1, ...flash(), normalScale: 1, ior: 1.5 }),
+  steel_polished: () => ({ baseColor: [0.56, 0.555, 0.545, 1], metallic: 1, roughness: 0.24, ...steel(), ...tile32, normalScale: FINE * 0.8 }),
+  screw_steel: () => ({ baseColor: [0.5, 0.495, 0.485, 1], metallic: 1, roughness: 0.42, ...steel(), ...tile32, normalScale: FINE }),
+  port_metal: () => ({ baseColor: [0.42, 0.415, 0.405, 1], metallic: 1, roughness: 0.55, ...steel(), ...tile32, normalScale: FINE }),
+  contact_gold: () => ({ baseColor: [0.94, 0.66, 0.29, 1], metallic: 1, roughness: 0.4, ...steel(), ...tile32, normalScale: FINE * 0.8 }),
+  port_insert: () => ({ baseColor: [0.012, 0.012, 0.013, 1], metallic: 0, roughness: 0.62, ...plastic(), ...tile32, normalScale: FINE }),
+  speaker_mesh: () => ({ baseColor: [0.11, 0.11, 0.115, 1], metallic: 1, roughness: 0.6, ...mesh(), uvScale: [32, 32], normalScale: 1 }),
+  antistatic_mat: () => benchMat(),
+};
 
-    glass_back: backGlass(smudge),
-    camera_plateau_glass: { ...glass, baseColor: [0.078, 0.112, 0.17, 1], roughness: 0.3, uvScale: [0.86, 0.17] },
-    cover_glass: { ...glass, baseColor: [0.02, 0.022, 0.025, 1], roughness: 0.25, transparent: true, opacity: 0.06 },
-    display_panel: { ...glass, baseColor: [0.004, 0.004, 0.005, 1], roughness: 0.25, emissive: [1, 1, 1], emissiveMap: lockScreen(), emissiveIntensity: 1.3 },
-    display_border: { ...glass, baseColor: [0.004, 0.004, 0.0045, 1], roughness: 0.25 },
-    sensor_window: { ...glass, baseColor: [0.014, 0.006, 0.01, 1], roughness: 0.3, uvScale: [0.06, 0.03] },
+const ALL = { ...PHONE, ...TOOLS, ...BOARDS, ...SPEAKERS, ...JOE }, made = new Map();
+export const MATERIAL_IDS = Object.keys(ALL);
 
-    lens_ring: { baseColor: [0.56, 0.565, 0.58, 1], metallic: 1, roughness: 0.3, ...turnedRing(), uvScale: [3, 0.5], normalScale: 1 },
-    lens_glass: { baseColor: [1, 1, 1, 1], metallic: 1, roughness: 0.1, ...lens(), transparent: true, opacity: 0.3, clearcoat: 1, clearcoatRoughness: 0.03 },
-    flash_lens: { baseColor: [0.9, 0.9, 0.9, 1], metallic: 0, roughness: 1, ...flash(), normalScale: 1, ior: 1.5 },
-
-    steel_polished: { baseColor: [0.56, 0.555, 0.545, 1], metallic: 1, roughness: 0.24, ...st, ...tile32, normalScale: FINE * 0.8 },
-    screw_steel: { baseColor: [0.5, 0.495, 0.485, 1], metallic: 1, roughness: 0.42, ...st, ...tile32, normalScale: FINE },
-    port_metal: { baseColor: [0.42, 0.415, 0.405, 1], metallic: 1, roughness: 0.55, ...st, ...tile32, normalScale: FINE },
-    contact_gold: { baseColor: [0.94, 0.66, 0.29, 1], metallic: 1, roughness: 0.4, ...st, ...tile32, normalScale: FINE * 0.8 },
-    port_insert: { baseColor: [0.012, 0.012, 0.013, 1], metallic: 0, roughness: 0.62, ...pl, ...tile32, normalScale: FINE },
-    speaker_mesh: { baseColor: [0.11, 0.11, 0.115, 1], metallic: 1, roughness: 0.6, ...mesh(), uvScale: [32, 32], normalScale: 1 },
-
-    antistatic_mat: benchMat(),
-  };
+// ids: only the materials you need, for example model.parts.map((p) => p.material); left out = the Stage 1 phone and mat.
+// Each material is made once and shared between calls. An id that has no texture yet is left out of the result.
+export function buildMaterials(ids = Object.keys(PHONE)) {
+  const out = {};
+  for (const id of new Set(ids)) if (Object.hasOwn(ALL, id)) {
+    if (!made.has(id)) made.set(id, ALL[id]());
+    out[id] = made.get(id);
+  }
+  return out;
 }
