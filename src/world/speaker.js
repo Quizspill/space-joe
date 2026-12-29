@@ -58,16 +58,22 @@ export function createSpeaker(id, model, kit, lamps, state) {
 
   const goal = { pos: new THREE.Vector3(), turn: new THREE.Quaternion() }, own = new THREE.Quaternion(), shift = new THREE.Vector3();
   const flat = {}; // slot -> how it lies on the mat, its way out looking up
-  const lying = (slot) => flat[slot] ??= new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...(model.out[slot] ?? model.up)).normalize(), UP);
+  const lying = (slot, side) => flat[`${slot} ${side}`] ??= new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...(model.out[slot] ?? model.up)).normalize().multiplyScalar(side), UP);
 
+  /** 1 = lies the way it came out, -1 = turned over: the side with the most sockets up, else a plate with parts on it inside up. */
+  function restingSide(d, slot) {
+    const plan = model.plan(d), out = new THREE.Vector3(...(model.out[slot] ?? model.up));
+    const sockets = Object.entries(plan.joints).filter(([, j]) => j.to === slot && j.kind !== 'solder').reduce((sum, [joint]) => sum + Math.round(out.dot(new THREE.Vector3(...model.joints[joint].out))), 0);
+    if (sockets) return Math.sign(sockets);
+    return Object.entries(plan.parts).some(([x, p]) => p.on === slot && d.slots[x]?.state === 'attached') ? -1 : 1;
+  }
   /**
-   * Places every piece. base = { pos, turn } of the closed speaker. spots = where loose things lie: { part(slot, i), near(slot) still on its wires, screw(i) } -> Vector3 (their underside).
+   * Places every piece. base = { pos, turn } of the closed speaker. spots = where loose things lie: { over(key) turned over by the player, part(key, size), near(key, size, box of the speaker) still on its wires, screw(i) } -> Vector3 (their underside).
    * others = every speaker by id: a screw of the donor can sit in a hole of this one.
    * held = { slot | hole | joint, mm } the piece the hand is moving now and how far out.
    */
   function place(base, spots, held, dt, others = {}) {
     const d = dev(), r = state(), poses = {}, share = dt > 0 ? 1 - Math.exp(-FOLLOW * dt) : 1;
-    let lyingOut = 0;
     const settle = (piece, visible) => {
       piece.group.visible = visible;
       if (!visible) { piece.fresh = true; return; }
@@ -86,10 +92,10 @@ export function createSpeaker(id, model, kit, lamps, state) {
         pose.pos.copy(from.pos); pose.turn.copy(from.turn);
         if (held?.slot === slot) pose.pos.add(shift.set(...(model.out[slot] ?? model.up)).multiplyScalar(held.mm * M).applyQuaternion(from.turn));
       } else { // lying on the mat: middle of its box over the spot, resting on its lowest point
-        const holds = Object.entries(model.plan(d).parts).some(([x, p]) => p.on === slot && d.slots[x]?.state === 'attached'); // a plate with parts on it is laid down inside up
-        shift.set(...(model.out[slot] ?? model.up)).normalize().multiplyScalar(holds ? -1 : 1);
-        pose.turn.copy(base.turn).premultiply(own.setFromUnitVectors(shift.applyQuaternion(base.turn), UP));
-        const box = slots[slot].box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(pose.turn)), spot = s.state === 'removed' ? spots.part(slot, lyingOut++) : spots.near(slot);
+        const key = `${id}.${slot}`;
+        pose.turn.copy(lying(slot, restingSide(d, slot) * (spots.over(key) ? -1 : 1))); // not turned along with the speaker
+        const box = slots[slot].box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(pose.turn)), size = box.getSize(shift);
+        const spot = s.unit === null ? base.pos : s.state === 'removed' ? spots.part(key, size) : spots.near(key, size, slots.case.box.clone().applyMatrix4(new THREE.Matrix4().compose(base.pos, base.turn, new THREE.Vector3(1, 1, 1))));
         pose.pos.set(spot.x - (box.min.x + box.max.x) / 2, spot.y - box.min.y, spot.z - (box.min.z + box.max.z) / 2);
       }
       return (poses[slot] = pose);

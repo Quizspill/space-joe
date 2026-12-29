@@ -37,7 +37,8 @@ export function bendable(meshes, line) {
         a.lerp(b.fromArray(up, i * 3).applyQuaternion(to.turn), share[i]).normalize().toArray(normal.array, i * 3);
       }
       position.needsUpdate = normal.needsUpdate = true;
-      mesh.geometry.computeBoundingSphere(); // the mouse finds it by this
+      mesh.geometry.computeBoundingSphere(); // the mouse finds it by this,
+      mesh.geometry.boundingBox = null; // and an old box would hide it from the mouse
     }
   };
 }

@@ -310,15 +310,15 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       const common = { piece, at: m.at, out: m.out };
       if (j.kind === 'solder') return { why: 'These wires are soldered on' };
       if (piece.latch) return { action: 'latch', target: { joint: piece.joint }, verb: 'Flip', name: 'the latch', how: 'Hold and drag', piece, at: piece.latch.pivot, out: m.out };
-      if (state.seat > 0 && !shift) return { action: 'unplug', target: { joint: piece.joint }, options: { grip: piece.plug ? 'plug' : 'wires' }, verb: 'Pull', name: piece.plug ? 'the plug' : 'the wires', how: 'Hold and pull straight out. Shift: push it in', ...common };
-      if (from) return { action: 'plugin', target: { joint: piece.joint }, verb: 'Push in', name: 'the plug', how: 'Hold and push straight in', ...common };
+      if (state.seat > 0 && !shift) return { action: 'unplug', target: { joint: piece.joint }, options: { grip: piece.plug || j.kind === 'ribbon' ? 'plug' : 'wires' }, verb: 'Pull', name: piece.plug ? 'the plug' : j.kind === 'ribbon' ? 'the ribbon' : 'the wires', how: 'Hold and pull straight out. Shift: push it in', ...common };
+      if (from) return { action: 'plugin', target: { joint: piece.joint }, verb: 'Push in', name: j.kind === 'ribbon' ? 'the ribbon' : 'the plug', how: 'Hold and push straight in', ...common };
     }
     const { slot } = piece;
     if (!slot) return null;
     const buttons = best(Object.entries(model.buttons).map(([name, b]) => ({ name, at: c.point(c.slots.case, b.at), b })));
     if (buttons && dev.slots.case && slot !== 'back') return { action: 'button', target: { name: buttons.name }, verb: 'Press', name: buttons.name, how: 'Hold and drag to press harder', piece: c.slots.case, at: buttons.b.at, out: buttons.b.out };
     const common = { piece, at: middleOf(piece), out: model.out[slot] ?? model.up }, name = partLabel(c, slot);
-    if (dev.slots[slot].state === 'removed' || dev.slots[slot].state === 'loose') return { action: 'place', target: { slot }, verb: 'Put back', name, how: 'Hold and move it to its place', ...common };
+    if (dev.slots[slot].state === 'removed' || dev.slots[slot].state === 'loose') return { action: 'place', target: { slot }, verb: 'Put back', name, how: 'Hold and move it to its place. Right click: turn it over', ...common };
     if (shift && plan.parts[slot].bond) { // pressing a clip or a glued edge back down
       const near = nearestPoint(c, piece, slot);
       return { action: 'press', target: { slot, point: near.i }, verb: 'Press down', name, how: 'Hold and drag to press harder', piece, at: near.mm, out: common.out };
@@ -339,6 +339,8 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   }
   const nearestPoint = (c, piece, slot) => pointsOf(c, slot).map((mm, i) => ({ i, mm, far: c.point(piece, mm).distanceTo(hit.at) })).sort((a, b) => a.far - b.far)[0];
   const screwPiece = (id) => { const at = id.lastIndexOf('.'); return speakers[id.slice(0, at)]?.screws[id.slice(at + 1)]; };
+  /** The part under the mouse that lies on the table: 'speaker.slot'. */
+  const partUnder = () => { const { speaker, piece } = hit ?? {}; return piece?.slot && piece.slot !== 'case' && R().devices[speaker.id].slots[piece.slot].state !== 'attached' ? `${speaker.id}.${piece.slot}` : null; };
   const middleOf = (piece) => piece.middle ??= piece.box.getCenter(V()).multiplyScalar(1000).toArray();
 
   function setTarget(next) {
@@ -384,7 +386,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   addEventListener('pointerdown', (e) => {
     if (!active() || onUI(e)) return;
     mouse.x = e.clientX; mouse.y = e.clientY;
-    if (e.button === 2 || e.button === 1) { turning = { x: mouse.x, y: mouse.y }; return; }
+    if (e.button === 2 || e.button === 1) { aim(); turning = { x: mouse.x, y: mouse.y, from: { ...mouse }, part: partUnder() }; return; }
     if (e.button !== 0) return;
     aim();
     offer = consider();
@@ -397,7 +399,13 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     const at = { x: mouse.x, y: mouse.y }, first = see(offer);
     session = { ...offer, start: at, last: at, seen: first };
   });
-  addEventListener('pointerup', (e) => { if (e.button === 0) stopHold(); else if (turning) { turning = null; onChange(); } });
+  addEventListener('pointerup', (e) => { if (e.button === 0) stopHold(); else if (turning) {
+    const { from, part } = turning;
+    if (part && dist(from, mouse) < 5 && !over.delete(part)) over.add(part);
+    turning = null;
+    settle = 1;
+    onChange();
+  } });
   addEventListener('blur', () => { stopHold(); turning = null; shift = false; });
   addEventListener('keydown', (e) => { if (e.key === 'Shift') shift = true; });
   addEventListener('keyup', (e) => { if (e.key === 'Shift') shift = false; });
@@ -433,14 +441,37 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
 
   // ---------- each frame ----------
   // Where loose things lie: big parts in the parts tray, more on the towel's left side; screws in the wells of the ice tray, or on the towel
-  let used = 0;
+  // A part keeps its place until it goes back in: laid = part -> { x, z, w, d, y }, asked = the parts that lie there this frame
+  const laid = new Map(), asked = new Set(), GAP = 0.006;
+  const AREAS = [ // where to look for a free place: the parts tray, the towel's left side, then further left
+    { x: LAYOUT.parts[0], z: LAYOUT.parts[2], w: 0.218, d: 0.148, y: LAYOUT.parts[1] + PARTS_TRAY.floor[1] },
+    { x: -0.235, z: 0.125, w: 0.175, d: 0.35, y: top + TOWEL.surfaceY },
+  ];
+  function layDown(key, size) {
+    for (const { x, z, w, d, y } of AREAS) {
+      for (let v = z + (d - size.z) / 2; v >= z - (d - size.z) / 2 - 1e-9; v -= 0.005) for (let u = x - (w - size.x) / 2; u <= x + (w - size.x) / 2 + 1e-9; u += 0.005) {
+        if ([...laid.values()].every((p) => Math.abs(p.x - u) >= (p.w + size.x) / 2 + GAP || Math.abs(p.z - v) >= (p.d + size.z) / 2 + GAP)) return { x: u, z: v, w: size.x, d: size.z, y };
+      }
+    }
+    return { x: AREAS[0].x, z: AREAS[0].z, w: size.x, d: size.z, y: AREAS[0].y }; // no room left: on top of the others in the tray
+  }
+  const SIDES = [[1, 0], [-1, 0], [0, 1]], beside = new Map(); // a part on its wires -> right, left or in front of the speaker
+  const over = new Set(); // parts the player turned over to see their other side
   const spots = {
-    part(_, i) {
-      const n = used + i;
-      if (n < 4) return V(...LAYOUT.parts).add(V(n % 2 ? 0.055 : -0.055, PARTS_TRAY.floor[1], n < 2 ? 0.035 : -0.035));
-      return V(-0.2 - Math.floor((n - 4) / 4) * 0.07, top + TOWEL.surfaceY, 0.24 - ((n - 4) % 4) * 0.075);
+    over: (key) => over.has(key),
+    part(key, size) {
+      asked.add(key);
+      if (!laid.has(key)) laid.set(key, layDown(key, size));
+      const { x, y, z } = laid.get(key);
+      return V(x, y, z);
     },
-    near: () => V(0.115, top + TOWEL.surfaceY, 0.12), // still hanging on its wires: right beside the speaker
+    near(key, size, box) { // close by: the wires are short
+      asked.add(key);
+      const mine = key.slice(0, key.indexOf('.')), taken = [...beside].filter(([k]) => k !== key && k.startsWith(`${mine}.`)).map(([, side]) => side);
+      if (!beside.has(key)) beside.set(key, [0, 1, 2].find((side) => !taken.includes(side)) ?? 0);
+      const [x, z] = SIDES[beside.get(key)], c = box.getCenter(V());
+      return V(c.x + x * ((box.max.x - box.min.x + size.x) / 2 + GAP), box.min.y, c.z + z * ((box.max.z - box.min.z + size.z) / 2 + GAP));
+    },
     screw(i, where) {
       if (where === 'tray') return V(...LAYOUT.tray).add(V(...screwSpot(i % 40).position));
       return V(0.15 + (i % 5) * 0.012, top + TOWEL.surfaceY, 0.2 + Math.floor(i / 5) * 0.012);
@@ -450,7 +481,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
 
   /** handAt: world matrix of Joe's right hand, for a speaker he carries. */
   function placeSpeakers(dt, handAt, sitting) {
-    used = 0;
+    asked.clear();
     const w = world();
     for (const [id, s] of Object.entries(speakers)) {
       const dev = R().devices[id], at = w.places[id];
@@ -468,8 +499,8 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       const held = session && current() === s && ['lift', 'unplug', 'plugin'].includes(session.action) ? { ...session.target, mm: session.mm ?? 0 } : null;
       s.place(base, spots, held, at === 'hands' ? 0 : dt, speakers);
       s.distant(!sitting && frame.localToWorld(base.pos).distanceTo(camera.position) > FAR);
-      used += Object.entries(dev.slots).filter(([slot, x]) => slot !== 'case' && x.state !== 'attached' && x.unit !== null).length;
     }
+    for (const list of [laid, beside, over]) for (const key of list.keys()) if (!asked.has(key)) list.delete(key);
   }
 
   const tipAt = V(), tipAxis = V(), eased = { at: V(0.1, 0.9, 0.2), axis: UP.clone() }, ARM = V(0.85, 0.2, 0.5).normalize(), ARM_LEFT = V(-0.85, 0.2, 0.5).normalize(), REST = V(0.35, 0.42, 0.84).normalize(), REST_LEFT = V(-0.45, 0.3, 0.84).normalize();
@@ -614,7 +645,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
             const q = new THREE.Quaternion(...w.turns[id]);
             q.premultiply(turnBy.setFromAxisAngle(right, dy * 0.008)).premultiply(turnBy.setFromAxisAngle(UP, dx * 0.008)).normalize();
             w.turns[id] = q.toArray();
-            turning = { x: mouse.x, y: mouse.y };
+            Object.assign(turning, { x: mouse.x, y: mouse.y });
             settle = 1;
           }
           aim();
@@ -637,7 +668,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
         f = game.repair.update(dt, input);
         if (f.reading) reading = f.reading;
         if (f.events.some((e) => ['part_cracked', 'battery_punctured', 'wire_torn', 'cleaned', 'finished'].includes(e.type))) for (const s of Object.values(speakers)) s.build();
-        if (session && f.events.some((e) => ['screw_out', 'part_loose', 'part_removed', 'part_placed', 'unplugged', 'plugged', 'part_cracked', 'cable_in'].includes(e.type))) stopHold();
+        if (session && f.events.some((e) => ['screw_out', 'part_loose', 'part_removed', 'part_placed', 'unplugged', 'plugged', 'part_cracked', 'wire_torn', 'battery_punctured', 'cable_in'].includes(e.type))) stopHold(); // one mistake is one mistake: it does not go on tearing
         if (session || f.tint > 0 || tinted) feel({ tint: f.tint, risk: f.risk, reading });
         tinted = f.tint > 0;
         if (sitting) inspect(dt);
