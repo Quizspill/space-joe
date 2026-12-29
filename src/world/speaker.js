@@ -1,0 +1,121 @@
+// One speaker taken apart into the pieces that can move: every part (slot), every screw, every plug.
+// Where a piece is follows from the repair state only, so a loaded save looks exactly like the table that was left.
+import * as THREE from 'three';
+import { fixedParts } from './house-view.js';
+
+const M = 0.001, FOLLOW = 9; // START VALUE: how fast a piece glides to its new place, per second
+const vec = (mm) => new THREE.Vector3(...mm).multiplyScalar(M);
+const UP = new THREE.Vector3(0, 1, 0);
+
+/** r = game.state.repair. The damage that shows is built into the model, so it is built again when that changes. */
+export function damageOf(r, dev) {
+  const faults = new Set((dev.truth ?? []).map((f) => f.type)), units = Object.values(dev.slots).map((s) => r.units[s.unit]).filter(Boolean);
+  const own = { swollen_battery: units.some((u) => u.swollen > 0.2), punctured: units.some((u) => u.pierced), cracked_shell: units.some((u) => u.cracks), port_dirt: units.some((u) => u.dirt >= 0.25), corrosion: units.some((u) => u.crust > 0.3), torn_wire: units.some((u) => u.wire === 'torn') };
+  for (const [name, on] of Object.entries(own)) if (on) faults.add(name); else faults.delete(name); // repaired damage goes away
+  return [...faults].sort();
+}
+
+export function createSpeaker(id, model, kit, lamps, state) {
+  const root = new THREE.Group(), slots = {}, screws = {}, plugs = {};
+  let built = null;
+  const dev = () => state().devices[id];
+
+  function build() {
+    const faults = damageOf(state(), dev()).filter((f) => model.faults.includes(f)), key = faults.join();
+    if (key === built) return;
+    built = key;
+    for (const piece of pieces()) { root.remove(piece.group); piece.group.traverse((o) => o.geometry?.dispose()); }
+    const lists = new Map();
+    for (const part of model.build({ faults, colour: dev().colour })) {
+      const home = model.belongs(part), at = home.slot ? `slot ${home.slot}` : home.hole ? `hole ${home.hole}` : `joint ${home.joint} ${home.plug ?? ''}`;
+      if (!lists.has(at)) lists.set(at, { home, parts: [] });
+      lists.get(at).parts.push(part);
+    }
+    for (const { home, parts } of lists.values()) {
+      const piece = { ...home, group: fixedParts(parts, kit, lamps), box: new THREE.Box3(), pos: new THREE.Vector3(), turn: new THREE.Quaternion(), fresh: true };
+      piece.box.setFromObject(piece.group);
+      piece.group.traverse((o) => { o.userData.piece = piece; });
+      root.add(piece.group);
+      if (home.slot) slots[home.slot] = piece;
+      else if (home.hole) screws[home.hole] = piece;
+      else plugs[`${home.joint}${home.plug ? '' : ' wires'}`] = piece;
+    }
+  }
+  const pieces = () => [...Object.values(slots), ...Object.values(screws), ...Object.values(plugs)];
+
+  const goal = { pos: new THREE.Vector3(), turn: new THREE.Quaternion() }, own = new THREE.Quaternion(), shift = new THREE.Vector3();
+  const flat = {}; // slot -> how it lies on the mat, its way out looking up
+  const lying = (slot) => flat[slot] ??= new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...(model.out[slot] ?? model.up)).normalize(), UP);
+
+  /**
+   * Places every piece. base = { pos, turn } of the closed speaker. spots = where loose things lie: { part(slot, i), screw(i) } -> Vector3 (their underside).
+   * held = { slot | hole | joint, mm } the piece the hand is moving now and how far out.
+   */
+  function place(base, spots, held, dt) {
+    const d = dev(), r = state(), poses = {}, share = dt > 0 ? 1 - Math.exp(-FOLLOW * dt) : 1;
+    let lyingOut = 0;
+    const settle = (piece, visible) => {
+      piece.group.visible = visible;
+      if (!visible) { piece.fresh = true; return; }
+      if (piece.fresh) { piece.pos.copy(goal.pos); piece.turn.copy(goal.turn); piece.fresh = false; }
+      piece.pos.lerp(goal.pos, share);
+      piece.turn.slerp(goal.turn, share);
+      piece.group.position.copy(piece.pos);
+      piece.group.quaternion.copy(piece.turn);
+    };
+    /** Where the whole model would have to be so that this part is in its place. */
+    const poseOf = (slot) => {
+      if (poses[slot]) return poses[slot];
+      const s = d.slots[slot], on = model.plan(d).parts[slot]?.on, pose = { pos: new THREE.Vector3(), turn: new THREE.Quaternion() };
+      if (slot === 'case' || (s.state === 'attached' && on && d.slots[on])) {
+        const from = slot === 'case' ? base : poseOf(on);
+        pose.pos.copy(from.pos); pose.turn.copy(from.turn);
+        if (held?.slot === slot) pose.pos.add(shift.set(...(model.out[slot] ?? model.up)).multiplyScalar(held.mm * M).applyQuaternion(from.turn));
+      } else { // lying on the mat: middle of its box over the spot, resting on its lowest point
+        pose.turn.copy(base.turn).premultiply(own.setFromUnitVectors(shift.set(...(model.out[slot] ?? model.up)).normalize().applyQuaternion(base.turn), UP));
+        const box = slots[slot].box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(pose.turn)), spot = spots.part(slot, lyingOut++);
+        pose.pos.set(spot.x - (box.min.x + box.max.x) / 2, spot.y - box.min.y, spot.z - (box.min.z + box.max.z) / 2);
+      }
+      return (poses[slot] = pose);
+    };
+    for (const [slot, piece] of Object.entries(slots)) {
+      if (!d.slots[slot]) { piece.group.visible = false; continue; }
+      const pose = poseOf(slot);
+      goal.pos.copy(pose.pos); goal.turn.copy(pose.turn);
+      settle(piece, d.slots[slot].unit !== null);
+    }
+    const loose = Object.entries(r.screws).filter(([, s]) => s.where === 'tray' || s.where === 'mat').map(([key]) => key);
+    for (const [hole, piece] of Object.entries(screws)) {
+      const screwId = `${id}.${hole}`, screw = r.screws[screwId], h = model.holes[hole];
+      if (!screw || screw.where === 'lost' || screw.where === 'hand') { piece.group.visible = false; continue; } // in the hand: table.js draws it there
+      if (screw.where === 'hole') {
+        const inHole = Object.keys(d.holes).find((x) => d.holes[x].screw === screwId) ?? hole, there = model.holes[inHole], pose = poseOf(model.plan(d).holes[inHole].part);
+        const turns = Math.min(1, d.holes[inHole].turned) * h.mm; // mm it has come out
+        own.setFromAxisAngle(shift.set(...there.out), turns / 0.6 * Math.PI * 2); // 0.6 mm a turn
+        goal.turn.copy(pose.turn).multiply(own);
+        goal.pos.copy(vec(there.at).add(shift.set(...there.out).multiplyScalar(turns * M))).applyQuaternion(pose.turn).add(pose.pos).sub(vec(h.at).applyQuaternion(goal.turn));
+      } else { // on its side in the tray or on the mat
+        goal.turn.setFromUnitVectors(shift.set(...h.out), new THREE.Vector3(1, 0, 0));
+        const box = piece.box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(goal.turn)), spot = spots.screw(loose.indexOf(screwId), screw.where);
+        goal.pos.set(spot.x - (box.min.x + box.max.x) / 2, spot.y - box.min.y, spot.z - (box.min.z + box.max.z) / 2);
+      }
+      settle(piece, true);
+    }
+    for (const [key, piece] of Object.entries(plugs)) {
+      const [joint] = key.split(' '), j = d.joints[joint], from = poseOf(model.plan(d).joints[joint].from), to = poseOf(model.plan(d).joints[joint].to);
+      const end = piece.plug && j.seat > 0 ? to : from, out = (1 - j.seat) * model.joints[joint].free + (held?.joint === joint ? held.mm : 0);
+      goal.turn.copy(end.turn);
+      goal.pos.copy(end.pos);
+      if (piece.plug) goal.pos.add(shift.set(...model.joints[joint].out).multiplyScalar(out * M).applyQuaternion(end.turn));
+      settle(piece, r.units[d.slots[model.plan(d).joints[joint].from].unit] !== undefined);
+    }
+  }
+
+  build();
+  return {
+    id, root, model, slots, screws, plugs, build, place,
+    /** A model point (mm) of a piece, where it is now, in the table's space. */
+    point(piece, mm, target = new THREE.Vector3()) { return target.copy(vec(mm)).applyQuaternion(piece.turn).add(piece.pos); },
+    direction: (piece, v, target = new THREE.Vector3()) => target.set(...v).applyQuaternion(piece.turn).normalize(),
+  };
+}
