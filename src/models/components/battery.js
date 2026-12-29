@@ -10,12 +10,12 @@ export function pouch(k, { L, W, T, wrap = 'pouch_foil', label, swell = 0, dent 
   const bump = (u, v) => swell * (Math.cos(Math.PI * u) * Math.cos(Math.PI * v)) ** 0.75;
   const hz = (x, y, gas = 0) => {
     const u = x / L, v = y / W, dx = L / 2 - Math.abs(x), dy = W / 2 - Math.abs(y);
-    let h = c * 0.985 * Math.min(edge(dx), edge(dy)) + gas * bump(Math.max(-0.5, Math.min(0.5, u)), Math.max(-0.5, Math.min(0.5, v)));
+    let h = c * 0.985 * edge(dx) * edge(dy) + gas * bump(Math.max(-0.5, Math.min(0.5, u)), Math.max(-0.5, Math.min(0.5, v)));
     if (gas && swell) h += 0.05 * Math.sin(x * 0.9 + y * 0.5) * (1 - 4 * u * u) * (1 - 4 * v * v); // stretched foil puckers
     return Math.max(h, 0);
   };
   const D = [-L * 0.12, W * 0.1];
-  const top = (x, y) => { const d = Math.hypot(x - D[0], (y - D[1]) * 1.4); return hz(x, y, 1) - (dent ? dent * Math.exp(-d * d / 14) : 0) - (puncture ? 1.5 * Math.exp(-d * d / 0.9) - 0.35 * Math.exp(-((d - 1.8) ** 2) / 0.35) : 0); };
+  const top = (x, y) => { const d = Math.hypot(x - D[0], (y - D[1]) * 1.4), h = hz(x, y, 1); return h - Math.min(1, h) * (dent ? dent * Math.exp(-d * d / 14) : 0) - Math.min(1, h) * (puncture ? 1.5 * Math.exp(-d * d / 0.9) - 0.35 * Math.exp(-((d - 1.8) ** 2) / 0.35) : 0); };
   // grid is finer near the edges, where the foil turns down
   const grid = (n, S) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * 2 - 1; return S / 2 * Math.sign(t) * (1 - (1 - Math.abs(t)) ** 1.6); });
   const X = grid(nx, L), Y = grid(ny, W);

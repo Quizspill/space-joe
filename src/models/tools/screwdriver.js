@@ -167,7 +167,7 @@ export function buildCase() {
   parts.push(base.setBasis().part('case_base', 'abs_charcoal'));
   for (const [i, l] of CASE.labels.entries()) {
     const [w, h] = l.size;
-    parts.push(turned(at(up, [0, deck, [-10.4, -46][i]])).slab(roundRect(w, h, 0.6, 4), -0.1, 0.04, 0.02, { seg: 1, uv: (x, y) => [x / w + 0.5, y / h + 0.5] }).part(l.part, 'case_label'));
+    parts.push(turned(at(up, [0, deck, [-10.4, -46][i]])).slab(roundRect(w, h, 0.6, 4), -0.1, 0.04, 0.02, { seg: 1, uv: (x, y) => [x / w + 0.5, y / h + 0.5] }).part(l.part, l.part === 'case_label_back' ? 'case_label_back' : 'case_label'));
   }
   parts.push(turned(at(BASIS.right, [0, hy, hz])).setBasis([0, hy, hz], ...BASIS.right.slice(1)).slab(circle(0.9, 24), -45, 46.3, 0.2).part('case_hinge_pin', 'screw_steel'));
 

@@ -20,7 +20,7 @@ const make = (board, layout) => ({
   extras: [{ unit: 'foam_2', sheet: 'foam', at: [18, -32, -4], turn: [-90, 0, 0], out: [0, 1, 0], draw: (k) => foamPad(k, 26, 5, 1.8, 'foam_grey') }],
   cables: [
     { unit: 'battery_lead', joint: 'battery', sheet: 'battery', colours: ['red', 'black'], r: 0.55, from: { pack: 'battery' }, to: { board: 'main_board', ref: 'CN1' }, nets: ['VBAT', 'GND'], via: [[29.5, -29.3, -5], [28.5, -28.3, 1], [26, -25.5, 5]], side: [1, 0, 0], shakes: true },
-    { unit: 'driver_lead', joint: 'driver', sheet: 'driver', colours: ['red', 'black'], r: 0.5, from: { tags: [[-13, 13.5, 1.5], [-19, 13.5, 1.5]], dir: [0, 1, -0.3], normal: [0, 0, -1] }, to: { board: 'main_board', ref: 'CN2' }, nets: ['SPKP', 'SPKN'], via: [[-17, 17.9, 2.2]], side: [0.8, 0.5, 0], tears: 0, cold: true },
+    { unit: 'driver_lead', joint: 'driver', sheet: 'driver', colours: ['red', 'black'], r: 0.5, from: { tags: [[-14.4, 19, 3.8], [-19.6, 19, 3.8]], dir: [0.5, 1, 0.2], normal: [0, 1, 0] }, to: { board: 'main_board', ref: 'CN2' }, nets: ['SPKP', 'SPKN'], via: [[-17, 24.5, 5.5]], side: [1, 0, 0], tears: 0, cold: true },
   ],
   buttons: { SW1: 'power', SW2: 'Bluetooth', SW3: 'volume down', SW4: 'volume up', SW5: 'play/pause' },
 });

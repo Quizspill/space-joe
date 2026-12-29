@@ -9,6 +9,7 @@ export const TOOL_MATERIALS = {
   rubber_grip: { uv: 'tile', what: 'Blue soft-touch rubber over the driver handle', wear: 'Goes slightly glossy and sticky at the finger grooves, dust and skin oil in the grooves.' },
   ps_smoke_clear: { uv: 'tile', what: 'Clear, lightly smoked polystyrene case lid. Transparent (about 0.35), glossy, 1.6 mm thick', wear: 'Covered in fine random scratches, heavier on the top; one white stress line by the latch.' },
   case_label: { uv: '0..1', what: 'Printed strip beside each bit row: light grey lettering on dark plastic. Text and its places: CASE.labels', wear: 'Lettering chipped where bits scrape past.' },
+  case_label_back: { uv: '0..1', what: 'Printed strip beside the back bit row (same style as case_label, its own sizes).', wear: 'Lettering chipped where bits scrape past.' },
   case_logo: { uv: '0..1', what: 'Glossy brand sticker on the lid, 58 x 15 mm', wear: 'Lifted corner, scratches, one thumb print.' },
   // pry tool
   nylon_black: { uv: 'tile', what: 'Black glass-filled nylon, satin, faint flow lines along the length', wear: 'Edges go grey and furry; pale bruises near the blade; fine scratches across the blade.' },

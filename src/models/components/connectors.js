@@ -104,12 +104,14 @@ function shell(k, material, o, t, front, back, flare = 0) {
   });
 }
 // micro-USB receptacle. Fault states: broken = levered up with cracked joints, bent = contacts pushed in, dirt = packed lint.
-export function microUsb(k, { broken = false, bent = false, dirt = false, corroded = false } = {}) {
+// up = standing on the board with its mouth away from it (see microUsbUp)
+export function microUsb(k, { up = false, broken = false, bent = false, dirt = false, corroded = false } = {}) {
   const o = roundPoly([...MICRO].reverse().map(([x, z, r]) => [-x, z, r]), 0.4, 6), g = k.group, tilt = broken ? { rx: 7, rz: 3.5 } : {};
   k.in([broken ? 0.25 : 0, broken ? -0.35 : 0, broken ? 0.25 : 0], tilt, () => {
     k.as(`${g}_shell`, () => {
       shell(k, 'port_steel', o, 0.22, 2.75, 2.3, 0.28);
       for (const s of [-1, 1]) { // side tabs and the two spring windows on top
+        if (up) k.box('port_steel', 0.25, 1.8, 0.7, 1.9, { cx: s * 3.72, cy: 2.9, e: 0.05 }); else
         k.box('port_steel', 0.25, 1.4, -0.75, 0.9, { cx: s * 3.72, cy: 1.3, e: 0.05 }).box('port_steel', 0.25, 1.4, -0.75, 0.9, { cx: s * 3.72, cy: -0.9, e: 0.05 });
         k.box('burn_soot', 0.55, 1.5, 2.5, 2.558, { cx: s * 1.7, cy: 0, e: 0.004 }).in([s * 1.7, 0.6, 2.56], { rz: 90 }, () => k.strip('port_steel', [[0, -0.04], [-0.5, 0.05], [-1.3, -0.16]], 0.4, 0.08));
       }
@@ -121,17 +123,26 @@ export function microUsb(k, { broken = false, bent = false, dirt = false, corrod
       const x = (i - 2) * 0.65, off = bent && (i === 0 || i === 1);
       k.in([x, 0, 0], { rz: -90 }, () => k.strip('contact_gold', off ? [[1.75, 1.4], [0.8, 1.34], [0.1, 0.75], [0.5, 0.42]] : [[1.75, 1.42], [0.2, 1.42], [-1.4, 1.4]], 0.26, 0.09));
       const lift = broken && i !== 4 ? 0.22 : 0;
-      k.in([x, 2.3, 0], { rz: 90 }, () => k.strip('tin_plate', [[-0.3, 0.55], [0.15, 0.5], [0.35, 0.08 + lift], [1.0, 0.07 + lift * 1.3]], 0.28, 0.12, { r: 0.12 }));
+      k.in([x, 2.3, 0], { rz: 90 }, () => k.strip('tin_plate', up ? [[-0.3, 0.55], [0.4, 0.5], [0.68 - lift, 0.2], [0.68 - lift * 1.3, -0.9]] : [[-0.3, 0.55], [0.15, 0.5], [0.35, 0.08 + lift], [1.0, 0.07 + lift * 1.3]], 0.28, 0.12, { r: 0.12 }));
     } });
     if (dirt) k.as(`${g}_lint`, () => lint(k, 6.2, 2.0, 1.25));
     if (corroded) k.as(`${g}_corrosion`, () => { for (const [x, y, z, r] of [[-2.7, -2.5, 1.4, 0.7], [1.1, -2.1, 1.5, 0.85], [2.9, -2.6, 2.2, 0.55], [3.8, 1.2, 0.2, 0.8]]) k.in([x, y, z], { rx: 90 }, () => crust(k, r, r * 0.6, Math.round(100 * r))); });
   });
-  k.as(`${g}_joints`, () => {
+  if (!up) k.as(`${g}_joints`, () => {
     for (const s of [-1, 1]) for (const y of [1.3, -0.9]) {
       if (broken) crackedPuddle(k, s * 3.95, y, 0.95); else k.in([s * 3.8, y, 0], { rz: s > 0 ? 0 : 180 }, () => fillet(k, 1.5, 0.85, 0.75));
       joint(k, s * 3.72, y, -k.t, -1, { r: 0.8, h: 0.35 });
     }
     for (let i = 0; i < 5; i++) if (!broken || i === 4) k.in([(i - 2) * 0.65, 3.25, 0], { rz: 90 }, () => fillet(k, 0.34, 0.4, 0.2));
+  });
+}
+export function microUsbUp(k, o = {}) {
+  const g = k.group;
+  k.in([0, -1.3, 3.05], { rx: -90 }, () => microUsb(k, { ...o, up: true }));
+  k.as(`${g}_base`, () => k.box('plastic_black', 6.6, 2.1, 0.02, 0.85, { e: 0.08 }));
+  k.as(`${g}_joints`, () => {
+    for (const s of [-1, 1]) { if (o.broken) crackedPuddle(k, s * 3.9, 0, 0.95); else k.in([s * 3.8, 0, 0], { rz: s > 0 ? 0 : 180 }, () => fillet(k, 1.4, 0.85, 0.75)); joint(k, s * 3.72, 0, -k.t, -1, { r: 0.85, h: 0.35 }); }
+    for (let i = 0; i < 5; i++) if (!o.broken || i === 4) k.in([(i - 2) * 0.65, -2.15, 0], { rz: -90 }, () => fillet(k, 0.34, 0.4, 0.2));
   });
 }
 // Solder left behind on the board after a tab tore out of it: a dull ring with a crack.

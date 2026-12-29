@@ -14,29 +14,33 @@ The pictures in `stage-3-audio-a/` use plain preview colours. The final look com
 ## Square Loop
 | | |
 |---|---|
-| Parts | 39, each its own model |
-| Triangles | 194,964 healthy, 467,576 with every fault on at once, 5,094 in the light version |
+| Parts | 40, each its own model |
+| Triangles | 200,598 healthy, about 475,000 with every fault on at once, 5,094 in the light version |
 | Size | 79.5 x 79.5 x 34.8 mm (sheet: 79.5 x 79.5 x 35) |
 | Build time | about 1 s here on an idle machine, 3 to 4 s when busy |
 
 Fault states: swollen battery (bulging back), corrosion, blown driver (dented cap, torn surround), port dirt, bad port (chewed mouth), cracked shell, missing screw, botched repair (pry marks, chewed screw head, old glue). `torn_wire` is listed but shows nothing here: the wire belongs to the boards modeller.
 
-My calls where the sheet is silent or UNVERIFIED: back screws 1.6 x 8 mm, bracket screws 1.0 x 3 mm; a black dust cloth is glued behind the grille; a rating sticker is on the back. The port and light sit in the back plate, to match the finished board.
+My calls where the sheet is silent or UNVERIFIED: back screws 1.6 x 8 mm, bracket screws 1.0 x 3 mm; port, light and microphone hole share the top edge with the buttons; a black dust cloth is glued behind the grille; a rating sticker is on the back.
 
-Checked together with the real board, battery and wires from `claude/stage-3-boards` (pictures `square-loop-opened`, `square-loop-plate`): port, switches, battery, foam and driver line up. **Open:** the board is still 3 mm too long at each end and pokes into the top screw towers. I asked the boards modeller to trim it and to move the driver wire ends.
+Looked at together with the real board, battery and wires from `claude/stage-3-boards` (dde2363): everything lines up (picture `square-loop-opened`).
 
 ## Nibble 2
 | | |
 |---|---|
-| Parts | 37, each its own model |
-| Triangles | 247,984 healthy, 4,621 in the light version. The grille (about 550 real holes) and the inner frame take a third |
+| Parts | 36, each its own model |
+| Triangles | 244,156 healthy, 4,621 in the light version. The grille (about 550 real holes) and the inner frame take a third |
 | Size | 86 x 71.8 x 31.6 mm (sheet: 86 x 71.2 x 31.6; the raised button symbols add 0.6) |
 
 The case is a black plastic shell inside a coloured rubber skin. The flap has plugs for both ports and opens around its own origin. The grille has 8 snap hooks that catch ribs in the shell. The frame has a rubber seal and an oval passive radiator with a weight.
 
 Fault states: port dirt, bad port, blown driver, worn buttons, corrosion, swollen battery (back bulges, grille edge lifts), cracked grille with one hook snapped off, torn rubber rim, missing flap, missing screw, botched repair.
 
-My calls: screw heads 3.8 mm; the driver has a plastic basket with long screw guides, because its 9 mm screws would otherwise come out through the grille; the badge is a raised plate with a printed name. Fit with the real board is not checked: it does not exist yet. I sent the boards modeller four small changes to their planned numbers.
+My calls: screw heads 3.8 mm; the driver has a plastic basket with long screw guides, because its 9 mm screws would otherwise come out through the grille; the badge is a raised plate with a printed name. The board screw is 9 mm as in the sheet, so its tip ends only 1 mm before the outside of the back.
+
+Option `variant: 'board_b'` moves the board screw and its post for the later main board.
+
+Looked at together with the real first board from `claude/stage-3-boards` (dde2363): ports, switches, battery and wires line up (picture `nibble-2-opened`). Not looked at with the second board.
 
 ## New materials for the PBR agents
 UVs are real size (1 UV = 64 mm) unless "0..1" is noted. "Tinted" = make it neutral and near white; the colour comes from the part's `tint`.

@@ -8,7 +8,7 @@
 //   batteries: [{ unit, sheet, kind: 'pouch' | 'round' | 'custom', at, turn, out, pads, draw?, foam?, ... }],
 //   cables:  [{ unit, joint, fam, colours, r, from, to, via, tears?, housing?, sleeve? }],   from/to: { board, ref } plug, { board, pads } or { tags } soldered, { pack }
 //   ribbons: [{ unit, joint, n, pts, up, from, to }], extras: [{ unit, sheet, at, turn, draw(k, on), out }],
-//   buttons: { ref: name }, expect: { net: text }
+//   buttons: { ref or 'unit.ref': name }, expect: { net: text }
 // }
 import { Kit, frame, joinFrames, apply, applyDir, unit as norm, add, circle, curve } from '../components/kit.js';
 import { KINDS, itemPads } from '../components/footprints.js';
@@ -107,7 +107,7 @@ export function build(spec, { faults = [], skip = [] } = {}) {
       parts.push(...p.parts(`${c.unit}_${side}`, pose(loose && side === 'plug' ? joinFrames(F, LOOSE) : F)));
     }
   }
-  for (const c of spec.ribbons ?? []) if (fitted(c.unit)) { const k = new Kit(); k.as('tape', () => ribbon(k, curve(c.pts, 0.8), { n: c.n, pitch: c.pitch ?? 1, up: c.up })); c.more?.(k, on); parts.push(...k.parts(c.unit, home)); }
+  for (const c of spec.ribbons ?? []) if (fitted(c.unit)) { const k = new Kit(); k.as('tape', () => ribbon(k, curve(c.pts, 0.8), { n: c.n, pitch: c.pitch ?? 1, up: c.up, ends: c.ends.map((e) => !e.soldered) })); c.more?.(k, on); parts.push(...k.parts(c.unit, home)); }
   for (const e of spec.extras ?? []) if (fitted(e.unit)) { const k = new Kit(e.t); e.draw(k, on); parts.push(...k.parts(e.unit, pose(poseOf(e)))); }
   // "unit_plug_plug_housing" -> "unit_plug_housing"
   return { name: `${spec.id}_insides`, parts: parts.map((p) => ({ ...p, name: p.name.replace('_plug_plug_', '_plug_') })) };
@@ -129,7 +129,7 @@ function pouchPack(k, b, on) {
   const top = (x, y) => P.top(Math.max(-body / 2, Math.min(body / 2, x - x0)), y), zp = T / 2 - 0.2, w = W - 2.5, X = L / 2 - 2.1, edge = x0 + body / 2;
   k.as('guard_board', () => k.in([X, 0, zp], { rz: 90 }, () => pcm(k, { W: w, pads: b.pads.length })));
   // the tape hugs the cell, drops over its end onto the chips and folds under the little board
-  const down = [[edge - 0.2, zp + 1.5], [X - 1.3, zp + 1.32], [X + 1.4, zp + 1.3], [X + 1.95, zp + 0.9], [X + 2.0, zp - 0.75]], lie = 9;
+  const down = [[edge - 0.2, zp + 1.5], [X - 1.3, zp + 1.32], [X + 1.4, zp + 1.3], [X + 1.95, zp + 0.9], [X + 2.0, zp - 0.75]], lie = 26;
   k.as('tape', () => k.sheet('tape_yellow', (u, v) => {
     const i = Math.round(u * (lie + down.length - 1)), y = -W * 0.16 + (v - 0.5) * W * 0.5;
     if (i >= lie) return [down[i - lie][0], y, down[i - lie][1]];
@@ -145,7 +145,7 @@ export const packPads = (L, W, T, n) => Array.from({ length: n }, (_, i) => { co
 const r3 = (p) => p.map((v) => +v.toFixed(3) + 0);
 export function describe(spec) {
   const units = [], plugs = [], testPoints = [], solder = [], ports = [], switches = [], lights = [], screws = [], components = {};
-  const unitData = (u) => ({ unit: u.unit, sheet: u.sheet, position: r3(u.at), rotation: r3((u.turn ?? [0, 0, 0]).map((v) => v * RAD)), out: u.out, ...(u.heldBy && { heldBy: u.heldBy }), ...(u.variant && { variant: u.variant }) });
+  const unitData = (u) => ({ unit: u.unit, sheet: u.sheet, position: r3(u.at), rotation: r3((u.turn ?? [0, 0, 0]).map((v) => v * RAD)), out: u.out, ...(u.heldBy && { heldBy: u.heldBy }), ...(u.fixedTo && { fixedTo: u.fixedTo }) });
   for (const b of spec.boards) {
     const F = poseOf(b), at = (p) => r3(apply(F, p)), N = (s) => r3(applyDir(F, [0, 0, s]));
     units.push({ ...unitData(b), size: b.design.size, thickness: b.design.t });
@@ -155,14 +155,15 @@ export function describe(spec) {
       const G = itemFrame(b, it), dir = (d) => r3(applyDir(G, d)), pt = (p) => r3(apply(G, p)), K = KINDS[it.kind];
       if (it.kind === 'tp') testPoints.push({ name: `${b.unit}_${it.ref.toLowerCase()}`, unit: b.unit, net: it.nets[0], position: pt([0, 0, 0.02]), normal: dir([0, 0, 1]), size: 1.2 });
       if (K.plug) for (let i = 0; i < K.plug.n; i++) testPoints.push({ name: `${b.unit}_${it.ref.toLowerCase()}_pin_${i + 1}`, unit: b.unit, net: it.nets[i], position: pt([(i - (K.plug.n - 1) / 2) * FAMILY[K.plug.fam].pitch, 0.1, FAMILY[K.plug.fam].h - 1]), normal: dir([0, 0, 1]), size: FAMILY[K.plug.fam].pin, needs: 'plug pulled out' });
-      if (it.kind === 'microusb' || it.kind === 'usbc') {
-        const c = it.kind === 'usbc';
-        ports.push({ name: 'charge_port', unit: b.unit, ref: it.ref, kind: c ? 'USB-C' : 'micro-USB', mouth: pt([0, c ? -3.65 : -2.75, c ? 1.6 : 1.3]), out: dir([0, -1, 0]), opening: c ? [8.4, 2.6] : [7.1, 2.1] });
-        testPoints.push({ name: 'charge_plus', unit: b.unit, net: 'VBUS', position: pt([c ? -2.25 : -1.3, c ? 4.1 : 3.2, 0.15]), normal: dir([0, 0, 1]), size: 0.4 }, { name: 'charge_minus', unit: b.unit, net: 'GND', position: pt([c ? -4.6 : -4, c ? 1.9 : 1.3, 0.6]), normal: dir([0, 0, 1]), size: 1.4 });
+      if (KINDS[it.kind].prefix === 'USB') {
+        const c = it.kind === 'usbc', up = it.kind === 'microusbv';
+        ports.push({ name: 'charge_port', unit: b.unit, ref: it.ref, kind: c ? 'USB-C' : 'micro-USB', mouth: pt(up ? [0, 0, 5.8] : [0, c ? -3.65 : -2.75, c ? 1.6 : 1.3]), out: dir(up ? [0, 0, 1] : [0, -1, 0]), opening: c ? [8.4, 2.6] : [7.1, 2.1] });
+        testPoints.push({ name: 'charge_plus', unit: b.unit, net: 'VBUS', position: pt([c ? -2.25 : -1.3, c ? 4.1 : up ? -2.1 : 3.2, 0.15]), normal: dir([0, 0, 1]), size: 0.4 }, { name: 'charge_minus', unit: b.unit, net: 'GND', position: pt([c ? -4.6 : -4, c ? 1.9 : up ? 0 : 1.3, 0.6]), normal: dir([0, 0, 1]), size: 1.4 });
       }
       if (it.kind === 'jack') ports.push({ name: 'aux_jack', unit: b.unit, ref: it.ref, kind: '3.5 mm jack', mouth: pt([0, -7.55, 2.5]), out: dir([0, -1, 0]), opening: [3.6, 3.6] });
       if (it.kind === 'card') ports.push({ name: 'card_slot', unit: b.unit, ref: it.ref, kind: 'memory card', mouth: pt([0, -7.3, 0.95]), out: dir([0, -1, 0]), opening: [11.2, 1] });
-      if (spec.buttons?.[it.ref]) { const side = it.kind === 'tactside' || it.kind === 'slide'; switches.push({ name: spec.buttons[it.ref], unit: b.unit, ref: it.ref, position: pt(side ? [0, it.kind === 'slide' ? -4.25 : -2.9, 1.75] : [0, 0, { tact6: 4.3, tact45: 3.5, tactlow: 2.5 }[it.kind]]), push: dir(side ? [0, 1, 0] : [0, 0, -1]), travel: it.kind === 'slide' ? 2 : 0.3 }); }
+      const button = spec.buttons?.[`${b.unit}.${it.ref}`] ?? spec.buttons?.[it.ref];
+      if (button) { const side = it.kind === 'tactside' || it.kind === 'slide'; switches.push({ name: button, unit: b.unit, ref: it.ref, position: pt(side ? [0, it.kind === 'slide' ? -4.25 : -2.9, 1.75] : [0, 0, { tact6: 4.3, tact45: 3.5, tactlow: it.opts?.H ?? 2.5 }[it.kind]]), push: dir(side ? [0, 1, 0] : [0, 0, -1]), travel: it.kind === 'slide' ? 2 : 0.3 }); }
       if (it.ref.startsWith('LED')) lights.push({ name: it.ref.toLowerCase(), unit: b.unit, position: pt(it.kind === 'led3' ? [0, -5.8, 2.1] : [0, 0, it.kind === 'led3up' ? 8.8 : 0.7]), out: dir(it.kind === 'led3' ? [0, -1, 0] : [0, 0, 1]) });
     }
   }
@@ -179,13 +180,13 @@ export function describe(spec) {
     return { unit: c.unit, joint: c.joint, sheet: c.sheet, wires: R.map((w) => ({ colour: w.colour, r: w.r, points: w.points.map(r3) })), tears: c.tears ?? null };
   });
   const ribbons = (spec.ribbons ?? []).map((c) => ({ unit: c.unit, joint: c.joint, sheet: c.sheet, ways: c.n, points: c.pts.map(r3), ends: c.ends }));
-  for (const c of ribbons) for (const e of c.ends ?? []) if (e.ref) { const b = boardOf(spec, e.board), G = itemFrame(b, itemOf(b, e.ref)); e.socket = `${e.board}.${e.ref}`; e.position = r3(apply(G, [0, -2, 1])); e.out = r3(applyDir(G, [0, -1, 0])); e.latch = { part: `${e.board}_${e.ref.toLowerCase()}_latch`, pivot: r3(apply(G, [0, 0.1, 1.45])), axis: r3(applyDir(G, [1, 0, 0])), openDegrees: -100, kind: 'flip bar' }; }
+  for (const c of ribbons) for (const e of c.ends ?? []) if (e.ref && !e.soldered) { const b = boardOf(spec, e.board), G = itemFrame(b, itemOf(b, e.ref)); e.socket = `${e.board}.${e.ref}`; e.position = r3(apply(G, [0, -2, 1])); e.out = r3(applyDir(G, [0, -1, 0])); e.latch = { part: `${e.board}_${e.ref.toLowerCase()}_latch`, pivot: r3(apply(G, [0, 0.1, 1.45])), axis: r3(applyDir(G, [1, 0, 0])), openDegrees: -100, kind: 'flip bar' }; }
   for (const t of testPoints) t.expect = spec.expect?.[t.net] ?? EXPECT[t.net] ?? null;
   return { device: spec.id, units, plugs, cables, ribbons, screws, ports, switches, lights, testPoints, solder, components };
 }
 // What a multimeter shows against GND on a healthy speaker
 const EXPECT = {
   GND: 'zero point: hold the black probe here', VBAT: '3.7 to 4.2 V with a charged battery plugged in', VBUS: 'about 5 V with a charging cable in, else 0 V', VDDIO: 'about 3.1 V while switched on',
-  SPKP: 'driver plus: about 4 ohms to driver minus with the board side open', SPKN: 'driver minus', PVDD: 'battery voltage, or about 5 V on boards with a booster', MICP: 'about 2 V while switched on',
+  BATP: '3.7 to 4.2 V with a charged battery plugged in, also while switched off', SPKP: 'driver plus: about 4 ohms to driver minus with the board side open', SPKN: 'driver minus', PVDD: 'battery voltage, or about 5 V on boards with a booster', MICP: 'about 2 V while switched on',
 };
 export { circle };
