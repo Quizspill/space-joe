@@ -9,6 +9,7 @@ const onControl = (e) => e.target instanceof Element && e.target.closest('button
  * isActive(): is Joe walking right now? onPress(code): any other key. onLook(dx, dy): mouse movement in pixels.
  * onFree(): the browser gave the mouse back (Esc), not us.
  */
+const MOST = 120, calm = (v) => Math.max(-MOST, Math.min(MOST, v)); // pixels at once: Chrome sometimes reports a jump of half the screen while it holds the mouse, and he would suddenly look at the ground
 export function createControls(canvas, { isActive, onPress, onLook, onFree }) {
   const held = new Set();
   const locked = () => document.pointerLockElement === canvas;
@@ -23,7 +24,7 @@ export function createControls(canvas, { isActive, onPress, onLook, onFree }) {
   addEventListener('blur', () => held.clear());
   addEventListener('pointerdown', (e) => { if (!onControl(e) && isActive()) controls.lock(); });
   // Without a lock (refused, or a touchpad user who never clicked) dragging still looks around.
-  addEventListener('pointermove', (e) => { if (isActive() && (locked() || e.buttons & 1)) onLook(e.movementX, e.movementY); });
+  addEventListener('pointermove', (e) => { if (isActive() && (locked() || e.buttons & 1)) onLook(calm(e.movementX), calm(e.movementY)); });
   document.addEventListener('pointerlockchange', () => {
     if (locked()) return;
     held.clear();

@@ -54,6 +54,13 @@ Also fixed: New game clicked before the 3D world has loaded.
 - Smooth edges (4x MSAA) are on. **All of this makes a frame dearer: on this software renderer about 1.5 times without smooth edges and about 4 times with them. A real graphics chip handles smooth edges far better, but only a test on the Dell can tell.** If it is too slow: first `antialias: true` in `world.js`, then the picture size in the settings.
 - A material may use 16 textures and every lamp with a shadow takes one. The most now is 11.
 
+## What is drawn (after Nate's feedback)
+- Rooms behind him were already not drawn (door open: 262 draw calls looking at it, 166 with his back to it). New: a room seen through two openings is drawn only if the second one is inside what the first one leaves open.
+- At the table the outside, the other rooms and the bounce light are switched off. This saves little, 396 to 388 draw calls: of the rest, about 210 are the shadow of the desk lamp, drawn every frame, and about 95 are the pieces of the speaker (counted before the change).
+- From other rooms the tools and speakers on the table are not drawn.
+- Mirrors are gone: a cabinet with two doors in the bathroom, framed pictures in the hallway and the bedroom (the bedroom one has not been looked at).
+- First person near walls: 64 scripted walks into walls never turned the view and moved it only on the garage step, now softer. The jump Nate saw was not reproduced. Chrome sometimes reports a mouse jump of half a screen while it holds the mouse; one movement now counts for 120 pixels at most.
+
 ## Memory
 384 MB of textures and shadow maps before the light work, about 430 MB (at a larger window) after it, for the whole house, the tools and three speakers. No second copy stays in normal memory.
 

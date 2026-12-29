@@ -48,8 +48,10 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   const lightsOn = (id) => saved().lights?.[id] ?? house.rooms.flatMap((r) => r.lights ?? []).find((l) => l.switchId === id)?.on ?? true;
   const saved = () => game.state.world;
   const active = () => game.isPlaying && !game.clock.isPaused;
+  const things = new THREE.Group(); // the table's tools and speakers: only drawn when the garage is
+  scene.add(things);
   const table = createTable({
-    game, kit, scene, camera, canvas, hands, lamps: view.rooms.garage.lamps, models: await loadSpeakerModels(),
+    game, kit, scene: things, camera, canvas, hands, lamps: view.rooms.garage.lamps, models: await loadSpeakerModels(),
     bench: Object.assign(bench, { isActive: () => active() && mode === 'bench' && seat >= SIT + PULL_IN }),
     lampOn: () => lightsOn('desk_lamp'), deskLight: view.lampOf('desk_lamp'),
     onChange: () => game.save.now('table'), onMoved: () => view.moved('garage'),
@@ -260,7 +262,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   let bob = 0;
   function placeCamera(dt) {
     const w = saved(), room = roomOf(w.room), head = figure.eyeHeight;
-    level += (heightAt(ground, w.x, w.z) - level) * Math.min(1, dt * 12); // up a step in one smooth move
+    level += (heightAt(ground, w.x, w.z) - level) * (1 - Math.exp(-6 * dt)); // up a step in one smooth move
     const floorY = level;
     const first = w.view === 'first', cp = Math.cos(pitch);
     const dir = [Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp];
@@ -337,6 +339,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
     render(dt) {
       if (!game.isPlaying || !entered) {
         idleCamera(dt);
+        things.visible = true;
         view.update(dt, [spawn.room], camera);
       } else {
         if (!active()) dt = 0;
@@ -353,7 +356,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
         const { room } = saved(); // behind him the camera can still be in the room he just left
         const behind = house.rooms.find((r) => onFloor({ floors: r.floors, blocks: [] }, camera.position.x, camera.position.z))?.id ?? room;
         if (dt > 0 && figure.group.visible) view.moved(room);
-        view.update(dt, [room, behind], camera);
+        things.visible = view.update(dt, [room, behind], camera, mode === 'bench' && bench.isActive()).has('garage');
       }
       daylight();
       renderer.updateFrame();
