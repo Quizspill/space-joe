@@ -112,6 +112,13 @@ export function lathe(m, path, { n = 64, a0 = 0, a1 = TAU, r = 10, cx = 0, cy = 
   const frames = F.slice(0, n); frames.length_s = TAU * r;
   return sweep(m, frames, path, { closed: true });
 }
+// Closed outline as sweep frames: seals, oval surrounds.
+export function around(outline) {
+  let s = 0;
+  const step = (p, q) => Math.hypot(p.x - q.x, p.y - q.y), F = outline.map((p, i) => ({ ...p, s: i ? (s += step(p, outline[i - 1])) : 0 }));
+  F.length_s = s + step(outline[0], outline.at(-1));
+  return F;
+}
 // Smooth curve through points (Catmull-Rom), as sweep frames; n = steps per span. Left side of travel is -n.
 export function curveFrames(P, n = 8, closed = false) {
   const N = P.length, spans = closed ? N : N - 1, q = (i) => (closed ? P[(i + N) % N] : P[clamp(i, 0, N - 1)]), pts = [];
@@ -462,7 +469,7 @@ export function blob(m, [x, y, z], [a, b, c], seed = 1, rough = 0.25, n = 20) {
 /**
  * A real moving-coil driver, facing +z, front of the flange at z = 0. Every speaker gives its own construction:
  * r flange radius, open = radius of the opening, flange = outline (default round) with holes [{x, y, r}], depth to the back of the basket,
- * windows, roll {w, h, dir}, cone {r, depth}, cap {r, h, style 'dome'|'inverted'}, coil r, magnet {r, h, back}, tab angle in radians.
+ * windows, roll {w, h, dir}, cone {r, depth}, cap {r, h, style 'dome'|'inverted'}, coil r, magnet {r, h, back}, tab angle in radians, sleeve = depth of plastic screw guides.
  * state: tear (torn surround), dent (pushed-in cap), corroded (terminals).
  */
 export function driver(spec, state = {}, id = 'driver') {
@@ -480,7 +487,8 @@ export function driver(spec, state = {}, id = 'driver') {
     const a = tab + (i + 0.5) / windows * TAU, half = web / 2;
     lathe(b, profile([[open * 0.8 - 1, zc + 0.52], [open * 0.8 - 0.1, zc + 0.52], [open + t - 0.05, -2.1], [open + 0.06, -2.1], [open * 0.8 - 1, zc + 0.52 + t]], 0.1), { n: 10, a0: a - half, a1: a + half, r: open });
   }
-  add('basket', b, state.corroded ? 'corroded_steel' : mat.basket);
+  if (spec.sleeve) for (const h of holes) lathe(b, profile([[h.r, -spec.sleeve], [h.r + 1.35, -spec.sleeve, 0.2], [h.r + 1.35, -0.2], [h.r, -0.2]], 0.05), { n: 32, r: h.r + 1.35, cx: h.x, cy: h.y }); // long screw guides behind the ears
+  add('basket', b, state.corroded && mat.basket.endsWith('steel') ? 'corroded_steel' : mat.basket);
   // front gasket ring that seals the driver to its frame
   const outerRing = flange.length && spec.flange ? offset(flange, -0.5) : circle(r - 0.3, 96);
   add('gasket', new Mesh().slab(outerRing, -0.02, spec.gasket ?? 0.6, 0.12, { holes: [circle(open + 0.5, 96), ...holeOutlines.map((h) => offset(h, 0.25))] }), mat.gasket);
@@ -553,6 +561,8 @@ function dentBoth(cap, z, inv) {
   return bend(m, ([x, y]) => { const q = Math.hypot(x - cap.r * 0.2, y + cap.r * 0.12) / (cap.r * 0.72), k = clamp(1 - q * q); return [0, 0, -inv * cap.h * (1.35 * k * k + 0.22 * k * noise(x * 1.1, y * 1.1, 4))]; }, () => 0.6);
 }
 
+/** Colour version: parts whose material is in `colours` get that tint (CONTRACT.md). */
+export const tinted = (parts, colours) => parts.map((p) => (colours[p.material] ? { ...p, tint: colours[p.material] } : p));
 /** Shift finished parts into place: position (mm) and optional turn about one axis. */
 export const place = (parts, position, rotation = [0, 0, 0]) => parts.map((p) => ({ ...p, position: position.map((v) => v * 0.001), rotation }));
 /** Pry marks and worn spots: round dents at [x, y, z, radius, depth]. */
