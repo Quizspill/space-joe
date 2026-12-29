@@ -1,5 +1,5 @@
 // The shared material library. Format and ids: src/CONTRACT.md. Reference values: STYLE_GUIDE.md "Materials".
-// Tiling materials expect real-size UVs: 1 UV unit = 64 mm (512 px = 8 texels per mm).
+// Tiling materials expect real-size UVs: 1 UV unit = 128 mm (a 1024 px map would give 8 texels per mm).
 import { rng, noise, fbm, scratches, fill, orm, normalTex, paint, tex, smooth, clamp01 } from './tex.js';
 
 // Invented names. Move into the central names file when it exists (Stage 2).
@@ -7,7 +7,7 @@ const NAMES = {
   brand: 'Mango', madeIn: 'Designed by Mango in Owlsburg', model: 'Pulse 15   Model MP15-A   Rated 5 V 3 A',
   mat: 'ZAPNADA', matLine: 'STATIC-SAFE BENCH MAT   1000 x 1000 mm',
 };
-const BACK_MM = [71.5, 147]; // back panel size, keeps the logo undistorted
+const BACK_MM = [69.9, 145.4]; // back panel size, keeps the logo undistorted
 const FONT = 'system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 // Very shallow relief would round away to nothing in 8 bits, so it is stored 4 times too steep and scaled back here.
 const FINE = 0.25;
@@ -17,9 +17,9 @@ const FINE = 0.25;
 // Faint finger marks and wipe streaks on clean glass, 0..1. 512 x 1024 covers a whole phone face (7 texels/mm).
 function smudgeField() {
   const W = 512, H = 1024, out = new Float32Array(W * H), r = rng(11);
-  const wipe = noise(512, 9, 12), blot = fbm(512, 3, 3, 13);
+  const wipe = noise(512, 5, 12), blot = fbm(512, 3, 3, 13);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const a = wipe[(((x + y * 2) >> 1) & 511) + ((((y - x) >> 3) & 511) << 9)]; // stretched along the wiping hand
+    const a = wipe[((x * 4 + y * 2) & 511) + ((y >> 1) << 9)]; // long diagonal streaks that still tile without a seam
     out[y * W + x] = clamp01(0.06 + 0.17 * a * smooth(-0.3, 0.6, blot[(y >> 1) * 512 + x]));
   }
   const warp = noise(512, 14, 14), patch = noise(512, 40, 15);
@@ -86,7 +86,7 @@ function backGlass(smudge) {
 
 // ---------- lock screen ----------
 function lockScreen() {
-  const W = 1024, H = 2048, w = 390, h = 845;
+  const W = 1024, H = 2048, w = 390, h = 829; // 67 x 142.5 mm
   const px = paint(W, H, w, h, (c) => {
     let g = c.createLinearGradient(0, 0, 0, h);
     for (const [s, k] of [[0, '#0b1030'], [0.34, '#2a2258'], [0.56, '#7a3560'], [0.72, '#d9694a'], [1, '#f2a65a']]) g.addColorStop(s, k);
@@ -184,13 +184,13 @@ function benchMat() {
   }
   return {
     baseColor: [1, 1, 1, 1], baseColorMap: tex(S, S, base, 'srgb', 'repeat'), metallic: 0, roughness: 1,
-    ormMap: tex(1024, 1024, rough, 'linear', 'repeat'), normalMap: normalTex(height, S, S, 0.42), normalScale: 1, uvScale: [1, 1],
+    ormMap: tex(1024, 1024, rough, 'linear', 'repeat'), normalMap: normalTex(height, S, S, 0.28), normalScale: 1, uvScale: [1, 1],
   };
 }
 
 // ---------- small parts ----------
 
-// Bead-blasted, anodised aluminium. 512 px = 64 mm.
+// Bead-blasted, anodised aluminium. 512 px = 32 mm: beads are finer than the usual 8 texels per mm can show.
 function aluminium() {
   const S = 512, fine = noise(S, S, 51), bead = noise(S, 400, 52), cloud = fbm(S, 3, 4, 53), touch = fbm(S, 7, 3, 54);
   const height = fine.map((f, i) => f * 0.5 + bead[i] * 0.5);
@@ -222,7 +222,7 @@ function plastic() {
   };
 }
 
-// Lathe-turned steel ring. u runs once around, v across the profile, so grooves run around the ring.
+// Lathe-turned steel ring. u runs around, v across the profile, so grooves run around the ring.
 function turnedRing() {
   const S = 256, line = noise(S, 90, 81), chatter = noise(S, 24, 82), micro = noise(S, S, 83);
   const groove = (i, y) => line[y * S] * 0.8 + Math.sin(y * Math.PI / 4) * 0.35 + chatter[i] * 0.08 + micro[i] * 0.05; // column 0 only = same all the way round
@@ -243,10 +243,10 @@ function lens() {
     baseColorMap: fill(S, S, 'srgb', 'clamp', (i, x, y, c) => {
       const [r, a] = polar(x, y), sheen = 0.5 + 0.5 * Math.sin(a * 2 + r * 5), n = micro[i] * 2;
       let k;
-      if (r < 0.17) k = [30, 22, 52]; // pupil
-      else if (r < 0.40) { const t = (r - 0.17) / 0.23; k = [128 - 50 * t + 34 * sheen, 78 + 28 * t, 205 - 25 * t]; } // front element, violet to blue
-      else if (r < 0.66) { const t = (r - 0.40) / 0.26; k = [62 + 42 * (1 - sheen), 84 + 34 * sheen, 178 - 70 * t]; }
-      else { const b = 0.5 + 0.5 * Math.cos((r - 0.66) * 150); k = [24 + 30 * b, 24 + 30 * b, 30 + 33 * b]; } // ribbed barrel
+      if (r < 0.17) k = [18, 14, 32]; // pupil
+      else if (r < 0.40) { const t = (r - 0.17) / 0.23; k = [66 - 24 * t + 18 * sheen, 42 + 15 * t, 112 - 14 * t]; } // front element, violet to blue
+      else if (r < 0.66) { const t = (r - 0.40) / 0.26; k = [34 + 22 * (1 - sheen), 46 + 18 * sheen, 96 - 36 * t]; }
+      else { const b = 0.5 + 0.5 * Math.cos((r - 0.66) * 150); k = [14 + 15 * b, 14 + 15 * b, 17 + 17 * b]; } // ribbed barrel
       const rim = (at, w) => Math.max(0, 1 - Math.abs(r - at) / w);
       const e = 62 * rim(0.40, 0.012) + 80 * rim(0.66, 0.014) + 34 * rim(0.17, 0.012); // lit edges of each element
       c[0] = k[0] + e + n; c[1] = k[1] + e + n; c[2] = k[2] + e * 1.1 + n;
@@ -294,32 +294,33 @@ function mesh() {
 export function buildMaterials() {
   const smudge = smudgeField();
   // Clean glass is 0.2 in this map and a strong finger mark about 0.6, so a roughness factor of 0.25 gives 0.05 to 0.15.
-  const glassOrm = orm(512, 1024, 'clamp', (i, x, y, c) => { c[0] = 1; c[1] = 0.17 + smudge[i] * 0.95; c[2] = 0; });
+  const glassOrm = orm(512, 1024, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.17 + smudge[i] * 0.95; c[2] = 0; });
   const alu = aluminium(), st = steel(), pl = plastic();
-  const twice = { uvScale: [2, 2] }; // 256 px maps on 64 mm UVs
+  const tile32 = { uvScale: [4, 4] }; // repeat every 32 mm
+  const face = { uvScale: [128 / 71.5, 128 / 147] }; // one finger-mark map per phone face
   const glass = { metallic: 0, ormMap: glassOrm, ior: 1.5 };
 
   return {
-    alu_frame: { baseColor: [0.235, 0.24, 0.255, 1], metallic: 1, roughness: 0.42, ...alu, normalScale: FINE },
-    sim_tray: { baseColor: [0.25, 0.255, 0.27, 1], metallic: 1, roughness: 0.36, ...alu, normalScale: FINE * 0.7 },
-    antenna_band: { baseColor: [0.115, 0.118, 0.127, 1], metallic: 0, roughness: 0.6, ...pl, ...twice, normalScale: FINE * 0.8 },
+    alu_frame: { baseColor: [0.235, 0.24, 0.255, 1], metallic: 1, roughness: 0.42, ...alu, ...tile32, normalScale: FINE * 0.5 },
+    sim_tray: { baseColor: [0.25, 0.255, 0.27, 1], metallic: 1, roughness: 0.36, ...alu, ...tile32, normalScale: FINE * 0.35 },
+    antenna_band: { baseColor: [0.115, 0.118, 0.127, 1], metallic: 0, roughness: 0.6, ...pl, ...tile32, normalScale: FINE * 0.8 },
 
     glass_back: backGlass(smudge),
-    camera_plateau_glass: { ...glass, baseColor: [0.078, 0.112, 0.17, 1], roughness: 0.3, baseColorMap: pl.baseColorMap },
-    cover_glass: { ...glass, baseColor: [0.02, 0.022, 0.025, 1], roughness: 0.25, transparent: true, opacity: 0.06 },
+    camera_plateau_glass: { ...glass, baseColor: [0.078, 0.112, 0.17, 1], roughness: 0.3, ...face },
+    cover_glass: { ...glass, baseColor: [0.02, 0.022, 0.025, 1], roughness: 0.25, transparent: true, opacity: 0.06, ...face },
     display_panel: { ...glass, baseColor: [0.004, 0.004, 0.005, 1], roughness: 0.25, emissive: [1, 1, 1], emissiveMap: lockScreen(), emissiveIntensity: 1.3 },
-    display_border: { ...glass, baseColor: [0.004, 0.004, 0.0045, 1], roughness: 0.25 },
-    sensor_window: { ...glass, baseColor: [0.014, 0.006, 0.01, 1], roughness: 0.3 },
+    display_border: { ...glass, baseColor: [0.004, 0.004, 0.0045, 1], roughness: 0.25, ...face },
+    sensor_window: { ...glass, baseColor: [0.014, 0.006, 0.01, 1], roughness: 0.3, uvScale: [0.06, 0.03] },
 
-    lens_ring: { baseColor: [0.56, 0.565, 0.58, 1], metallic: 1, roughness: 0.3, ...turnedRing(), normalScale: 1 },
+    lens_ring: { baseColor: [0.56, 0.565, 0.58, 1], metallic: 1, roughness: 0.3, ...turnedRing(), uvScale: [8, 16], normalScale: 1 },
     lens_glass: { baseColor: [1, 1, 1, 1], metallic: 1, roughness: 0.1, ...lens(), clearcoat: 0.35, clearcoatRoughness: 0.03 },
     flash_lens: { baseColor: [0.9, 0.9, 0.9, 1], metallic: 0, roughness: 1, ...flash(), normalScale: 1, ior: 1.5 },
 
-    steel_polished: { baseColor: [0.56, 0.555, 0.545, 1], metallic: 1, roughness: 0.24, ...st, ...twice, normalScale: FINE * 0.8 },
-    screw_steel: { baseColor: [0.5, 0.495, 0.485, 1], metallic: 1, roughness: 0.42, ...st, ...twice, normalScale: FINE },
-    port_metal: { baseColor: [0.42, 0.415, 0.405, 1], metallic: 1, roughness: 0.55, ...st, ...twice, normalScale: FINE },
-    port_insert: { baseColor: [0.012, 0.012, 0.013, 1], metallic: 0, roughness: 0.62, ...pl, ...twice, normalScale: FINE },
-    speaker_mesh: { baseColor: [0.11, 0.11, 0.115, 1], metallic: 1, roughness: 0.6, ...mesh(), uvScale: [32, 32], normalScale: 1 },
+    steel_polished: { baseColor: [0.56, 0.555, 0.545, 1], metallic: 1, roughness: 0.24, ...st, ...tile32, normalScale: FINE * 0.8 },
+    screw_steel: { baseColor: [0.5, 0.495, 0.485, 1], metallic: 1, roughness: 0.42, ...st, uvScale: [0.2, 0.2], normalScale: FINE },
+    port_metal: { baseColor: [0.42, 0.415, 0.405, 1], metallic: 1, roughness: 0.55, ...st, ...tile32, normalScale: FINE },
+    port_insert: { baseColor: [0.012, 0.012, 0.013, 1], metallic: 0, roughness: 0.62, ...pl, ...tile32, normalScale: FINE },
+    speaker_mesh: { baseColor: [0.11, 0.11, 0.115, 1], metallic: 1, roughness: 0.6, ...mesh(), uvScale: [64, 64], normalScale: 1 },
 
     antistatic_mat: benchMat(),
   };

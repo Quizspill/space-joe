@@ -38,13 +38,16 @@ Written by the lead; the PBR texture agents own and extend the "Materials" secti
 ### UV layouts and texel density
 | Surface | UVs | Texels per mm |
 |---|---|---|
-| Tiling metals and plastics | real size: 1 UV unit = 64 mm (uv = mm / 64) | 8 (512 px per 64 mm, or 256 px with `uvScale` 2) |
+| Tiling metals and plastics | real size: 1 UV unit = 128 mm (uv = mm / 128) | 8 (256 px map, `uvScale` 4) |
+| Bead-blasted aluminium | real size, `uvScale` 4 | 16 (beads are too fine to show at 8) |
+| Screw heads | 0..1 over the head, `uvScale` 0.2 so the shared steel map is not squeezed | about 30 |
 | Phone back glass | 0..1 over the whole back panel, seen from behind | about 14 (sharp enough for the 1.5 mm fine print) |
 | Screen picture | 0..1 over the active area | about 15 |
-| Finger-mark map on clean glass | 0..1 over the part | about 7 on a full phone face |
-| Turned rings | u once around, v across the profile | rings run around the part |
+| Finger-mark map on clean glass | real size, `uvScale` 1.79, 0.87: one map per phone face, tiles without a seam | about 7 |
+| Small dark sensor windows | 0..1, `uvScale` 0.06, 0.03 (a small piece of the finger-mark map) | about 7 |
+| Turned rings | real size, u around, v across the profile, `uvScale` 8, 16 | 16 around, 32 across |
 | Lens and flash | flat 0..1, centre at 0.5, 0.5 | 20 or more |
-| Speaker mesh | real size, `uvScale` 32: one tile = 2 mm = 8 wires (0.25 mm apart) | 64 (tiny shared map) |
+| Speaker mesh | real size, `uvScale` 64: one tile = 2 mm = 8 wires (0.25 mm apart) | 64 (tiny shared map) |
 | Bench mat | 0..1 over 1 m, one map, never repeated | 2 |
 
 ### Reference values (base colours are LINEAR, final roughness = factor x map, measured over the middle 98 percent of the texture)
