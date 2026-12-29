@@ -4,7 +4,7 @@ import { HDRLoader } from '../../vendor/three/addons/HDRLoader.js';
 import { OrbitControls } from '../../vendor/three/addons/OrbitControls.js';
 import { LOOK, layOut, cameraAt, matGeometry, eulerToQuat, repeatUvs, glassOrder } from './shared.js';
 
-function makeTexture(tex) {
+export function makeTexture(tex) {
   const t = new THREE.DataTexture(tex.data, tex.width, tex.height, THREE.RGBAFormat);
   t.colorSpace = tex.colorSpace === 'srgb' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.wrapS = t.wrapT = tex.wrap === 'clamp' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
@@ -17,7 +17,7 @@ function makeTexture(tex) {
   return t;
 }
 
-function makeMaterial(def, name, map) {
+export function makeMaterial(def, name, map) {
   const orm = map(def.ormMap);
   const m = new THREE.MeshPhysicalMaterial({
     name,
@@ -44,7 +44,7 @@ function makeMaterial(def, name, map) {
   return m;
 }
 
-function makeGeometry(part, uvScale) {
+export function makeGeometry(part, uvScale) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(part.positions, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(part.normals, 3));

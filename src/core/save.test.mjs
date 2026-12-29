@@ -184,6 +184,10 @@ game.sleep();
 game.changeMoney(-12.34, 'Test');
 game.clock.advance(33.3);
 assert.equal(game.save.exportFile(), true);
+assert.equal(game.save.canExport, true);
+game.state.money = NaN; // a broken game: its file would be refused on import
+assert.equal(game.save.canExport || game.save.exportFile(), false);
+game.state.money = 82.66;
 assert.equal(files[0].name, 'space-joe-save-day-2.json');
 assert.ok(files[0].text.includes('\n  "saveVersion": 1'), 'readable JSON');
 const good = JSON.parse(files[0].text);
