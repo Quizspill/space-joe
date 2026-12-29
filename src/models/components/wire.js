@@ -8,7 +8,7 @@ export const GAUGE = { 28: 0.6, 26: 0.65, 24: 0.75, 30: 0.42 }; // outside radiu
 export function wire(k, points, { colour = 'red', r = 0.6, bare = [0, 0], torn = null, step = 0.9, seg = 10 } = {}) {
   const p = relax(curve(points, step), r * 2.2), L = [0];
   for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(...sub(p[i], p[i - 1])));
-  const all = L.at(-1), cut = (a, b) => { const out = [pt(a)]; p.forEach((q, i) => { if (L[i] > a + 0.05 && L[i] < b - 0.05) out.push(q); }); return [...out, pt(b)]; };
+  const all = L.at(-1), cut = (a, b) => { const out = [pt(a)]; p.forEach((q, i) => { if (L[i] > a + 0.45 && L[i] < b - 0.45) out.push(q); }); return [...out, pt(b)]; };
   const pt = (s) => { let i = 1; while (i < p.length - 1 && L[i] < s) i++; const t = (s - L[i - 1]) / (L[i] - L[i - 1] || 1); return p[i - 1].map((v, c) => v + (p[i][c] - v) * Math.min(1, Math.max(0, t))); };
   const skin = (a, b) => k.sweep(`wire_${colour}`, cut(a, b), circle(r, seg));
   const copper = (a, b) => k.sweep('copper_strand', cut(a, b), circle(r * 0.55, 8));
