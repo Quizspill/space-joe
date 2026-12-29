@@ -3,14 +3,14 @@
 Updated after tuning on the real phone model (`claude/stage-1-model`, commit 8aa3d7f).
 
 ## Files
-- `src/materials/library.js`: `buildMaterials()`, all 18 contract materials
+- `src/materials/library.js`: `buildMaterials()`, all 18 contract materials plus `contact_gold`
 - `src/materials/tex.js`: noise, scratches, normal map and canvas helpers
 - `src/materials/library.check.mjs`: self-check, can also save every texture as a PNG
 - `STYLE_GUIDE.md`: Materials section
 - `reports/stage-1-pbr/`: preview pictures
 
 ## Finished
-- Every contract id has a textured material. No ids added or renamed.
+- Every contract id has a textured material. One id added (`contact_gold`), none renamed.
 - Colourway: graphite aluminium frame, frosted slate-blue back, polished mango logo, fine print "Designed by Mango in Owlsburg".
 - Lock screen: 10:24, date, status bar, flashlight and camera shortcuts, abstract wallpaper.
 - Repair mat with 50 mm grid, cm ruler, dust, lint, scuffs and an invented brand, "ZAPNADA".
@@ -27,7 +27,7 @@ Updated after tuning on the real phone model (`claude/stage-1-model`, commit 8aa
 ## Not checked, or missing
 - Not tested in Babylon.js, on a real graphics chip or on the Dell. The previews are my own three.js page, not the lighting agent's scene.
 - **Thin bright lines and dots** show beside the antenna bands and along the screen edge at bench distance (see `phone-on-mat.png`). They look like tiny gaps or depth errors at part edges, not textures, but I did not trace the cause. The modeller reports similar stray pixels.
-- `port_contacts` uses `port_metal`, so the contacts are steel-coloured. Real ones are gold. That needs a new id (for example `contact_gold`) agreed with the modeller.
+- `contact_gold` (gold-plated port contacts) is a new id, agreed with the modeller and approved by the lead. The id table in `src/CONTRACT.md` is the lead's file and does not list it yet, so the self-check tests its values but not that it exists.
 - `lens_glass` is see-through on the lead's request, so the modelled barrels and inner lenses show. Cover and inner lens share this material and sit at the same part position, so a renderer that sorts by position cannot tell which is in front. Safest: draw transparent parts without writing depth, inner lens first. In three.js the default settings gave the same picture from the one angle I compared. Babylon.js needs a look.
 
 ## UV layout

@@ -310,6 +310,7 @@ export function buildMaterials() {
     steel_polished: { baseColor: [0.56, 0.555, 0.545, 1], metallic: 1, roughness: 0.24, ...st, ...tile32, normalScale: FINE * 0.8 },
     screw_steel: { baseColor: [0.5, 0.495, 0.485, 1], metallic: 1, roughness: 0.42, ...st, ...tile32, normalScale: FINE },
     port_metal: { baseColor: [0.42, 0.415, 0.405, 1], metallic: 1, roughness: 0.55, ...st, ...tile32, normalScale: FINE },
+    contact_gold: { baseColor: [0.94, 0.66, 0.29, 1], metallic: 1, roughness: 0.4, ...st, ...tile32, normalScale: FINE * 0.8 },
     port_insert: { baseColor: [0.012, 0.012, 0.013, 1], metallic: 0, roughness: 0.62, ...pl, ...tile32, normalScale: FINE },
     speaker_mesh: { baseColor: [0.11, 0.11, 0.115, 1], metallic: 1, roughness: 0.6, ...mesh(), uvScale: [32, 32], normalScale: 1 },
 

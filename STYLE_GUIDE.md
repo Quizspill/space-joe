@@ -58,6 +58,7 @@ Written by the lead; the PBR texture agents own and extend the "Materials" secti
 | Lathe-turned steel ring | 0.56, 0.565, 0.58 | 1 | 0.15 to 0.25 |
 | Screw steel | 0.50, 0.495, 0.485 | 1 | 0.22 to 0.30 |
 | Stamped port steel | 0.42, 0.415, 0.405 | 1 | 0.29 to 0.39 |
+| Gold-plated contacts | 0.94, 0.66, 0.29 | 1 | 0.21 to 0.28 |
 | Clean gloss glass (over black or a colour) | the layer behind it | 0 | 0.05 clean, up to 0.14 in finger marks |
 | Frosted tinted glass (slate blue) | sRGB 86, 104, 127 | 0 | 0.46 to 0.52, polished logo 0.09 |
 | Black ink, display off | 0.004 | 0 | as gloss glass |
