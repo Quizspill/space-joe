@@ -18,6 +18,9 @@ import * as LP from '../models/speakers/loudbarPint.parts.js';
 import { buildLoudbarPint } from '../models/speakers/loudbarPint.js';
 import { buildLoudbarPintInsides } from '../models/boards/loudbarPint.js';
 import { FAULTS } from '../models/boards/insides.js';
+import { buildGarage } from '../models/garage/garage.js';
+import { buildHouse } from '../models/house/house.js';
+import { buildStreet } from '../models/house/street.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), outDir = process.argv[2];
 const contract = await readFile(join(root, 'src/CONTRACT.md'), 'utf8');
@@ -25,6 +28,8 @@ const ids = [...contract.matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]);
 if (ids.length < 18) throw new Error(`Only found ${ids.length} material ids in CONTRACT.md`);
 const usedBy = (...models) => [...new Set(models.flatMap((m) => m.parts.map((p) => p.material)))];
 const speaker = (shell, faults, insides) => usedBy(shell(), ...faults.map((f) => shell({ faults: [f] })), insides(), ...FAULTS.map((f) => insides({ faults: [f] })));
+// every material id anywhere inside a model, however its parts are grouped
+const roomIds = (o, out = new Set()) => { if (typeof o?.material === 'string') out.add(o.material); else if (o && typeof o === 'object' && !ArrayBuffer.isView(o)) for (const v of Object.values(o)) roomIds(v, out); return [...out]; };
 const joeIds = 'skin nail hair eye eye_cornea lash flannel cotton_tee denim canvas_shoe rubber_sole lace eyelet button sock'.split(' '); // the models are binary files: reports/stage-3-joe.md
 const groups = {
   phone: ids, tools: Object.keys(TOOL_MATERIALS),
@@ -33,6 +38,7 @@ const groups = {
   bigPuck: usedBy(buildBigPuck(), buildBigPuck({ far: true }), ...Object.keys(BP.faults).map((f) => buildBigPuck({ faults: [f] }))),
   loudbarPint: speaker(buildLoudbarPint, Object.keys(LP.parts.faults), buildLoudbarPintInsides),
   joe: joeIds,
+  garage: roomIds(buildGarage()),
 };
 
 const server = createServer(async (q, s) => {
