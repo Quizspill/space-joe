@@ -129,7 +129,7 @@ function pouchPack(k, b, on) {
   const top = (x, y) => P.top(Math.max(-body / 2, Math.min(body / 2, x - x0)), y), zp = T / 2 - 0.2, w = W - 2.5, X = L / 2 - 2.1, edge = x0 + body / 2;
   k.as('guard_board', () => k.in([X, 0, zp], { rz: 90 }, () => pcm(k, { W: w, pads: b.pads.length })));
   // the tape hugs the cell, drops over its end onto the chips and folds under the little board
-  const down = [[edge - 0.2, zp + 1.5], [X - 1.3, zp + 1.32], [X + 1.4, zp + 1.3], [X + 1.95, zp + 0.9], [X + 2.0, zp - 0.75]], lie = 9;
+  const down = [[edge - 0.2, zp + 1.5], [X - 1.3, zp + 1.32], [X + 1.4, zp + 1.3], [X + 1.95, zp + 0.9], [X + 2.0, zp - 0.75]], lie = 26;
   k.as('tape', () => k.sheet('tape_yellow', (u, v) => {
     const i = Math.round(u * (lie + down.length - 1)), y = -W * 0.16 + (v - 0.5) * W * 0.5;
     if (i >= lie) return [down[i - lie][0], y, down[i - lie][1]];
@@ -155,14 +155,14 @@ export function describe(spec) {
       const G = itemFrame(b, it), dir = (d) => r3(applyDir(G, d)), pt = (p) => r3(apply(G, p)), K = KINDS[it.kind];
       if (it.kind === 'tp') testPoints.push({ name: `${b.unit}_${it.ref.toLowerCase()}`, unit: b.unit, net: it.nets[0], position: pt([0, 0, 0.02]), normal: dir([0, 0, 1]), size: 1.2 });
       if (K.plug) for (let i = 0; i < K.plug.n; i++) testPoints.push({ name: `${b.unit}_${it.ref.toLowerCase()}_pin_${i + 1}`, unit: b.unit, net: it.nets[i], position: pt([(i - (K.plug.n - 1) / 2) * FAMILY[K.plug.fam].pitch, 0.1, FAMILY[K.plug.fam].h - 1]), normal: dir([0, 0, 1]), size: FAMILY[K.plug.fam].pin, needs: 'plug pulled out' });
-      if (it.kind === 'microusb' || it.kind === 'usbc') {
-        const c = it.kind === 'usbc';
-        ports.push({ name: 'charge_port', unit: b.unit, ref: it.ref, kind: c ? 'USB-C' : 'micro-USB', mouth: pt([0, c ? -3.65 : -2.75, c ? 1.6 : 1.3]), out: dir([0, -1, 0]), opening: c ? [8.4, 2.6] : [7.1, 2.1] });
-        testPoints.push({ name: 'charge_plus', unit: b.unit, net: 'VBUS', position: pt([c ? -2.25 : -1.3, c ? 4.1 : 3.2, 0.15]), normal: dir([0, 0, 1]), size: 0.4 }, { name: 'charge_minus', unit: b.unit, net: 'GND', position: pt([c ? -4.6 : -4, c ? 1.9 : 1.3, 0.6]), normal: dir([0, 0, 1]), size: 1.4 });
+      if (KINDS[it.kind].prefix === 'USB') {
+        const c = it.kind === 'usbc', up = it.kind === 'microusbv';
+        ports.push({ name: 'charge_port', unit: b.unit, ref: it.ref, kind: c ? 'USB-C' : 'micro-USB', mouth: pt(up ? [0, 0, 5.8] : [0, c ? -3.65 : -2.75, c ? 1.6 : 1.3]), out: dir(up ? [0, 0, 1] : [0, -1, 0]), opening: c ? [8.4, 2.6] : [7.1, 2.1] });
+        testPoints.push({ name: 'charge_plus', unit: b.unit, net: 'VBUS', position: pt([c ? -2.25 : -1.3, c ? 4.1 : up ? -2.1 : 3.2, 0.15]), normal: dir([0, 0, 1]), size: 0.4 }, { name: 'charge_minus', unit: b.unit, net: 'GND', position: pt([c ? -4.6 : -4, c ? 1.9 : up ? 0 : 1.3, 0.6]), normal: dir([0, 0, 1]), size: 1.4 });
       }
       if (it.kind === 'jack') ports.push({ name: 'aux_jack', unit: b.unit, ref: it.ref, kind: '3.5 mm jack', mouth: pt([0, -7.55, 2.5]), out: dir([0, -1, 0]), opening: [3.6, 3.6] });
       if (it.kind === 'card') ports.push({ name: 'card_slot', unit: b.unit, ref: it.ref, kind: 'memory card', mouth: pt([0, -7.3, 0.95]), out: dir([0, -1, 0]), opening: [11.2, 1] });
-      if (spec.buttons?.[it.ref]) { const side = it.kind === 'tactside' || it.kind === 'slide'; switches.push({ name: spec.buttons[it.ref], unit: b.unit, ref: it.ref, position: pt(side ? [0, it.kind === 'slide' ? -4.25 : -2.9, 1.75] : [0, 0, { tact6: 4.3, tact45: 3.5, tactlow: 2.5 }[it.kind]]), push: dir(side ? [0, 1, 0] : [0, 0, -1]), travel: it.kind === 'slide' ? 2 : 0.3 }); }
+      if (spec.buttons?.[it.ref]) { const side = it.kind === 'tactside' || it.kind === 'slide'; switches.push({ name: spec.buttons[it.ref], unit: b.unit, ref: it.ref, position: pt(side ? [0, it.kind === 'slide' ? -4.25 : -2.9, 1.75] : [0, 0, { tact6: 4.3, tact45: 3.5, tactlow: it.opts?.H ?? 2.5 }[it.kind]]), push: dir(side ? [0, 1, 0] : [0, 0, -1]), travel: it.kind === 'slide' ? 2 : 0.3 }); }
       if (it.ref.startsWith('LED')) lights.push({ name: it.ref.toLowerCase(), unit: b.unit, position: pt(it.kind === 'led3' ? [0, -5.8, 2.1] : [0, 0, it.kind === 'led3up' ? 8.8 : 0.7]), out: dir(it.kind === 'led3' ? [0, -1, 0] : [0, 0, 1]) });
     }
   }

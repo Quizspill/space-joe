@@ -20,10 +20,10 @@ export function tactTop(k, { a = 6, H = 4.3, worn = false } = {}) {
 }
 
 // Low rectangular click switch, 3 x 4 or 4.5 x 2.5 with a bar plunger
-export function tactLow(k, { w = 4.2, d = 3.2, H = 2.5 } = {}) {
+export function tactLow(k, { w = 4.2, d = 3.2, H = 2.5, worn = false } = {}) {
   const g = k.group;
   k.as(`${g}_body`, () => { k.box('plastic_white', w, d, 0.05, H * 0.55, { e: 0.1 }).box('switch_steel', w - 0.5, d + 0.06, H * 0.42, H * 0.64, { e: 0.05 }); for (const s of [-1, 1]) leg(k, s * (w / 2 - 0.05), 0, s > 0 ? 0 : 180, 1.0, 0.7, 0.6); });
-  k.as(`${g}_plunger`, () => k.box('plastic_white', w * 0.52, d * 0.5, H * 0.5, H, { e: 0.15, r: 0.4 }), [0, 0, 0]);
+  k.as(`${g}_plunger`, () => k.box('plastic_white', w * 0.52, d * 0.5, H * 0.4, worn ? H * 0.75 : H, { e: 0.15 * Math.min(1, H / 2.5), r: 0.4 }), [0, 0, 0]); // worn = stuck down, no click left
 }
 
 // Switch on the board edge, pressed from the side (-y). The plunger reaches `reach` past the origin.
