@@ -1,6 +1,6 @@
 // node src/world/floor.test.mjs
 import assert from 'node:assert/strict';
-import { fits, heightAt, inPolygon, openShare, slide, turnTowards } from './floor.js';
+import { fits, heightAt, inPolygon, openShare, slide, turnTowards, visibleRooms } from './floor.js';
 
 const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const garage = box(0, 0, 4, 3), hall = box(4.1, 0, 6, 3), doorway = box(4, 1, 4.1, 1.9);
@@ -36,4 +36,13 @@ assert.equal(openShare(on(garage), [2, 1.5], [3, 1.5], 0.15), 1);
 
 assert.ok(Math.abs(turnTowards(3, -3, 0.1) - 3.1) < 1e-9, 'the short way round');
 assert.equal(turnTowards(0, 0.05, 0.1), 0.05);
+// which rooms can be seen
+const see = (from, ways) => [...visibleRooms(from, ways)].sort().join();
+const doorA = { rooms: ['garage', 'hall'], part: [-0.5, 0, -1, 1] }, doorB = { rooms: ['hall', 'bath'], part: [-0.2, 0.4, -1, 1] };
+const street = { rooms: ['bath', 'street'], oneWay: true, part: [-1, 1, -1, 1] };
+assert.equal(see(['garage'], [doorA, doorB, street]), 'bath,garage,hall,street');
+assert.equal(see(['garage'], [doorA, { ...doorB, part: [0.1, 0.4, -1, 1] }, street]), 'garage,hall', 'the second door is beside what the first one shows');
+assert.equal(see(['garage'], [{ ...doorA, part: null }, doorB]), 'garage', 'behind him');
+assert.equal(see(['street'], [street]), 'street', 'a window shows nothing from outside');
+assert.equal(see(['bath'], [{ rooms: doorA.rooms }, { rooms: doorB.rooms }]), 'bath,garage,hall', 'no picture: everything that is open');
 console.log('floor: ok');
