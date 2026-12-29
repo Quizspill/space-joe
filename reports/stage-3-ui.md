@@ -1,6 +1,6 @@
 # Stage 3 report: UI agent (first milestone)
 
-The screens for walking and for the repair table are built. They run on the real repair simulation (`src/repair`, f543b98). **The 3D world was a stand-in in my tests**, because the core agent's table wiring is not finished yet. Nothing here was tested on Nate's Dell.
+The screens for walking and for the repair table are built. They run on the real repair simulation (`src/repair`, e830797). **The 3D world was a stand-in in my tests**, because the core agent's table wiring is not finished yet. Nothing here was tested on Nate's Dell.
 
 ## Finished
 - **Prompts:** what E does ("Sit down at the table"), or why it is not possible yet ("Too early for bed"). At the table: what is under the cursor and the hand movement for it.
@@ -22,7 +22,7 @@ Headless Chromium, a still picture as the 3D scene.
 
 ## Not finished or not checked
 1. **The real 3D table.** `game.repair`, `feel` and the prompt under the cursor come from the core agent.
-2. **"What I can see" stays empty until the core agent calls `repair.spot()`** when a place on the speaker faces the camera up close. The sheet only offers what Joe has looked at, so it cannot give a fault away.
+2. **"What I can see" stays empty until the core agent calls `repair.inspect()`** while the player turns the speaker around. The sheet only offers what Joe has looked at, so it cannot give a fault away.
 3. A successful, paid repair was not played through in the browser.
 4. The words in Controls describe the planned hand movements. Check them when the table wiring is done.
 5. The Dell, a screen reader, and HawkScan (no API key).
