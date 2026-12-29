@@ -20,6 +20,7 @@ for (let seed = FROM; seed < TO; seed++) for (const id of ['neighbour', 'own']) 
   const faults = t.dev().truth, needsSolder = faults.some((f) => f.way === 'solder');
   for (const f of faults) if (f.way !== 'solder') robot.fix(f, 'donor');
 
+  for (const x of repair.look(id)) repair.spot(id, x.id);
   const saved = checkRepairState(copy(t.r()));
   assert.deepEqual(saved, t.r(), `${name}: a save changes nothing`);
   game.state.repair = saved;
@@ -49,7 +50,7 @@ for (let seed = FROM; seed < TO; seed++) for (const id of ['neighbour', 'own']) 
   assert.deepEqual(checkRepairState(copy(t.r())), t.r());
   done++;
 }
-assert.ok(waiting > 0);
+assert.ok(waiting > 0 || FROM > 0); // rare, so another range may have none
 
 // ---- A clumsy hand: does the job, but makes one mistake on the way. Each is warned, noted, and costs what it should ----
 const holesOf = (t) => Object.entries(t.repair.plan(t.dev().id).holes).filter(([hole, h]) => t.dev().holes[hole].screw && !h.inside && !h.afterBond && t.dev().slots[h.part].state === 'attached');

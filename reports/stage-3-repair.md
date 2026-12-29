@@ -32,6 +32,11 @@ From the project folder:
 - The tint of a hot battery flashed once a second instead of glowing.
 - A save with a worn button that works now and then would have been refused.
 
+## Added after agreeing with the core and UI agents
+- `repair.spot(deviceId, lookId)`: a fault counts as seen only after the player had it up close. Notes accept only spotted things.
+- `notes.remove(...)`: crossing out a line.
+- The repair code is safe on the title screen, with old saves, and when another save is loaded in the middle of an action.
+
 ## Missing
 - **Re-gluing a foam ring** (named in the contract, item 5). The sheets have no such fault: a torn driver is swapped for the donor's. Needs a decision by the lead.
 - Broken microphones are not modelled, and look-alike plugs cannot go into the wrong socket.

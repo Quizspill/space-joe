@@ -91,10 +91,11 @@ export function checkRepairState(raw) {
       const h = d.holes[hole] ?? bad(`${path}.${hole}`), { screw, ...rest } = m;
       holes[hole] = { ...like(rest, h, `${path}.${hole}`), screw: once(idOrNull(h.screw, r.screws, `${path}.${hole}.screw`), usedScrews, `${path}.${hole}.screw`) };
     }
-    const { slots: _s, holes: _h, truth: _t, damage: _d, missingAtStart: _m, injury: _i, done: _o, revision: _r, id: _id, ...simple } = model;
+    const { slots: _s, holes: _h, truth: _t, damage: _d, missingAtStart: _m, spotted: _p, injury: _i, done: _o, revision: _r, id: _id, ...simple } = model;
     const list = (key) => (Array.isArray(d[key]) ? plain(d[key], `${path}.${key}`) : bad(`${path}.${key}`));
     r.devices[id] = {
       id, ...like(simple, d, path), revision, slots, holes, truth: list('truth'), damage: list('damage'), missingAtStart: list('missingAtStart'),
+      spotted: d.spotted === undefined ? [] : list('spotted').map((x) => textOrNull(x, `${path}.spotted`) ?? bad(`${path}.spotted`)),
       injury: textOrNull(d.injury ?? null, `${path}.injury`),
       done: [null, 'return', 'keep', 'parts'].includes(d.done ?? null) ? d.done ?? null : bad(`${path}.done`),
     };
