@@ -21,6 +21,22 @@ export const config = {
     maxImportBytes: 50 * 1024 * 1024, // START VALUE: largest save file accepted (50 MB). One money change adds about 180 bytes, so the first 5 MB
                                       // limit would one day have refused the game's own export. reports/stage-2-review.md, finding 11
   },
+  walking: {
+    speed: 1.4,                  // START VALUE: metres per second. An easy walk
+    fastSpeed: 2.6,              // START VALUE: metres per second with Shift held
+    speedUp: 9,                  // START VALUE: metres per second gained or lost each second, so starts and stops look natural
+    turn: 10,                    // START VALUE: radians per second Joe turns towards where he walks
+    bodyRadius: 0.22,            // START VALUE: metres kept from walls and furniture
+    reach: 0.9,                  // START VALUE: metres from which he can use a thing
+    mouseTurn: 0.0024,           // START VALUE: radians the view turns per pixel of mouse movement
+  },
+  camera: {
+    distance: 2.1,               // START VALUE: metres behind Joe in third person
+    side: 0.32,                  // START VALUE: metres to the right, so Joe does not cover what he looks at
+    walkFov: 60,                 // START VALUE: degrees from top to bottom while walking
+    benchFov: 42,                // START VALUE: degrees at the table: closer, like leaning in
+    sitSeconds: 0.7,             // START VALUE: how long the view takes to move to the table and back
+  },
   // FUTURE HOOK: land_for_sale. When all three are reached, the "land for sale" listing appears. CLAUDE.md section 3, "End of Part 1"
   part1Milestone: {
     money: 5000,                 // START VALUE: money saved
