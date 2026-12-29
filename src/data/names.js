@@ -1,0 +1,49 @@
+// The ONE central names file (jobs/02-marketplace.md section 4.2e). Every invented name in the game lives here,
+// so any of them can be renamed in one place. Never type a name into other text, art or code: import it from here.
+// Never put a real brand name in this file.
+// null = TODO: the name is still open. The stage named in the comment chooses it; until then nothing may show it.
+export const names = {
+  game: {
+    title: 'Space Joe', // working title, taken from the repo name
+  },
+
+  // The fixed main character, the same in every game (DECISIONS_LOG.md, Stage 2)
+  character: { first: 'Joe', last: 'Hartley', full: 'Joe Hartley' },
+
+  // Companies that make things
+  companies: {
+    mango: { // phones and other devices (AGENTS.md C18, Nate's own example)
+      name: 'Mango',
+      madeIn: 'Designed by Mango in Owlsburg', // fine print on the back of its devices
+      devices: {
+        pulse15: { name: 'Mango Pulse 15', short: 'Pulse 15', modelNumber: 'MP15-A' },
+      },
+    },
+    zapnada: { name: 'ZAPNADA' }, // anti-static bench mats
+  },
+
+  // Apps, sites and services
+  apps: {
+    localMarket: 'Marketplace', // the local market [DECIDED, Nate]
+    nationalMarket: 'e-Buy',    // the national market [DECIDED, Nate]
+    paymentApp: null,           // TODO (Stage 5, markets): the app buyers use to pay at a meetup
+  },
+  carrier: 'FedUp Express',     // parcels and the depot [DECIDED, Nate]
+
+  // Places
+  places: {
+    owlsburg: 'Owlsburg',       // where Mango designs its devices. NOT the player's town
+    town: null,                 // TODO (Stage 6, town): the town Joe lives in
+    uptown: 'Uptown',           // the three areas of the town [DECIDED, Nate]
+    downtown: 'Downtown',
+    suburbs: 'Suburbs',
+  },
+
+  // Businesses in the town
+  shops: {
+    electronicsParts: null,     // TODO (Stage 7): the electronics parts shop
+    hardware: null,             // TODO (Stage 7): the hardware shop
+    auctionHouse: null,         // TODO (Stage 7): the auction house
+    scrapyard: null,            // TODO (Stage 6, town): the outdoor scrapyard
+  },
+};
