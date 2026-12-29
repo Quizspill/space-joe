@@ -78,7 +78,7 @@ export const speakerModels = {
       const [{ buildLoudbarPint }, { parts: shell }, { buildLoudbarPintInsides }, { FAULTS }, inner] = await Promise.all([
         import('../models/speakers/loudbarPint.js'), import('../models/speakers/loudbarPint.parts.js'), import('../models/boards/loudbarPint.js'), import('../models/boards/insides.js'), import('../models/boards/loudbarPint.parts.js'),
       ]);
-      return fitted({ shell, inner, build: buildLoudbarPint, insides: buildLoudbarPintInsides, FAULTS, slotOf: slotFrom(shell.parts), up: DOWN, out: { board: UP, switch_cap: UP, button_strip: [0, 0, -1], button_rubber: FRONT } });
+      return fitted({ shell, inner, build: buildLoudbarPint, insides: buildLoudbarPintInsides, FAULTS, slotOf: slotFrom(shell.parts), up: DOWN, out: { board: UP, switch_cap: UP, button_strip: FRONT, button_rubber: FRONT } });
     },
   },
   spk_big_puck: {

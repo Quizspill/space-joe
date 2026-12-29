@@ -73,7 +73,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
     if (!roomOf(w.room)?.floors.length || ![w.x, w.z, w.facing].every(Number.isFinite) || !fits(ground, w.x, w.z, walking.bodyRadius * 0.9)) {
       Object.assign(w, { room: spawn.room, x: spawn.stand[0], z: spawn.stand[1], facing: spawn.facing });
     }
-    if (w.view !== 'first') w.view = 'third';
+    if (w.view !== 'behind') w.view = 'first'; // the game is first person; V shows Joe from behind
     yaw = w.facing;
     pitch = -0.15;
     speed = seat = 0;
@@ -194,7 +194,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
     onPress(code) {
       if (code === 'KeyE') use();
       if (code === 'KeyV') {
-        saved().view = saved().view === 'first' ? 'third' : 'first';
+        saved().view = saved().view === 'first' ? 'behind' : 'first';
         game.events.dispatchEvent(new CustomEvent('viewchange', { detail: { view: saved().view } }));
       }
       if (code === 'ShiftLeft' || code === 'ShiftRight') fast = true;
@@ -254,6 +254,8 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
 
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), from = new THREE.Quaternion(), look = new THREE.Matrix4();
   const UP = new THREE.Vector3(0, 1, 0);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let bob = 0;
   function placeCamera(dt) {
     const w = saved(), room = roomOf(w.room), head = figure.eyeHeight;
     level += (heightAt(ground, w.x, w.z) - level) * Math.min(1, dt * 12); // up a step in one smooth move
@@ -263,7 +265,9 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
     figure.group.position.set(w.x, floorY, w.z);
     figure.group.rotation.y = w.facing;
     if (first) {
-      eye.set(w.x + Math.sin(yaw) * 0.09, floorY + head, w.z + Math.cos(yaw) * 0.09);
+      bob += speed * dt * Math.PI / cam.stepLength;
+      const sway = calm.matches ? 0 : Math.min(1, speed / walking.speed) * cam.bob, side = Math.cos(bob) * sway * 0.5; // up and down once a step, from side to side once every two
+      eye.set(w.x + Math.sin(yaw) * 0.09 - Math.cos(yaw) * side, floorY + cam.eyeHeight - Math.abs(Math.sin(bob)) * sway, w.z + Math.cos(yaw) * 0.09 + Math.sin(yaw) * side);
     } else {
       // Behind him and a little to the right, pulled in at once when a wall is in the way and let out slowly.
       const side = cam.side, at = (d) => [w.x - dir[0] * d - Math.cos(yaw) * side, w.z - dir[2] * d + Math.sin(yaw) * side];
@@ -277,7 +281,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
     figure.showHead(!first);
     if (step) seating(dt, floorY);
     const sit = Math.max(0, (seat - SIT) / PULL_IN);
-    figure.group.visible = (first ? !step : back > 0.45) && sit < 0.35;
+    figure.group.visible = (first ? !step && !holding : back > 0.45) && sit < 0.35;
     aim.set(eye.x + dir[0], eye.y + dir[1], eye.z + dir[2]);
     camera.position.copy(eye);
     camera.up.copy(UP);
@@ -316,7 +320,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   const world = {
     get target() { return mode === 'bench' ? table.target : target; },
     get mode() { return mode; },
-    get view() { return saved().view ?? 'third'; },
+    get view() { return saved().view ?? 'first'; },
     use, stand,
     /** Esc at the table: true if it was used here, so the menu stays shut. */
     onEsc() { if (mode !== 'bench') return false; if (!table.onEsc()) stand(); return true; },
@@ -343,7 +347,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
         placeCamera(dt);
         camera.updateMatrixWorld();
         figure.group.updateMatrixWorld();
-        table.update(dt, { sitting: mode === 'bench' && bench.isActive(), handAt: holding && figure.bone('hand_r').matrixWorld.clone() });
+        table.update(dt, { sitting: mode === 'bench' && bench.isActive(), handAt: holding && figure.bone('hand_r').matrixWorld.clone(), eyes: holding && saved().view === 'first' ? camera : null });
         const { room } = saved(); // behind him the camera can still be in the room he just left
         const behind = house.rooms.find((r) => onFloor({ floors: r.floors, blocks: [] }, camera.position.x, camera.position.z))?.id ?? room;
         if (dt > 0 && figure.group.visible) view.moved(room);
@@ -365,8 +369,8 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   await renderer.compileAsync(scene, camera);
   for (const mesh of culled) mesh.frustumCulled = true;
   for (const id of Object.keys(view.rooms)) view.lookAround(id); // the second look comes when he sees the room
+  if (game.isPlaying) enter(); // the player was quicker than the download
   world.render(0);
   await renderer.backend.device.queue.onSubmittedWorkDone();
-  if (game.isPlaying) enter(); // the player was quicker than the download
   return world;
 }

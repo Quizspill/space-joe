@@ -15,24 +15,36 @@ Branch: `claude/stage-2-core` (the only branch this session may push to; the lea
 | `src/world/speaker.js`, `bend.js` + test | A speaker in all its loose pieces, placed from the repair state; wires bend with the parts |
 | `src/world/speaker-models.js` + test | `readySpeakers` and which model part is which part, screw or plug of the repair rules |
 | `src/world/touch.js` + test | Mouse movement to the numbers `repair.update()` wants |
+| `src/world/ray.js` + test | What the mouse is on. three.js tried every triangle: 68 ms a frame here at the table, now about 6 |
+| `tools/playthrough.mjs`, `playthrough-hand.mjs` | Plays whole repairs in a real browser with a scripted mouse. `node tools/playthrough.mjs` = full paid repair of the neighbour's speaker; the options are at the top of the file |
 | `src/core/*`, `src/config/start-values.js` | `state.world`, `state.repair`, saving after each important repair moment, START VALUES |
 
 ## How to use it
-- Walking: WASD or arrows, Shift faster, mouse look, V first or third person, E use.
-- Table: click a tool or bit to pick it up, Esc puts it down, Esc again stands up. Left button: hold and move. Right button: turn the speaker. Wheel: lean in. Move the mouse to the edge: he leans back so that all tools can be reached. Shift: press harder. Click the meter while holding the probes: turn the dial.
-- Click another speaker on the table to swap it with the one being worked on.
+- Walking: WASD or arrows, Shift faster, mouse look, E use. First person (eyes at 1.65 m, a slight head bob that the "reduce motion" setting of the computer switches off). What he carries is in both hands in front of him. V shows Joe from behind. Picture: `stage-3-core/first-person.png`. (Nate's change through the lead; it replaces the camera line in CLAUDE.md, so please log it in `DECISIONS_LOG.md`.)
+- Table: click a tool or bit to pick it up, Esc puts it down, Esc again stands up. Left button: hold and move. Right drag: turn the speaker, or the loose part under the mouse. Right click on a loose part: turn it over. Wheel: lean in (needed to notice faults). Move the mouse to the edge: he leans back so that all tools can be reached. Shift: press (push a plug in, press a clip down, lean on the screwdriver). Click the meter while holding the probes: turn the dial.
+- Click another speaker on the table to swap it with the one being worked on. With the old part out, click the same part of the donor to use that one.
+- Any screw fits any hole, also the donor's: a wrong one is the player's mistake.
 
 ## Seen working in the browser (software graphics, mouse moved by a script)
 Taking a speaker from the shelf, carrying it, the door refusing with full hands, sitting down with it; prying a clip with the red warning tint; lifting off the caps; taking a bit, turning a screw out; lifting the back plate, which stays on its wires; turning the speaker; the meter reading 2.5 ohm on the driver; saving and reloading in the middle of a repair with every value the same. No console errors.
 All four Stage 3 speakers were shown closed and fully apart, and a test compares each with the repair rules, also with every fault.
 
-## Built, but not seen working yet
-Putting parts and screws back, plugs and the ribbon latch, cleaning, glue, the charging cable, buttons, finding faults by looking, the second main board of the Nibble 2 in the picture.
+## Whole repairs, seen working from start to end (`tools/playthrough.mjs`)
+The scripted mouse aims, clicks and drags like a player; only the turning of the closed speaker to reach something is set directly.
+- Neighbour's job on all four speakers: look it over, open, clean, plugs, ribbon latch, press the clips down, screws back, power button, job card, "Give it back": $25 paid and shown.
+- Joe's own speaker on all four: new battery, driver, main board, button strip or gasket from the donor, glue, the charging cable, then kept.
+- Faults inside are seen only after opening; a dirty or crusted port is noticed by leaning in and turning the speaker.
+- Both main boards of the Nibble 2.
+
+Problems this found, all fixed: a screw could not be tightened in another hole than its own; a half-loose plug could only be pulled; wires and ribbons could not be clicked once bent; the ribbon always tore; plugs were hidden under loose parts; loose parts lay on top of each other; one cap of the Big Puck was invisible but in the way (the job could not be finished); the burnt driver crashed the picture.
+Also fixed: New game clicked before the 3D world has loaded.
 
 ## Missing
 - The hole names on the tape of the screw tray (the tape is blank).
 - Joe lying down in bed: the bed works, but without his movement and socks.
 - Wires stretch a little when a part is laid beside the speaker.
+- The help screen (`src/ui/menus.js`, UI agent) does not list wheel, right drag, right click and Shift at the table yet.
+- A worn battery at about a third of its charge does not switch the speaker on after a repair until it is charged. That follows from the repair rules; the repair agent should say if it is meant so.
 
 ## Light (`src/world/house-view.js`, picture: `stage-3-core/light.png`)
 - The sun shines through the windows of the garage (early afternoon, until the neighbour's house hides it), living room and kitchen, with sharp window patches that move with the clock. The bedroom and bathroom face away from the sun, so they only get sky light.
