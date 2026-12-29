@@ -2,13 +2,21 @@
 import { icon } from '../icons.js';
 import { esc, money } from '../format.js';
 import { ago } from './data.js';
+import { photoCount } from './photos.js';
 
 export { esc, money, icon, ago };
 
-/** The seller's photo. Until the photo helper delivers pictures, a clearly temporary slot. */
-export const photo = (l, cls = '') => (l?.photos?.[0]
-  ? `<img class="photo ${cls}" src="${esc(l.photos[0])}" alt="Seller photo of ${esc(l.title)}">`
-  : `<span class="photo slot ${cls}" role="img" aria-label="No photo yet">${icon('camera')}<small>Photo soon</small></span>`);
+/** Names the pictures of a thing: the same thing keeps its pictures when it changes hands in this game. */
+export const photoKey = (market, x) => `${market.state.seed}:${x.seed ?? x.id}`;
+
+/** A slot the photo helper fills (phone.js). x: a listing, one of the player's listings, or a thing they own. */
+export const photo = (x, cls = '', n = 0) => `<span class="photo slot ${cls}" ${x ? `data-photo="${esc(x.id)}" data-n="${Number(n)}"` : ''} role="img" aria-label="Photo${x ? ` of ${esc(x.title)}` : ''}">${icon('camera')}</span>`;
+
+/** All the seller's photos of a listing, to swipe through. */
+export function gallery(market, l) {
+  const count = photoCount(photoKey(market, l));
+  return `<div class="gallery">${Array.from({ length: count }, (_, n) => `<figure>${photo(l, 'wide', n)}<figcaption>${n + 1}/${count}</figcaption></figure>`).join('')}</div>`;
+}
 
 export const avatar = (p, cls = '') => `<span class="avatar ${cls}" style="--hue:${Number(p?.hue) || 0}" aria-hidden="true">${esc(String(p?.name ?? '?').charAt(0).toUpperCase())}</span>`;
 

@@ -1,8 +1,8 @@
 // "Marketplace": the local, face to face market. Layout of a neighbourhood selling app (jobs/02-marketplace.md 4.2).
-import { avatar, stars, photo, esc, money, icon, ago, chat, inbox, reviews, replyHours, options, shared } from './parts.js';
+import { avatar, stars, photo, gallery, esc, money, icon, ago, chat, inbox, reviews, replyHours, options, shared } from './parts.js';
 import { BROKEN, CONDITIONS } from './data.js';
 
-const CHIPS = [['', 'All'], ['Electronics', 'Electronics'], ['parts', 'For parts or not working'], ['Tools', 'Tools'], ['Home', 'Home'], ['Sport', 'Sport']];
+const CHIPS = [['', 'All'], ['Electronics', 'Electronics'], ['parts', 'For parts or not working'], ['Tools', 'Tools'], ['Home', 'Home']];
 const PLACE = 'marketplace';
 
 const card = (l) => `<button class="mp-card" data-go="item" data-arg="${esc(l.id)}">${photo(l)}<b>${money(l.price)}</b><span>${esc(l.title)}</span><small>${esc(l.area)} · ${Number(l.distanceKm).toFixed(1)} km</small></button>`;
@@ -17,8 +17,7 @@ export const createForm = (ctx, market, extra) => {
   if (!free.length) return '<p class="empty">You have nothing to sell yet. Things you buy show up here.</p>';
   const item = free.find((i) => i.id === ctx.local.itemId) ?? free[0];
   return `<div class="chips" role="group" aria-label="Item to sell">${free.map((i) => `<button class="chip" data-do="pick" data-arg="${esc(i.id)}" aria-pressed="${i === item}">${esc(i.title)}</button>`).join('')}</div>
-    <div class="shots">${[0, 1, 2].map(() => photo(null)).join('')}</div>
-    <p class="empty">Photos from your bench come later.</p>
+    <div class="shots">${[0, 1, 2].map((n) => photo(item, '', n)).join('')}</div>
     <form data-form="publish" data-arg="${market}">
       <input type="hidden" name="itemId" value="${esc(item.id)}">
       <label class="field">Title<input name="title" maxlength="80" value="${esc(item.title)}" required></label>
@@ -65,7 +64,7 @@ const views = {
     const vs = s.vsMarket === 0 ? 'About the usual price' : `${Math.abs(s.vsMarket)}% ${s.vsMarket < 0 ? 'below' : 'above'} similar listings`;
     return {
       title: 'Listing',
-      body: `${photo(l, 'wide')}
+      body: `${gallery(ctx.market, l)}
         <div><h3 class="mp-title">${esc(l.title)}</h3><p class="mp-price">${money(l.price)}</p>
         <small class="dim">Listed ${ago(ctx.game, l.postedAt)} in ${esc(l.area)}${l.sold ? ' · Sold' : ''}</small></div>
         ${l.sold ? '' : `<button class="btn tape" data-do="message" data-arg="${esc(id)}" data-focus>${icon('chat')}Message seller</button>
@@ -116,7 +115,7 @@ const views = {
       body: `<div class="line">${avatar({ name: ctx.game.names.character.full, hue: 150 }, 'big')}<span><b>${esc(ctx.game.names.character.full)}</b><small>Joined ${esc(m.state.joined.slice(0, 4))}</small><span>${stars(rating)} <small class="dim">${m.state.rep.marketplace.reviews.length} ratings</small></span></span></div>
         <div class="two"><button class="btn" data-go="selling">${mine.filter((l) => l.status === 'active').length} active listings</button><button class="btn" data-go="alerts">Saved</button></div>
         <h3>Things you own</h3>
-        ${m.inventory().length ? `<ul class="list">${m.inventory().map((i) => `<li class="line">${photo(null, 'tiny')}<span><b>${esc(i.title)}</b><small>${esc(i.condition)} · paid ${money(i.paid)}${i.listed ? ' · listed' : ''}</small></span></li>`).join('')}</ul>` : '<p class="empty">Nothing yet.</p>'}
+        ${m.inventory().length ? `<ul class="list">${m.inventory().map((i) => `<li class="line">${photo(i, 'tiny')}<span><b>${esc(i.title)}</b><small>${esc(i.condition)} · paid ${money(i.paid)}${i.listed ? ' · listed' : ''}</small></span></li>`).join('')}</ul>` : '<p class="empty">Nothing yet.</p>'}
         <h3>Reviews of you</h3>${reviews(m.state.rep.marketplace.reviews, PLACE, true)}`,
     };
   },

@@ -1,10 +1,10 @@
 // "e-Buy": the national market, shipped and auctioned. Layout of a big auction site's phone app (jobs/02-marketplace.md 4.2f).
-import { avatar, photo, esc, money, icon, ago, chat, inbox, reviews, options, shared } from '../market/parts.js';
+import { avatar, photo, gallery, esc, money, icon, ago, chat, inbox, reviews, options, shared } from '../market/parts.js';
 import { AUCTION_DAYS, CONDITIONS, left, now, step } from '../market/data.js';
 import { createForm } from '../market/app.js';
 
 const M = 'ebuy';
-const CATEGORIES = [['Electronics', 'phone'], ['Tools', 'sliders'], ['Home', 'home'], ['Sport', 'spring'], ['parts', 'save']];
+const CATEGORIES = [['Electronics', 'phone'], ['Tools', 'sliders'], ['Home', 'home'], ['parts', 'save']];
 const EVIDENCE = [['listing', 'Screenshot of the listing'], ['photos', 'My photos of what arrived'], ['tracking', 'The tracking page'], ['messages', 'Our saved messages']];
 
 const logo = (ctx) => `<span class="eb-logo">${esc(ctx.game.names.apps.nationalMarket)}</span>`;
@@ -60,7 +60,7 @@ const views = {
     const agreed = m.state.convos.find((c) => c.id === id)?.agreed;
     return {
       title: 'Item',
-      body: `${photo(l, 'wide')}
+      body: `${gallery(ctx.market, l)}
         <h3 class="eb-title">${esc(l.title)}</h3>
         <button class="line" data-go="seller" data-arg="${esc(l.id)}">${avatar(p)}<span><b>${esc(p.name)} (${p.sales})</b><small>${p.feedback}% positive feedback · since ${Number(p.since)}</small></span></button>
         <div><p class="eb-price">${money(agreed ?? price(l))}</p>

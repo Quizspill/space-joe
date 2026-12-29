@@ -2,6 +2,8 @@
 import { icon } from './icons.js';
 import { money } from './format.js';
 import { wire } from './menus.js';
+import { photoKey } from './market/parts.js';
+import { readyPhoto, takePhoto } from './market/photos.js';
 import { marketplace } from './market/app.js';
 import { ebuy } from './ebuy/app.js';
 
@@ -54,6 +56,22 @@ export function openPhone(ui, market) {
     render(true);
   }
 
+  /** Puts the pictures into their slots, now if they are made, else as they arrive. */
+  function fillPhotos() {
+    for (const slot of [...el.querySelectorAll('[data-photo]')].reverse()) { // the last asked for is made first: top of the page
+      const id = slot.dataset.photo, n = Number(slot.dataset.n);
+      const x = market.listing(id) ?? market.mine(id) ?? market.inventory().find((i) => i.id === id);
+      const item = x?.item ?? (x?.kind ? x : null);
+      if (!item) continue;
+      const key = photoKey(market, x), show = (url) => {
+        if (!url || !slot.isConnected) return;
+        slot.replaceWith(Object.assign(document.createElement('img'), { src: url, className: slot.className.replace('slot', ''), alt: slot.getAttribute('aria-label') }));
+      };
+      if (readyPhoto(key, n)) show(readyPhoto(key, n));
+      else takePhoto(key, { item, condition: x.was ?? x.condition }, n).then(show);
+    }
+  }
+
   function status() {
     screen.el.querySelector('[data-id=time]').textContent = game.clock.timeString();
     screen.el.querySelector('[data-id=money]').textContent = money(game.state.money);
@@ -76,6 +94,7 @@ export function openPhone(ui, market) {
         <div class="body">${v.body}</div>
         <nav class="tabs" aria-label="${a.title(game)}">${a.tabs.map((t) => `<button data-do="tab" data-arg="${t.view}" ${t.view === view ? 'aria-current="page"' : ''}>${icon(t.icon)}<span>${t.label}</span>${t.view === 'inbox' && market.unread(app) ? `<i>${market.unread(app)}</i>` : ''}</button>`).join('')}</nav>`;
     }
+    fillPhotos();
     const next = el.querySelector('.body');
     if (next && !moved) next.scrollTop = scroll;
     // keep the keyboard where it was, or give it something sensible

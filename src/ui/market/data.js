@@ -2,20 +2,19 @@
 // STAND-IN: listings, people, chat replies and buyer behaviour are made up here until the simulation and dialogue agents replace them.
 import { rng } from '../../materials/tex.js';
 import { bluetoothSpeakers } from '../../data/devices/bluetooth-speakers.js';
+import { readySpeakers } from '../../world/speaker-models.js';
 
 export const CONDITIONS = ['New', 'Used, like new', 'Used, good', 'Used, fair', 'For parts or not working'];
 export const BROKEN = CONDITIONS[4];
 export const AUCTION_DAYS = [1, 3, 5, 7];
 const DAY = 1440, SHIP = { speaker: 6, thing: 9 };
 
-// STAND-IN household items, so the categories have something besides speakers.
+// STAND-IN second-hand gear besides speakers: things that have a 3D model, so their photos can be taken.
 const THINGS = [
-  { key: 'drill', name: 'Cordless drill, no charger', category: 'Tools', value: 18, note: 'Battery holds some charge. Chuck is a bit stiff.' },
-  { key: 'iron', name: 'Soldering iron kit', category: 'Tools', value: 14, note: 'Comes with a tin of solder and two tips.' },
-  { key: 'lamp', name: 'Swing-arm desk lamp', category: 'Home', value: 9, note: 'Works. Shade has a dent.' },
-  { key: 'bin', name: 'Box of mixed cables and chargers', category: 'Electronics', value: 6, note: 'Untested. Came out of a drawer clear-out.' },
-  { key: 'chair', name: 'Wooden kitchen chair', category: 'Home', value: 7, note: 'Solid, one scratch on the seat.' },
-  { key: 'bikelight', name: 'Bike light set', category: 'Sport', value: 8, note: 'Rear one flickers sometimes.' },
+  { key: 'multimeter', category: 'Tools', value: 14, note: 'Works. Leads are a bit stiff.' },
+  { key: 'screwdriverSet', category: 'Tools', value: 9, note: 'Some bits are worn.' },
+  { key: 'deskLamp', category: 'Home', value: 9, note: 'Works. Joint is a bit loose.' },
+  { key: 'charger', category: 'Electronics', value: 5, note: 'Untested. Came out of a drawer clear-out.' },
 ];
 
 const REVIEWS = [
@@ -86,7 +85,7 @@ export function createMarket(game) {
     const r = random, seller = person(market), speaker = r() < 0.72;
     let item, value, condition, description, category = 'Electronics';
     if (speaker) {
-      const sheet = pickOf(r, bluetoothSpeakers), broken = r() < 0.45;
+      const sheet = pickOf(r, bluetoothSpeakers.filter((s) => readySpeakers.includes(s.id))), broken = r() < 0.45;
       const colour = pickOf(r, sheet.variants.filter((v) => v.kind === 'colour'));
       const [lo, hi] = broken ? sheet.price.broken : sheet.price.usedWorking;
       value = lo + (hi - lo) * r();
@@ -98,7 +97,7 @@ export function createMarket(game) {
       value = t.value * (0.8 + 0.5 * r());
       condition = CONDITIONS[2 + Math.floor(r() * 2)];
       category = t.category;
-      item = { kind: 'thing', key: t.key, name: t.name };
+      item = { kind: 'thing', key: t.key, name: game.names.tools[t.key].name };
       description = t.note;
     }
     const asked = round(value * (0.75 + 0.6 * r()));
@@ -136,7 +135,7 @@ export function createMarket(game) {
   const persist = () => { game.save.now('market'); };
 
   function take(l, price, from) { // FUTURE HOOK: pickup flow (local) and shipping days (e-Buy). Stage 4: straight into the inventory
-    const item = { id: newId('i'), ...l.item, title: l.item.name, category: l.category, condition: l.condition, paid: price, from, day: game.clock.day, value: l.value, listed: null };
+    const item = { id: newId('i'), seed: l.id, ...l.item, title: l.item.name, category: l.category, condition: l.condition, paid: price, from, day: game.clock.day, value: l.value, listed: null };
     inventory().push(item);
     l.sold = true;
     return item;
@@ -266,7 +265,7 @@ export function createMarket(game) {
     if (!title) return fail('Give it a title.');
     const ebuy = draft.market === 'ebuy', auction = ebuy && draft.mode === 'auction';
     const l = {
-      id: newId('m'), market: draft.market, itemId: item.id, title, price: cents(price), condition: CONDITIONS.includes(draft.condition) ? draft.condition : item.condition,
+      id: newId('m'), market: draft.market, itemId: item.id, seed: item.seed, item: { kind: item.kind, sheet: item.sheet, colour: item.colour, key: item.key }, was: item.condition, title, price: cents(price), condition: CONDITIONS.includes(draft.condition) ? draft.condition : item.condition,
       description: String(draft.description ?? '').trim().slice(0, 400), firm: !!draft.firm, photos: [], postedAt: now(game), status: 'active', views: 0, value: item.value,
       shipping: ebuy ? (draft.freeShipping ? 0 : SHIP[item.kind]) : null, shipCost: ebuy ? SHIP[item.kind] : 0, honest: !(item.condition === BROKEN && draft.condition !== BROKEN),
     };

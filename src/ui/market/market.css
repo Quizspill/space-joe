@@ -11,7 +11,6 @@
 .mp-card :is(b, span:not(.photo), small) { padding: 0 var(--s2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .mp-card b { padding-top: var(--s1); }
 .mp-card small { color: var(--dim); font-size: var(--t-small); }
-.phone .body > .photo.wide { margin: calc(var(--s3) * -1) calc(var(--s3) * -1) 0; width: calc(100% + var(--s3) * 2); border-radius: 0; }
 .phone .body h3.mp-title { margin: 0; font-size: 1.5rem; }
 .mp-price { margin: 0; font-size: var(--t-3); font-weight: 600; }
 .map { position: relative; height: 9rem; border-radius: var(--r-panel); background: #e4e8e0 repeating-linear-gradient(23deg, transparent 0 34px, #fff 34px 40px); overflow: hidden; }

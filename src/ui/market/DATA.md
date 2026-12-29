@@ -20,7 +20,9 @@ Saved in `game.state.market`:
 | `rep` | `{ marketplace: { reviews }, ebuy: { reviews } }`, two separate reputations; a review is `{ stars, text, from, at, reply }` |
 
 Bought items go to `game.state.hooks.inventory`: `{ id, kind, sheet?, colour?, key?, name, title, category, condition, paid, from, day, value, listed }`.
-`photos` is empty until the photo helper makes seller-style pictures; screens then show a temporary slot.
+Pictures are not saved: `photos.js` renders them from the item's 3D model (`takePhoto(key, { item, condition }, n)`), 2 to 5
+per listing, the same every time, and keeps them in memory. Screens put `photo(x)` or `gallery(market, listing)` (parts.js); the
+phone fills them in. A new kind of item (phones) needs its model added to `itemModel` in `photos.js`.
 
 FUTURE HOOKS in `data.js`: the local pick-up meeting, delivery days on e-Buy, packing and the FedUp Express depot.
 The save check keeps `state.market` as it is (unknown keys are kept); the screens escape every text they show.
