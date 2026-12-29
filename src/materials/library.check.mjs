@@ -41,6 +41,7 @@ const groups = {
   joe: joeIds,
   garage: roomIds(buildGarage()),
   house: roomIds(buildHouse()),
+  street: roomIds(buildStreet()),
 };
 
 const server = createServer(async (q, s) => {
