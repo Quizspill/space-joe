@@ -53,7 +53,7 @@ Reused: `screw_steel`, `steel_polished`. The 23 new ids are in `src/models/tools
 - **Not confirmed (general knowledge or guesses):** meter size and range layout, exact tip measurements of every bit type, lamp and case sizes, all weights.
 - **START VALUE guesses:** magnet strength (2 N), pry tool creak and snap points (14 and 18 mm), lamp brightness.
 - Lead cost was measured in Node in the cloud: about 46 ms for the first pose, then 0.9 ms a frame for one lead, not counting building its mesh. Do the first pose while loading.
-- The leads can stretch up to about 2% while moving. They avoid the table or a height you give them, but not other objects or each other.
+- The leads can stretch a little while moving (the check allows 3%). They avoid the table or a height you give them, but not other objects or each other.
 - **Not tested:** the Dell, a real graphics chip, the hand poses with real hand models, and the models with real textures.
 
 ## How to test
