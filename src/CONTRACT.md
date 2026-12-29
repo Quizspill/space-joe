@@ -64,6 +64,7 @@ Tex = { width, height, data: Uint8Array /* RGBA8 */, colorSpace: 'srgb' | 'linea
 | `antenna_band` | plastic antenna break lines in the frame |
 | `port_metal` | charging port shell inside |
 | `port_insert` | plastic tongue inside the charging port |
+| `contact_gold` | gold-plated contact pins (charging port contacts; later connectors) (added Dec 29, 2026) |
 | `speaker_mesh` | dark fine mesh behind speaker/mic holes |
 | `sim_tray` | SIM tray face (same alloy look as frame, slightly different finish) |
 | `sensor_window` | dark IR-transparent window (front sensors, rear lidar-style sensor) |
