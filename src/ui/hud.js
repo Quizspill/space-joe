@@ -2,10 +2,9 @@
 import { icon } from './icons.js';
 import { money, longDate, capital, dayProgress } from './format.js';
 
-const TIRED = 14 / 16, VERY_TIRED = 15 / 16; // two hours and one hour before the end of the day
-
 export function createHud(root, game, { onMenu, onBed }) {
-  const { wakeHour, awakeHours } = game.config.time;
+  const { wakeHour, awakeHours, tiredFromHour, veryTiredFromHour } = game.config.time;
+  const tiredAt = dayProgress(tiredFromHour, 0, wakeHour, awakeHours);
   root.insertAdjacentHTML('beforeend', `
     <div class="dusk"></div>
     <div class="hud" hidden>
@@ -16,6 +15,7 @@ export function createHud(root, game, { onMenu, onBed }) {
         <p class="hud-tired" data-id="tired" role="status"></p>
         <button class="btn tape" data-id="bed" hidden>${icon('bed')}Go to bed</button>
       </div>
+      <div class="plate hud-paused" data-id="paused" role="status"></div>
       <div class="hud-right">
         <div class="hud-note" data-id="saved" role="status"></div>
         <div class="plate hud-money"><span class="num" data-id="money"></span><i class="num" data-id="delta" aria-hidden="true"></i></div>
@@ -38,10 +38,10 @@ export function createHud(root, game, { onMenu, onBed }) {
     const p = dayProgress(clock.hour, clock.minute, wakeHour, awakeHours);
     elapsed.style.transform = `scaleX(${p})`;
     pointer.style.transform = `translateX(${p * 100}%)`;
-    const late = clock.isExhausted || p >= TIRED;
-    put($.tired, clock.isExhausted ? 'Too tired to work' : p >= VERY_TIRED ? 'Very tired, bed soon' : late ? 'Getting tired' : '');
+    const late = clock.isExhausted || clock.hour >= tiredFromHour;
+    put($.tired, clock.isExhausted ? 'Too tired to work' : clock.hour >= veryTiredFromHour ? 'Very tired, bed soon' : late ? 'Getting tired' : '');
     $.bed.hidden = !clock.isExhausted;
-    dusk.style.opacity = late ? 0.35 + 0.65 * (p - TIRED) / (1 - TIRED) : 0;
+    dusk.style.opacity = late ? 0.35 + 0.65 * (p - tiredAt) / (1 - tiredAt) : 0;
   }
 
   let shown = 0;
@@ -64,7 +64,7 @@ export function createHud(root, game, { onMenu, onBed }) {
     cash(false);
   }
 
-  let hide;
+  let hide, problem = ''; // why the last save failed, until one works again
   function note(text, iconName, stay) {
     clearTimeout(hide);
     $.saved.innerHTML = `${icon(iconName)}<span></span>`;
@@ -90,16 +90,28 @@ export function createHud(root, game, { onMenu, onBed }) {
   game.events.addEventListener('newday', all);
   game.events.addEventListener('loaded', all);
   game.events.addEventListener('moneychange', () => cash(true));
-  game.events.addEventListener('saved', () => note('Saved', 'check'));
-  game.events.addEventListener('saveerror', () => note('Saving is off', 'warn', true));
+  game.events.addEventListener('saved', ({ detail }) => {
+    problem = '';
+    if (detail.reason === 'new' || detail.reason === 'blur') $.saved.classList.remove('show'); // nothing the player did or waits for
+    else note('Saved', 'check');
+  });
+  game.events.addEventListener('saveerror', ({ detail }) => {
+    problem = detail.reason;
+    note('Not saved', 'warn', true);
+  });
+  // Another window is in front, so the clock stands still. A click anywhere brings the focus, and the game, back.
+  game.events.addEventListener('pausechange', ({ detail }) => {
+    $.paused.innerHTML = detail.reasons.includes('blur') ? `${icon('pause')}Paused, click to go on` : '';
+  });
   syncFps();
 
   return {
     syncFps,
+    get saveProblem() { return problem; },
     show() {
       all();
       hud.hidden = false;
-      if (game.save.available === false) note('Saving is off', 'warn', true);
+      if (problem) note('Not saved', 'warn', true);
       else $.saved.classList.remove('show');
     },
     hide() { hud.hidden = true; dusk.style.opacity = 0; },

@@ -58,6 +58,7 @@ Barlow (SIL Open Font Licence, files in `src/ui/fonts/`, no outside downloads). 
 - Lives in the corners and leaves the middle free. Time top left, money top right.
 - Small solid plates, no headings, no sentences longer than a few words.
 - Ignores the mouse, except on its real buttons.
+- When another window is in front, a plate at the top says "Paused, click to go on", so a stopped clock never looks like a frozen game.
 - Changes only when its value changes: the clock once per game minute, money on `moneychange`.
 
 **Menus** (clock stopped):
@@ -133,7 +134,7 @@ There is still only one game-wide style. The two markets are **apps on Joe's pho
 | Corners | round, 14 px | tight, 3 px |
 | Layout | big photos in a grid, chat first | dense rows, bids and countdowns first |
 
-The exact values are chosen and contrast-checked when those screens are built (Stage 5). They must not copy the colours or logo of a real shop.
+The exact values are chosen and contrast-checked when those screens are built (Stage 4). They must not copy the colours or logo of a real shop.
 
 Other later screens:
 - **Bench and repair view:** HUD rules. The red warning tint is a full-screen layer under the HUD, and only its opacity changes.

@@ -111,6 +111,7 @@
 .bench > * { animation: arrive var(--slow) var(--out) backwards; }
 .bench > :nth-child(2) { animation-delay: 40ms; }
 .bench > :nth-child(n + 3) { animation-delay: 80ms; }
+.bench > [data-id="trouble"]:empty { display: none; }
 .title-screen h1 { margin-bottom: var(--s4); }
 .ui .continue { width: 100%; min-height: 4rem; justify-content: flex-start; font-size: var(--t-3); padding: 0 var(--s5) 0 var(--s4); }
 .continue small { margin-left: auto; }
@@ -146,6 +147,8 @@ h3 + .facts { margin-top: var(--s2); }
 .hud-day .icon { width: 1.125rem; height: 1.125rem; }
 .has-screen .hud-time .btn, .hud-tired:empty { display: none; }
 .hud-tired { font-weight: 600; color: var(--tape); }
+.hud-paused { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: var(--s2); min-height: 3rem; padding: 0 1.25rem 0 var(--s4); font-weight: 600; }
+.has-screen .hud-paused, .hud-paused:empty { display: none; }
 .hud-right { display: flex; align-items: center; gap: var(--s3); }
 .hud-money { position: relative; padding: 0 1.25rem; min-height: 3rem; display: grid; align-items: center; font-size: 2rem; }
 .hud-money i { position: absolute; top: calc(100% + var(--s2)); right: 1.25rem; opacity: 0; font-style: normal; font-size: 1.5rem; padding: var(--s1) var(--s2); border-radius: var(--r-control); background: var(--ink-800); }
