@@ -37,7 +37,7 @@ export function tub(L = 1520) {
 }
 /** Shower curtain on its rail over a tub L long; bunched at the far end. */
 export const showerCurtain = (L = 1700) => [solid('shower_rail', 'steel_polished', (m) => { tube(m, [[-L / 2, 1990, 0], [L / 2, 1990, 0]], 12.5, { n: 18, cap: 'flat' }); for (const s of [-1, 1]) { if (s > 0) m.setBasis([L / 2, 1990, 0], [0, 0, 1], [0, 1, 0], [-1, 0, 0]); else m.setBasis([-L / 2, 1990, 0], [0, 0, -1], [0, 1, 0], [1, 0, 0]); turn(m, [[0, 0], [30, 0], [30, 5, 2], [16, 14, 4], [0, 14]], 28); } for (let i = 0; i < 10; i++) tube(m.setBasis(), Array.from({ length: 14 }, (_, k) => [-L / 2 + 50 + i * 62, 1978 + 27 * Math.cos(k / 7 * Math.PI), 27 * 0.8 * Math.sin(k / 7 * Math.PI)]), 1.6, { n: 6, closed: true }); }),
-  solid('shower_curtain', 'fabric_sheet', (m) => sheet(m, (u, v) => { const d = 1 - v; return [-L / 2 + 30 + u * 600 * (1 + 0.1 * d), 1955 - d * 1740, 30 * (0.6 + 0.6 * d) * Math.sin(u * 10 * 2 * Math.PI + d) + 6 * Math.sin(u * 7 + d * 4) + 22 * d]; }, 110, 14, 1.2, { size: [1700, 1740] }))];
+  solid('shower_curtain', 'fabric_sheet', (m) => sheet(m, (u, v) => { const d = 1 - v; return [-L / 2 + 30 + u * 600 * (1 + 0.1 * d), 1955 - d * 1740, 30 * (0.6 + 0.6 * d) * (0.75 + 0.25 * Math.sin(u * 23)) * Math.sin(u * 10 * 2 * Math.PI + d * (1 + Math.sin(u * 31)) + 0.7 * Math.sin(u * 13)) + 6 * Math.sin(u * 7 + d * 4) + 22 * d]; }, 110, 14, 1.2, { size: [1700, 1740] }))];
 
 /** Two-piece toilet, 700 deep, seat 400 high. */
 export function toilet() {

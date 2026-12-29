@@ -4,6 +4,11 @@ import { UV_TILE_MM, Mesh, Path, circle, polar, offset } from '../geometry.js';
 
 /** New material ids: what each one is and how it wears. The PBR agents texture them. */
 export const MATERIALS = {
+  speaker_grille_fabric: 'Rough woven polyester cloth, about 0.6 mm threads, over and under weave in the normal map, takes the part tint. Wear: fluff and pulled threads on corners, dust in the weave, stains.',
+  webbing: 'Tight nylon strap weave, black. Wear: fuzzy edges, shiny where it was gripped.',
+  thread_nylon: 'Single light grey sewing or cloth thread, slightly shiny.',
+  glue_residue: 'Yellowed film of old double-sided tape or contact glue, torn and dusty at the edges.',
+  speaker_grille_steel_far: 'The punched steel mesh as a plain skin, for the lighter shelf version only: dark holes 1.4 mm wide, centred at (0, 0) and (2, 1) mm of a cell of 4 x 2 mm, in the colour, normal and occlusion maps; plain metal in between. Must match speaker_grille_steel in colour and wear.',
   speaker_grille_steel: 'Punched steel sheet, powder-coated, takes the part tint. Wear: bright steel at chipped hole edges and on the rolled rim where bags and pry tools rub; grey dust in the holes.',
   silicone_band: 'Soft matte silicone rubber skin, takes the part tint. Wear: shiny patches where fingers hold it, lint and dust stuck to it, greyish scuffs on the lower edge.',
   abs_shell: 'Moulded ABS case plastic, fine spark-eroded grain, takes the part tint. Wear: hairline scratches, white stress marks beside screw posts and clips.',
@@ -30,10 +35,17 @@ export const MATERIALS = {
 };
 
 /** Colour versions: a part's `tint` (sRGB hex) multiplies the base colour of its (neutral, near-white) material. */
-export const TINTED = new Set(['speaker_grille_steel', 'silicone_band', 'abs_shell', 'speaker_grille_fabric']);
+export const TINTED = new Set(['speaker_grille_steel', 'speaker_grille_steel_far', 'silicone_band', 'abs_shell', 'speaker_grille_fabric']);
+
+let coarse = 1;
+/** Runs a build with every step k times longer: the lighter 'shelf' version comes from the same code as the full one. */
+export function atDetail(k, build) { coarse = k; try { return build(); } finally { coarse = 1; } }
+const fewer = (n, least) => (coarse === 1 ? n : Math.max(least, Math.round(n / coarse)));
 
 const TAU = Math.PI * 2;
 export const planar = (x, y) => [x / UV_TILE_MM, y / UV_TILE_MM];
+/** Texture place for the unpunched parts of speaker_grille_steel_far: stays on the bare metal between two holes. */
+export const plainSteel = (x, y) => [(2 + x * 0.002) / UV_TILE_MM, y * 0.002 / UV_TILE_MM];
 export const FACE_UP = [-Math.PI / 2, 0, 0]; // local +z points up (+Y), local +y points away from the player (-Z)
 /** Same place in model space for a point given in the "face up" local frame. */
 export const up = ([x, y, z]) => [x, z, -y];
@@ -50,7 +62,7 @@ export function random(seed) { // mulberry32
 
 /** Splits long straight edges so an outline can be bent around a curve. Also adds a point at every x in `breaks`. */
 export function dense(outline, step, breaks = []) {
-  const out = [];
+  const out = []; step *= coarse;
   outline.forEach((p, i) => {
     const q = outline[(i + 1) % outline.length], n = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / step - 1e-9));
     const ts = Array.from({ length: n }, (_, k) => k / n);
@@ -87,6 +99,28 @@ export function stroke(pts, w, n = 6) {
   return out;
 }
 
+/** Rounded rectangle by arc length: at(s) -> [x, y, nx, ny], counter-clockwise from the middle of the top. */
+export function track(w, h, r) {
+  const a = w / 2 - r, b = h / 2 - r, q = r * Math.PI / 2, len = 4 * (a + b) + 4 * q;
+  const runs = [[a, 0, b + r, -1, 0], [q, -a, b, 1], [2 * b, -a - r, b, 0, -1], [q, -a, -b, 2], [2 * a, -a, -b - r, 1, 0], [q, a, -b, 3], [2 * b, a + r, -b, 0, 1], [q, a, b, 0], [a, a, b + r, -1, 0]];
+  return {
+    len,
+    at(s) {
+      s = ((s % len) + len) % len;
+      for (const k of runs) {
+        if (s <= k[0] + 1e-9) {
+          if (k.length === 5) return [k[1] + k[3] * s, k[2] + k[4] * s, k[4], -k[3]];
+          const t = (k[3] + s / (k[0] || 1)) * Math.PI / 2, c = Math.cos(t), d = Math.sin(t);
+          return [k[1] + r * c, k[2] + r * d, c, d];
+        }
+        s -= k[0];
+      }
+      return [0, b + r, 0, 1];
+    },
+    outline(n) { return Array.from({ length: n }, (_, i) => { const [x, y, nx, ny] = this.at(i / n * len); return { x, y, nx, ny }; }); },
+  };
+}
+
 export const arcPts = (r, a0, a1, n = 16, cx = 0, cy = 0) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
 
 /** Jagged open crack along a rough line: widest in the middle of its run, closed to a point at both ends. */
@@ -109,6 +143,7 @@ export function crack(points, width, seed, step = 1.1) {
 
 /** Path from [radius, z] points. Soft bends stay smooth, corners sharper than 35 degrees get a fillet of size e. */
 export function section(pts, { e = 0.15, closed = false, seg = 3 } = {}) {
+  seg = fewer(seg, 1);
   const path = new Path(0, 0), n = pts.length, unit = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l, l]; };
   const put = (d, z, [tx, tz]) => { const l = Math.hypot(tx, tz); path.add(d, z, tz / l, -tx / l); };
   const corner = (i) => {
@@ -131,7 +166,7 @@ export function section(pts, { e = 0.15, closed = false, seg = 3 } = {}) {
 export function turn(m, pts, seg, opts = {}) {
   const path = section(pts, opts), ref = opts.ref ?? Math.max(...pts.map((p) => p[0]));
   for (const p of path.pts) p.d -= ref;
-  return m.loft(circle(ref, seg), path, { uv: opts.uv });
+  return m.loft(circle(ref, fewer(seg, 10)), path, { uv: opts.uv });
 }
 
 // ---------- free surfaces ----------
@@ -154,6 +189,7 @@ export function surface(m, f, nu, nv, uv = (u, v, p) => planar(p[0], p[1])) {
 
 /** Round bar along points (Catmull-Rom). r = number or (t, angle) => radius. Ends are rounded; closed = endless loop. */
 export function tube(m, pts, r, { seg = 10, steps = pts.length * 6, closed = false, ref = [0, 0, 1] } = {}) {
+  seg = fewer(seg, 4); steps = fewer(steps, 3 * pts.length);
   const n = pts.length, at = (i) => (closed ? pts[((i % n) + n) % n] : i < 0 ? pts[0].map((v, k) => 2 * v - pts[1][k]) : i >= n ? pts[n - 1].map((v, k) => 2 * v - pts[n - 2][k]) : pts[i]);
   const spine = (t) => {
     const s = t * (closed ? n : n - 1), i = closed ? Math.floor(s) : Math.min(n - 2, Math.max(0, Math.floor(s))), q = s - i, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
@@ -187,6 +223,7 @@ export function tube(m, pts, r, { seg = 10, steps = pts.length * 6, closed = fal
 
 /** Lumpy patch lying on z = 0 (crust, glue, grime): R(angle) wide, h high. */
 export function blob(m, R, h, seed, { seg = 28, rings = 9, rough = 0.35, x = 0, y = 0, z = 0, flat = 0.55 } = {}) {
+  seg = fewer(seg, 8); rings = fewer(rings, 3);
   const rad = (a) => R * (1 + 0.22 * wob(3 * Math.cos(a), 3 * Math.sin(a), seed));
   const top = (u, v) => { const a = u * TAU, q = (1 - v) * rad(a), X = q * Math.cos(a), Y = q * Math.sin(a); return [x + X, y + Y, z + h * (1 - (1 - v) ** 4) ** flat * (1 + rough * wob(X * 3.2 / R, Y * 3.2 / R, seed + 1)) - 0.04]; };
   surface(m, top, seg, rings);
@@ -205,8 +242,9 @@ export function bump(m, x, y, r, h, seg = 48) {
 
 /** Sorted grid lines from a to b: `step` apart, finer inside `fine` = [{ at, half, step }], always through `exact`. */
 export function lines(a, b, step, fine = [], exact = []) {
+  step *= coarse;
   const keep = new Set([a, b, ...exact]);
-  for (const f of fine) { const lo = Math.max(a, f.at - f.half), hi = Math.min(b, f.at + f.half), n = Math.ceil((hi - lo) / f.step); for (let i = 0; i <= n; i++) keep.add(lo + (hi - lo) * i / n); }
+  for (const f of fine) { const lo = Math.max(a, f.at - f.half), hi = Math.min(b, f.at + f.half), n = Math.ceil((hi - lo) / f.step / coarse); for (let i = 0; i <= n; i++) keep.add(lo + (hi - lo) * i / n); }
   const base = [...keep].sort((p, q) => p - q), out = [];
   base.forEach((v, i) => {
     if (i) { const p = out.at(-1), n = Math.ceil((v - p) / step - 1e-6); for (let k = 1; k < n; k++) out.push(p + (v - p) * k / n); }
@@ -220,7 +258,7 @@ const box = (o) => o.reduce((b, p) => [Math.min(b[0], p.x), Math.max(b[1], p.x),
 const within = (o, x, y) => { let c = false; o.forEach((p, i) => { const q = o[(i + 1) % o.length]; if ((p.y > y) !== (q.y > y) && x < (q.x - p.x) * (y - p.y) / (q.y - p.y) + p.x) c = !c; }); return c; };
 
 /** Flat face made of grid cells (so it can be bent), with holes. */
-export function gridCap(m, us, vs, z, isUp, holes = []) {
+export function gridCap(m, us, vs, z, isUp, holes = [], punch = null) {
   const nu = us.length - 1, nv = vs.length - 1, near = 0.12, taken = Array.from({ length: nu }, () => new Uint8Array(nv));
   const find = (list, x) => { let i = 0; while (i < list.length - 2 && list[i + 1] < x) i++; return i; };
   // cells that a hole's edge passes through (or nearly) are filled by triangulation instead of two plain triangles
@@ -245,28 +283,38 @@ export function gridCap(m, us, vs, z, isUp, holes = []) {
     if (!at(i - 1, j)) next.set(key(i, j + 1), key(i, j));
   }
   while (next.size) { const rim = []; for (let k = next.keys().next().value; next.has(k);) { rim.push({ x: us[Math.floor(k / (nv + 1))], y: vs[k % (nv + 1)] }); const n = next.get(k); next.delete(k); k = n; } rims.push(rim); }
-  const base = m.p.length / 3, id = (i, j) => base + i * (nv + 1) + j;
-  for (const u of us) for (const v of vs) m.vert(u, v, z, 0, 0, isUp ? 1 : -1, planar(u, v));
+  const base = m.p.length / 3, id = (i, j) => base + i * (nv + 1) + j, nz = isUp ? 1 : -1, punched = [];
+  for (const u of us) for (const v of vs) m.vert(u, v, z, 0, 0, nz, planar(u, v));
+  if (punch) for (let j = 0; j < nv; j++) for (let i = j % 2; i + 1 < nu; i += 2) { // staggered rows: each hole sits in two grid cells
+    const cx = us[i + 1], cy = (vs[j] + vs[j + 1]) / 2;
+    if (taken[i][j] || taken[i + 1][j] || !punch.on(cx, cy)) continue;
+    taken[i][j] = taken[i + 1][j] = 1;
+    const rim = [[i, j], [i + 1, j], [i + 2, j], [i + 2, j + 1], [i + 1, j + 1], [i, j + 1], [i, j]].map(([a, b], k) => ({ id: id(a, b), a: Math.atan2(vs[b] - cy, us[a] - cx) + (k === 6 ? TAU : 0) }));
+    const n = punch.sides, a0 = rim[0].a, ring = Array.from({ length: n + 1 }, (_, k) => { const a = a0 + (k % n) / n * TAU, x = cx + punch.r * Math.cos(a), y = cy + punch.r * Math.sin(a); return { a: a0 + k / n * TAU, id: m.vert(x, y, z, 0, 0, nz, planar(x, y)) }; });
+    for (let k = 1; k < 7; k++) while (rim[k].a < rim[k - 1].a) rim[k].a += TAU;
+    stitch(m, ring, rim, isUp); punched.push([cx, cy, a0]);
+  }
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) if (!taken[i][j]) {
     const [a, b, c, d] = [id(i, j), id(i + 1, j), id(i + 1, j + 1), id(i, j + 1)];
     if (isUp) { m.tri(a, b, c); m.tri(a, c, d); } else { m.tri(a, c, b); m.tri(a, d, c); }
   }
   for (const rim of rims) m.cap(rim, holes.filter((h) => within(rim, h[0].x, h[0].y)), z, isUp);
-  return m;
+  return punched;
 }
+
+const halfRound = (r, n) => { const p = new Path(0, 0); n = fewer(n, 2); for (let k = 0; k <= n; k++) { const a = -Math.PI / 2 + k / n * Math.PI; p.add(r * Math.cos(a), -r + r * Math.sin(a), Math.cos(a), Math.sin(a)); } return p; };
 
 /**
  * Bendable plate over us x vs, top at z = 0, underside at z = -t. u wraps: first and last column must meet after bending.
- * holes: outlines cut right through, with a rounded edge e. open: leave the v ends open, for shapes that continue there.
+ * holes: outlines cut right through, with a rounded edge e. open: true, 'first' or 'last' leaves those v ends open, for shapes that continue there.
  * extraTop / extraBottom: finished outlines left out of only that face (a recess the caller fills in).
  */
 export function sheet(m, { us, vs, t, holes = [], e = 0.12, open = false, extraTop = [], extraBottom = [] }) {
   const cut = holes.map((h) => offset(h, e));
   gridCap(m, us, vs, 0, true, [...cut, ...extraTop]); gridCap(m, us, vs, -t, false, [...cut, ...extraBottom]);
   for (const h of holes) m.loft(h, new Path(e, 0).arc('d', 0, -e, 3).line(0, -t + e).arc('z', e, -t, 3));
-  const r = t / 2, half = (d) => { const p = new Path(0, 0); p.pts = []; for (let k = 0; k <= 8; k++) { const a = -Math.PI / 2 + k / 8 * Math.PI; p.add(d + r * Math.cos(a), -r + r * Math.sin(a), Math.cos(a), Math.sin(a)); } return p; };
   const row = (v, ny) => { const o = us.map((x) => ({ x, y: v, nx: 0, ny })); return ny < 0 ? o : o.reverse(); };
-  if (!open) for (const [v, ny] of [[vs[0], -1], [vs.at(-1), 1]]) m.loft(row(v, ny), half(0), { open: true });
+  for (const [v, ny, name] of [[vs[0], -1, 'first'], [vs.at(-1), 1, 'last']]) if (open !== true && open !== name) m.loft(row(v, ny), halfRound(t / 2, 8), { open: true });
   return m;
 }
 
@@ -317,6 +365,31 @@ function stitch(m, A, B, isUp) {
   }
 }
 
+/** Wall of one punched hole. Its top normals lean outward, which reads as the soft rolled edge of a punched hole. */
+function punchWall(m, cx, cy, a0, r, sides, t) {
+  const base = m.p.length / 3;
+  for (let q = 0; q <= sides; q++) {
+    const b = a0 + (q % sides) / sides * TAU, c = Math.cos(b), s = Math.sin(b), x = cx + r * c, y = cy + r * s;
+    m.vert(x, y, 0, -c * 0.8, -s * 0.8, 0.6, planar(x, y)); m.vert(x, y, -t, -c, -s, 0, planar(x, y - t));
+    if (q) { const i = base + 2 * (q - 1); m.tri(i, i + 3, i + 1); m.tri(i, i + 2, i + 3); }
+  }
+}
+
+/**
+ * Bendable plate with four free, rounded edges. punch = { r, sides, on(u, v) } fills it with staggered round holes:
+ * the grid must then be regular, u lines half a hole pitch apart and one v line per row.
+ */
+export function plate(m, { us, vs, t, holes = [], e = 0.12, punch = null }) {
+  const cut = holes.map((h) => offset(h, e)), list = gridCap(m, us, vs, 0, true, cut, punch); gridCap(m, us, vs, -t, false, cut, punch);
+  for (const h of holes) m.loft(h, new Path(e, 0).arc('d', 0, -e, 3).line(0, -t + e).arc('z', e, -t, 3));
+  for (const [x, y, a] of list) punchWall(m, x, y, a, punch.r, punch.sides, t);
+  const [u0, u1, v0, v1] = [us[0], us.at(-1), vs[0], vs.at(-1)], q = Math.SQRT1_2, rim = [];
+  us.forEach((u, i) => rim.push({ x: u, y: v0, nx: i ? 0 : -q, ny: i ? -1 : -q })); vs.slice(1).forEach((v) => rim.push({ x: u1, y: v, nx: 1, ny: 0 }));
+  [...us].reverse().slice(1).forEach((u) => rim.push({ x: u, y: v1, nx: 0, ny: 1 })); [...vs].reverse().slice(1, -1).forEach((v) => rim.push({ x: u0, y: v, nx: -1, ny: 0 }));
+  for (const p of rim) if ((p.x === u0 || p.x === u1) && (p.y === v0 || p.y === v1)) { p.nx = p.x === u0 ? -q : q; p.ny = p.y === v0 ? -q : q; }
+  return m.loft(rim, halfRound(t / 2, 6));
+}
+
 /**
  * Round punched plate: rings of holes, 6 more in each ring, `pitch` apart. Top z = 0, underside z = -t, outer edge left open at
  * radius R with N points (so a rolled rim can follow). Every hole is a real hole.
@@ -347,15 +420,7 @@ export function perforatedDisc(m, { pitch, hole, rings, R, N, t, sides = 12 }) {
     }
     stitch(m, last, circ(R, N, z, nz), isUp);
   }
-  // walls of the holes; the top normals lean outward, which reads as the soft rolled edge of a punched hole
-  const wall = (cx, cy, a0) => {
-    const base = m.p.length / 3;
-    for (let q = 0; q <= sides; q++) {
-      const b = a0 + (q % sides) / sides * TAU, c = Math.cos(b), s = Math.sin(b), x = cx + h * c, y = cy + h * s;
-      m.vert(x, y, 0, -c * 0.8, -s * 0.8, 0.6, planar(x, y)); m.vert(x, y, -t, -c, -s, 0, planar(x, y - t));
-      if (q) { const i = base + 2 * (q - 1); m.tri(i, i + 3, i + 1); m.tri(i, i + 2, i + 3); }
-    }
-  };
+  const wall = (cx, cy, a0) => punchWall(m, cx, cy, a0, h, sides, t);
   wall(0, 0, 0);
   for (let k = 1; k <= rings; k++) for (let i = 0; i < 6 * k; i++) { const am = (i + 0.5) / (6 * k) * TAU; wall(pitch * k * Math.cos(am), pitch * k * Math.sin(am), am - Math.PI * 0.75); }
   return m;
@@ -405,28 +470,55 @@ export function crossScrew({ bit = 'PH1', len, head = 4, shank = 2.3, headH = 1.
 
 // ---------- drivers ----------
 
+const rollWidth = (w) => Math.PI * (w - 1.8) / 2 + 1.8; // width of the rubber laid flat
+
+/**
+ * Half-round rubber roll that follows an outline (track() or a circle) and reaches w inward: glue flange, roll, inner flange.
+ * z = 0 is what it is glued to. tearAt / looseAt = place around the outline (0..1) of a split, or of a stretch that came unglued.
+ */
+export function rubberRoll(line, w, { steps, tearAt = null, looseAt = null }) {
+  const len = rollWidth(w), arc = len - 1.8, rr = (w - 1.8) / 2, U = line.len, at = tearAt * U;
+  const tear = tearAt !== null && crack([[at - 9, len * 0.5], [at - 3, len * 0.62], [at + 4, len * 0.55], [at + 10, len * 0.72]], 1.5, 11, 1.4);
+  const m = sheet(new Mesh(), { us: lines(0, U, U / steps), vs: lines(0, len, 0.55), t: 0.35, holes: tear ? [tear] : [], e: 0.04 });
+  return warp(m, ([u, v, h]) => {
+    const x = Math.min(Math.max((v - 0.9) / arc, 0), 1), th = Math.PI * x, flat = v < 0.9 ? v - 0.9 : v > len - 0.9 ? v - len + 0.9 : 0;
+    let d = -0.9 - rr + rr * Math.cos(th) - flat, z = rr * 0.95 * Math.sin(th), nr = Math.cos(th), nz = Math.sin(th);
+    if (x <= 0 || x >= 1) { nr = 0; nz = 1; } else { const s = smooth01(Math.min(x, 1 - x) * 8); nr *= s; nz = Math.sqrt(1 - nr * nr); }
+    if (tear) { const g = Math.exp(-(((u - at) / 7) ** 2)); z += g * 0.9 * (v - len * 0.6) * (v > len * 0.6 ? -0.5 : -0.1); }
+    if (looseAt !== null) { const g = Math.exp(-(((u - looseAt * U) / (R0 * 0.45)) ** 2)); z += g * 1.5 * smooth01(1 - v / len); d -= g * 0.5 * smooth01(1 - v / len); }
+    const [X, Y, nx, ny] = line.at(u), q = d + nr * h;
+    return [X + nx * q, Y + ny * q, 0.35 + z + nz * h];
+  });
+}
+const R0 = 25; // width of a loose stretch does not grow with the outline
+
+/** Oval passive radiator facing +z, z = 0 = the frame it is glued to. Returns [{ name, material, mesh }]. */
+export function radiator({ line, w, inner, weight, faults = {} }) {
+  const n = Math.round(line.len / 1.8), plateMesh = new Mesh(), edge = inner.outline(n);
+  plateMesh.loft(edge, section([[-3, -0.9], [-0.2, -0.9, 0.2], [0, -0.45], [0, -0.05, 0.2], [-1.3, 0], [-2.1, -0.75, 0.3], [-3, -0.75]], { e: 0.2 }));
+  plateMesh.cap(offset(edge, -3), [], -0.75, true, planar).cap(offset(edge, -3), [], -0.9, false, planar);
+  const back = new Mesh(), o = weight.outline(Math.round(weight.len / 1.8));
+  back.slab(o, -3.4, -0.85, 0.4);
+  return [
+    { name: 'surround', material: 'speaker_surround_rubber', mesh: rubberRoll(line, w, { steps: n, tearAt: faults.torn ? 0.12 : null, looseAt: faults.rattle ? 0.3 : null }) },
+    { name: 'plate', material: 'abs_shell', mesh: plateMesh }, { name: 'weight', material: 'speaker_basket_steel', mesh: back },
+  ];
+}
+
+
 /**
  * Moving-coil driver, facing +z; z = 0 is the front face of its frame. Returns [{ name, material, mesh }].
+ * ears = { at, r, hole }: adds a square-round mounting flange with four screw ears, hole centres at (+-at, +-at).
  * R = outer radius of the rubber roll, cone = radius of the paper cone, cap = dust cap radius, depth = whole depth, magnet = magnet radius.
  * faults: torn (split in the rubber roll), rattle (roll come unglued from the frame), blown (burnt coil: scorched, cone sits crooked).
  */
-export function driver({ R, cone, cap, depth, magnet, windows = 6, seg = 96, faults = {} }) {
+export function driver({ R, cone, cap, depth, magnet, windows = 6, seg = 96, ears = null, faults = {} }) {
   const out = [], put = (name, material, mesh) => out.push({ name, material, mesh });
   const lean = faults.blown ? (p) => [p[0], p[1], p[2] - 0.7 + p[0] * 0.028] : null, neck = -Math.min(8, depth * 0.3), backZ = -depth * 0.52, w = R - cone;
 
-  // rubber roll: glue flange, half-round roll, inner flange
-  const arc = Math.PI * (w - 1.8) / 2, len = arc + 1.8, mid = (R + cone) / 2, U = TAU * mid, tearAt = U * 0.16;
-  const tear = faults.torn && crack([[tearAt - 9, len * 0.5], [tearAt - 3, len * 0.62], [tearAt + 4, len * 0.55], [tearAt + 10, len * 0.72]], 1.5, 11, 1.4);
-  const roll = sheet(new Mesh(), { us: lines(0, U, U / seg), vs: lines(0, len, 0.55), t: 0.35, holes: tear ? [tear] : [], e: 0.04 });
-  warp(roll, ([u, v, h]) => {
-    const a = u / mid, x = Math.min(Math.max((v - 0.9) / arc, 0), 1), rr = (w - 1.8) / 2, th = Math.PI * x, flat = v < 0.9 ? v - 0.9 : v > len - 0.9 ? v - len + 0.9 : 0;
-    let r = R - 0.9 - rr + rr * Math.cos(th) - flat, z = rr * 0.95 * Math.sin(th), nr = Math.cos(th), nz = Math.sin(th);
-    if (x <= 0 || x >= 1) { nr = 0; nz = 1; } else { const s = smooth01(Math.min(x, 1 - x) * 8); nr *= s; nz = Math.sqrt(1 - nr * nr); }
-    if (tear) { const g = Math.exp(-(((u - tearAt) / 7) ** 2)); z += g * 0.9 * (v - len * 0.6) * (v > len * 0.6 ? -0.5 : -0.1); }
-    if (faults.rattle) { const g = Math.exp(-(((a - 2.1) / 0.45) ** 2)); z += g * 1.5 * smooth01(1 - v / len); r -= g * 0.5 * smooth01(1 - v / len); }
-    const p = [(r + nr * h) * Math.cos(a), (r + nr * h) * Math.sin(a), 0.35 + z + nz * h];
-    return lean ? [p[0], p[1], p[2] + (lean(p)[2] - p[2]) * smooth01(v / len)] : p;
-  });
+  const len = rollWidth(w), line = { len: TAU * R, at: (u) => { const c = Math.cos(u / R), q = Math.sin(u / R); return [R * c, R * q, c, q]; } };
+  const roll = rubberRoll(line, w, { steps: seg, tearAt: faults.torn ? 0.16 : null, looseAt: faults.rattle ? 0.334 : null });
+  if (lean) warp(roll, (p) => [p[0], p[1], p[2] + (lean(p)[2] - p[2]) * smooth01((R - Math.hypot(p[0], p[1])) / w)]);
   put('surround', 'speaker_surround_rubber', roll);
 
   // cone: slightly bowed paper with a turned edge under the roll, and two pressed rings
@@ -469,6 +561,10 @@ export function driver({ R, cone, cap, depth, magnet, windows = 6, seg = 96, fau
   const basket = sheet(new Mesh(), { us: lines(0, UB, UB / seg), vs: lines(0, L, 0.9, [], along.slice(1, -1)), t: 0.6, holes: wv1 - wv0 > 2 ? win : [], e: 0.1 });
   // the plate's top becomes the frame's inner (front) side
   warp(basket, ([u, v, h]) => { const a = u / R, [r, z] = curve(v), [r1, z1] = curve(v + 0.1), [r0, z0] = curve(v - 0.1), l = Math.hypot(r1 - r0, z1 - z0) || 1, q = [-(z1 - z0) / l, (r1 - r0) / l]; return [(r - q[0] * h) * Math.cos(a), (r - q[0] * h) * Math.sin(a), z - q[1] * h]; });
+  if (ears) {
+    const base = R + 0.9, far = Math.SQRT2 * ears.at + ears.r, rim = polar((a) => { const b = ((a % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2) - Math.PI / 4; return base + (far - base) * Math.exp(-((b / 0.2) ** 4) * 0.7 - (b / 0.26) ** 2 * 0.25); }, 144);
+    basket.slab(rim, -0.85, 0.02, 0.15, { holes: [circle(R - 1, 96), ...[[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([x, y]) => circle(ears.hole / 2, 24).map((p) => ({ ...p, x: p.x + x * ears.at, y: p.y + y * ears.at })))] });
+  }
   put('basket', 'speaker_basket_steel', basket);
 
   // magnet system: front plate, ferrite ring, back plate with centre pole and its stamped mark
@@ -491,6 +587,18 @@ export function driver({ R, cone, cap, depth, magnet, windows = 6, seg = 96, fau
   }
   put('terminals', 'contact_gold', tags.setBasis()); put('leads', 'coil_copper', leads); put('terminal_solder', 'solder_joint', joints.setBasis());
   return out;
+}
+
+// ---------- cloth ----------
+
+/** Loose threads around a tear: each starts at an edge point [x, y] and hangs over the hole. z = cloth surface. */
+export function fray(m, edge, seed, z = 0, len = 4) {
+  const rnd = random(seed);
+  for (const p of edge) for (let k = 0; k < 2; k++) {
+    const go = () => (rnd() - 0.5) * len * 0.5, l = len * (0.35 + 0.65 * rnd()), x = p.x + go() * 0.4, y = p.y + go() * 0.4;
+    tube(m, [[x + p.nx * 0.5, y + p.ny * 0.5, z - 0.25], [x - p.nx * l * 0.35, y - p.ny * l * 0.35, z + 0.2 + rnd() * 0.7], [x - p.nx * l * 0.7 + go() * 0.6, y - p.ny * l * 0.7 + go() * 0.6, z + 0.1 + rnd() * 1.1], [x - p.nx * l + go(), y - p.ny * l + go(), z - 0.6 + rnd() * 1.4]], 0.09 + rnd() * 0.05, { seg: 5, steps: 10, ref: [0.3, 0.2, 0.93] });
+  }
+  return m;
 }
 
 // ---------- dirt and damage ----------

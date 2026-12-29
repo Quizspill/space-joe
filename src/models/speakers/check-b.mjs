@@ -61,7 +61,7 @@ export function checkModel(model, known = new Map()) { // known: parts already c
 }
 
 /** build = the model function, sheet = its entry in the device data, data = its .parts.js. whole = expected outer size in mm. */
-export function checkSpeaker({ build, sheet, data, whole, budget = 340000 }) {
+export function checkSpeaker({ build, sheet, data, whole, budget = 340000, shelfBudget = 16000 }) {
   const t0 = performance.now(), model = build(), ms = performance.now() - t0, r = checkModel(model);
   for (const [name, [material, tris]] of Object.entries(r.counts)) console.log(`${name.padEnd(28)}${material.padEnd(26)}${String(tris).padStart(7)} tris`);
   const size = r.total.hi.map((v, k) => v - r.total.lo[k]), problems = [...r.errors];
@@ -88,7 +88,18 @@ export function checkSpeaker({ build, sheet, data, whole, budget = 340000 }) {
     const changed = [...new Set([...base.keys(), ...now.keys()])].filter((n) => { const a = base.get(n), b = now.get(n); return !a || !b || !sameShape(a, b); });
     if ([...changed].sort().join() !== [...info.shows].sort().join()) problems.push(`[${f}] changes ${changed} but the list says ${info.shows}`);
   }
-  console.log(`\n${model.name}: ${model.parts.length} parts, ${r.triangles} triangles, built in ${ms.toFixed(0)} ms, ${size.map((v) => v.toFixed(2)).join(' x ')} mm`);
+  // lighter version: sound, same size, same parts' names, light in every state
+  const light = build({ detail: 'shelf' }), l = checkModel(light), lightBase = new Map(light.parts.map((p) => [p.name, p]));
+  problems.push(...l.errors.map((e) => `[shelf] ${e}`), ...light.parts.filter((p) => !base.has(p.name)).map((p) => `[shelf] ${p.name} is not in the full model`));
+  l.total.hi.forEach((v, k) => { if (Math.abs(v - r.total.hi[k]) > 0.5 || Math.abs(l.total.lo[k] - r.total.lo[k]) > 0.5) problems.push(`[shelf] outline differs from the full model: ${l.total.lo} .. ${l.total.hi}`); });
+  let most = l.triangles;
+  for (const f of Object.keys(data.faults)) {
+    const m = build({ detail: 'shelf', faults: { [f]: true } }), tris = m.parts.reduce((s, p) => s + p.indices.length / 3, 0); most = Math.max(most, tris);
+    problems.push(...checkModel(m, lightBase).errors.map((e) => `[shelf ${f}] ${e}`));
+  }
+  if (most > shelfBudget) problems.push(`[shelf] ${most} triangles is over ${shelfBudget}`);
+  console.log(`\nshelf version: ${light.parts.length} parts, ${l.triangles} triangles (at most ${most} with a fault)`);
+  console.log(`${model.name}: ${model.parts.length} parts, ${r.triangles} triangles, built in ${ms.toFixed(0)} ms, ${size.map((v) => v.toFixed(2)).join(' x ')} mm`);
   assert(!problems.length, `\n${[...new Set(problems)].join('\n')}`);
   console.log('OK');
 }

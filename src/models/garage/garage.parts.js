@@ -3,7 +3,7 @@
 // Turns are radians about +Y. garage.js places the models from this file, so points and shapes cannot drift apart.
 const P = Math.PI;
 
-export const ROOM = { x: [0, 3.6], z: [0, 6.5], y: 0, height: 2.6 };
+export const ROOM = { x: [0, 3.6], z: [0, 6.5], y: 0, height: 2.6, sees: ['side', 'street'] };
 export const HOUSE_FLOOR = 0.3; // the house floor is two steps up from the slab
 
 /** Where each group stands. size = [across, height, deep] in its own directions; solid ones block walking. */
@@ -59,7 +59,7 @@ export const LIGHTS = {
 
 /** Doors: every listed part has its zero on the hinge line; add `open` (radians) to rotation[1]. */
 export const DOORS = {
-  garage_to_house: { parts: ['house_door_leaf', 'house_door_knob'], hinge: [3.75, 0.3, 2.5335], open: P / 2, between: ['garage', 'hallway'], stand: { garage: [3.05, 0, 2.13], hallway: [4.75, 0.3, 2.13] }, width: 0.813 },
+  garage_to_house: { floor: 'doorway', prefix: 'house_door_', parts: ['house_door_leaf', 'house_door_knob'], hinge: [3.75, 0.3, 2.5335], open: P / 2, between: ['garage', 'hallway'], stand: { garage: [3.05, 0, 2.13], hallway: [4.75, 0.3, 2.13] }, width: 0.813 },
 };
 /** Sectional door: section k (0 = bottom) slides along `path` (z, y of the roller line). FUTURE HOOK: town stage opens it. */
 export const GARAGE_DOOR = {
