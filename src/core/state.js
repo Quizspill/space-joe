@@ -35,12 +35,21 @@ const cents = (v) => Number.isFinite(v) && Math.abs(v) <= 1e12;
 const text = (v) => typeof v === 'string' && v.length <= 500;
 const dayNumber = (v) => Number.isInteger(v) && v >= 1 && v <= 1e6;
 const stamp = { day: dayNumber, date: isDate, time: (v) => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) };
+/** Plain values a later stage may have added to a record. */
+const plain = (v) => v === null || typeof v === 'boolean' || Number.isFinite(v) || text(v);
 const RECORDS = {
   financial_history: { ...stamp, amount: cents, balance: (v) => cents(v) && v >= 0, reason: text },
   event_log: { ...stamp, type: text, text },
 };
 
-/** Copies only the parts of `value` that `model` has, and checks that every one has the same kind of value. */
+/** Without these a save is damaged. Anything else that is missing is newer than the save and gets its starting value. */
+const REQUIRED = /^state\.(clock(\..+)?|money|hooks)$/;
+const unknownKeys = (value, model) => Object.keys(value).filter((key) => key !== '__proto__' && !Object.hasOwn(model, key));
+
+/**
+ * Copies `value`, checking that every part `model` knows has the same kind of value. Unknown parts are kept, so a save
+ * from a newer page loses nothing in an older one.
+ */
 function copyLike(model, value, path) {
   const bad = () => { throw new SaveProblem(`This save file is damaged: "${path}" is missing or has the wrong kind of value.`); };
   if (Array.isArray(model)) {
@@ -48,19 +57,25 @@ function copyLike(model, value, path) {
     if (!Array.isArray(value) || !value.every(isObject)) bad();
     const record = RECORDS[path.split('.').pop()];
     if (!record) return structuredClone(value);
-    return value.map((entry, i) => Object.fromEntries(Object.entries(record).map(([key, ok]) => {
-      if (!Object.hasOwn(entry, key) || !ok(entry[key])) { path = `${path}[${i}].${key}`; bad(); }
-      return [key, entry[key]];
-    })));
+    return value.map((entry, i) => {
+      for (const [key, ok] of Object.entries(record)) {
+        if (!Object.hasOwn(entry, key) || !ok(entry[key])) { path = `${path}[${i}].${key}`; bad(); }
+      }
+      const extra = unknownKeys(entry, record).filter((key) => text(key) && plain(entry[key]));
+      return Object.fromEntries([...Object.keys(record), ...extra].map((key) => [key, entry[key]]));
+    });
   }
   if (isObject(model)) {
     if (!isObject(value)) bad();
     const keys = Object.keys(model);
     if (!keys.length) return structuredClone(value); // a free-form map, such as scores per category
-    return Object.fromEntries(keys.map((key) => {
-      if (!Object.hasOwn(value, key)) { path = `${path}.${key}`; bad(); }
-      return [key, copyLike(model[key], value[key], `${path}.${key}`)];
-    }));
+    const known = keys.map((key) => {
+      const inner = `${path}.${key}`;
+      if (Object.hasOwn(value, key)) return [key, copyLike(model[key], value[key], inner)];
+      if (REQUIRED.test(inner)) { path = inner; bad(); }
+      return [key, model[key]];
+    });
+    return Object.fromEntries([...known, ...unknownKeys(value, model).map((key) => [key, structuredClone(value[key])])]);
   }
   if (typeof value !== typeof model || (typeof value === 'number' && !(cents(value) && value >= 0))) bad();
   return value;
