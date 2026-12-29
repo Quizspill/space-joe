@@ -18,3 +18,6 @@ export const HOUSES = [
 export const TREES = [[-3.4, 15.2, 1, 0.4], [14.5, 15.3, 1.08, 2.1], [30, 15.2, 0.95, 3.7], [-18, 25.0, 1.05, 1.2], [1.2, 25.1, 0.92, 5.1], [16.8, 25.0, 1.1, 0.9], [33, 25.1, 1, 2.8], [-1.5, -11, 1.15, 4.2], [12.5, -14, 1.25, 1.9], [4.5, -24, 1.2, 0.2]];
 export const POLES = [[-26, 25.2], [4.5, 25.2], [35, 25.2]]; // utility poles, x and z
 export const LAMPS = [[-11, 25.1], [21, 25.1]];
+
+/** Only these need to cast sun shadows: the near street trees, Joe's own shrubs, the neighbour, the back yard trees and fence. The rest shades nothing Joe can see well. */
+export const CASTS_SHADOW = /^(maple_(leaves|trunk)|maple_(2|8|9|10)_(leaves|trunk)|shrub(_[234])?_shrub|neighbour_left_(siding|roof_shingles|trim_paint)|fence)/;
