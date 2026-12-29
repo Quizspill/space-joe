@@ -17,6 +17,7 @@ import * as BP from '../models/speakers/bigPuck.parts.js';
 import * as LP from '../models/speakers/loudbarPint.parts.js';
 import { buildLoudbarPint } from '../models/speakers/loudbarPint.js';
 import { buildLoudbarPintInsides } from '../models/boards/loudbarPint.js';
+import { buildBigPuckInsides } from '../models/boards/bigPuck.js';
 import { FAULTS } from '../models/boards/insides.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), outDir = process.argv[2];
@@ -30,7 +31,7 @@ const groups = {
   phone: ids, tools: Object.keys(TOOL_MATERIALS),
   squareLoop: speaker(buildSquareLoop, Object.keys(SL.parts.faults), buildSquareLoopInsides), nibble2: speaker(buildNibble2, Object.keys(N2.parts.faults), buildNibble2Insides),
   nibble2_board_b: usedBy(buildNibble2Insides({ variant: 'board_b' })),
-  bigPuck: usedBy(buildBigPuck(), buildBigPuck({ far: true }), ...Object.keys(BP.faults).map((f) => buildBigPuck({ faults: [f] }))),
+  bigPuck: speaker(buildBigPuck, Object.keys(BP.faults ?? BP.parts.faults), buildBigPuckInsides), bigPuckFar: usedBy(buildBigPuck({ far: true })),
   loudbarPint: speaker(buildLoudbarPint, Object.keys(LP.parts.faults), buildLoudbarPintInsides),
   joe: joeIds,
 };
