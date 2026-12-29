@@ -273,7 +273,7 @@ export function extrude(m, outline, width, o, x, y, e = 0.12) {
   return m;
 }
 /** Cantilever snap hook: root at 0,0, arm along +y, catch pointing +x with a real lead-in ramp and a square holding face. */
-export const hookOutline = (len, thick, bite) => poly([[-thick, -0.6], [0, -0.6, 0.0], [0, len - bite * 2.6, 0.08], [bite, len - bite * 2.3, 0.12], [bite, len - bite * 1.9, 0.15], [-thick * 0.35, len, 0.15], [-thick, len, 0.15]], 0, 3);
+export const hookOutline = (len, thick, bite) => poly([[-thick, -0.6], [0, -0.6], [0, len - bite * 2.6], [bite, len - bite * 2.3], [bite, len - bite * 1.9, 0.15], [-thick * 0.35, len, 0.15], [-thick, len, 0.15]], 0.1, 3);
 
 // ---------- raised symbols ----------
 
