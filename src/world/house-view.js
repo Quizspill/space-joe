@@ -4,6 +4,7 @@ import { lights as lightsNode, pmremTexture, saturation } from 'three/tsl';
 import { eulerToQuat, glassOrder } from '../render/shared.js';
 import { makeGeometry, makeMaterial, makeTexture } from '../render/three-scene.js';
 
+const SMALL = 256 * 256 * 4; // bytes
 /** Shares one GPU copy of every texture between all materials. kit.material(id, lamps) is lit by those lamps only. */
 export function createKit(materials) {
   const textures = new Map(), made = new Map();
@@ -12,7 +13,7 @@ export function createKit(materials) {
     if (!textures.has(tex)) {
       const t = makeTexture(tex, normal);
       if (normal) tex.data = null; // only the two-channel copy is still needed
-      t.onUpdate = () => { t.image.data = tex.data = null; }; // on the graphics chip now: the copy in normal memory can go
+      if (tex.data === null || tex.data.length > SMALL) t.onUpdate = () => { t.image.data = tex.data = null; }; // on the graphics chip now: the copy in normal memory can go. Small ones stay: a later material may be painted from them (the burnt cone from the paper)
       textures.set(tex, t);
     }
     return textures.get(tex);

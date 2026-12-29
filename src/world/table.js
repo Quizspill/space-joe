@@ -14,6 +14,7 @@ import { CHARGER, PLUG_FOR, USB } from '../models/tools/charger.parts.js';
 import { light, lightFrom } from '../models/tools/light.js';
 import { createMeterDisplay } from '../ui/meter-display.js';
 import { planFor } from '../repair/device.js';
+import { castRay } from './ray.js';
 import { fixedParts, flattened, movingPart, standingModel } from './house-view.js';
 import { createHands } from './hands.js';
 import { createSpeaker } from './speaker.js';
@@ -215,16 +216,14 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   const mmPerPx = (p) => frame.localToWorld(p.clone()).distanceTo(camera.position) * 2000 * Math.tan(camera.fov * PI / 360) / size().height;
   const toEye = (p) => frame.worldToLocal(camera.position.clone()).sub(p).normalize();
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  const visible = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
   function aim() {
     const s = size();
     ndc.set((mouse.x - s.left) / s.width * 2 - 1, 1 - (mouse.y - s.top) / s.height * 2);
     ray.setFromCamera(ndc, camera);
-    // shortcut: three.js tests every triangle of what the mouse is over, one ray a frame. Add a simple shape per part if the Dell feels it.
     const held = tool === 'cable' ? cable.group : tools[tool]?.group, inHand = tool === 'driver' ? bits[BIT_OF[R().tools.bit]]?.group : null;
     const things = frame.children.filter((o) => o.visible && o !== hands.group && o !== held && o !== inHand && !(tool === 'meter' && Object.values(probes).some((p) => p.group === o || p.lead === o)) && !(tool === 'cable' && o === cable.mesh));
-    const first = ray.intersectObjects(things, true).find((h) => visible(h.object) && (h.object.userData.piece || h.object.userData.tool || h.object.userData.bit));
+    const first = castRay(ray, things).find((h) => (h.object.userData.piece || h.object.userData.tool || h.object.userData.bit));
     const plane = new THREE.Plane(V(0, 1, 0), -(frame.position.y + top)), onTable = ray.ray.intersectPlane(plane, V());
     const at = first?.point ?? onTable;
     const small = first || !at ? null : [...Object.entries(bits).map(([bit, b]) => ({ bit, at: b.group.position })), ...[['pry', tools.pry], ['toothpick', tools.toothpick], ['swab', tools.swab], ['meter', probes.red], ['meter', probes.black]].flatMap(([id, t]) => [0.02, 0.05, 0.08].map((z) => ({ tool: id, at: t.rest.at.clone().add(V(0, 0, z)) })))]
@@ -245,7 +244,20 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       if (hit.tool === 'meter' && tool === 'meter') return { verb: 'Turn the dial', name: `to ${MODES[(mode + 1) % MODES.length]}`, do() { mode = (mode + 1) % MODES.length; reading = null; } };
       if (hit.tool !== tool) return { verb: 'Pick up', name: NAMES[hit.tool], do() { take(hit.tool); } };
     }
-    const s = hit.speaker, c = current();
+    const c = current(), screwId = hit.piece?.hole && `${hit.speaker.id}.${hit.piece.hole}`; // named after the speaker and hole it came from
+    const s = screwId && c && Object.values(R().devices[c.id].holes).some((h) => h.screw === screwId) ? c : hit.speaker; // the donor's screw in this one is part of this one
+    if (c && screwId && !carried && ['tray', 'mat'].includes(R().screws[screwId]?.where)) return tool ? { why: 'Put the tool down first' } : { verb: 'Pick up', name: 'the screw', do() { carried = screwId; } };
+    const spare = s && c && s !== c && hit.piece?.slot;
+    if (spare && R().devices[s.id].slots[spare]?.state === 'removed' && R().devices[c.id].slots[spare] && R().devices[s.id].sheet === R().devices[c.id].sheet) { // a part of the other speaker, for this one
+      const name = partLabel(s, spare), mine = R().devices[c.id].slots[spare];
+      if (mine.state !== 'removed') return { why: `First take the old ${name} out` };
+      return { verb: 'Use this one', name, how: 'The two parts change places', do() {
+        const done = game.repair.swapIn(spare, R().devices[s.id].slots[spare].unit);
+        if (!done.ok) return say(done.say);
+        s.build(); c.build();
+        settle = 1;
+      } };
+    }
     if (s && s !== c) return { verb: 'Put on the work area', name: s.model.label, do() { toWork(s.id); } };
     if (!c) return null;
     const dev = R().devices[c.id], plan = planFor(dev), model = c.model;
@@ -259,7 +271,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       return { verb: 'Lay the screw down', name: '', do() { game.repair.putScrew(id, Math.abs(hit.at.x - LAYOUT.tray[0]) < 0.14 && Math.abs(hit.at.z - LAYOUT.tray[2]) < 0.07 ? 'tray' : 'mat'); carried = null; } };
     }
     if (tool === 'driver') {
-      const hole = best(Object.entries(c.screws).filter(([h, p]) => p.group.visible && dev.holes[h]?.screw).map(([h, p]) => ({ hole: h, piece: p, at: c.point(c.slots[plan.holes[h].part], model.holes[h].at) })));
+      const hole = best(Object.entries(dev.holes).filter(([, h]) => h.screw && screwPiece(h.screw)?.group.visible).map(([h]) => ({ hole: h, at: c.point(c.slots[plan.holes[h].part], model.holes[h].at) })));
       if (!hole) return hit.piece?.slot ? { why: 'The screwdriver needs a screw' } : null;
       return { action: 'turn', target: { hole: hole.hole }, verb: 'Turn', name: 'the screw', how: 'Hold and move the mouse in a circle. Left loosens, right tightens. Shift: lean on it', piece: c.slots[plan.holes[hole.hole].part], at: model.holes[hole.hole].at, out: model.holes[hole.hole].out };
     }
@@ -285,11 +297,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       if (button) return { ...common, target: { buttons: true }, name: 'the buttons', piece: c.slots.case, at: button.b.at, out: button.b.out };
       return piece.slot ? { ...common, target: { slot: piece.slot }, name: partLabel(c, piece.slot), piece, at: middleOf(piece), out: model.out[piece.slot] ?? model.up } : { why: 'Nothing to clean here' };
     }
-    if (piece.hole) {
-      const screwId = `${c.id}.${piece.hole}`, { where } = R().screws[screwId] ?? {};
-      if (where === 'tray' || where === 'mat') return tool ? { why: 'Put the tool down first' } : { verb: 'Pick up', name: 'the screw', do() { carried = screwId; } };
-      return { why: 'This needs the screwdriver' };
-    }
+    if (piece.hole) return { why: 'This needs the screwdriver' };
     if (tool === 'pry' || tool === 'glue') {
       const { slot } = piece;
       if (!slot || !plan.parts[slot].bond) return { why: tool === 'pry' ? 'Nothing to pry here' : 'No glue goes here' };
@@ -302,7 +310,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       const common = { piece, at: m.at, out: m.out };
       if (j.kind === 'solder') return { why: 'These wires are soldered on' };
       if (piece.latch) return { action: 'latch', target: { joint: piece.joint }, verb: 'Flip', name: 'the latch', how: 'Hold and drag', piece, at: piece.latch.pivot, out: m.out };
-      if (state.seat > 0) return { action: 'unplug', target: { joint: piece.joint }, options: { grip: piece.plug ? 'plug' : 'wires' }, verb: 'Pull', name: piece.plug ? 'the plug' : 'the wires', how: 'Hold and pull straight out', ...common };
+      if (state.seat > 0 && !shift) return { action: 'unplug', target: { joint: piece.joint }, options: { grip: piece.plug ? 'plug' : 'wires' }, verb: 'Pull', name: piece.plug ? 'the plug' : 'the wires', how: 'Hold and pull straight out. Shift: push it in', ...common };
       if (from) return { action: 'plugin', target: { joint: piece.joint }, verb: 'Push in', name: 'the plug', how: 'Hold and push straight in', ...common };
     }
     const { slot } = piece;
@@ -330,6 +338,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     return (piece.ring = Array.from({ length: n }, (_, i) => { const t = (i + 0.5) / n * 2 * PI; return middle.clone().addScaledVector(a, Math.cos(t) * reach(a)).addScaledVector(b, Math.sin(t) * reach(b)).addScaledVector(out, reach(out)).toArray(); }));
   }
   const nearestPoint = (c, piece, slot) => pointsOf(c, slot).map((mm, i) => ({ i, mm, far: c.point(piece, mm).distanceTo(hit.at) })).sort((a, b) => a.far - b.far)[0];
+  const screwPiece = (id) => { const at = id.lastIndexOf('.'); return speakers[id.slice(0, at)]?.screws[id.slice(at + 1)]; };
   const middleOf = (piece) => piece.middle ??= piece.box.getCenter(V()).multiplyScalar(1000).toArray();
 
   function setTarget(next) {
@@ -457,7 +466,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
         base.pos.set(spot.x, spot.y - turned.min.y, spot.z);
       }
       const held = session && current() === s && ['lift', 'unplug', 'plugin'].includes(session.action) ? { ...session.target, mm: session.mm ?? 0 } : null;
-      s.place(base, spots, held, at === 'hands' ? 0 : dt);
+      s.place(base, spots, held, at === 'hands' ? 0 : dt, speakers);
       s.distant(!sitting && frame.localToWorld(base.pos).distanceTo(camera.position) > FAR);
       used += Object.entries(dev.slots).filter(([slot, x]) => slot !== 'case' && x.state !== 'attached' && x.unit !== null).length;
     }
@@ -556,7 +565,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       let facing = out.dot(eye);
       if (facing > 0) {
         ray.set(camera.position, frame.localToWorld(at.clone()).sub(camera.position).normalize());
-        const first = ray.intersectObject(c.root, true).find((h) => visible(h.object));
+        const first = castRay(ray, [c.root])[0];
         if (first && first.distance * 1000 < mm - 8 && first.object.userData.piece !== m.piece) facing = 0;
       }
       const shine = lamp ? Math.max(0, out.dot(lampAt.clone().sub(at).normalize())) : 0;

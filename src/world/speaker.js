@@ -29,11 +29,20 @@ export function createSpeaker(id, model, kit, lamps, state) {
     built = key;
     for (const piece of pieces()) { root.remove(piece.group); piece.group.traverse((o) => o.geometry?.dispose()); }
     const lists = new Map();
-    for (const part of model.build({ faults, colour: dev().colour, revision: dev().revision })) {
-      const home = model.belongs(part), at = home.slot ? `slot ${home.slot}` : home.hole ? `hole ${home.hole}` : `joint ${home.joint} ${home.plug ? 'plug' : home.latch ? 'latch' : ''}`;
-      if (!lists.has(at)) lists.set(at, { home, parts: [] });
-      lists.get(at).parts.push(part);
-    }
+    const sort = (list, keep = () => true) => {
+      const had = new Set(lists.keys());
+      for (const part of list) {
+        const home = model.belongs(part), at = home.slot ? `slot ${home.slot}` : home.hole ? `hole ${home.hole}` : `joint ${home.joint} ${home.plug ? 'plug' : home.latch ? 'latch' : ''}`;
+        if (!keep(home) || had.has(at)) continue;
+        if (!lists.has(at)) lists.set(at, { home, parts: [] });
+        lists.get(at).parts.push(part);
+      }
+    };
+    const looks = { colour: dev().colour, revision: dev().revision };
+    sort(model.build({ faults, ...looks }));
+    // A damaged model may leave a cap or a screw out that the rules still have in place. Unseen it could never be taken out, so it comes from the whole model.
+    const lost = Object.keys(model.plan(dev()).parts).filter((slot) => !lists.has(`slot ${slot}`)), lostHoles = Object.keys(model.plan(dev()).holes).filter((hole) => !lists.has(`hole ${hole}`));
+    if (lost.length + lostHoles.length) sort(model.build({ faults: [], ...looks }), (home) => lost.includes(home.slot) || lostHoles.includes(home.hole));
     for (const { home, parts } of lists.values()) {
       const piece = { ...home, group: fixedParts(parts, kit, lamps), box: new THREE.Box3(), pos: new THREE.Vector3(), turn: new THREE.Quaternion(), fresh: true };
       piece.box.setFromObject(piece.group);
@@ -53,9 +62,10 @@ export function createSpeaker(id, model, kit, lamps, state) {
 
   /**
    * Places every piece. base = { pos, turn } of the closed speaker. spots = where loose things lie: { part(slot, i), near(slot) still on its wires, screw(i) } -> Vector3 (their underside).
+   * others = every speaker by id: a screw of the donor can sit in a hole of this one.
    * held = { slot | hole | joint, mm } the piece the hand is moving now and how far out.
    */
-  function place(base, spots, held, dt) {
+  function place(base, spots, held, dt, others = {}) {
     const d = dev(), r = state(), poses = {}, share = dt > 0 ? 1 - Math.exp(-FOLLOW * dt) : 1;
     let lyingOut = 0;
     const settle = (piece, visible) => {
@@ -91,15 +101,26 @@ export function createSpeaker(id, model, kit, lamps, state) {
       settle(piece, d.slots[slot].unit !== null);
     }
     const loose = Object.entries(r.screws).filter(([, s]) => s.where === 'tray' || s.where === 'mat').map(([key]) => key);
+    const intoHole = (screwId, h, inHole) => { // h: the screw's own hole in its own model
+      const screw = r.screws[screwId], there = model.holes[inHole], pose = poseOf(model.plan(d).holes[inHole].part);
+      const turns = d.holes[inHole].turned / turnsOf(screw, repairTuning) * h.mm; // mm it has come out
+      own.setFromAxisAngle(shift.set(...there.out), d.holes[inHole].turned * Math.PI * 2);
+      goal.turn.setFromUnitVectors(shift.set(...h.out).normalize(), new THREE.Vector3(...there.out).normalize()).premultiply(own).premultiply(pose.turn);
+      goal.pos.copy(vec(there.at).add(shift.set(...there.out).multiplyScalar(turns * M))).applyQuaternion(pose.turn).add(pose.pos).sub(vec(h.at).applyQuaternion(goal.turn));
+    };
+    for (const [hole, { screw }] of Object.entries(d.holes)) {
+      const at = screw?.lastIndexOf('.'), from = screw && others[screw.slice(0, at)], home = screw?.slice(at + 1);
+      if (!from || from.id === id) continue;
+      intoHole(screw, from.model.holes[home], hole);
+      settle(from.screws[home], true);
+    }
     for (const [hole, piece] of Object.entries(screws)) {
       const screwId = `${id}.${hole}`, screw = r.screws[screwId], h = model.holes[hole];
       if (!screw || screw.where === 'lost' || screw.where === 'hand') { piece.group.visible = false; continue; } // in the hand: table.js draws it there
       if (screw.where === 'hole') {
-        const inHole = Object.keys(d.holes).find((x) => d.holes[x].screw === screwId) ?? hole, there = model.holes[inHole], pose = poseOf(model.plan(d).holes[inHole].part);
-        const turns = d.holes[inHole].turned / turnsOf(screw, repairTuning) * h.mm; // mm it has come out
-        own.setFromAxisAngle(shift.set(...there.out), d.holes[inHole].turned * Math.PI * 2);
-        goal.turn.copy(pose.turn).multiply(own);
-        goal.pos.copy(vec(there.at).add(shift.set(...there.out).multiplyScalar(turns * M))).applyQuaternion(pose.turn).add(pose.pos).sub(vec(h.at).applyQuaternion(goal.turn));
+        const inHole = Object.keys(d.holes).find((x) => d.holes[x].screw === screwId);
+        if (!inHole) continue; // in another speaker, which places it
+        intoHole(screwId, h, inHole);
       } else { // on its side in the tray or on the mat
         goal.turn.setFromUnitVectors(shift.set(...h.out), new THREE.Vector3(1, 0, 0));
         const box = piece.box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(goal.turn)), spot = spots.screw(loose.indexOf(screwId), screw.where);
