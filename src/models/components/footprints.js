@@ -2,7 +2,7 @@
 // pads: { x, y, w, h, hole? } in pin order (pin 1 first). court: [w, h, centre x, centre y].
 import { CHIP, resistor, capacitor, ferrite, canCap, radialCap, inductor, drumCoil, toroid, crystal3225, crystalCan, crystalCylinder, diode, sod123, led, led3 } from './passives.js';
 import { GULL, QFN, gullChip, qfn, legPositions, qfnPositions, shieldCan } from './chips.js';
-import { FAMILY, pinX, header, fpcSocket, microUsb, usbC, jack35, cardSlot, springContact } from './connectors.js';
+import { FAMILY, pinX, header, fpcSocket, microUsb, microUsbUp, usbC, jack35, cardSlot, springContact } from './connectors.js';
 import { tactTop, tactLow, tactSide, slideSwitch } from './switches.js';
 
 const pad = (x, y, w, h, hole) => ({ x, y, w, h, ...(hole && { hole }) });
@@ -50,13 +50,16 @@ for (const fam of Object.keys(FAMILY)) for (let n = 2; n <= 6; n++) {
 }
 for (const n of [4, 6, 10]) K[`fpc${n}`] = { pads: [...Array(n).keys()].map((i) => pad((i - (n - 1) / 2), 3.1, 0.5, 1.4)).concat(sides((n - 1) / 2 + 2.8, 0.6, 1.2, 1.8)), court: [n + 5.2, 7.4, 0, 0.7], prefix: 'CN', own: true, ribbon: { n, pitch: 1 }, draw: (k, o) => fpcSocket(k, { n, ...o }) };
 K.microusb = { pads: [...[-2, -1, 0, 1, 2].map((i) => pad(i * 0.65, 3.3, 0.4, 1.3)), ...[1.3, -0.9].flatMap((y) => sides(3.95, y, 1.7, 1.7).map((p) => ({ ...p, hole: 0.6 })))], court: [9.8, 6.6, 0, 1.1], prefix: 'USB', own: true, draw: microUsb };
+K.microusbv = { pads: [...[-2, -1, 0, 1, 2].map((i) => pad(i * 0.65, -2, 0.4, 1.3)), ...sides(3.95, 0, 1.7, 2).map((p) => ({ ...p, hole: 0.6 }))], court: [9.8, 4.6, 0, -0.5], prefix: 'USB', own: true, draw: microUsbUp };
+// MEMS microphone: a tin can with a sound hole
+K.mems = { pads: [pad(-1.1, 0.75, 0.8, 0.7), pad(1.1, 0.75, 0.8, 0.7), pad(-1.1, -0.75, 0.8, 0.7), pad(1.1, -0.75, 0.8, 0.7)], court: [4, 3.2], prefix: 'MIC', own: true, draw: (k) => k.box('pcb_fr4', 3.4, 2.6, 0.03, 0.3, { e: 0.03 }).box('nickel_can', 3.1, 2.3, 0.28, 1.1, { e: 0.15, r: 0.4 }).in([0.7, 0, 1.09], {}, () => k.turn('burn_soot', [[0, 0.02], [0.4, 0.02], [0.42, 0.03], [0, 0.03]].slice(0, 3).concat([[0, 0.035]]), 20)) };
 K.usbc = { pads: [...Array(12).keys()].map((i) => pad((i - 5.5) * 0.5, 4.2, 0.3, 1.2)).concat([1.9, -2.1].flatMap((y) => sides(4.55, y, 1.5, 1.9).map((p) => ({ ...p, hole: 0.6 })))), court: [11, 8.6, 0, 1], prefix: 'USB', own: true, draw: usbC };
 K.jack = { pads: [pad(-3.8, -3.2, 1.7, 1.5), pad(-3.8, 1.2, 1.7, 1.5), pad(3.8, -1, 1.7, 1.5), pad(3.8, 3.6, 1.7, 1.5)], court: [9.4, 12, 0, 0], prefix: 'J', own: true, draw: jack35 };
 K.card = { pads: [...Array(8).keys()].map((i) => pad((i - 3.5) * 1.1 - 0.6, 7.6, 0.7, 1.5)).concat([5.6, -4.8].flatMap((y) => sides(7.6, y, 1.3, 1.7))), court: [17, 16.6, 0, 0.6], prefix: 'TF', own: true, draw: cardSlot };
 K.spring = { pads: [pad(0, 0, 3.4, 3.6)], court: [4, 4], prefix: 'J', own: true, draw: springContact };
 const legs4 = (a) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => pad(x * a * 0.375, y * (a / 2 + a * 0.13), a * 0.16, a * 0.24));
 for (const [n, a, H] of [['tact6', 6, 4.3], ['tact45', 4.5, 3.5]]) K[n] = { pads: legs4(a), court: [a + 0.4, a + 3], prefix: 'SW', own: true, draw: (k, o) => tactTop(k, { a, H, ...o }) };
-K.tactlow = { pads: two(2.55, 1.2, 1.3), court: [6.6, 3.6], prefix: 'SW', own: true, draw: (k) => tactLow(k) };
+K.tactlow = { pads: two(2.55, 1.2, 1.3), court: [6.6, 3.6], prefix: 'SW', own: true, draw: (k, o) => tactLow(k, o) };
 K.tactside = { pads: [pad(-1.7, 2.35, 0.9, 1.3), pad(1.7, 2.35, 0.9, 1.3), ...sides(3.45, 0.3, 1.3, 1.6)], court: [8.6, 5.6, 0, 0.6], prefix: 'SW', own: true, draw: (k, o) => tactSide(k, o) };
 K.slide = { pads: [...[-2, 0, 2].map((x) => pad(x, 2.2, 0.9, 1.4)), ...sides(4.6, 0, 1.4, 2)], court: [11, 5.6, 0, 0.6], prefix: 'SW', own: true, draw: slideSwitch };
 K.led3 = { pads: two(1.27, 1.7, 1.7).map((p) => ({ ...p, y: 3, hole: 0.7 })), court: [4.6, 5.6, 0, 1.4], prefix: 'LED', own: true, draw: (k) => led3(k) };

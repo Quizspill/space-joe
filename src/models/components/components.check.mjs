@@ -61,7 +61,9 @@ test('card slot', (k) => N.cardSlot(k), [null, null, 1.67], /cover/);
 for (const bent of [false, true]) test('spring contact', (k) => N.springContact(k, { bent }));
 test('microphone', (k) => N.micCapsule(k), [6, 6, null]);
 for (const worn of [false, true]) { test('switch top', (k) => S.tactTop(k, { worn }), worn ? null : [null, null, 4.3]); test('switch side', (k) => S.tactSide(k, { worn })); }
-test('switch low', (k) => S.tactLow(k), [null, null, 2.5]);
+test('switch low', (k) => S.tactLow(k), [null, null, 2.5]); test('switch low 1.6', (k) => S.tactLow(k, { H: 1.6 }), [null, null, 1.6]); test('switch low worn', (k) => S.tactLow(k, { worn: true }));
+for (const o of [{}, { broken: true }, { bent: true }, { dirt: true }, { corroded: true }]) test('micro-USB upright', (k) => N.microUsbUp(k, o));
+test('microphone', (k) => KINDS.mems.draw(k));
 for (const on of [false, true]) test('slide switch', (k) => S.slideSwitch(k, { on }));
 for (const o of [{}, { swell: 3 }, { dent: 0.6 }, { puncture: true }]) test(`pouch ${Object.keys(o)}`, (k) => B.pouch(k, { L: 50, W: 34, T: 5, ...o }), [50, 34, o.swell || o.puncture ? null : 5]);
 for (const o of [{}, { vent: true }, { rust: true }]) test('18650', (k) => B.cell18650(k, o), [18.4, 18.4, null]);
