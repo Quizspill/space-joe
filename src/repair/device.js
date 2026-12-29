@@ -134,7 +134,7 @@ export const isWhole = (dev) => Object.keys(dev.slots).every((slot) => inPlace(d
 export function buttonsOf(r, dev, T) {
   const plan = planFor(dev), { host } = plan.buttons, unit = unitIn(r, dev, host);
   const joined = unit && present(dev, host) ? worst(r, dev, wayToBoard(plan, host), T) : 0;
-  return Object.fromEntries(plan.sheet.buttons.map((name) => [name, !joined ? 'dead' : unit.buttons[name] ?? (joined < 1 ? 'flaky' : 'ok')]));
+  return Object.fromEntries(plan.sheet.buttons.map((name) => [name, plan.buttons.onBoard.includes(name) ? (dev.slots.board.unit && present(dev, 'board') ? 'ok' : 'dead') : !joined ? 'dead' : unit.buttons[name] ?? (joined < 1 ? 'flaky' : 'ok')]));
 }
 
 /** On one model the lights hang on a cable of their own. */

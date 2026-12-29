@@ -592,16 +592,16 @@ const cable = {
 const button = {
   begin(c, { name }) {
     if (!c.plan.sheet.buttons.includes(name)) return no('nothing', 'There is no such button.');
-    return { name };
+    return { name, power: /^power/.test(name) }; // some sheets say 'power (slide switch)' or 'power/Bluetooth'
   },
   step(c, s, dt, input) {
     const { dev } = c, f = force(c, input.force), state = c.buttons()[s.name];
     const works = state === 'ok' ? f > 0.25 : state === 'sticky' ? f > 0.75 : state === 'flaky' ? f > 0.25 && c.roll() < 0.05 : false;
     const power = c.power(), can = power.board && (power.cable > 0 || power.battery > 0);
-    if (s.name === 'power' && f > 0.25 && dev.wetUntil > c.now && power.joined && c.risk('wet', 0.5 + f)) hurt.short(c);
+    if (s.power && f > 0.25 && dev.wetUntil > c.now && power.joined && c.risk('wet', 0.5 + f)) hurt.short(c);
     if (works && !s.down) {
       s.down = true;
-      if (s.name === 'power' && can) { dev.on = !dev.on; dev.played = 0; c.event(dev.on ? 'power_on' : 'power_off'); }
+      if (s.power && can) { dev.on = !dev.on; dev.played = 0; c.event(dev.on ? 'power_on' : 'power_off'); }
       else c.event('button', { name: s.name });
     }
     return { feel: s.down ? 'giving' : state === 'sticky' ? 'stuck' : null, progress: f };
