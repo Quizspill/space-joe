@@ -17,7 +17,15 @@ function part(material, geometry, position = [0, 0, 0], rotation = [0, 0, 0], ti
     uvs: uv.array.map((v) => v * tile), indices: new Uint32Array(geometry.index.array),
   };
 }
-const board = (material, w, h, d, position, rotation, tint) => part(material, new THREE.BoxGeometry(w, h, d), position, rotation, tint, Math.max(w, d, h) / 0.064);
+/** A box whose texture keeps its true size on every face (a BoxGeometry alone stretches it over each face). */
+function board(material, w, h, d, position, rotation, tint) {
+  const geometry = new THREE.BoxGeometry(w, h, d), p = geometry.getAttribute('position'), n = geometry.getAttribute('normal'), uv = geometry.getAttribute('uv');
+  for (let i = 0; i < p.count; i++) {
+    const side = Math.abs(n.getX(i)) > 0.5, top = Math.abs(n.getY(i)) > 0.5;
+    uv.setXY(i, (side ? p.getZ(i) : p.getX(i)) / 0.064, (top ? p.getZ(i) : p.getY(i)) / 0.064);
+  }
+  return part(material, geometry, position, rotation, tint);
+}
 const floor = (material, tint) => board(material, 7, 0.02, 7, [0, -0.011, 0], undefined, tint);
 const wall = (material, z, tint) => board(material, 7, 3, 0.02, [0, 1.5, z - 0.01], undefined, tint);
 const line = (material, points, radius, closed = false) => part(material, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), closed), 80, radius, 8, closed), undefined, undefined, undefined, 2);
@@ -81,7 +89,7 @@ export const SETTINGS = {
       at(sofa(3), 0, 0, 0), at(pillow('throw', 'fabric_towel'), -0.55, 0.56, 0.48, 0.3).map((p) => ({ ...p, rotation: [1.15, p.rotation[1], 0] })), at(remote(), 0.27, 0.51, 0.66, 0.9)],
   },
   carseat: {
-    light: '#dbe8ff', spot: [0, 0.06], parts: () => {
+    light: '#e8f0ff', exposure: 1.3, spot: [0, 0.06], parts: () => {
       const cloth = (name, size, position, rotation, tint = '#a2a9b8') => ({ ...cushion(name, 'fabric_sofa', size, { swell: [6, 14, 6], wrinkle: 3 }), position, rotation, tint });
       return [floor('mat_coir', '#77777a'), wall('fabric_sofa', -0.55, '#3f424a'),
         cloth('seat', [340, 130, 460], [0, 0.4, 0.04], [0, 0, 0]), ...[-1, 1].map((x) => cloth(`bolster_${x}`, [110, 150, 470], [x * 0.215, 0.43, 0.04], [0, 0, -x * 0.16], '#656b78')),
@@ -96,4 +104,7 @@ export const SETTINGS = {
   },
 };
 
-export const buildSetting = (name, kit, lamps) => fixedParts(SETTINGS[name].parts().flat(3), kit, lamps);
+// Close up, the furniture's wood grain is far bigger than on a real table, so it is repeated more often in photos.
+const fineGrain = (p) => (/^(wood_|pine_)/.test(p.material) ? { ...p, uvs: p.uvs.map((v) => v * 3) } : p);
+
+export const buildSetting = (name, kit, lamps) => fixedParts(SETTINGS[name].parts().flat(3).map(fineGrain), kit, lamps);

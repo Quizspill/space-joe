@@ -14,7 +14,7 @@ import { buildCharger } from '../../models/tools/charger.js';
 import { rng } from '../../materials/tex.js';
 import { SETTINGS, buildSetting } from './photo-sets.js';
 
-const SIZE = 512, VERSION = 'v2'; // change VERSION when the pictures would come out differently
+const SIZE = 512, VERSION = 'v3'; // change VERSION when the pictures would come out differently
 const PROPS = { deskLamp: buildLamp, multimeter: () => buildMultimeter('off'), screwdriverSet: () => buildDriver(), charger: buildCharger };
 
 const hash = (text) => [...String(text)].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
@@ -35,17 +35,17 @@ async function createStudio() {
   scene.environment = hdr;
   scene.environmentIntensity = 0.55; // low enough that the lamp throws a real shadow
   scene.background = new THREE.Color('#2b2824');
-  const key = new THREE.SpotLight('#ffffff', 1, 0, 0.85, 1), fill = new THREE.PointLight('#ffffff', 0.25);
+  const key = new THREE.SpotLight('#ffffff', 1, 0, 0.85, 1), fill = new THREE.PointLight('#ffffff', 0.25), rim = new THREE.PointLight('#ffffff', 0);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   key.shadow.bias = -0.0005;
   key.shadow.normalBias = 0.002;
   key.shadow.radius = 5;
   Object.assign(key.shadow.camera, { near: 0.1, far: 5 });
-  scene.add(key, key.target, fill);
+  scene.add(key, key.target, fill, rim);
   const materials = new Proxy({}, { get: (_, id) => buildMaterials([id])[id] });
-  const kit = createKit(materials), lamps = [key, fill];
-  return { renderer, scene, kit, lamps, key, camera: new THREE.PerspectiveCamera(48, 1, 0.01, 20), models: new Map(), fill, sets: new Map(), items: new Map(), hands: createHands(await loadHands(), kit, lamps) };
+  const kit = createKit(materials), lamps = [key, fill, rim];
+  return { renderer, scene, kit, lamps, key, camera: new THREE.PerspectiveCamera(48, 1, 0.01, 20), models: new Map(), fill, rim, sets: new Map(), items: new Map(), hands: createHands(await loadHands(), kit, lamps) };
 }
 
 /** What the listing's condition looks like on the outside. */
@@ -142,7 +142,7 @@ function setting(s, name) {
     group.updateMatrixWorld(true);
     const [x, z] = look.spot, down = new THREE.Raycaster(new THREE.Vector3(x, 1.4, z), new THREE.Vector3(0, -1, 0));
     const hit = down.intersectObject(group)[0];
-    s.sets.set(name, { group, spot: new THREE.Vector3(x, hit?.point.y ?? 0, z), light: look.light });
+    s.sets.set(name, { group, spot: new THREE.Vector3(x, hit?.point.y ?? 0, z), light: look.light, exposure: look.exposure ?? 1 });
   }
   return s.sets.get(name);
 }
@@ -204,7 +204,11 @@ async function shoot(s, key, { item, condition }, n) {
   s.key.intensity = 1.8 + random() * 1.4;
   s.fill.position.set(-s.key.position.x, aim.y + 0.5, aim.z + 0.6);
   s.fill.color.set(set.light);
-  s.renderer.toneMappingExposure = 0.85 + random() * 0.3;
+  // black things get more exposure and a light from behind, so their edges read
+  const dark = item.kind === 'speaker' && (item.colour ?? 'coal') === 'coal';
+  s.rim.position.set(aim.x - towards.x * 0.4, aim.y + 0.35, aim.z - towards.z * 0.4);
+  s.rim.intensity = dark ? 0.5 : 0;
+  s.renderer.toneMappingExposure = (0.85 + random() * 0.3) * set.exposure * (dark ? 1.25 : 1);
   s.renderer.render(s.scene, s.camera);
   const picture = develop(s.renderer.domElement, random); // in the same task: a WebGPU canvas is wiped afterwards
   stage.clear(); // the setting, item and hands are kept for the next picture
