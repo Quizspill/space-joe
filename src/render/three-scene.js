@@ -4,8 +4,10 @@ import { HDRLoader } from '../../vendor/three/addons/HDRLoader.js';
 import { OrbitControls } from '../../vendor/three/addons/OrbitControls.js';
 import { LOOK, layOut, cameraAt, matGeometry, eulerToQuat, repeatUvs, glassOrder } from './shared.js';
 
-export function makeTexture(tex) {
-  const t = new THREE.DataTexture(tex.data, tex.width, tex.height, THREE.RGBAFormat);
+/** normal: keeps only x and y in memory (half the size); three.js works z out again, because a normal is always 1 long. */
+export function makeTexture(tex, normal) {
+  const data = normal ? new Uint8Array(tex.width * tex.height * 2).map((_, i) => tex.data[(i >> 1) * 4 + (i & 1)]) : tex.data;
+  const t = new THREE.DataTexture(data, tex.width, tex.height, normal ? THREE.RGFormat : THREE.RGBAFormat);
   t.colorSpace = tex.colorSpace === 'srgb' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.wrapS = t.wrapT = tex.wrap === 'clamp' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
   t.minFilter = THREE.LinearMipmapLinearFilter;
@@ -27,7 +29,7 @@ export function makeMaterial(def, name, map, tint) {
     metalness: def.metallic,
     roughness: def.roughness,
     aoMap: orm, roughnessMap: orm, metalnessMap: orm,
-    normalMap: map(def.normalMap),
+    normalMap: map(def.normalMap, true),
     normalScale: new THREE.Vector2(def.normalScale ?? 1, def.normalScale ?? 1),
     emissive: new THREE.Color(...(def.emissive ?? (def.emissiveMap ? [1, 1, 1] : [0, 0, 0]))),
     emissiveMap: map(def.emissiveMap),
@@ -92,9 +94,9 @@ export async function createScene(canvas, { model, materials, hdrUrl, copies = 1
   scene.add(key);
 
   const library = {}, textures = new Map();
-  const textureFor = (tex) => {
+  const textureFor = (tex, normal) => {
     if (!tex) return null;
-    if (!textures.has(tex)) textures.set(tex, makeTexture(tex));
+    if (!textures.has(tex)) textures.set(tex, makeTexture(tex, normal));
     return textures.get(tex);
   };
   const materialFor = (id, tint = '') => {
