@@ -3,6 +3,11 @@ import { createClock } from './clock.js';
 import { newState, SaveProblem } from './state.js';
 import { browserStorage, createSlot, describeSave, downloadFile, packSave, readSaveFile, unpackSave } from './save.js';
 import { createSettings } from './settings.js';
+import { createRepair } from '../repair/repair.js';
+
+const LASTING = new Set(['screw_out', 'screw_tight', 'screw_lost', 'part_removed', 'part_placed', 'unplugged', 'plugged', 'point_held', 'glue_dry', 'cleaned', 'finished',
+  'head_stripped', 'screw_snapped', 'overtightened', 'long_screw_damage', 'part_cracked', 'wire_torn', 'pins_bent', 'port_bent', 'battery_short', 'battery_punctured',
+  'static_zap', 'cone_torn', 'wet_short']);
 
 export function createGame({ config, names, storage = browserStorage(), download = downloadFile }) {
   const events = new EventTarget();
@@ -21,6 +26,7 @@ export function createGame({ config, names, storage = browserStorage(), download
   function start(next, source) {
     state = next;
     playing = true;
+    if (!Object.keys(state.repair).length) game.repair.newGame(Math.floor(Math.random() * 1e9)); // also for a save from before Stage 3
     if (source === 'new') {
       log('new_game', `${names.character.full} starts out.`);
       log('day_start', 'Day 1 begins.');
@@ -160,6 +166,16 @@ export function createGame({ config, names, storage = browserStorage(), download
       }),
     },
   };
+
+  game.repair = createRepair({ game, tuning: config.repair });
+  // A page that closes suddenly must not undo what happened at the table. Screws half out and the like wait for the next save.
+  events.addEventListener('repair', ({ detail }) => { if (LASTING.has(detail.type)) saveSoon(); });
+  let waiting = false;
+  function saveSoon() { // several things can break at once: one save, after the simulation has finished the frame
+    if (waiting) return;
+    waiting = true;
+    queueMicrotask(() => { waiting = false; saveGame('repair'); });
+  }
 
   events.addEventListener('hour', ({ detail }) => {
     if ((detail.hour - config.time.wakeHour) % config.saving.autosaveGameHours === 0) saveGame('auto');
