@@ -85,7 +85,7 @@ export async function createScene(canvas, {
 }) => Promise<{
   library: 'three' | 'babylon',
   render(timeSeconds),   // draws exactly ONE frame; the camera turntable angle comes from timeSeconds
-  resize(),              // call when the canvas size changes
+  resize(scale?),        // call when the canvas size changes; optional render scale 0.25-2 applies live and is kept (Stage 2)
   stats(),               // { drawCalls?, triangles? } if the library can tell
   setOrbit(enabled),     // true = mouse orbit controls, false = turntable driven by render(time)
   dispose(),             // frees everything, so the other library can run next in the same page
