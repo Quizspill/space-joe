@@ -1,7 +1,10 @@
 // Every tunable START VALUE in the game, in one place. A START VALUE is a first guess: change it here, nowhere else.
 // Later stages add their numbers to this object. Each line says what it is and which file it comes from.
 // Money is in dollars. Clock hours use the 24-hour clock.
+import { repairTuning } from '../repair/tuning.js';
+
 export const config = {
+  repair: repairTuning, // forces, wear, risks, pay for a repair: src/repair/tuning.js
   time: {
     gameMinutesPerRealSecond: 1, // [DECIDED, not a guess] 1 real minute = 1 game hour. part-1-spec.md section 5
     awakeHours: 16,              // [DECIDED, not a guess] hours awake each day. part-1-spec.md section 5
