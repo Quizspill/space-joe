@@ -264,7 +264,7 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
     render(dt) {
       if (!game.isPlaying) {
         idleCamera(dt);
-        view.update(dt, spawn.room);
+        view.update(dt, [spawn.room], camera);
       } else {
         if (!active()) dt = 0;
         if (dt > 0) {
@@ -272,7 +272,10 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
           figure.update(dt);
         }
         placeCamera(dt);
-        view.update(dt, saved().room);
+        const { room } = saved(); // behind him the camera can still be in the room he just left
+        const behind = house.rooms.find((r) => onFloor({ floors: r.floors, blocks: [] }, camera.position.x, camera.position.z))?.id ?? room;
+        if (dt > 0 && figure.group.visible) view.moved(room);
+        view.update(dt, [room, behind], camera);
       }
       daylight();
       renderer.updateFrame();

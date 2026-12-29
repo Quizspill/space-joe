@@ -4,6 +4,7 @@ import { buildGarage } from '../models/garage/garage.js';
 import { buildHouse as buildRooms } from '../models/house/house.js';
 import * as garage from '../models/garage/garage.parts.js';
 import * as home from '../models/house/house.parts.js';
+import { inPolygon } from './floor.js';
 
 const COOL = [0.95, 0.98, 1], WARM = [1, 0.86, 0.68];
 // START VALUES: brightness in candela, judged by eye
@@ -56,7 +57,7 @@ export function buildHouse() {
   const exists = (id) => rooms.some((room) => room.id === id);
   const opens = Object.entries(DOORS).filter(([, d]) => !d.locked && d.between.every(exists)), leaves = new Set(opens.flatMap(([, d]) => d.parts));
   const doors = opens.map(([id, d]) => ({
-    id, rooms: d.between, hinge: d.hinge, openAngle: d.open, floor: strips.find((f) => f.door === id),
+    id, rooms: d.between, hinge: d.hinge, openAngle: d.open, floor: strips.find((f) => f.door === id), polygon: strips.find((f) => f.door === id).polygon,
     parts: parts.filter((p) => d.parts.includes(p.name)).map((p) => ({ ...p, position: p.position.map((v, i) => v - d.hinge[i]) })),
   }));
   const FRAMES = [['house_door', ['garage', 'hallway']], ['bedroom_door', ['hallway', 'bedroom']], ['bathroom_door', ['hallway', 'bathroom']],
@@ -81,7 +82,7 @@ export function buildHouse() {
   ];
   return {
     rooms, doors, frames, targets,
-    passages: home.PORTALS.filter((p) => !p.door).map((p) => p.rooms),
+    passages: home.PORTALS.filter((p) => !p.door).map((p) => ({ rooms: p.rooms, polygon: strips.find((f) => !f.door && inPolygon(f.polygon, ...p.at)).polygon })),
     strips: strips.filter((f) => !f.door),
     spawn: { room: 'garage', stand: flat(G.spawn.at), facing: G.spawn.turn },
     bench: { eye: G.bench_eye.at, look: G.bench_eye.look },

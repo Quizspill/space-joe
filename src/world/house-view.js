@@ -95,6 +95,8 @@ function makeLamp({ kind, position, target, color, intensity, distance = 0, angl
   if (kind === 'spot') {
     lamp.target.position.set(...(target ?? [position[0], 0, position[2]]));
     lamp.castShadow = !!castShadow;
+    lamp.shadow.autoUpdate = false; // drawn again only when something in the room moves
+    lamp.shadow.needsUpdate = true;
     lamp.shadow.mapSize.set(1024, 1024);
     lamp.shadow.bias = -0.001;
     lamp.shadow.radius = 3;
@@ -143,14 +145,24 @@ export function createHouseView(house, kit, scene) {
   root.add(...frames.map((f) => f.group));
   root.updateMatrixWorld(true);
 
+  // What a door or passage leaves open, as a box: only when the camera sees that box can it see the next room.
+  const ways = [...house.passages, ...house.doors].map(({ id, rooms: beside, polygon }) => ({
+    door: id, rooms: beside,
+    box: new THREE.Box3().setFromPoints(polygon.flatMap(([x, z]) => [new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 2.6, z)])).expandByScalar(0.05),
+  }));
+  const frustum = new THREE.Frustum(), clip = new THREE.Matrix4();
+
   const view = {
     rooms, doors, root,
+    /** The shadows in this room are out of date. */
+    moved(roomId) { for (const lamp of rooms[roomId].lamps) if (lamp.shadow && lamp.intensity > 0) lamp.shadow.needsUpdate = true; },
     /** `now`: at once, without the swing (after loading). */
     setDoor(id, open, now) { doors[id].open = open; if (now) doors[id].angle = open ? 1 : 0; },
     /** on: { switchId: boolean }. A switch that was never touched leaves its lamps as the modeller set them. */
     setLights(on) {
       // Brightness 0, not hidden: a changed number of lights would make the browser rebuild every material and stutter.
       for (const { lamp, light } of lamps) lamp.intensity = (on[light.switchId] ?? light.on ?? true) ? light.intensity : 0;
+      for (const id of Object.keys(rooms)) view.moved(id);
       for (const l of house.levers) moving[l.part].rotation.x = (on[l.switchId] ?? true) ? l.on : l.off;
     },
     /** The clocks on the walls show the game's time. */
@@ -160,14 +172,19 @@ export function createHouseView(house, kit, scene) {
         moving[c.minute].rotation.z = -(minute / 60) * 2 * Math.PI;
       }
     },
-    /** Swings the doors and hides the rooms that cannot be seen from `roomId`. */
-    update(dt, roomId) {
+    /** Swings the doors and hides the rooms that the camera cannot see. from: rooms that the camera and Joe are in. */
+    update(dt, from, camera) {
       for (const d of Object.values(doors)) {
         const size = Math.abs(d.door.openAngle) || 1, to = d.open ? 1 : 0, most = (dt * DOOR_SPEED) / size;
+        if (d.angle === to && d.group.rotation.y === to * d.door.openAngle) continue;
+        d.door.rooms.forEach(view.moved);
         d.angle += Math.min(most, Math.max(-most, to - d.angle));
         d.group.rotation.y = d.angle * d.door.openAngle;
       }
-      const seen = visibleRooms(house, roomId, (id) => doors[id].angle > 0);
+      camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
+      const open = ways.filter((w) => (!w.door || doors[w.door].angle > 0) && frustum.intersectsBox(w.box)).map((w) => w.rooms);
+      const seen = visibleRooms(house, from, open);
       for (const [id, { group }] of Object.entries(rooms)) group.visible = seen.has(id);
       for (const { door, group } of Object.values(doors)) group.visible = door.rooms.some((id) => seen.has(id));
       for (const { rooms: beside, group } of frames) group.visible = beside.some((id) => seen.has(id));
@@ -176,12 +193,11 @@ export function createHouseView(house, kit, scene) {
   return view;
 }
 
-/** The room itself, everything behind open doors and passages, and what their windows look out on. */
-export function visibleRooms(house, roomId, isOpen) {
-  const seen = new Set([roomId]);
+/** The rooms themselves, everything behind the open ways, and what their windows look out on. */
+export function visibleRooms(house, from, open) {
+  const seen = new Set(from);
   for (const id of seen) { // a Set visits what is added during the loop
-    const ways = [...house.passages, ...house.doors.filter((d) => isOpen(d.id)).map((d) => d.rooms)];
-    for (const way of ways) if (way.includes(id)) way.forEach((next) => seen.add(next));
+    for (const way of open) if (way.includes(id)) way.forEach((next) => seen.add(next));
   }
   for (const id of [...seen]) house.rooms.find((room) => room.id === id)?.sees?.forEach((next) => seen.add(next));
   return seen;
