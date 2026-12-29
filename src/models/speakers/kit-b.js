@@ -591,13 +591,6 @@ export function driver({ R, cone, cap, depth, magnet, windows = 6, seg = 96, ear
 
 // ---------- cloth ----------
 
-/** Flat woven strap along points: w wide (across `ref`), t thick, with rolled edges. */
-export function strap(m, pts, w, t, ref, { steps = 64 } = {}) {
-  const flat = (_, a) => { const c = Math.abs(Math.cos(a)) / (w / 2), s = Math.abs(Math.sin(a)) / (t / 2); return (c ** 5 + s ** 5) ** (-1 / 5); };
-  tube(m, pts, flat, { seg: 36, steps, ref });
-  return m;
-}
-
 /** Loose threads around a tear: each starts at an edge point [x, y] and hangs over the hole. z = cloth surface. */
 export function fray(m, edge, seed, z = 0, len = 4) {
   const rnd = random(seed);
