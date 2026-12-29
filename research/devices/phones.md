@@ -1,0 +1,85 @@
+# Device research: phones (Tier 3)
+
+The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers: `src/models/phones/specs/`. All names: `src/data/names.js`.
+
+## How to read this
+
+- Every phone here is **invented**, but its specs and insides come from a real phone.
+- **UNVERIFIED** means no source confirmed it. It is an estimate, and the reason is listed with the phone.
+- S1, S2 and so on point to the source table. Real maker names appear in this file only inside web addresses. They appear nowhere in game data (the self-check proves it).
+- All prices, part values and fault chances are **START VALUES**.
+- Screw sizes are length in millimetres. PH000 = tiny cross, TRI0 = three-point, P2 = five-lobe, T3 to T6 = star.
+
+**LEGAL FLAG:** parody names are common in games, but a look-alike design can still raise legal concerns. Claude is not a lawyer. The looks are "inspired by", each with changes of our own. The names were looked up on the web but not checked against trademark lists.
+
+## What was learned about phone insides
+
+- **Screen-first phones:** two five-lobe screws next to the port, glue all around, then the screen swings open like a book. Its cables plug into the main board under a small steel cover with three-point screws (S3).
+- **Battery:** held by stretchy strips with black pull tabs. Pull slowly and flat and the strip slides out from under the cell (S4).
+- **Main board:** two boards stacked and soldered together with a ring of pads. Outside: storage, sound, screen power, dozens of press plugs. Between the boards: the processor with the memory chip soldered on top, and the main power chip with a ring of power coils. On the lower board: modem and radio chips (S11).
+- **What that means for repairs:** the storage and charging chips can be reached with hot air as soon as the board is out. The memory (RAM) and power chips need the two boards split first, so they are the hardest jobs.
+- **Storage and RAM versions** differ only in which chip is fitted. The board and the empty pads are the same.
+
+<!-- sheets: written by src/data/devices/phones.sheet.mjs, do not edit by hand -->
+## The phones
+
+| Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
+|---|---|---|---|---|---|---|---|
+| Mango Pulse 15 | 2023 | $999 | $330 to $450 | $90 to $190 | 71.5 x 147 x 8.3 mm | 3290 mAh | 128, 256, 512, 1024 GB |
+
+## Faults: what the player sees and how to find the cause
+
+| Fault | What it looks like | Why it happens | How to test |
+|---|---|---|---|
+| Cracked screen glass | Cracks spread from one corner. The picture is still fine. | Dropped on a hard floor. | Look at it under the lamp, then swipe over every part of the screen: glass broken, touch and picture good. |
+| Damaged display | Bright lines, a black ink-like spot, or bands that stay dark. | A hard knock broke the thin picture layer under the glass. | Turn it on and look. Lines that move when the plug is pressed point to the plug instead. |
+| Dead display | Rings and buzzes, but the screen stays black. | Broken panel or torn screen cable after a drop. | Call it or plug it in: sound without a picture. Try a known good screen before touching the board. |
+| Cracked back glass | Cracks and loose splinters on the back. | Dropped on its back. | Look at it. Feel for loose glass with a tool, not a finger. |
+| Cracked camera glass | Blurry photos with streaks around lights. | A stone or a corner hit the camera glass. | Take a photo of the lamp. Streaks with a clean camera under the glass mean only the glass is broken. |
+| Worn-out battery | Dies in an hour, or turns off at 30 percent. | Age and hundreds of charges. | Measure at the battery plug: a full cell reads about 4.4 V. It drops fast under load when it is worn out. |
+| Swollen battery | The screen lifts on one side and light shows through the gap. | Gas inside an old or overheated cell. | Look along the edge. Never press the screen down, bend, charge or pry at the cell with metal. |
+| Dirt in the charge port | The cable will not click in, or charges only at an angle. | Pocket lint packed into the port. | Look inside under the lamp. Clean with a plastic pick, power off. |
+| Bent port contacts | Charges one way round only, or not at all. | A cable was forced in or something was pushed into the port. | Look at the row of contacts with a magnifier: some stand out of line. |
+| Broken charge port | The port wobbles and charging stops when the cable moves. | The cable was pulled sideways. | Measure 5 V behind the port with a cable in, then move the cable. |
+| Worn side buttons | A button needs a hard press or does nothing. | The small dome switch behind it is flat. | Press the switch itself with the phone open. No click means the button strip is worn. |
+| Blown loudspeaker | Buzzing or no sound from the bottom. Calls at the ear are fine. | Water, dust or years at full volume. | Play a tone. Then measure the speaker contacts: no reading means a broken coil. |
+| Torn flat cable | One function is gone, often after someone opened it before. | The screen was pulled off too far, too fast. | Look along each flat cable for a tear. Check the lines with the multimeter on beep. |
+| Plug shaken loose | Works on and off, changes when pressed. | A drop pushed a small press plug half off. | Open it and press every plug home. The fault goes away. |
+| Water damage | Odd faults that change every day. White or green crust inside. | Dropped in water, or worn-out seals. | Open it and look at every plug and chip under the magnifier. Keep the power off until it is clean and dry. |
+| Bad memory (RAM) chip | Random crashes and restarts. The memory test fails. | A drop cracked the chip or the solder balls under it. | Run the memory test several times: errors at the same place each time. Current on the bench supply stops early while it starts. |
+| Failing storage chip | Restarts over and over at the logo, loses files, or is very slow. | Worn-out storage cells, or a chip damaged by heat or a knock. | Run the storage test. Read errors, or a phone that never gets past the logo with a normal start current. |
+| Burnt power chip | Fully dead, with a good battery. | A short on the board, water, or a poor earlier repair. | Battery good, main power lines read 0 V. The chip gets hot at once or has a burn mark. |
+| Burnt charging chip | Runs, but does not charge with any cable. | A cheap or broken charger sent too much voltage. | The port gives 5 V, but no charging voltage reaches the battery plug. |
+| Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
+| Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
+| Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Mango Pulse 15 (2023, model MP15-A)
+
+Flat screen and flat matte metal sides with round corners. Matte glass back in one soft colour with a shiny mango mark in the middle. A wide raised camera bar with three big ringed lenses in a row, then the flash and a small dark sensor. Volume and power buttons on the right, one short button and the SIM tray on the left.
+
+- **Outside:** 71.5 x 147 x 8.3 mm, 184 g, USB-C, IP68. Colours: Blue, Black, White, Sand.
+- **Screen:** 6.4 inch OLED, 1206 x 2622, 120 Hz. **Cameras:** 48 MP main, 12 MP ultrawide, 12 MP 3x tele; front 12 MP.
+- **Chip:** PIT-17, 8 GB RAM. **Battery:** Li-ion pouch, L-shaped, 3290 mAh, 3.88 V (full 4.48 V), held by three pull strips.
+- **Opens from:** the front. **Screws:** 2 x P2 4 mm (screen with display); 6 x TRI0 1.6/1.3 mm (board cover); 2 x PH000 2.6 mm (main board); 3 x PH000 3.2/3.6/2.8 mm (rear cameras); 2 x PH000 2 mm (ear speaker); 4 x PH000 2/2.7 mm (loudspeaker); 2 x PH000 2 mm (vibration motor); 2 x PH000 1 mm (charge port with cable board).
+- **Parts:** Metal frame with middle plate $10-26.5; Screen with display $66-138.5; Screen seal $0-0; Back glass with camera housing $10-26.5; Board cover $0.5-2; Battery pull strip x3 $0-0; Battery $13-33; Rear cameras $26.5-59.5; Front camera $10-23; Ear speaker $3.5-10; Loudspeaker $3.5-10; Vibration motor $3.5-6.5; Charge port with cable board $6.5-16.5; Wireless charging coil $3.5-10; Left button strip $1.5-6.5; Right button strip $1.5-6.5; SIM tray $1.5-3.5; SIM reader $1.5-3.5; Main board $66-132; Radio board $10-26.5; Memory (RAM) chip $10-20; Storage chip $10-26.5; Power chip $3.5-10; Charging chip $1.5-5.
+- **UNVERIFIED:** sizeMm: Own body, between two real sizes of the same family. screws.board: No source showed the board screws. weightG: Scaled from the real phone to our size. battery.mAh: The real one is 3274 mAh; ours is rounded for our cell size. price: START VALUE.
+- **Sources:** specs S1; opening S3 S4; battery S1 S4; cameras S1 S7 S8; speakers S5 S9; motor S6; chips S11; back S10
+
+<!-- /sheets -->
+
+## Sources
+
+| Nr | What it gave | Address |
+|---|---|---|
+| S1 | size, weight, screen, chip, memory versions, battery, cameras, colours | https://www.gsmarena.com/apple_iphone_15_pro-12557.php |
+| S2 | same, for the plain model a year later (thickness, 170 g class) | https://www.gsmarena.com/apple_iphone_16-13317.php |
+| S3 | opening, screen cables, cover screws (1.3 and 1.6 mm) | https://www.ifixit.com/Guide/Guide/166303 |
+| S4 | battery strips, battery plug | https://www.ifixit.com/Guide/Guide/166394 |
+| S5 | loudspeaker and its four screws (2.0 and 2.7 mm) | https://www.ifixit.com/Guide/Guide/166372 |
+| S6 | vibration motor and its two screws (2.0 mm) | https://www.ifixit.com/Guide/Guide/168185 |
+| S7 | rear cameras, three plugs, screws (2.8, 3.2, 3.8 mm) | https://www.ifixit.com/Guide/iPhone+15+Pro+Rear+Cameras+Replacement/166366 |
+| S8 | front camera | https://www.ifixit.com/Guide/iPhone+15+Pro+Front+Camera+Assembly+Replacement/166370 |
+| S9 | ear speaker | https://www.ifixit.com/Guide/iPhone+15+Pro+Earpiece+Speaker+Replacement/166369 |
+| S10 | back glass | https://www.ifixit.com/Guide/Guide/166397 |
+| S11 | every chip on the board, which side it is on | https://www.ifixit.com/Teardown/iPhone+15+Pro+Max+Chip+ID/165320 |

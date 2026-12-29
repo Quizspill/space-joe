@@ -22,6 +22,8 @@ import { FAULTS } from '../models/boards/insides.js';
 import { buildGarage } from '../models/garage/garage.js';
 import { buildHouse } from '../models/house/house.js';
 import { buildStreet } from '../models/house/street.js';
+import { phones } from '../data/devices/phones.js';
+import { buildPhoneModel, phoneFaults } from '../models/phones/phone-model.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), outDir = process.argv[2];
 const contract = await readFile(join(root, 'src/CONTRACT.md'), 'utf8');
@@ -42,6 +44,7 @@ const groups = {
   garage: roomIds(buildGarage()),
   house: roomIds(buildHouse()),
   street: roomIds(buildStreet()),
+  ...Object.fromEntries(await Promise.all(phones.map(async (s) => { const { spec } = await import(`../models/phones/specs/${s.model}.js`), build = (o) => buildPhoneModel(spec, o); return [s.id, usedBy(build({}), build({ on: true }), build({ far: true }), ...phoneFaults().map((f) => build({ faults: [f], on: true })))]; }))),
 };
 
 const server = createServer(async (q, s) => {
