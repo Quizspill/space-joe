@@ -26,7 +26,7 @@ repair.newGame(seed);                    // on a new game, AFTER game.newGame():
 - **Clip or glue point:** part id + index from 0: `grille` point 0 to 7. How many: `planOf(sheetId, revision).parts[slot].bond.points`.
 - **Joint (plug, ribbon, contacts, soldered wire):** ids in `mechanics.js`, for example `battery`, `driver_1`, `ribbon_board`.
 - The list for one speaker: `planOf(sheetId, revision)` in `mechanics.js` gives `{ parts, holes, joints, port, buttons }`.
-- If a `*.parts.js` file uses other names, map them in the 3D wiring; the simulation keeps the sheet names. Checked against the Big Puck, Square Loop and Bruiser II shells and the Square Loop and Nibble 2 boards: the counts are the same. Corners named `tl, tr, bl, br` are 1, 2, 3, 4; `left, right` are 1, 2. `screw_top_1` = hole `top_1`, `grille_clip_1` = `grille` point 0, `screw_plug_1` = `screw_cap_1`, `driver_plug` = joint `driver`. The `sheet` field of a model part is the part type.
+- If a `*.parts.js` file uses other names, map them in the 3D wiring; the simulation keeps the sheet names. Checked against the Big Puck, Square Loop, Nibble 2, Loudbar Pint and Bruiser II shells and the Square Loop, Nibble 2 and Loudbar Pint boards: the counts are the same. Corners named `tl, tr, bl, br` are 1, 2, 3, 4; `left, right` are 1, 2. The board file calls the Pint's button screws `strip_1`, `strip_2`: here `buttons_1`, `buttons_2`. `screw_top_1` = hole `top_1`, `grille_clip_1` = `grille` point 0, `screw_plug_1` = `screw_cap_1`, `driver_plug` = joint `driver`. The `sheet` field of a model part is the part type.
 
 ## 3. Hands: every action is a mouse movement
 
@@ -115,6 +115,7 @@ A `loose` part is lifted aside and still hangs on a cable. A `removed` part lies
 - `sound`: `none`, `clean`, `quiet`, `scratchy`, `crackle`, `rattle`, `hiss`. Stage 3 has no audio: show it as moving cone and a caption.
 - `smell`: null, `sweet` (a badly swollen battery) or `burnt` (a pierced one).
 - `buttons`: per button `ok`, `sticky` (needs a hard press), `flaky` (works now and then) or `dead`.
+- The power button is the one whose name starts with `power` (`power (slide switch)`, `power/Bluetooth`).
 - Soak test: leave it playing. `update` moves it on with the game clock; weak batteries and half-loose plugs show up after a while. Nothing tells the player how long to wait.
 
 ## 7. Repair notes

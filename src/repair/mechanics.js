@@ -108,18 +108,18 @@ const TABLE = {
       button_rubber: { bond: ['fit', 1] },
     },
     screws: {
-      base: { part: 'base', under: ['foot'] },
-      board: { part: 'board', under: ['base'], live: true },
-      divider: { part: 'divider', under: ['base'] },
-      driver: { part: 'driver', under: ['battery', 'divider'], near: 'driver' },
-      buttons: { part: 'button_strip', under: ['button_rubber'] },
+      base: { part: 'base', under: ['foot'], mm: 8 },
+      board: { part: 'board', under: ['base'], live: true, mm: 5 },
+      divider: { part: 'divider', under: ['base'], mm: 8 },
+      driver: { part: 'driver', under: ['battery', 'divider'], near: 'driver', mm: 6 },
+      buttons: { part: 'button_strip', under: ['button_rubber'], mm: 5 },
     },
     joints: {
       battery: { from: 'battery', to: 'board', kind: 'plug', under: ['base'], slack: 45 },
       driver: { from: 'driver', to: 'board', kind: 'plug', under: ['base'], slack: 45 },
       button_strip: { from: 'button_strip', to: 'board', kind: 'ribbon', under: ['base'], slack: 45 },
     },
-    port: 'board', buttons: { host: 'button_strip', under: ['button_rubber'] },
+    port: 'board', buttons: { host: 'button_strip', under: ['button_rubber'], onBoard: ['power (slide switch)'] },
   },
   spk_thudling10: {
     parts: {
@@ -311,7 +311,7 @@ export function planOf(sheetId, revision = null) {
   }
   const plan = {
     sheet, root, parts, holes, joints, port: base.port,
-    buttons: { host: base.buttons.host, under: slots(base.buttons.under) },
+    buttons: { host: base.buttons.host, under: slots(base.buttons.under), onBoard: base.buttons.onBoard ?? [] },
     rattle: base.rattle ?? [], seal: slots(base.seal),
     oneOf: base.oneOf ?? null,
   };

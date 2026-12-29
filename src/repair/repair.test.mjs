@@ -471,6 +471,18 @@ for (const [id, sheet] of Object.entries(sheets)) {
     assert.ok(!works(u.r, u.dev, T), joint);
   }
 }
+for (const id of Object.keys(sheets)) { // every speaker goes on and off with its own power button
+  const t = table(id), name = sheets[id].buttons.find((b) => b.startsWith('power'));
+  t.robot.act('button', { name }, {}, { force: 0.5 }, () => t.dev.on);
+  assert.equal(t.repair.behaviour('own').sound, 'clean', id);
+  t.robot.act('button', { name }, {}, { force: 0.5 }, () => !t.dev.on);
+}
+{ // the Loudbar Pint: with the button ribbon out it still goes on, because the power switch sits on the board
+  const t = table('spk_loudbar_pint');
+  t.dev.joints.button_strip.seat = 0;
+  assert.deepEqual(t.repair.behaviour('own').buttons, { 'power (slide switch)': 'ok', 'volume up': 'dead', 'play/pause': 'dead', 'volume down': 'dead' });
+  assert.ok(!works(t.r, t.dev, T));
+}
 { // the Square Loop has two lengths of screw: a back screw is too long for the battery bracket
   const { holes } = planOf('spk_square_loop');
   assert.ok(holes.back_1.mm - holes.battery_1.mm > T.screw.tooLongMm);
