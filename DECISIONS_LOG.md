@@ -28,3 +28,14 @@ Every choice Claude made that the spec files did not settle. Format: date, what,
 | Scene code | **153 lines** | 184 lines |
 | Download (compressed) | **0.84 MB** | 2.02 MB |
 Both hold the screen's 60 fps cap up to 16 phones; under heavy load three.js is about 47% faster, and it also needs the least code and the smallest download, so it wins on both of Nate's rules (best frame rate, least code). The Dell meets the 30 fps target with a large margin for the bench scene. Babylon.js and its shader tools are removed from the repo at the start of Stage 2 (switching back later would be hard to undo, so tell Nate first). Decided by measurement, per CLAUDE.md section 4.
+
+## Stage 2 (Foundations)
+- 2026-12-29: Main character name: **Joe Hartley** ("Joe"), taken from the repo name "space-joe". His look is designed by the characters modeller when he first appears on screen. Claude's call, change on request.
+- 2026-12-29: Clock: day starts 07:00, awake hours end 23:00 (16 hours). At 23:00 the clock stops ("too tired") and only going to bed (and later walking) is allowed. Clock pauses in every menu, when the tab is hidden and when the window loses focus. Each step is clamped to 0.25 s so a freeze never jumps time. Claude's call, change on request.
+- 2026-12-29: Bed can be used from 20:00 (START VALUE). Until the house exists (Stage 3), "Go to bed" is offered in the day-end prompt and the pause menu. Claude's call, change on request.
+- 2026-12-29: Calendar: day 1 = Monday 7 June 2027 (START VALUE), real weekdays, northern-hemisphere meteorological seasons. Holidays come with the event system. Claude's call, change on request.
+- 2026-12-29: Food cost ($5 START VALUE) is paid at the start of each day; if Joe has less, it is skipped and noted (no debt, no game over). Claude's call, change on request.
+- 2026-12-29: Save: IndexedDB, one slot, saveVersion 1 with a migrations file; autosave on sleep, every 2 game hours, on tab hide and on "Save now"; export and import JSON with checks. Claude's call, change on request.
+- 2026-12-29: The game loop, clock, saving, config and names files have no named agent in AGENTS.md, so a "core systems agent" (Opus 5.6) builds them, under the same rules as every agent. Claude's call, change on request.
+- 2026-12-29: The UI agent (C5) starts the shared UI style guide and the HUD, title, pause, save and settings screens in Stage 2, because the stage order in CLAUDE.md (newer) needs them before the markets (Stage 5). The market screens remain its first full screen set. Claude's call, change on request.
+- 2026-12-29: The speed test moves to `bench/` (three.js only) and stays as the performance agent's measuring tool for the Dell. Claude's call, change on request.
