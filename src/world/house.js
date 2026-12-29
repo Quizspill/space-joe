@@ -67,7 +67,7 @@ export function buildHouse() {
         ...ceiling(garage.LIGHTS.ceiling_light.at, COOL, 'light_switch'),
         { ...AROUND, position: [bulb[0], bulb[1] - 0.1, bulb[2]], color: WARM, switchId: 'light_switch', on: true },
         // START VALUE: a 420 lumen lamp, seen from close by
-        { kind: 'spot', angle: 1.05, penumbra: 0.7, castShadow: true, intensity: 2.2, color: [1, 0.95, 0.88], position: lamp.point, target: lamp.point.map((v, i) => v + lamp.dir[i]), switchId: 'desk_lamp', on: true },
+        { kind: 'spot', angle: 1.05, penumbra: 0.7, castShadow: true, shadowReach: 2, intensity: 2.2, color: [1, 0.95, 0.88], position: lamp.point, target: lamp.point.map((v, i) => v + lamp.dir[i]), switchId: 'desk_lamp', on: true },
       ],
     },
     ...Object.entries(home.ROOMS).map(([id, r]) => ({

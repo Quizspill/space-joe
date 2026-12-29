@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { turnsOf } from '../repair/actions.js';
 import { repairTuning } from '../repair/tuning.js';
+import { bendable } from './bend.js';
 import { fixedParts } from './house-view.js';
 
 const M = 0.001, FOLLOW = 9; // START VALUE: how fast a piece glides to its new place, per second
@@ -38,6 +39,7 @@ export function createSpeaker(id, model, kit, lamps, state) {
       piece.box.setFromObject(piece.group);
       piece.group.traverse((o) => { o.userData.piece = piece; });
       root.add(piece.group);
+      if (home.joint && !home.plug) piece.bend = bendable(piece.group.children, model.wires[home.joint].line.map((p) => p.map((v) => v * M)));
       if (home.slot) slots[home.slot] = piece;
       else if (home.hole) screws[home.hole] = piece;
       else plugs[`${home.joint}${home.plug ? '' : ' wires'}`] = piece;
@@ -50,7 +52,7 @@ export function createSpeaker(id, model, kit, lamps, state) {
   const lying = (slot) => flat[slot] ??= new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...(model.out[slot] ?? model.up)).normalize(), UP);
 
   /**
-   * Places every piece. base = { pos, turn } of the closed speaker. spots = where loose things lie: { part(slot, i), screw(i) } -> Vector3 (their underside).
+   * Places every piece. base = { pos, turn } of the closed speaker. spots = where loose things lie: { part(slot, i), near(slot) still on its wires, screw(i) } -> Vector3 (their underside).
    * held = { slot | hole | joint, mm } the piece the hand is moving now and how far out.
    */
   function place(base, spots, held, dt) {
@@ -74,8 +76,10 @@ export function createSpeaker(id, model, kit, lamps, state) {
         pose.pos.copy(from.pos); pose.turn.copy(from.turn);
         if (held?.slot === slot) pose.pos.add(shift.set(...(model.out[slot] ?? model.up)).multiplyScalar(held.mm * M).applyQuaternion(from.turn));
       } else { // lying on the mat: middle of its box over the spot, resting on its lowest point
-        pose.turn.copy(base.turn).premultiply(own.setFromUnitVectors(shift.set(...(model.out[slot] ?? model.up)).normalize().applyQuaternion(base.turn), UP));
-        const box = slots[slot].box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(pose.turn)), spot = spots.part(slot, lyingOut++);
+        const holds = Object.entries(model.plan(d).parts).some(([x, p]) => p.on === slot && d.slots[x]?.state === 'attached'); // a plate with parts on it is laid down inside up
+        shift.set(...(model.out[slot] ?? model.up)).normalize().multiplyScalar(holds ? -1 : 1);
+        pose.turn.copy(base.turn).premultiply(own.setFromUnitVectors(shift.applyQuaternion(base.turn), UP));
+        const box = slots[slot].box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(pose.turn)), spot = s.state === 'removed' ? spots.part(slot, lyingOut++) : spots.near(slot);
         pose.pos.set(spot.x - (box.min.x + box.max.x) / 2, spot.y - box.min.y, spot.z - (box.min.z + box.max.z) / 2);
       }
       return (poses[slot] = pose);
@@ -103,13 +107,19 @@ export function createSpeaker(id, model, kit, lamps, state) {
       }
       settle(piece, true);
     }
-    for (const [key, piece] of Object.entries(plugs)) {
+    for (const [key, piece] of Object.entries(plugs).sort(([, a], [, b]) => !!b.plug - !!a.plug)) { // plugs first: the wires follow them
       const [joint] = key.split(' '), j = d.joints[joint], from = poseOf(model.plan(d).joints[joint].from), to = poseOf(model.plan(d).joints[joint].to);
       const end = piece.plug && j.seat > 0 ? to : from, out = (1 - j.seat) * model.joints[joint].free + (held?.joint === joint ? held.mm : 0);
       goal.turn.copy(end.turn);
       goal.pos.copy(end.pos);
       if (piece.plug) goal.pos.add(shift.set(...model.joints[joint].out).multiplyScalar(out * M).applyQuaternion(end.turn));
-      settle(piece, r.units[d.slots[model.plan(d).joints[joint].from].unit] !== undefined);
+      const there = r.units[d.slots[model.plan(d).joints[joint].from].unit] !== undefined;
+      if (piece.plug) { settle(piece, there); continue; }
+      const poseAt = (slot) => (slot === 'plug' ? plugs[`${joint}`] : slots[slot]), [first, last] = model.wires[joint].ends.map(poseAt);
+      piece.group.visible = there;
+      piece.bend(first, last);
+      piece.pos.copy(last.pos); // for point(): the joint is at the far end
+      piece.turn.copy(last.turn);
     }
   }
 

@@ -222,7 +222,9 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     const first = ray.intersectObjects(things, true).find((h) => visible(h.object) && (h.object.userData.piece || h.object.userData.tool || h.object.userData.bit));
     const plane = new THREE.Plane(V(0, 1, 0), -(frame.position.y + top)), onTable = ray.ray.intersectPlane(plane, V());
     const at = first?.point ?? onTable;
-    hit = at && { at: frame.worldToLocal(at.clone()), ...first?.object.userData, speaker: first && Object.values(speakers).find((s) => { let o = first.object; while (o && o !== s.root) o = o.parent; return o; }) };
+    const small = first || !at ? null : [...Object.entries(bits).map(([bit, b]) => ({ bit, at: b.group.position })), ...[['pry', tools.pry], ['toothpick', tools.toothpick], ['swab', tools.swab], ['meter', probes.red], ['meter', probes.black]].flatMap(([id, t]) => [0.02, 0.05, 0.08].map((z) => ({ tool: id, at: t.rest.at.clone().add(V(0, 0, z)) })))]
+      .filter((x) => x.tool !== tool && x.bit !== BIT_OF[R().tools?.bit]).map((x) => ({ ...x, px: dist(project(x.at), mouse) })).filter((x) => x.px < NEAR_PX).sort((a, b) => a.px - b.px)[0]; // thin things are hard to hit exactly
+    hit = at && { at: frame.worldToLocal(at.clone()), ...first?.object.userData, ...(small && { bit: small.bit, tool: small.tool }), speaker: first && Object.values(speakers).find((s) => { let o = first.object; while (o && o !== s.root) o = o.parent; return o; }) };
   }
 
   const partLabel = (s, slot) => { const plan = planFor(R().devices[s.id]), part = plan.sheet.parts.find((p) => p.id === plan.parts[slot].type); return part ? short(part.name) : slot; };
@@ -257,7 +259,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       return { action: 'turn', target: { hole: hole.hole }, verb: 'Turn', name: 'the screw', how: 'Hold and move the mouse in a circle. Left loosens, right tightens. Shift: lean on it', piece: c.slots[plan.holes[hole.hole].part], at: model.holes[hole.hole].at, out: model.holes[hole.hole].out };
     }
     if (tool === 'meter') {
-      const metal = best(game.repair.testPoints(c.id).filter((p) => model.test[p.id] && c.slots[p.slot]).map((p) => ({ ...p, piece: c.slots[p.slot], mm: model.test[p.id], at: c.point(c.slots[p.slot], model.test[p.id]) })), NEAR_PX * 1.5);
+      const metal = best(game.repair.testPoints(c.id).map((p) => ({ ...p, piece: c.plugs[model.testOn[p.id]] ?? c.slots[p.slot], mm: model.test[p.id] })).filter((p) => p.mm && p.piece?.group.visible).map((p) => ({ ...p, at: c.point(p.piece, p.mm) })), NEAR_PX * 1.5);
       if (!metal) return hit.piece ? { why: 'The probes need bare metal' } : null;
       if (!hands3D.black) return { verb: 'Black probe on', name: metal.say, how: 'Then hold the red probe on a second point', do() { hands3D.black = { id: metal.id, piece: metal.piece, mm: metal.mm }; } };
       if (hands3D.black.id === metal.id) return { verb: 'Take the black probe off', name: '', do() { hands3D.black = null; } };
@@ -401,6 +403,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       if (n < 4) return V(...LAYOUT.parts).add(V(n % 2 ? 0.055 : -0.055, PARTS_TRAY.floor[1], n < 2 ? 0.035 : -0.035));
       return V(-0.2 - Math.floor((n - 4) / 4) * 0.07, top + TOWEL.surfaceY, 0.24 - ((n - 4) % 4) * 0.075);
     },
+    near: () => V(0.115, top + TOWEL.surfaceY, 0.12), // still hanging on its wires: right beside the speaker
     screw(i, where) {
       if (where === 'tray') return V(...LAYOUT.tray).add(V(...screwSpot(i % 40).position));
       return V(0.15 + (i % 5) * 0.012, top + TOWEL.surfaceY, 0.2 + Math.floor(i / 5) * 0.012);
@@ -437,11 +440,18 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     const c = current(), focus = session ?? (offer?.action ? offer : null), driver = tools.driver.group;
     const share = dt > 0 ? 1 - Math.exp(-18 * dt) : 1;
     tipAt.copy(hit?.at ?? work);
-    tipAxis.set(0.25, 0.8, 0.55).normalize();
+    tipAxis.set(0.75, 0.6, 0.28).normalize(); // leaning to the right, out of his view
     if (focus && c) {
       if (focus.action !== 'place' && !(focus.action === 'clean' && session)) c.point(focus.piece, focus.at, tipAt);
       const out = c.direction(focus.piece, focus.out);
       if (focus.action === 'turn' || focus.action === 'cable') tipAxis.copy(out);
+      else if (!tool && ['lift', 'place'].includes(focus.action)) { // fingers on its right edge, the hand beside it: else it hides all he does
+        const corner = axis.set(0, 0, 0);
+        let right = -Infinity;
+        for (const x of [focus.piece.box.min.x, focus.piece.box.max.x]) for (const y of [focus.piece.box.min.y, focus.piece.box.max.y]) for (const z of [focus.piece.box.min.z, focus.piece.box.max.z]) right = Math.max(right, corner.set(x, y, z).applyQuaternion(focus.piece.turn).x + focus.piece.pos.x);
+        tipAt.x = right;
+        tipAxis.set(0.85, 0.45, 0.28).normalize();
+      }
       else if (focus.action === 'pry') tipAxis.lerp(out, 0.3).normalize();
       if (session?.action === 'pry' && f) tipAxis.addScaledVector(out, (f.progress ?? 0) * 0.4).normalize(); // levers up as the seam opens
     } else tipAt.addScaledVector(UP, 0.012);
@@ -487,11 +497,12 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
         hands.hold('r', 'relaxed', V(Math.min(0.3, Math.max(0, x)), eased.at.y, Math.min(0.3, Math.max(0.16, z))).addScaledVector(REST, 0.19), REST, UP, dt);
       }
     }
-    if (carried) {
-      const [id, hole] = [carried.slice(0, carried.lastIndexOf('.')), carried.slice(carried.lastIndexOf('.') + 1)], piece = speakers[id]?.screws[hole], h = speakers[id]?.model.holes[hole];
+    const held = carried ?? Object.keys(R().screws).find((id) => R().screws[id].where === 'hand'); // between his fingers, or on the magnetic bit it came out with
+    if (held && (carried || tool === 'driver')) {
+      const [id, hole] = [held.slice(0, held.lastIndexOf('.')), held.slice(held.lastIndexOf('.') + 1)], piece = speakers[id]?.screws[hole], h = speakers[id]?.model.holes[hole];
       if (piece) {
         piece.group.visible = true;
-        piece.group.quaternion.setFromUnitVectors(axis.set(...h.out), UP);
+        piece.group.quaternion.setFromUnitVectors(axis.set(...h.out), carried ? UP : eased.axis);
         piece.group.position.copy(eased.at).sub(V(...h.at).multiplyScalar(0.001).applyQuaternion(piece.group.quaternion));
       }
     }
@@ -525,6 +536,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   }
 
   const eye = V(), look = V(), home = { eye: V(...bench.eye), look: V(...bench.look) }, view = { x: 0, z: 0 };
+  let leaning = 0;
   return {
     enter, drop, toWork, freePlace, inPieces, label: (id) => speakers[id]?.model.label, ids: () => Object.keys(speakers), missing,
     get target() { return target; },
@@ -537,7 +549,10 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     lean(dt) {
       const s = size(), k = 1 - Math.exp(-5 * dt), still = session || turning, part = (v) => Math.min(0.5, Math.max(-0.5, v - 0.5));
       if (!still) { view.x += (part((mouse.x - s.left) / s.width) * 0.62 - view.x) * k; view.z += (part((mouse.y - s.top) / s.height) * 0.24 - view.z) * k; }
-      const near = zoom * (hit?.speaker || session || current() ? 1 : 0.5);
+      // Leaning in to see small things; when the mouse goes to the edge he leans back, so every tool can be reached
+      const x = (mouse.x - s.left) / s.width, y = (mouse.y - s.top) / s.height, edge = still ? 0 : THREE.MathUtils.smoothstep(Math.max(Math.abs(x - 0.5), y < 0.5 ? 0.5 - y : 0), 0.2, 0.46);
+      leaning += (zoom * (1 - edge) - leaning) * k;
+      const near = leaning;
       look.copy(home.look).add(V(0, 0, 0)).lerp(frame.localToWorld(work.clone().add(V(0, 0.02, 0))), near);
       const side = V(1, 0, 0).applyQuaternion(frame.quaternion), front = V(0, 0, 1).applyQuaternion(frame.quaternion), turn = 1 - 0.75 * near;
       eye.copy(home.eye).lerp(frame.localToWorld(work.clone().add(V(0, 0.15, 0.09))), near);
@@ -574,8 +589,8 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
           session.mm = session.action === 'lift' ? input.mm : 0;
           session.last = now;
           if (tool === 'driver') { // metal near the bare battery contacts sparks
-            const c = current(), board = c.slots.board ?? c.slots.case;
-            input.terminalMm = Math.min(...c.model.contacts.map((mm) => c.point(board, mm).distanceTo(eased.at))) * 1000;
+            const c = current(), plug = c.plugs.battery;
+            input.terminalMm = Math.min(...c.model.contacts.map((mm) => c.point(plug, mm).distanceTo(eased.at))) * 1000;
           }
         }
         f = game.repair.update(dt, input);

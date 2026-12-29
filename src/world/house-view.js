@@ -87,7 +87,7 @@ export function standingModel(model, kit, lamps) {
   return new THREE.LOD().addLevel(near, 0).addLevel(fixedParts(model.far.parts, kit, lamps), model.far.beyond, 0.1);
 }
 
-function makeLamp({ kind, position, target, color, intensity, distance = 0, angle = 1, penumbra = 0.5, castShadow }) {
+function makeLamp({ kind, position, target, color, intensity, distance = 0, shadowReach = distance || 8, angle = 1, penumbra = 0.5, castShadow }) {
   const lamp = kind === 'spot'
     ? new THREE.SpotLight(new THREE.Color(...color), intensity, distance, angle, penumbra)
     : new THREE.PointLight(new THREE.Color(...color), intensity, distance);
@@ -100,7 +100,8 @@ function makeLamp({ kind, position, target, color, intensity, distance = 0, angl
     lamp.shadow.mapSize.set(1024, 1024);
     lamp.shadow.bias = -0.001;
     lamp.shadow.radius = 3;
-    Object.assign(lamp.shadow.camera, { near: 0.05, far: distance || 8 });
+    Object.assign(lamp.shadow.camera, { near: 0.05, far: shadowReach });
+    lamp.shadow.normalBias = 0.003; // else slanting surfaces like fingers get stripes
   }
   return lamp;
 }
