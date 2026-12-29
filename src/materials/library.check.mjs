@@ -22,11 +22,13 @@ const ids = [...contract.matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]);
 if (ids.length < 18) throw new Error(`Only found ${ids.length} material ids in CONTRACT.md`);
 const usedBy = (...models) => [...new Set(models.flatMap((m) => m.parts.map((p) => p.material)))];
 const speaker = (shell, faults, insides) => usedBy(shell(), ...faults.map((f) => shell({ faults: [f] })), insides(), ...FAULTS.map((f) => insides({ faults: [f] })));
+const joeIds = 'skin nail hair eye eye_cornea lash flannel cotton_tee denim canvas_shoe rubber_sole lace eyelet button sock'.split(' '); // the models are binary files: reports/stage-3-joe.md
 const groups = {
   phone: ids, tools: Object.keys(TOOL_MATERIALS),
   squareLoop: speaker(buildSquareLoop, Object.keys(SL.parts.faults), buildSquareLoopInsides), nibble2: speaker(buildNibble2, Object.keys(N2.parts.faults), buildNibble2Insides),
   nibble2_board_b: usedBy(buildNibble2Insides({ variant: 'board_b' })),
   bigPuck: usedBy(buildBigPuck(), buildBigPuck({ detail: 'shelf' }), ...Object.keys(BP.faults).map((f) => buildBigPuck({ faults: { [f]: true } }))),
+  joe: joeIds,
 };
 
 const server = createServer(async (q, s) => {
@@ -68,7 +70,7 @@ try {
       ok(!m.uvScale || (m.uvScale.length === 2 && m.uvScale.every((n) => n > 0)), `${id}: uvScale`);
       ok(m.ior === undefined || (m.ior >= 1 && m.ior <= 2.5), `${id}: ior`);
       const maps = Object.entries(m).filter(([k]) => k.endsWith('Map'));
-      ok(maps.length > 0, `${id}: flat, no texture at all`);
+      ok(maps.length > 0 || ['eye_cornea', 'lash'].includes(id), `${id}: flat, no texture at all`); // Joe's report asks for these two without one
       for (const [k, t] of maps) {
         const name = `${id}.${k}`;
         ok(t.data instanceof Uint8Array && t.data.length === t.width * t.height * 4, `${name}: data length`);
