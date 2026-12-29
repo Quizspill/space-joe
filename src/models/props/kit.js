@@ -305,12 +305,13 @@ const mat = ([a, b, c]) => { // contract order: X, then Y, then Z
   const [A, B, C, D, E, F] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b), Math.cos(c), Math.sin(c)];
   return [[E * C, E * D * B - F * A, E * D * A + F * B], [F * C, F * D * B + E * A, F * D * A - E * B], [-D, C * B, C * A]];
 };
-/** Moves a finished group of parts: at in metres, turn = radians about +Y. Adds a name prefix and the room it belongs to. */
+/** Moves a finished group of parts: at in metres, turn = radians about +Y. Adds a name prefix and the room it belongs to.
+ * Without a turn about Z the angles just add up, so rotation[1] of a door leaf and rotation[0] of a switch lever still mean what they say. */
 export function place(parts, { at = [0, 0, 0], turn: w = 0, prefix = '', room } = {}) {
   const Y = mat([0, w, 0]), spin = (p) => Y.map((r) => dot(r, p));
   return parts.map((q) => {
     const R = mat(q.rotation), M = Y.map((r) => [0, 1, 2].map((k) => r[0] * R[0][k] + r[1] * R[1][k] + r[2] * R[2][k]));
-    const flat = !w ? q.rotation : Math.abs(M[2][0]) > 0.99999 ? [Math.atan2(-M[1][2] , M[1][1]), Math.asin(Math.max(-1, Math.min(1, -M[2][0]))), 0] : [Math.atan2(M[2][1], M[2][2]), Math.asin(-M[2][0]), Math.atan2(M[1][0], M[0][0])];
+    const [a, b, c] = q.rotation, flat = !w || !c ? [a, b + w, c] : Math.abs(M[2][0]) > 0.99999 ? [Math.atan2(-M[1][2] , M[1][1]), Math.asin(Math.max(-1, Math.min(1, -M[2][0]))), 0] : [Math.atan2(M[2][1], M[2][2]), Math.asin(-M[2][0]), Math.atan2(M[1][0], M[0][0])];
     return { ...q, name: prefix + q.name, position: add(spin(q.position), at), rotation: flat, ...(room && { room }) };
   });
 }
