@@ -1,6 +1,8 @@
 // Save versions. Changing the save format is hard to undo: tell Nate first (CLAUDE.md section 4).
+// A new hook slot or a new field needs no new version: old saves get its starting value (state.js).
+// A version is for real changes: something renamed, moved or given another meaning.
 // To change it: raise SAVE_VERSION by one and add the step from the old version, for example
-//   1: (save) => ({ ...save, state: { ...save.state, garage: { bench: null } } }),
+//   1: (save) => ({ ...save, state: { ...save.state, money: save.state.money * 100 } }), // dollars to cents
 // Never edit or remove an old step: someone may still have a save that needs it.
 import { SaveProblem } from './state.js';
 

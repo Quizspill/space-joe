@@ -168,7 +168,9 @@ for (const [what, bad, reason] of [
   ['minute 9999', change((s, state) => { state.clock.minute = 9999; }), /date or time/],
   ['no such date', change((s, state) => { state.clock.startDate = '2027-02-31'; }), /date or time/],
   ['bike as text', change((s, state) => { state.owns.bike = 'yes'; }), /"state.owns.bike"/],
-  ['missing hook', change((s, state) => { delete state.hooks.inventory; }), /"state.hooks.inventory"/],
+  ['no money', change((s, state) => { delete state.money; }), /"state.money"/],
+  ['no day', change((s, state) => { delete state.clock.day; }), /"state.clock.day"/],
+  ['no hooks at all', change((s, state) => { delete state.hooks; }), /"state.hooks"/],
   ['hook not a list', change((s, state) => { state.hooks.event_log = {}; }), /event_log/],
   ['bad list entry', change((s, state) => { state.hooks.tools_owned = [7]; }), /tools_owned/],
   ['bad history', change((s, state) => { state.hooks.financial_history[1].amount = 'x'; }), /financial_history\[1\].amount/],
@@ -182,12 +184,52 @@ for (const [what, bad, reason] of [
 }
 assert.deepEqual(game.state, before);
 
-// Unknown extras are left out, and "__proto__" in a file is harmless
+// "__proto__" in a file is harmless
 {
-  const result = await game.save.importFile(file(files[0].text.replace('"money":', '"__proto__": { "hacked": true }, "extra": 1, "money":')));
+  const bad = '"__proto__": { "hacked": true }, ';
+  const result = await game.save.importFile(file(files[0].text.replace('"money":', `${bad}"money":`).replace('"reason":', `${bad}"reason":`)));
   assert.equal(result.ok, true);
   assert.deepEqual(game.state, before);
+  assert.equal(game.state.hacked, undefined);
   assert.equal({}.hacked, undefined);
+}
+
+// An old save without a newer slot or field loads, with the starting value filled in
+{
+  const old = structuredClone(good);
+  delete old.state.hooks.inventory;
+  delete old.state.hooks.land_for_sale;
+  delete old.state.hooks.electronics_skill.sub_skills;
+  delete old.state.owns.house;
+  const page = make(fakeStorage({ current: old }));
+  assert.deepEqual(await page.game.continueGame(), { ok: true, usedBackup: false });
+  assert.deepEqual(page.game.state, before);
+  page.game.state.hooks.inventory.push({ name: 'screw' });
+  page.game.newGame();
+  assert.deepEqual(page.game.state.hooks.inventory, [], 'the filled-in value is not shared');
+}
+
+// What a later stage adds survives save, load, export and import in this version
+{
+  const newer = structuredClone(good), { hooks } = newer.state;
+  Object.assign(hooks.financial_history[0], { loan: 'bank-1', rate: 0.05, late: false, paid: null });
+  hooks.event_log[0].job = 'phones';
+  hooks.new_slot = [{ a: 1 }];
+  newer.state.garage = { bench: null };
+  const page = make(fakeStorage({ current: newer }));
+  await page.game.continueGame();
+  assert.deepEqual(page.game.state, newer.state);
+  await page.game.save.now();
+  page.game.save.exportFile();
+  const other = make();
+  assert.deepEqual(await other.game.save.importFile(file(page.files[0].text)), { ok: true });
+  assert.deepEqual(other.game.state, newer.state);
+  assert.deepEqual(other.storage.slots.current.state, newer.state);
+
+  // but in a record only plain values of a sensible length
+  Object.assign(hooks.event_log[0], { list: [1], thing: {}, long: 'x'.repeat(501) });
+  assert.equal((await other.game.save.importFile(file(newer))).ok, true);
+  assert.deepEqual(Object.keys(other.game.state.hooks.event_log[0]), ['day', 'date', 'time', 'type', 'text', 'job']);
 }
 
 // Migrations: nothing to do for today's version; steps run in order for older ones
