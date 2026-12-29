@@ -64,7 +64,7 @@ export const hurt = {
 export function bitFit(bit, drive, head, T) {
   if (!bit) return 0;
   if (bit === drive) return 1;
-  const F = T.bitFit, family = (d) => d.replace(/\d+$/, ''), sizes = { PH: ['000', '00', '0', '1', '2'], T: ['5', '6', '8'], SL: ['2', '3'] };
+  const F = T.bitFit, family = (d) => d.replace(/\d+$/, ''), sizes = { PH: ['000', '00', '0', '1', '2'], T: ['5', '6', '8'], SL: ['1', '2', '3'], TRI: ['0', '1'], P: ['2'] };
   const a = family(bit), b = family(drive);
   if (a === 'SL') return head >= 0.6 ? F.wedgedFlat : b === 'PH' ? F.flatInCross : 0;
   if (a === b) {

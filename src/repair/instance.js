@@ -3,7 +3,7 @@ import { rng } from '../materials/tex.js';
 import { fits, planOf, sheets } from './mechanics.js';
 import { canSwap, planFor, problems } from './device.js';
 
-export const BITS = ['PH000', 'PH00', 'PH0', 'PH1', 'PH2', 'T5', 'T6', 'T8', 'SL2', 'SL3', 'TRI1']; // the starter set
+export const BITS = ['PH000', 'PH00', 'PH0', 'PH1', 'PH2', 'T5', 'T6', 'T8', 'SL1', 'SL2', 'SL3', 'TRI0', 'TRI1', 'P2']; // the starter set
 
 /** The whole repair state of a new game, before any speaker is in it. */
 export const newRepairState = (seed = 1) => ({
@@ -194,13 +194,16 @@ const FIRST = Object.keys(sheets).filter((id) => id !== 'spk_wedge3');
  *   own        Joe's old speaker, another model. Its fault needs a part from the donor. Sometimes a second one has to wait for a soldering iron
  *   donor      the same model as Joe's, cracked, with a good copy of the part that is needed
  */
-export function startingJobs(r, T) {
+export function startingJobs(r, T, only = FIRST) {
+  const listed = FIRST.filter((id) => only.includes(id)), models = listed.length ? listed : FIRST; // a new game always starts
   const random = rng(r.seed ^ 0x5bd1e995), weight = (id) => EASY[id] ?? 1;
-  const jobSheet = pick(random, FIRST, weight);
+  const jobSheet = pick(random, models, weight);
   rollDevice(r, random, T, { id: 'neighbour', role: 'customer', sheet: jobSheet, revision: revisionOf(random, jobSheet), primary: ['kit'], second: ['kit'] });
 
-  const ownSheet = pick(random, FIRST.filter((id) => id !== jobSheet), weight), revision = revisionOf(random, ownSheet);
+  const ownSheet = pick(random, models.length > 1 ? models.filter((id) => id !== jobSheet) : models, weight), revision = revisionOf(random, ownSheet);
   const own = rollDevice(r, random, T, { id: 'own', role: 'own', sheet: ownSheet, revision, primary: ['donor'], second: ['kit'] });
+  const colours = sheets[ownSheet].variants.filter((v) => v.kind === 'colour' && v.id !== r.devices.neighbour.colour);
+  if (ownSheet === jobSheet && own.colour === r.devices.neighbour.colour && colours.length) own.colour = pick(random, colours).id; // so the two can be told apart
   if (random() < T.jobs.needsSolder) addFault(r, own, random, ['solder']);
 
   const [need] = own.truth, needed = planFor(own).parts[need.at].type;

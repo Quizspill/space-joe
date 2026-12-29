@@ -71,6 +71,8 @@ export const repairTuning = {
     looseShowsAfter: 12,        // game minutes of play until a half-loose plug cuts out
     goodHealth: 0.6,
   },
+  // What counts as looking at a spot: facing 1 = straight at the camera, light 1 = right under the lamp, distance from eye to spot
+  inspect: { facing: 0.5, light: 0.35, mm: 260, portMm: 140 }, // you have to look INTO a port, so closer
   static: { minutesToCharge: 20, dry: { winter: 1, autumn: 0.35, spring: 0.2, summer: 0 }, zapAt: 0.75 },
   lost: { rollsAway: 0.12 },    // chance that a screw left on the bare mat rolls off when a part is moved
   jobs: {

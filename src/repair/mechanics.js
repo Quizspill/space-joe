@@ -218,15 +218,16 @@ const TABLE = {
       battery: { from: 'battery', to: 'board', kind: 'plug', under: ['top'], slack: 45 },
       ribbon_board: { from: 'port_ribbon', to: 'board', kind: 'ribbon', under: ['top'], slack: 45 },
       ribbon_port: { from: 'port_ribbon', to: 'port_module', kind: 'ribbon', under: ['top'], slack: 45 },
+      port_power: { from: 'port_module', to: 'board', kind: 'plug', under: ['top'], slack: 45 },
       mic: { from: 'mic', to: 'board', kind: 'solder', under: ['top'], slack: 60 },
-      driver: { from: 'driver', to: 'board', kind: 'solder', under: ['top'], slack: 60 },
+      driver: { from: 'driver', to: 'board', kind: 'plug', under: ['top'], slack: 60 }, // soldered at the driver, a plug at the board
     },
     port: 'port_module', buttons: { host: 'board', under: ['board'] },
   },
   spk_square_loop: {
     parts: {
       plug_cap: { on: 'back', bond: ['fit', 1] },
-      back: { bond: ['fit', 3] },
+      back: { bond: ['fit', 4] },
       battery: { on: 'back', under: ['back'], bond: ['tape', 1] },
       battery_foam: { on: 'battery', under: ['back'], bond: ['tape', 1] },
       board: { under: ['back'], bond: ['fit', 1] },
@@ -234,8 +235,8 @@ const TABLE = {
       loop: { bond: ['fit', 1] },
     },
     screws: {
-      back: { part: 'back', under: ['plug_cap'] },
-      battery: { part: 'battery', under: ['back'], near: 'battery', live: true },
+      back: { part: 'back', under: ['plug_cap'], mm: 8 }, // lengths the sheet does not know come from the 3D models
+      battery: { part: 'battery', under: ['back'], near: 'battery', live: true, mm: 3 },
     },
     joints: {
       battery: { from: 'battery', to: 'board', kind: 'plug', under: ['back', 'board'], slack: 45 },
@@ -257,7 +258,7 @@ const TABLE = {
     screws: {
       top: { part: 'driver', under: ['screw_cap'], near: 'driver' },
       board: { part: 'board', under: ['driver'], live: true },
-      bracket: { part: 'battery_bracket', under: ['board'], near: 'battery', live: true },
+      bracket: { part: 'battery_bracket', under: ['board'], near: 'battery', live: true, mm: 6.6 },
     },
     joints: {
       driver: { from: 'driver', to: 'board', kind: 'plug', under: ['driver'], slack: 30 },

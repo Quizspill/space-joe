@@ -8,8 +8,9 @@ No browser code in here: it runs in Node too. Status: see the last section.
 ```js
 import { createRepair } from './repair/repair.js';
 const repair = createRepair({ game });   // reads game.state, game.clock, game.settings, calls game.changeMoney
-repair.newGame(seed);                    // on a new game, AFTER game.newGame(): makes the three speakers. seed: any whole number, random per game
+repair.newGame(seed);                    // on a new game, AFTER game.newGame(): makes the three speakers. seed: whole number from 0 to 4294967295, random per game
 ```
+- `repair.newGame(seed, { sheets: ['spk_big_puck'] })` rolls only these models, for as long as not every speaker has a 3D model. With one model, all three speakers are that model, and the first two have different colours. The order does not matter. If nothing in the list can be a first repair (or it is empty), it works as if there was no list. The Wedge 3 is never a first repair.
 - All state lives in `game.state.repair` (plain JSON). Core adds `repair: {}` to `newState()`; an empty object means "no jobs yet".
 - Works before a game exists (`state.repair` is `{}`) and reads `game.state` fresh. After another save is loaded, the hand holds nothing. `newGame(seed)` may also be called after loading an old save whose `repair` is `{}`.
 - Where a speaker stands in the room is not kept here: core keeps that. `benchDevice` and `devices[id].done` say what matters to the repair.
@@ -25,7 +26,7 @@ repair.newGame(seed);                    // on a new game, AFTER game.newGame():
 - **Clip or glue point:** part id + index from 0: `grille` point 0 to 7. How many: `planOf(sheetId, revision).parts[slot].bond.points`.
 - **Joint (plug, ribbon, contacts, soldered wire):** ids in `mechanics.js`, for example `battery`, `driver_1`, `ribbon_board`.
 - The list for one speaker: `planOf(sheetId, revision)` in `mechanics.js` gives `{ parts, holes, joints, port, buttons }`.
-- If a `*.parts.js` file uses other names, map them in the 3D wiring; the simulation keeps the sheet names. Checked against `bigPuck.parts.js` (the only speaker model that was ready): the counts are the same. `screw_top_1` = hole `top_1`, `grille_clip_1` = `grille` point 0, `screw_plug_1` = `screw_cap_1`, `driver_plug` = joint `driver`. The `sheet` field of a model part is the part type.
+- If a `*.parts.js` file uses other names, map them in the 3D wiring; the simulation keeps the sheet names. Checked against the Big Puck, Square Loop and Bruiser II shells and the Square Loop and Nibble 2 boards: the counts are the same. Corners named `tl, tr, bl, br` are 1, 2, 3, 4; `left, right` are 1, 2. `screw_top_1` = hole `top_1`, `grille_clip_1` = `grille` point 0, `screw_plug_1` = `screw_cap_1`, `driver_plug` = joint `driver`. The `sheet` field of a model part is the part type.
 
 ## 3. Hands: every action is a mouse movement
 
@@ -69,12 +70,20 @@ All forces are 0 to 1. `gestures.js` turns mouse movement into these numbers (`c
 Extra input for every action: `terminalMm` = distance from a METAL tool tip to the battery's bare contacts, if one is being held near them. This drives the spark warning.
 
 ### Quick placements (drag and drop, not gestures)
-`takeBit(bit)`, `putScrew(screwId, 'tray' | 'mat', label?)`, `startScrew(screwId, hole)`, `putAway(unitId)` (parts bin), `swapIn(slot, unitId)`, `touchMetal()` (lets static off), `toBench(deviceId)`. Each returns `{ ok: true }` or `{ ok: false, reason, say }`.
+`takeBit(bit)` (`BITS` in `instance.js`; `SL1` is the 1.5 mm flat one, `TRI0` and `TRI1` are Y0 and Y1, `P2` is the five-point star), `putScrew(screwId, 'tray' | 'mat', label?)`, `startScrew(screwId, hole)`, `putAway(unitId)` (parts bin), `swapIn(slot, unitId)`, `touchMetal()` (lets static off), `toBench(deviceId)`. Each returns `{ ok: true }` or `{ ok: false, reason, say }`.
 
 **A part from the donor:** take it out of the donor, put the other speaker back on the table (`toBench`), then `swapIn(slot, unitId)`. The old part of that slot has to be out. The two units change places, with the parts fixed to them. The new part still lies on the mat: put its plugs on first if they will be hidden, then `place`. `place` with option `unit` does both at once. Reasons for a refusal: `full`, `does_not_fit`, `not_out`, `nothing`.
 
 ### What is left on screen
-`repair.look(deviceId)` lists what is in plain sight right now: `[{ id, where, say, spotted }]`. `spotted` is false until `repair.spot(deviceId, lookId)` was called: do that when the place faces the camera up close. It is saved. Show the player only spotted things, or the list finds the fault for them. Things under a cover are not in the list. `repair.testPoints(deviceId)` lists the points the probes can reach right now.
+`repair.look(deviceId)` lists what the player has FOUND and can see now: `[{ id, where, say }]`. It gives nothing away: a fault is in it only after the player really looked at that spot. `where` is a part, a screw hole, a joint, `port` or `buttons`.
+
+**Finding things (3D wiring):** while the player turns the speaker around, call `repair.inspect(deviceId, where, { facing, light, mm })` for the places in `repair.placesToInspect(deviceId)`.
+- `facing`: dot product of the spot's outward direction and the direction to the camera (1 = straight at the camera). 0 or less if another object hides the spot.
+- `light`: 0 to 1, how well the lamp reaches it. `mm`: distance from the camera to the spot, in game millimetres.
+- It returns what was found just now, `[]` if nothing. The limits are `tuning.inspect`; the charge port needs a closer look. Covered things are never found. Found things are saved in `devices[id].spotted`.
+- Never show `placesToInspect` on the screen.
+
+`repair.testPoints(deviceId)` lists the points the probes can reach right now.
 
 ## 4. State the 3D view reads (never write it)
 
@@ -110,7 +119,7 @@ A `loose` part is lifted aside and still hangs on a cable. A `removed` part lies
 
 ## 7. Repair notes
 `repair.notes.get(deviceId)` = `{ seen: [], readings: [], tests: [], diagnosis: [], text }`. The player fills it in:
-`addSeen(deviceId, lookId)` (only spotted things in plain sight), `addReading(deviceId)` (writes down what the meter shows now), `addTest(deviceId)` (what the speaker does now), `setDiagnosis(deviceId, faultTypeIds)`, `setText(deviceId, text)`, `remove(deviceId, 'seen' | 'readings' | 'tests', index)`.
+`addSeen(deviceId, lookId)` (only things that `look` lists), `addReading(deviceId)` (writes down what the meter shows now), `addTest(deviceId)` (what the speaker does now), `setDiagnosis(deviceId, faultTypeIds)`, `setText(deviceId, text)`, `remove(deviceId, 'seen' | 'readings' | 'tests', index)`.
 `notes.advice(deviceId)` gives plain words about the player's OWN diagnosis, for example that it needs a soldering iron and should be kept. It never says whether the diagnosis is right.
 
 ## 8. Finishing
