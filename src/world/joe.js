@@ -20,13 +20,13 @@ export function createFigure(data, kit, lamps) {
     geometry.setAttribute('skinIndex', new THREE.BufferAttribute(part.skinIndices, 4));
     geometry.setAttribute('skinWeight', new THREE.BufferAttribute(part.skinWeights, 4));
     if (part.colors) geometry.setAttribute('color', new THREE.BufferAttribute(part.colors, 3));
-    const mesh = new THREE.SkinnedMesh(geometry, kit.material(part.material, lamps, !!part.colors));
+    const mesh = new THREE.SkinnedMesh(geometry, kit.material(part, lamps));
     mesh.name = part.name;
     mesh.castShadow = mesh.receiveShadow = !kit.defs[part.material].transparent;
     mesh.frustumCulled = false; // his bounds move with his bones; he is nearly always in view anyway
     mesh.bind(skeleton, new THREE.Matrix4());
     group.add(mesh);
-    meshes.push({ mesh, material: part.material, tinted: !!part.colors, head: /^(head|hair|eye|cornea|teeth)/.test(part.name) });
+    meshes.push({ mesh, part, head: /^(head|hair|eye|cornea|teeth)/.test(part.name) });
   }
 
   const mixer = new THREE.AnimationMixer(group), actions = {};
@@ -57,6 +57,6 @@ export function createFigure(data, kit, lamps) {
     /** In first person his own head must not be in the way. */
     showHead(shown) { for (const m of meshes) if (m.head) m.mesh.visible = shown; },
     /** Lit by the lamps of the room he is in. */
-    setLamps(next) { for (const m of meshes) m.mesh.material = kit.material(m.material, next, m.tinted); },
+    setLamps(next) { for (const m of meshes) m.mesh.material = kit.material(m.part, next); },
   };
 }

@@ -14,16 +14,16 @@ export function createKit(materials) {
   };
   return {
     defs: materials,
-    /** tinted: the part brings its own colour per point (Joe's skin and hair). */
-    material(id, lamps, tinted = false) {
+    /** For a part: its material, its tint, and its own colour per point if it has one (Joe's skin and hair). */
+    material({ material: id, tint = '', colors }, lamps) {
       if (!materials[id]) throw new Error(`No material "${id}" in the material library`);
       if (!made.has(lamps)) made.set(lamps, { node: lightsNode(lamps), byId: {} });
       const set = made.get(lamps);
-      const key = tinted ? `${id} tinted` : id;
+      const key = `${id}${tint}${colors ? ' colours' : ''}`;
       if (!set.byId[key]) {
-        set.byId[key] = makeMaterial(materials[id], id, textureFor);
+        set.byId[key] = makeMaterial(materials[id], id, textureFor, tint);
         set.byId[key].lightsNode = set.node;
-        set.byId[key].vertexColors = tinted;
+        set.byId[key].vertexColors = !!colors;
       }
       return set.byId[key];
     },
@@ -56,10 +56,10 @@ function join(pieces) {
 /** One mesh per material for things that never move apart. part.instances = [{ position, rotation }] repeats a part. */
 export function fixedParts(parts, kit, lamps) {
   const group = new THREE.Group(), solid = new Map(), glass = glassOrder(parts, kit.defs);
-  const add = (geometry, id, order = 0) => {
-    const mesh = new THREE.Mesh(geometry, kit.material(id, lamps));
-    mesh.name = id;
-    mesh.castShadow = mesh.receiveShadow = !kit.defs[id].transparent;
+  const add = (geometry, part, order = 0) => {
+    const mesh = new THREE.Mesh(geometry, kit.material(part, lamps));
+    mesh.name = part.material;
+    mesh.castShadow = mesh.receiveShadow = !kit.defs[part.material].transparent;
     mesh.renderOrder = order;
     group.add(mesh);
   };
@@ -68,12 +68,23 @@ export function fixedParts(parts, kit, lamps) {
     for (const place of part.instances ?? [{}]) {
       // Copied first: baking the place in must not change the modeller's own numbers.
       const geometry = kit.geometry({ ...part, positions: part.positions.slice(), normals: part.normals.slice() }).applyMatrix4(matrixOf(place).multiply(own));
-      if (glass.has(part)) add(geometry, part.material, glass.get(part)); // see-through parts keep their own draw order
-      else solid.set(part.material, [...(solid.get(part.material) ?? []), geometry]);
+      if (glass.has(part)) add(geometry, part, glass.get(part)); // see-through parts keep their own draw order
+      else {
+        const key = part.material + (part.tint ?? '');
+        if (!solid.has(key)) solid.set(key, { part, pieces: [] });
+        solid.get(key).pieces.push(geometry);
+      }
     }
   }
-  for (const [id, pieces] of solid) add(join(pieces), id);
+  for (const { part, pieces } of solid.values()) add(join(pieces), part);
   return group;
+}
+
+/** A model to stand in a room. model.far = { parts, beyond }: a lighter version, drawn when the camera is more than `beyond` metres away. */
+export function standingModel(model, kit, lamps) {
+  const near = fixedParts(model.parts, kit, lamps);
+  if (!model.far) return near;
+  return new THREE.LOD().addLevel(near, 0).addLevel(fixedParts(model.far.parts, kit, lamps), model.far.beyond, 0.1);
 }
 
 function makeLamp({ kind, position, target, color, intensity, distance = 0, angle = 1, penumbra = 0.5, castShadow }) {
@@ -94,7 +105,7 @@ function makeLamp({ kind, position, target, color, intensity, distance = 0, angl
 
 /** One part as its own mesh, for things that move. */
 export function movingPart(part, kit, lamps) {
-  const mesh = new THREE.Mesh(kit.geometry(part), kit.material(part.material, lamps, !!part.colors));
+  const mesh = new THREE.Mesh(kit.geometry(part), kit.material(part, lamps));
   mesh.name = part.name;
   mesh.position.set(...part.position);
   mesh.rotation.set(...part.rotation, 'ZYX'); // X first, then Y, then Z (src/CONTRACT.md)
