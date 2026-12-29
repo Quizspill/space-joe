@@ -5,6 +5,7 @@ import { FINE, FONT, once, aluminium, steel, plastic } from './surfaces.js';
 import { TOOLS } from './tools.js';
 import { BOARDS } from './boards.js';
 import { SPEAKERS } from './speakers.js';
+import { JOE } from './joe.js';
 import { names } from '../data/names.js';
 
 const { mango, zapnada } = names.companies, { pulse15 } = mango.devices;
@@ -276,7 +277,7 @@ const PHONE = {
   antistatic_mat: () => benchMat(),
 };
 
-const ALL = { ...PHONE, ...TOOLS, ...BOARDS, ...SPEAKERS }, made = new Map();
+const ALL = { ...PHONE, ...TOOLS, ...BOARDS, ...SPEAKERS, ...JOE }, made = new Map();
 export const MATERIAL_IDS = Object.keys(ALL);
 
 // ids: only the materials you need, for example model.parts.map((p) => p.material); left out = the Stage 1 phone and mat.
