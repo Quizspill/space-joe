@@ -4,13 +4,17 @@ import { names } from './data/names.js';
 import { createGame } from './core/game.js';
 import { startLoop } from './core/loop.js';
 import { createDebugOverlay } from './core/debug-overlay.js';
+import { showLoading } from './ui/loading.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
 document.title = names.game.title;
+const loading = showLoading(names.game.title);
+loading.progress(0.02, 'Starting');
 
 /** A full-screen message for when the game cannot run. Look: the card in src/ui/ui.css. */
 function stop(title, ...lines) {
+  loading.done();
   const make = (tag, className, ...children) => {
     const el = Object.assign(document.createElement(tag), { className });
     el.append(...children);
@@ -33,13 +37,35 @@ const onlyTab = () => new Promise((resolve) => {
   }).catch(() => resolve(true));
 });
 
+/** Every material name in the house's parts, so they can be made one by one with the bar moving. */
+function materialsIn(thing, found = new Set(), seen = new Set()) {
+  if (!thing || typeof thing !== 'object' || ArrayBuffer.isView(thing) || seen.has(thing)) return found;
+  seen.add(thing);
+  if (typeof thing.material === 'string') found.add(thing.material);
+  for (const value of Object.values(thing)) materialsIn(value, found, seen);
+  return found;
+}
+
 async function loadWorld(game) {
+  let arrived = 0;
+  const count = (promise) => promise.then((x) => { loading.progress(0.1 + 0.04 * ++arrived, 'Downloading the game'); return x; });
   const [{ buildHouse }, { loadJoe, loadHands }, { buildMaterials }, { createWorld }] = await Promise.all([
     import('./world/house.js'), import('./models/characters/index.js'), import('./materials/library.js'), import('./world/world.js'),
-  ]);
-  const [joe, hands] = await Promise.all([loadJoe(), loadHands()]);
+  ].map(count));
+  const [joe, hands] = await Promise.all([loadJoe(), loadHands()].map(count));
+  loading.progress(0.36, 'Building the house');
+  const breathe = () => new Promise((resolve) => setTimeout(resolve, 0)); // let the bar repaint
+  await breathe();
+  const house = buildHouse(), ids = [...materialsIn([house, joe, hands])];
+  for (const [i, id] of ids.entries()) {
+    buildMaterials([id]);
+    loading.progress(0.4 + 0.45 * ((i + 1) / ids.length), 'Painting walls, floors and things');
+    await breathe();
+  }
+  loading.progress(0.86, 'Lighting the rooms (the longest step)');
+  await breathe();
   const world = await createWorld(canvas, {
-    game, house: buildHouse(), joe, hands, materials: new Proxy({}, { get: (_, id) => buildMaterials([id])[id] }), hdrUrl: 'assets/hdri/studio_small_09_1k.hdr',
+    game, house, joe, hands, materials: new Proxy({}, { get: (_, id) => buildMaterials([id])[id] }), hdrUrl: 'assets/hdri/studio_small_09_1k.hdr',
   });
   const resize = () => world.resize(game.settings.renderScale);
   addEventListener('resize', resize);
@@ -91,8 +117,10 @@ async function start() {
 
   const [{ mountUI }, { icon }] = await Promise.all([import('./ui/index.js'), import('./ui/icons.js')]);
   $('notice').insertAdjacentHTML('afterbegin', icon('warn'));
+  $('ui').inert = true; // nothing under the loading screen can be clicked or typed at
   await mountUI($('ui'), game);
   $('message').hidden = true;
+  loading.progress(0.1, 'Downloading the game');
 
   const updateOverlay = createDebugOverlay($('debug'), { game, canvas, getStats: () => game.world?.stats() });
   startLoop((passed, now) => {
@@ -108,7 +136,13 @@ async function start() {
     }
     updateOverlay(now);
   });
-  loadWorld(game).then((world) => { game.world = world; }, pictureFailed);
+  const ready = () => {
+    loading.progress(1, 'Ready');
+    loading.done();
+    $('ui').inert = false;
+    $('ui').querySelector('.title-screen :is([data-focus], [data-do])')?.focus();
+  };
+  loadWorld(game).then((world) => { game.world = world; }, pictureFailed).then(ready);
 }
 
 function pictureFailed(error) {

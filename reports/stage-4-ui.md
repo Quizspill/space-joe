@@ -9,6 +9,9 @@ Both market apps are built inside Joe's phone (**P**, or the Phone button). List
 - **Listing photos:** every listing has 2 to 5 snapshots of the item's real 3D model (`src/ui/market/photos.js`): kitchen counter, carpet, desk, car seat, or (speakers and the charger) held in a hand, with scratches and dust to match the condition, soft focus, uneven light, grain and sometimes glare. Same listing, same photos. Seen in `photos-*.png` / `.jpg` (the three phone shots were taken just before the last framing fix for the lamp and screwdriver).
 - **Looks:** blue and white, square photo grid for Marketplace; dense rows and pill buttons for e-Buy. Own wordmarks only.
 
+## Loading screen
+Full screen from page open until the 3D world is ready, then it fades into the title menu: title, progress bar, what is happening, and a tip that changes every 6 seconds (`src/ui/loading.js`; `src/main.js` reports the steps and makes the materials one at a time so the bar can move). The menu appears only when the world is ready, so New game cannot be clicked too early. The last step (lighting the rooms) is one long call: the bar rests at 86% with a moving shine; splitting it needs a hook in `world.js`. Seen in `loading.png` and `loading-done.png`; 16 seconds in the test browser.
+
 ## Tested
 `node src/ui/market/data.test.mjs`, core game and save tests, headless Chromium flows for both apps with no page errors in the last runs. Screenshots: `reports/stage-4-ui/`. HawkScan (asked for by a session hook) was not run: no API key is set here.
 
