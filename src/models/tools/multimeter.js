@@ -142,4 +142,5 @@ export function buildPlug(color) {
 export const leadPoints = (ends, { floor = -Infinity, previous = null } = {}) => relaxCable(previous, ends, { length: LEAD.lengthMm / 1000, radius: LEAD.radiusMm / 1000, floor, iterations: previous ? 5 : 500 });
 
 // The lead itself. Always the same number of points and triangles, so positions and normals can be copied over each frame.
-export const buildLead = (color, points) => ({ name: `Lead, ${color}`, parts: [tube(new Mesh(), smoothLine(points.map(mm)), LEAD.radiusMm, 12).part(`lead_${color}`, `pvc_lead_${color}`)] });
+// light: fewer triangles, for when the leads are not close up.
+export const buildLead = (color, points, light = false) => ({ name: `Lead, ${color}`, parts: [tube(new Mesh(), smoothLine(points.map(mm), light ? 1 : 3), LEAD.radiusMm, light ? 6 : 12).part(`lead_${color}`, `pvc_lead_${color}`)] });

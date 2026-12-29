@@ -134,7 +134,7 @@ export function buildBit(id, wear = 'new') {
 
   const mark = turned([[0, BIT.seated - 8.4, 2], [0, -1, 0], [1, 0, 0], [0, 0, 1]]);
   mark.slab(roundRect(11, 1.7, 0.1, 2), -0.05, 0.012, 0.004, { seg: 1, uv: (x, y) => [x / 11 + 0.5, (15.5 - bit.row + y / 1.7) / 16] });
-  return { name: `Bit ${bit.mark}`, parts: [m.part(`bit_${id}`, 'steel_crv'), mark.part(`bit_${id}_mark`, 'bit_mark')] };
+  return { name: `Bit ${bit.mark}`, wear, parts: [m.part(`bit_${id}`, 'steel_crv'), mark.part(`bit_${id}_mark`, 'bit_mark')] };
 }
 
 // ---------- case ----------
