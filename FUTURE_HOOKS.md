@@ -10,11 +10,11 @@ Connection points for systems that are not in the game yet (spec Section 8). Sto
 | photo_skill | Photography/video skill level, portfolio | Photography job | Probe cameras, press coverage | Slot only (`src/core/state.js:9`), written from a later stage |
 | teaching_reputation | Science/tutoring reputation and history | Tutoring job | University partners, investor trust | Slot only (`src/core/state.js:10`), written from a later stage |
 | reputation_by_category | Reputation scores per category | Marketplace reputation | Investor trust, hiring, supplier prices | Slot only (`src/core/state.js:11`), written from a later stage |
-| financial_history | Money, loans, debts history | Money system | How investors see you | Slot in state.hooks.financial_history (`src/core/state.js:12`); written by Stage 2, every money change (`src/core/game.js:169`) |
+| financial_history | Money, loans, debts history | Money system | How investors see you | Slot in state.hooks.financial_history (`src/core/state.js:12`); written by Stage 2, every money change (`src/core/game.js:90`) |
 | market_contacts | Marketplace contact list with history | Marketplace sim | Future suppliers and part prices | Slot only (`src/core/state.js:13`), written from a later stage |
 | tools_owned | Tool list and condition | Tools system | Later lab and build abilities | Slot only (`src/core/state.js:14`), written from a later stage |
 | inventory | Parts and items made | Parts stock | Later probe and rover parts | Slot only (`src/core/state.js:15`), written from a later stage |
-| event_log | Dated event history | Event system | News investors read | Slot in state.hooks.event_log (`src/core/state.js:16`); written by Stage 2: new game, day start, sleep (`src/core/game.js:96`) |
+| event_log | Dated event history | Event system | News investors read | Slot in state.hooks.event_log (`src/core/state.js:16`); written by Stage 2: new game, day start, sleep (`src/core/game.js:17`) |
 | local_contacts | Local contacts and helpers (person records) | Odd jobs and town | Cheap land (Part 2), future engineers | Slot only (`src/core/state.js:17`), written from a later stage |
 | land_for_sale | Part 1 milestone listing ($5,000 START VALUE, electronics 5, two other jobs at 3) | Milestone check | Buying land (Part 2) | Slot only (`src/core/state.js:18`), written from the milestone check (stage not set); target numbers in `src/config/start-values.js:22` |
 

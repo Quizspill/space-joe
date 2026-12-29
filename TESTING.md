@@ -31,4 +31,4 @@ You only need Chrome. Nothing to install.
 
 ## What the numbers mean
 - **fps** = frames per second, how smooth it looks. The goal on the Dell is about **30 or more**.
-- Your screen shows at most 60 frames per second, so if both libraries show 60 with one phone, the tests with many phones show which one has more room to spare.
+- Your screen shows at most 60 frames per second, so 60 with one phone is the best it can show. The tests with many phones show how much room there is to spare.
