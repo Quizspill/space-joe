@@ -1,6 +1,6 @@
 # Stage 1 report: PBR texture agent 1
 
-Updated after tuning on the real phone model (`claude/stage-1-model`, commit 5924d3f).
+Updated after tuning on the real phone model (`claude/stage-1-model`, commit 8aa3d7f).
 
 ## Files
 - `src/materials/library.js`: `buildMaterials()`, all 18 contract materials
@@ -16,22 +16,22 @@ Updated after tuning on the real phone model (`claude/stage-1-model`, commit 592
 - Repair mat with 50 mm grid, cm ruler, dust, lint, scuffs and an invented brand, "ZAPNADA".
 
 ## Numbers (measured in headless Chromium in the cloud container, NOT on Nate's Dell)
-- `buildMaterials()`: about 0.6 s (626 ms first run, then 560 and 604 ms).
+- `buildMaterials()`: about 0.6 s (first run 0.63 to 0.74 s over several checks, repeats 0.55 to 0.67 s).
 - 28 different textures, 80.4 MB as RGBA8. Mipmaps add about a third, so about 107 MB on the graphics chip if each shared texture is uploaded once. The mat is 37.7 MB of the 80.4, the back glass 25.2, the lock screen 8.4.
 
 ## Checked
 - `library.check.mjs` passes: ids, data lengths, power-of-two sizes, colour spaces, factor ranges, screen the right way up, same result on repeated builds, no normal map that has lost its detail.
 - I looked at the textures and at renders with the studio HDRI in three.js (WebGPU, software rendering). Problems found and fixed: grain too coarse, lens pure black, mat blotchy, steel hairlines lost to 8-bit rounding.
-- The same on the real phone model, front, back, cameras, side, top, port and lying on the mat. Fixed there: texture scale for the modeller's UVs, a possible seam in the finger-mark map, lens colours too loud, frame grain too coarse, streaks on the camera plateau.
+- The same on the real phone model, front, back, cameras, side, top, port and lying on the mat. Fixed there: a possible seam in the finger-mark map, lens colours too loud, frame grain too coarse, streaks on the camera plateau.
 
 ## Not checked, or missing
 - Not tested in Babylon.js, on a real graphics chip or on the Dell. The previews are my own three.js page, not the lighting agent's scene.
 - **Thin bright lines and dots** show beside the antenna bands and along the screen edge at bench distance (see `phone-on-mat.png`). They look like tiny gaps or depth errors at part edges, not textures, but I did not trace the cause. The modeller reports similar stray pixels.
 - `port_contacts` uses `port_metal`, so the contacts are steel-coloured. Real ones are gold. That needs a new id (for example `contact_gold`) agreed with the modeller.
-- `lens_glass` is opaque, with the inside of the lens painted on. The modelled barrels and inner elements behind it (about 13,400 triangles by the modeller's count) are therefore hidden. Showing them needs a separate id for the outer glass.
+- `lens_glass` is see-through on the lead's request, so the modelled barrels and inner lenses show. Cover and inner lens share this material and sit at the same part position, so a renderer that sorts by position cannot tell which is in front. Safest: draw transparent parts without writing depth, inner lens first. In three.js the default settings gave the same picture from the one angle I compared. Babylon.js needs a look.
 
 ## UV layout
-Materials follow the modeller's UVs: 1 UV unit = 128 mm for tiling materials and glass, 0..1 for back, screen, lenses, flash, sensors and screw heads. The logo is drawn for the real 69.9 x 145.4 mm panel and sits at v 0.45 to 0.55, below the plateau. Clock and status icons stay clear of the camera pill.
+The modeller uses the layout I proposed: 1 UV unit = 64 mm for tiling metals, plastics, screws and mesh; u once around for lens rings; 0..1 for back, screen, glass parts, lenses, flash and sensors. The logo is drawn for the real 69.9 x 145.4 mm panel and sits at v 0.45 to 0.55, below the plateau. Clock and status icons stay clear of the camera pill.
 
 ## For the lighting and rendering agent
 - Upload each shared `Tex` object once and reuse it. Many materials share maps, some with a different `uvScale`.

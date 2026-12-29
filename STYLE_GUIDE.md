@@ -38,16 +38,15 @@ Written by the lead; the PBR texture agents own and extend the "Materials" secti
 ### UV layouts and texel density
 | Surface | UVs | Texels per mm |
 |---|---|---|
-| Tiling metals and plastics | real size: 1 UV unit = 128 mm (uv = mm / 128) | 8 (256 px map, `uvScale` 4) |
-| Bead-blasted aluminium | real size, `uvScale` 4 | 16 (beads are too fine to show at 8) |
-| Screw heads | 0..1 over the head, `uvScale` 0.2 so the shared steel map is not squeezed | about 30 |
+| Tiling metals and plastics | real size: 1 UV unit = 64 mm (uv = mm / 64) | 8 (256 px map, `uvScale` 2) |
+| Bead-blasted aluminium | real size, `uvScale` 2 | 16 (beads are too fine to show at 8) |
 | Phone back glass | 0..1 over the whole back panel, seen from behind | about 14 (sharp enough for the 1.5 mm fine print) |
 | Screen picture | 0..1 over the active area | about 15 |
-| Finger-mark map on clean glass | real size, `uvScale` 1.79, 0.87: one map per phone face, tiles without a seam | about 7 |
+| Finger-mark map on clean glass | 0..1 over the part; use `uvScale` below 1 on parts smaller than a phone face, so prints keep their real size | about 7 |
 | Small dark sensor windows | 0..1, `uvScale` 0.06, 0.03 (a small piece of the finger-mark map) | about 7 |
-| Turned rings | real size, u around, v across the profile, `uvScale` 8, 16 | 16 around, 32 across |
+| Turned rings | u 0..1 once around, v across the profile, `uvScale` 3, 0.5 (keep the first number whole, or a seam shows) | about 15 on a 16 mm ring, finer on small ones |
 | Lens and flash | flat 0..1, centre at 0.5, 0.5 | 20 or more |
-| Speaker mesh | real size, `uvScale` 64: one tile = 2 mm = 8 wires (0.25 mm apart) | 64 (tiny shared map) |
+| Speaker mesh | real size, `uvScale` 32: one tile = 2 mm = 8 wires (0.25 mm apart) | 64 (tiny shared map) |
 | Bench mat | 0..1 over 1 m, one map, never repeated | 2 |
 
 ### Reference values (base colours are LINEAR, final roughness = factor x map, measured over the middle 98 percent of the texture)
@@ -62,7 +61,7 @@ Written by the lead; the PBR texture agents own and extend the "Materials" secti
 | Clean gloss glass (over black or a colour) | the layer behind it | 0 | 0.05 clean, up to 0.14 in finger marks |
 | Frosted tinted glass (slate blue) | sRGB 86, 104, 127 | 0 | 0.46 to 0.52, polished logo 0.09 |
 | Black ink, display off | 0.004 | 0 | as gloss glass |
-| Coated camera lens | violet to blue tint, mirror-like | 0.92 | 0.05, black ribbed barrel around it |
+| Coated camera glass, see-through (opacity 0.3, clearcoat 1) | sRGB 78, 44, 112 centre to 36, 68, 84 rim | 0.95 | 0.05 to 0.09 |
 | Matte moulded plastic, frame colour | 0.115, 0.118, 0.127 | 0 | 0.48 to 0.57 |
 | Matte black plastic | 0.012 | 0 | 0.50 to 0.59 |
 | ESD rubber mat, grey-green | sRGB 85, 105, 94 | 0 | 0.75 to 0.89, a little lower in tool scuffs |

@@ -1,5 +1,5 @@
 // The shared material library. Format and ids: src/CONTRACT.md. Reference values: STYLE_GUIDE.md "Materials".
-// Tiling materials expect real-size UVs: 1 UV unit = 128 mm (a 1024 px map would give 8 texels per mm).
+// Tiling materials expect real-size UVs: 1 UV unit = 64 mm (a 512 px map would give 8 texels per mm).
 import { rng, noise, fbm, scratches, fill, orm, normalTex, paint, tex, smooth, clamp01 } from './tex.js';
 
 // Invented names. Move into the central names file when it exists (Stage 2).
@@ -222,7 +222,7 @@ function plastic() {
   };
 }
 
-// Lathe-turned steel ring. u runs around, v across the profile, so grooves run around the ring.
+// Lathe-turned steel ring. u runs once around, v across the profile (keep the u repeat whole, or a seam shows), so grooves run around the ring.
 function turnedRing() {
   const S = 256, line = noise(S, 90, 81), chatter = noise(S, 24, 82), micro = noise(S, S, 83);
   const groove = (i, y) => line[y * S] * 0.8 + Math.sin(y * Math.PI / 4) * 0.35 + chatter[i] * 0.08 + micro[i] * 0.05; // column 0 only = same all the way round
@@ -234,24 +234,16 @@ function turnedRing() {
   };
 }
 
-// Coated lens seen from the front: iris, stacked elements, dark barrel. The coating's coloured reflection is stored
-// as a tinted mirror colour (metal near 1), because real lens coatings reflect a few percent of blue-violet and scatter nothing.
+// Coated camera glass, see-through, so the modelled barrel and inner lens show behind it. The coating's coloured
+// reflection is a tinted mirror colour (metal near 1): real coatings reflect a little blue-violet and scatter almost nothing.
 function lens() {
-  const S = 256, micro = noise(S, S, 91);
-  const polar = (x, y) => [Math.hypot(x - 127.5, y - 127.5) / 128, Math.atan2(y - 127.5, x - 127.5)];
+  const S = 256, cloud = fbm(S, 3, 3, 91);
   return {
     baseColorMap: fill(S, S, 'srgb', 'clamp', (i, x, y, c) => {
-      const [r, a] = polar(x, y), sheen = 0.5 + 0.5 * Math.sin(a * 2 + r * 5), n = micro[i] * 2;
-      let k;
-      if (r < 0.17) k = [18, 14, 32]; // pupil
-      else if (r < 0.40) { const t = (r - 0.17) / 0.23; k = [66 - 24 * t + 18 * sheen, 42 + 15 * t, 112 - 14 * t]; } // front element, violet to blue
-      else if (r < 0.66) { const t = (r - 0.40) / 0.26; k = [34 + 22 * (1 - sheen), 46 + 18 * sheen, 96 - 36 * t]; }
-      else { const b = 0.5 + 0.5 * Math.cos((r - 0.66) * 150); k = [14 + 15 * b, 14 + 15 * b, 17 + 17 * b]; } // ribbed barrel
-      const rim = (at, w) => Math.max(0, 1 - Math.abs(r - at) / w);
-      const e = 62 * rim(0.40, 0.012) + 80 * rim(0.66, 0.014) + 34 * rim(0.17, 0.012); // lit edges of each element
-      c[0] = k[0] + e + n; c[1] = k[1] + e + n; c[2] = k[2] + e * 1.1 + n;
+      const r = Math.hypot(x - 127.5, y - 127.5) / 128, k = smooth(0.1, 0.95, r + cloud[i] * 0.08); // violet centre, blue-green rim
+      c[0] = 78 - 42 * k; c[1] = 44 + 24 * k; c[2] = 112 - 28 * k;
     }),
-    ormMap: orm(S, S, 'clamp', (i, x, y, c) => { const [r] = polar(x, y); c[0] = 1; c[1] = r < 0.66 ? 0.5 + micro[i] * 0.05 : 0.95; c[2] = r < 0.66 ? 0.92 : 0; }), // a trace of scatter keeps the elements readable in dark reflections
+    ormMap: orm(S, S, 'clamp', (i, x, y, c) => { c[0] = 1; c[1] = 0.45 + smooth(0, 0.7, cloud[i]) * 0.4; c[2] = 0.95; }), // faint wipe haze
   };
 }
 
@@ -296,8 +288,7 @@ export function buildMaterials() {
   // Clean glass is 0.2 in this map and a strong finger mark about 0.6, so a roughness factor of 0.25 gives 0.05 to 0.15.
   const glassOrm = orm(512, 1024, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.17 + smudge[i] * 0.95; c[2] = 0; });
   const alu = aluminium(), st = steel(), pl = plastic();
-  const tile32 = { uvScale: [4, 4] }; // repeat every 32 mm
-  const face = { uvScale: [128 / 71.5, 128 / 147] }; // one finger-mark map per phone face
+  const tile32 = { uvScale: [2, 2] }; // repeat every 32 mm
   const glass = { metallic: 0, ormMap: glassOrm, ior: 1.5 };
 
   return {
@@ -306,21 +297,21 @@ export function buildMaterials() {
     antenna_band: { baseColor: [0.115, 0.118, 0.127, 1], metallic: 0, roughness: 0.6, ...pl, ...tile32, normalScale: FINE * 0.8 },
 
     glass_back: backGlass(smudge),
-    camera_plateau_glass: { ...glass, baseColor: [0.078, 0.112, 0.17, 1], roughness: 0.3, ...face },
-    cover_glass: { ...glass, baseColor: [0.02, 0.022, 0.025, 1], roughness: 0.25, transparent: true, opacity: 0.06, ...face },
+    camera_plateau_glass: { ...glass, baseColor: [0.078, 0.112, 0.17, 1], roughness: 0.3, uvScale: [0.86, 0.17] },
+    cover_glass: { ...glass, baseColor: [0.02, 0.022, 0.025, 1], roughness: 0.25, transparent: true, opacity: 0.06 },
     display_panel: { ...glass, baseColor: [0.004, 0.004, 0.005, 1], roughness: 0.25, emissive: [1, 1, 1], emissiveMap: lockScreen(), emissiveIntensity: 1.3 },
-    display_border: { ...glass, baseColor: [0.004, 0.004, 0.0045, 1], roughness: 0.25, ...face },
+    display_border: { ...glass, baseColor: [0.004, 0.004, 0.0045, 1], roughness: 0.25 },
     sensor_window: { ...glass, baseColor: [0.014, 0.006, 0.01, 1], roughness: 0.3, uvScale: [0.06, 0.03] },
 
-    lens_ring: { baseColor: [0.56, 0.565, 0.58, 1], metallic: 1, roughness: 0.3, ...turnedRing(), uvScale: [8, 16], normalScale: 1 },
-    lens_glass: { baseColor: [1, 1, 1, 1], metallic: 1, roughness: 0.1, ...lens(), clearcoat: 0.35, clearcoatRoughness: 0.03 },
+    lens_ring: { baseColor: [0.56, 0.565, 0.58, 1], metallic: 1, roughness: 0.3, ...turnedRing(), uvScale: [3, 0.5], normalScale: 1 },
+    lens_glass: { baseColor: [1, 1, 1, 1], metallic: 1, roughness: 0.1, ...lens(), transparent: true, opacity: 0.3, clearcoat: 1, clearcoatRoughness: 0.03 },
     flash_lens: { baseColor: [0.9, 0.9, 0.9, 1], metallic: 0, roughness: 1, ...flash(), normalScale: 1, ior: 1.5 },
 
     steel_polished: { baseColor: [0.56, 0.555, 0.545, 1], metallic: 1, roughness: 0.24, ...st, ...tile32, normalScale: FINE * 0.8 },
-    screw_steel: { baseColor: [0.5, 0.495, 0.485, 1], metallic: 1, roughness: 0.42, ...st, uvScale: [0.2, 0.2], normalScale: FINE },
+    screw_steel: { baseColor: [0.5, 0.495, 0.485, 1], metallic: 1, roughness: 0.42, ...st, ...tile32, normalScale: FINE },
     port_metal: { baseColor: [0.42, 0.415, 0.405, 1], metallic: 1, roughness: 0.55, ...st, ...tile32, normalScale: FINE },
     port_insert: { baseColor: [0.012, 0.012, 0.013, 1], metallic: 0, roughness: 0.62, ...pl, ...tile32, normalScale: FINE },
-    speaker_mesh: { baseColor: [0.11, 0.11, 0.115, 1], metallic: 1, roughness: 0.6, ...mesh(), uvScale: [64, 64], normalScale: 1 },
+    speaker_mesh: { baseColor: [0.11, 0.11, 0.115, 1], metallic: 1, roughness: 0.6, ...mesh(), uvScale: [32, 32], normalScale: 1 },
 
     antistatic_mat: benchMat(),
   };
