@@ -1,6 +1,6 @@
 # Stage 3: audio gear modeller A
 
-Speakers done so far: **Square Loop**, **Nibble 2**. Next: Loudbar Pint, Dangle 3, Loudbar 2.
+Speakers done so far: **Square Loop**, **Nibble 2**, **Loudbar Pint**. Next: Big Puck. The other six speakers belong to stage 4.
 The pictures in `stage-3-audio-a/` use plain preview colours. The final look comes from the PBR agents.
 
 ## How to use a speaker model (boards modeller, mechanics, rendering)
@@ -42,6 +42,21 @@ Option `variant: 'board_b'` moves the board screw and its post for the later mai
 
 Looked at together with the real first board from `claude/stage-3-boards` (dde2363): ports, switches, battery and wires line up (picture `nibble-2-opened`). Not looked at with the second board.
 
+## Loudbar Pint
+| | |
+|---|---|
+| Parts | 42, each its own model (17 are real screws) |
+| Triangles | 279,370 healthy, 4,653 in the light version. The can with its grille (396 real holes) is a quarter of it |
+| Size | 67 x 67 x 67 mm (sheet: the same) |
+
+A round can with a soft top curve and a spiral grille, a coloured ring in the seam, a base with real openings for the slide switch, card, audio jack, charging port and two lights, a rubber foot that hides the base screws, a divider plate with a round passive radiator, a 45 mm driver and a rubber button pill that follows the curve.
+
+Fault states: port dirt, bad port, corrosion, worn buttons, blown driver, cracked base, missing foot, missing screw, botched repair. `torn_wire` is listed but shows nothing here: the wire belongs to the insides.
+
+My calls: all screw lengths and heads (the sheet has none); the divider has a slot on each side for the wires and one in front for the button ribbon; the ring colour per colour version.
+
+Looked at together with its real boards, battery and cables: ports, switches, screws and plugs line up (picture `loudbar-pint-opened`). I moved the driver wires in `src/models/boards/loudbarPint.js` to the real lugs of the driver and led both cables through the divider slots.
+
 ## New materials for the PBR agents
 UVs are real size (1 UV = 64 mm) unless "0..1" is noted. "Tinted" = make it neutral and near white; the colour comes from the part's `tint`.
 | id | what it is | wear story |
@@ -49,6 +64,7 @@ UVs are real size (1 UV = 64 mm) unless "0..1" is noted. "Tinted" = make it neut
 | `matte_abs` (tinted) | cheap matte moulded plastic, fine spark texture | shiny on corners and buttons, grime in the seam, slight yellowing |
 | `soft_rubber` (tinted) | soft wrist loop rubber | dust and lint stick to it, shiny at the stud |
 | `metal_look_abs` (tinted) | plastic painted to look like metal, slight sparkle | paint rubbed off hole edges and rim |
+| `accent_abs` (tinted) | smooth coloured plastic ring in the seam | grime in the groove |
 | `rubber_black` | black butyl rubber: driver rolls, seals | dust, greyish bloom |
 | `adhesive_tape` | white double-sided foam tape | dirt at the edges |
 | `label_jabble_badge` | name badge, 17 x 6 mm, UVs 0..1 | rubbed high spots |
