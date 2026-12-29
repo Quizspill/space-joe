@@ -1,0 +1,1 @@
+export const ebuy = { mark: 'e', title: (game) => game.names.apps.nationalMarket, tabs: [{ view: 'home', label: 'Home', icon: 'home' }], views: { home: () => ({ title: 'e-Buy', body: '' }) }, actions: {} };

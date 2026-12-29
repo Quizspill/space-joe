@@ -2,7 +2,7 @@
 import { icon } from './icons.js';
 import { money, longDate, capital, dayProgress } from './format.js';
 
-export function createHud(root, game, { onMenu }) {
+export function createHud(root, game, { onMenu, onPhone }) {
   const { wakeHour, awakeHours, tiredFromHour, veryTiredFromHour } = game.config.time;
   const tiredAt = dayProgress(tiredFromHour, 0, wakeHour, awakeHours);
   root.insertAdjacentHTML('beforeend', `
@@ -18,6 +18,7 @@ export function createHud(root, game, { onMenu }) {
       <div class="hud-right">
         <div class="hud-note" data-id="saved" role="status"></div>
         <div class="plate hud-money"><span class="num" data-id="money"></span><i class="num" data-id="delta" aria-hidden="true"></i></div>
+        <button class="btn hud-menu" data-id="phone">${icon('phone')}Phone<b data-id="unread"></b><kbd>P</kbd></button>
         <button class="btn hud-menu" data-id="menu" aria-label="Menu">${icon('menu')}<kbd>Esc</kbd></button>
       </div>
     </div>
@@ -26,6 +27,7 @@ export function createHud(root, game, { onMenu }) {
   const $ = Object.fromEntries([...hud.querySelectorAll('[data-id]')].map((el) => [el.dataset.id, el]));
   const elapsed = hud.querySelector('.ruler-fill'), pointer = hud.querySelector('.ruler-pointer');
   $.menu.addEventListener('click', onMenu);
+  $.phone.addEventListener('click', onPhone);
 
   // A live region speaks each time it is written to, so only write real changes.
   const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
@@ -104,6 +106,7 @@ export function createHud(root, game, { onMenu }) {
 
   return {
     syncFps,
+    unread(n) { put($.unread, n ? String(n) : ''); },
     get saveProblem() { return problem; },
     show() {
       all();
