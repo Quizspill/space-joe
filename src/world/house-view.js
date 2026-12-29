@@ -119,7 +119,7 @@ const DOOR_SPEED = 4; // radians per second
 
 export function createHouseView(house, kit, scene) {
   const lamps = [], rooms = {}, doors = {}, moving = {};
-  const movers = new Set([...house.levers.map((l) => l.part), ...house.clocks.flatMap((c) => [c.hour, c.minute])]);
+  const movers = new Set([...house.levers.map((l) => l.part), ...house.clocks.flatMap((c) => [c.hour, c.minute]), ...house.seat.chair]);
   const root = new THREE.Group();
   scene.add(root);
   for (const room of house.rooms) {
@@ -172,6 +172,8 @@ export function createHouseView(house, kit, scene) {
     moved(roomId) { for (const lamp of rooms[roomId].lamps) if (lamp.shadow && lamp.intensity > 0) lamp.shadow.needsUpdate = true; },
     /** `now`: at once, without the swing (after loading). */
     setDoor(id, open, now) { doors[id].open = open; if (now) doors[id].angle = open ? 1 : 0; },
+    /** Pulls the chair out from the table, in metres. */
+    setChair(out) { for (const name of house.seat.chair) moving[name].position.x = house.seat.at[0] + out; },
     /** on: { switchId: boolean }. A switch that was never touched leaves its lamps as the modeller set them. */
     setLights(on) {
       // Brightness 0, not hidden: a changed number of lights would make the browser rebuild every material and stutter.

@@ -6,13 +6,15 @@ import { LOOK } from '../render/shared.js';
 import { createKit, createHouseView } from './house-view.js';
 import { createFigure } from './joe.js';
 import { createControls } from './controls.js';
+import { createTable, loadSpeakerModels } from './table.js';
 import { fits, heightAt, onFloor, openShare, slide, turnTowards } from './floor.js';
 
-const VERBS = { sit: 'Sit down', bed: 'Go to bed' };
+const VERBS = { sit: 'Sit down', bed: 'Go to bed', take: 'Pick up', put: 'Put down' };
+const SIT = 1.5, PULL_IN = 0.9, CHAIR_OUT = 0.4; // seconds and metres of Joe's clips (src/models/characters/FORMAT.md)
 const LOOK_UP = 1.2, LOOK_DOWN = -1.3; // radians
 const CAMERA_ROOM = 0.12; // metres the camera keeps from a wall
 
-export async function createWorld(canvas, { game, house, joe, materials, hdrUrl }) {
+export async function createWorld(canvas, { game, house, joe, hands, materials, hdrUrl }) {
   const { walking, camera: cam } = game.config;
   const renderer = new THREE.WebGPURenderer({ canvas });
   await renderer.init();
@@ -42,9 +44,15 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
   const figure = createFigure(joe, kit, view.rooms[spawn.room].lamps);
   scene.add(figure.group);
 
-  let mode = 'walk', target = null, speed = 0, yaw = 0, pitch = -0.15, back = cam.distance, sit = 0, idle = 0, level = 0; // level: height of the floor under him
+  let mode = 'walk', target = null, speed = 0, yaw = 0, pitch = -0.15, back = cam.distance, seat = 0, step = null, holding = null, idle = 0, level = 0; // level: height of the floor under him
+  const lightsOn = (id) => saved().lights?.[id] ?? house.rooms.flatMap((r) => r.lights ?? []).find((l) => l.switchId === id)?.on ?? true;
   const saved = () => game.state.world;
   const active = () => game.isPlaying && !game.clock.isPaused;
+  const table = createTable({
+    game, kit, scene, camera, canvas, hands, lamps: view.rooms.garage.lamps, models: await loadSpeakerModels(),
+    bench: Object.assign(bench, { isActive: () => active() && mode === 'bench' && seat >= SIT + PULL_IN }),
+    lampOn: () => lightsOn('desk_lamp'), onChange: () => game.save.now('table'),
+  });
 
   // Where he can walk, and where the camera can be: it may hang over the furniture, but stays inside the walls.
   let ground, air;
@@ -67,7 +75,11 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
     if (w.view !== 'first') w.view = 'third';
     yaw = w.facing;
     pitch = -0.15;
-    speed = sit = 0;
+    speed = seat = 0;
+    step = null;
+    view.setChair(0);
+    table.enter();
+    holding = table.ids().find((id) => w.places[id] === 'hands') ?? null;
     level = heightAt(ground, w.x, w.z);
     back = cam.distance;
     figure.setLamps(view.rooms[w.room].lamps);
@@ -84,18 +96,28 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
 
   // ---- things to use ----
   function describe(t) {
+    if (holding && t.kind === 'door') return { ready: false, why: 'Hands full. Put the speaker down first' };
+    if (holding && t.kind === 'bed') return { ready: false, why: 'Put the speaker down first' };
+    if (t.kind === 'take' && table.inPieces(t.ref)) return { ready: false, why: 'Its parts are still lying on the table' };
     if (t.kind === 'door') return { verb: view.doors[t.ref].open ? 'Close the door' : 'Open the door' };
-    if (t.kind === 'switch') return { verb: lightsOn(t.ref) ? 'Switch the light off' : 'Switch the light on' };
+    if (t.kind === 'switch') return { verb: `Switch the ${t.name ?? 'light'} ${lightsOn(t.ref) ? 'off' : 'on'}` };
     if (t.kind === 'bed' && !game.canSleep) return { ready: false, why: 'Too early for bed' };
-    return { verb: VERBS[t.kind] };
+    return { verb: VERBS[t.kind], name: t.name };
   }
-  const lightsOn = (id) => saved().lights[id] ?? house.rooms.flatMap((r) => r.lights ?? []).find((l) => l.switchId === id)?.on ?? true;
+
+  /** Speakers to pick up, or places for the one he carries. They stand in the garage; it never leaves the garage in his hands (doors need a hand). */
+  function handy() {
+    const at = (place) => table.worldPlace(place === 'work' ? 'table_work' : place), one = (id, kind, place, name, ref) => ({ id, kind, ref, name, room: 'garage', position: at(place), stand: [at(place)[0], at(place)[2]] });
+    if (!holding) return table.ids().map((id) => one(`take_${id}`, 'take', table.placeOf(id), table.label(id), id));
+    return ['table', 'shelf', 'old'].map((kind) => table.freePlace(kind)).filter(Boolean).map((place) => one(`put_${place}`, 'put', place, place.startsWith('table') ? 'on the table' : 'on the shelf', place));
+  }
 
   function findTarget() {
+    if (mode === 'bench' || step) return; // table.js finds what the mouse is on
     let best = null, score = Infinity;
     if (mode === 'walk' && game.isPlaying) {
       const w = saved(), look = [Math.sin(yaw), Math.cos(yaw)];
-      for (const t of house.targets) {
+      for (const t of [...house.targets, ...handy()]) {
         if (t.room !== w.room) continue;
         const dx = t.position[0] - w.x, dz = t.position[2] - w.z, far = Math.hypot(dx, dz);
         const near = Math.min(far, Math.hypot(t.stand[0] - w.x, t.stand[1] - w.z));
@@ -106,7 +128,7 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
       }
     }
     const next = best && { id: best.id, kind: best.kind, ready: true, why: '', verb: VERBS[best.kind], ...describe(best) };
-    if (next?.id === target?.id && next?.verb === target?.verb && next?.ready === target?.ready) return;
+    if (next?.id === target?.id && next?.verb === target?.verb && next?.name === target?.name && next?.ready === target?.ready) return;
     target = next;
     game.events.dispatchEvent(new CustomEvent('targetchange', { detail: { target } }));
   }
@@ -114,7 +136,7 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
   function use() {
     findTarget();
     if (!target?.ready || !active()) return;
-    const t = house.targets.find((other) => other.id === target.id), w = saved();
+    const t = [...house.targets, ...handy()].find((other) => other.id === target.id), w = saved();
     if (t.kind === 'door') {
       const door = view.doors[t.ref];
       if (door.open) { // never shut it on him
@@ -130,22 +152,38 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
     } else if (t.kind === 'bed') {
       game.events.dispatchEvent(new CustomEvent('bedtime'));
     } else if (t.kind === 'sit') {
-      w.facing = t.facing;
+      if (holding && !table.toWork(holding)) return;
+      holding = null;
+      step = { from: [w.x, w.z, w.facing], share: 0 };
+      [w.x, w.z, w.facing] = [...t.stand, t.facing]; // where he stands again afterwards, and where a save made now puts him
+      target = null;
       setMode('bench');
       game.save.now('bench');
+    } else if (t.kind === 'take') {
+      if (game.state.repair.benchDevice === t.ref) game.repair.toBench(null);
+      holding = t.ref;
+      w.places[holding] = 'hands';
+      game.save.now('table');
+    } else if (t.kind === 'put') {
+      w.places[holding] = t.ref;
+      holding = null;
+      game.save.now('table');
     }
     findTarget();
   }
   function stand() {
     if (mode !== 'bench') return;
-    yaw = saved().facing;
+    table.drop();
+    const w = saved();
+    step.from = [w.x, w.z, w.facing];
+    yaw = w.facing;
     pitch = -0.3;
     setMode('walk');
     findTarget();
   }
 
   const controls = createControls(canvas, {
-    isActive: () => active() && mode === 'walk',
+    isActive: () => active() && mode === 'walk' && !step,
     onLook(dx, dy) {
       yaw -= dx * walking.mouseTurn;
       pitch = Math.min(LOOK_UP, Math.max(LOOK_DOWN, pitch - dy * walking.mouseTurn));
@@ -191,7 +229,24 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
     }
     if (w.view === 'first') w.facing = yaw;
     w.facing = Math.atan2(Math.sin(w.facing), Math.cos(w.facing));
-    figure.play(speed > 0.1 ? 'walk' : 'idle', speed);
+    if (speed > 0.1) figure.play('walk', speed); else figure.play('idle');
+  }
+
+  /** Sitting down and standing up. The clips play on the spot: Joe is moved to the chair, then both go to the table together. Standing up is the way back. */
+  function seating(dt, floorY) {
+    const down = mode === 'bench', pace = dt * cam.sitSpeed;
+    if (down && step.share < 1) step.share = Math.min(1, step.share + pace * 1.6);
+    else if (down) seat = Math.min(SIT + PULL_IN, seat + pace);
+    else if (seat > 0) seat = Math.max(0, seat - pace);
+    else step.share = Math.max(0, step.share - pace * 1.6);
+    const { share, from: [x, z, facing] } = step, out = CHAIR_OUT * share * (1 - Math.max(0, (seat - SIT) / PULL_IN)), chair = house.seat;
+    const turn = Math.atan2(Math.sin(chair.facing - facing), Math.cos(chair.facing - facing));
+    figure.group.position.set(x + (chair.at[0] - CHAIR_OUT + out - x) * share, floorY, z + (chair.at[1] - z) * share);
+    figure.group.rotation.y = facing + turn * share;
+    figure.play(seat === 0 ? 'walk' : down ? (seat < SIT ? 'sit_down' : seat < SIT + PULL_IN ? 'sit_to_table' : 'sit_at_table') : seat > SIT ? 'leave_table' : 'stand_up', seat === 0 ? 1 : cam.sitSpeed);
+    view.setChair(out);
+    if (seat < SIT + PULL_IN) view.moved('garage');
+    if (!down && share === 0) { step = null; findTarget(); }
   }
 
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), from = new THREE.Quaternion(), look = new THREE.Matrix4();
@@ -217,13 +272,14 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
       eye.set(w.x + (tx - w.x) * k, Math.min(room.ceilingY - 0.1, Math.max(floorY + 0.15, y)), w.z + (tz - w.z) * k);
     }
     figure.showHead(!first);
-    figure.group.visible = (first || back > 0.45) && sit < 0.6;
+    if (step) seating(dt, floorY);
+    const sit = Math.max(0, (seat - SIT) / PULL_IN);
+    figure.group.visible = (first ? !step : back > 0.45) && sit < 0.35;
     aim.set(eye.x + dir[0], eye.y + dir[1], eye.z + dir[2]);
     camera.position.copy(eye);
     camera.up.copy(UP);
     camera.lookAt(aim);
 
-    sit = Math.min(1, Math.max(0, sit + (mode === 'bench' ? dt : -dt) / cam.sitSeconds));
     if (sit > 0) { // glide between standing and leaning over the table
       const t = sit * sit * (3 - 2 * sit);
       from.setFromRotationMatrix(look.lookAt(eye.fromArray(bench.eye), aim.fromArray(bench.look), UP));
@@ -255,12 +311,12 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
 
   let scale = game.settings.renderScale;
   const world = {
-    get target() { return target; },
+    get target() { return mode === 'bench' ? table.target : target; },
     get mode() { return mode; },
     get view() { return saved().view ?? 'third'; },
     use, stand,
     /** Esc at the table: true if it was used here, so the menu stays shut. */
-    onEsc() { if (mode !== 'bench') return false; stand(); return true; },
+    onEsc() { if (mode !== 'bench') return false; if (!table.onEsc()) stand(); return true; },
     lost: renderer.backend.device.lost, // resolves if the graphics device goes away; drawing then silently stops
     resize(next) {
       if (typeof next === 'number') scale = next;
@@ -276,10 +332,15 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
       } else {
         if (!active()) dt = 0;
         if (dt > 0) {
-          if (mode === 'walk') { walk(dt); findTarget(); }
+          if (mode === 'walk' && !step) { walk(dt); findTarget(); }
           figure.update(dt);
+          if (holding) figure.grip('hold_device', 'r');
+          if (mode === 'bench' && bench.isActive()) table.lean(dt);
         }
         placeCamera(dt);
+        camera.updateMatrixWorld();
+        figure.group.updateMatrixWorld();
+        table.update(dt, { sitting: mode === 'bench' && bench.isActive(), handAt: holding && figure.bone('hand_r').matrixWorld.clone() });
         const { room } = saved(); // behind him the camera can still be in the room he just left
         const behind = house.rooms.find((r) => onFloor({ floors: r.floors, blocks: [] }, camera.position.x, camera.position.z))?.id ?? room;
         if (dt > 0 && figure.group.visible) view.moved(room);

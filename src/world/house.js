@@ -3,13 +3,16 @@
 import { buildGarage } from '../models/garage/garage.js';
 import { buildHouse as buildRooms } from '../models/house/house.js';
 import { buildStreet } from '../models/house/street.js';
+import { buildAdapter, buildLamp, buildLampCable, poseLamp } from '../models/tools/desk-lamp.js';
+import { LAMP } from '../models/tools/desk-lamp.parts.js';
 import * as garage from '../models/garage/garage.parts.js';
 import * as home from '../models/house/house.parts.js';
 import { inPolygon } from './floor.js';
 
 const COOL = [0.95, 0.98, 1], WARM = [1, 0.86, 0.68];
 // START VALUES: brightness in candela, judged by eye
-const DOWN = { kind: 'spot', angle: 1.25, penumbra: 0.6, castShadow: true, intensity: 9 }, AROUND = { kind: 'point', intensity: 1.6 }, LAMP = { kind: 'point', intensity: 1.8 };
+const DOWN = { kind: 'spot', angle: 1.25, penumbra: 0.6, castShadow: true, intensity: 9 }, AROUND = { kind: 'point', intensity: 1.6 }, BULB = { kind: 'point', intensity: 1.8 };
+const DESK = { shoulder: 0.65, elbow: 0.3, tilt: -1.2 }; // START VALUES: arms over the middle of the table
 const flat = ([x, , z]) => [x, z];
 const middle = (polygon) => [0, 1].map((k) => polygon.reduce((sum, p) => sum + p[k], 0) / polygon.length);
 
@@ -19,6 +22,21 @@ const ceiling = (at, color, switchId) => [
   { ...AROUND, position: [at[0], at[1] - 0.12, at[2]], color, switchId, on: true },
 ];
 
+/** The desk lamp on the garage table, pointing at the work area, plugged into the power strip. */
+function deskLamp() {
+  const { table_lamp_mount: mount, table_work: work, table_power_outlets: outlet } = garage.POINTS, pose = poseLamp(DESK), { table } = garage.PLACES;
+  const turn = Math.atan2(work.at[0] - mount.at[0], work.at[2] - mount.at[2]), s = Math.sin(turn), c = Math.cos(turn);
+  const dir = ([x, y, z]) => [x * c + z * s, y, z * c - x * s], to = (p) => dir(p).map((v, i) => v + mount.at[i]);
+  const place = (parts, at, rotation) => parts.map((p) => ({ ...p, room: 'garage', instances: [{ position: at, rotation }] }));
+  // The adapter stands on the strip with its prongs down, so its wall side (-Z) looks down
+  const plug = outlet.at.map((v, i) => v + [LAMP.plug.cable[0], LAMP.plug.cable[2], -LAMP.plug.cable[1]][i]);
+  const cable = buildLampCable({ from: to(LAMP.cable.point), fromDir: dir(LAMP.cable.dir), to: plug, toDir: [0, 0, 1] }, { floor: (x, z) => (Math.abs(x - table.at[0]) < table.size[2] / 2 && Math.abs(z - table.at[2]) < table.size[0] / 2 ? mount.at[1] : 0) });
+  return {
+    parts: [...place(buildLamp(DESK).parts, mount.at, [0, turn, 0]), ...place(buildAdapter().parts, outlet.at, [-Math.PI / 2, 0, 0]), ...cable.parts.map((p) => ({ ...p, room: 'garage' }))],
+    point: to(pose.emitter.point), dir: dir(pose.emitter.dir),
+  };
+}
+
 /**
  * outside: Map view name -> parts. windows: { rooms: [room, view], min, max }.
  * rooms: { id, parts, floors, blocks, ceilingY, lights }. doors: leaves that swing. passages: rooms that are open to each other.
@@ -27,6 +45,8 @@ const ceiling = (at, color, switchId) => [
 export function buildHouse() {
   const DOORS = { ...garage.DOORS, ...home.DOORS }, G = garage.POINTS, H = home.POINTS;
   const parts = [...buildGarage().parts, ...buildRooms().parts], inRoom = (id) => parts.filter((p) => p.room === id);
+  const lamp = deskLamp();
+  parts.push(...lamp.parts);
   const strips = [
     ...garage.FLOORS.filter((f) => f.name === 'doorway').map((f) => ({ ...f, door: 'garage_to_house' })),
     ...home.FLOORS.filter((f) => !home.ROOMS[f.name]),
@@ -34,9 +54,9 @@ export function buildHouse() {
 
   const switches = Object.entries(H).filter(([, p]) => p.lights);
   const homeLights = (room) => Object.entries(home.LIGHTS).filter(([, l]) => l.room === room).flatMap(([id, l]) => {
-    if (l.switchedAt) return [{ ...LAMP, position: l.at, color: WARM, switchId: id, on: false }];
+    if (l.switchedAt) return [{ ...BULB, position: l.at, color: WARM, switchId: id, on: false }];
     const switchId = switches.find(([, p]) => p.lights.includes(id))[0];
-    return id === 'bathroom_mirror' ? [{ ...LAMP, position: l.at, color: WARM, switchId, on: true }] : ceiling(l.at, WARM, switchId);
+    return id === 'bathroom_mirror' ? [{ ...BULB, position: l.at, color: WARM, switchId, on: true }] : ceiling(l.at, WARM, switchId);
   });
   const bulb = garage.LIGHTS.opener_light.at;
   const rooms = [
@@ -46,6 +66,8 @@ export function buildHouse() {
       lights: [
         ...ceiling(garage.LIGHTS.ceiling_light.at, COOL, 'light_switch'),
         { ...AROUND, position: [bulb[0], bulb[1] - 0.1, bulb[2]], color: WARM, switchId: 'light_switch', on: true },
+        // START VALUE: a 420 lumen lamp, seen from close by
+        { kind: 'spot', angle: 1.05, penumbra: 0.7, castShadow: true, intensity: 2.2, color: [1, 0.95, 0.88], position: lamp.point, target: lamp.point.map((v, i) => v + lamp.dir[i]), switchId: 'desk_lamp', on: true },
       ],
     },
     ...Object.entries(home.ROOMS).map(([id, r]) => ({
@@ -82,6 +104,7 @@ export function buildHouse() {
   const targets = [
     { id: 'table_chair', kind: 'sit', room: 'garage', position: G.chair_seat.at, stand: flat(G.table.at), facing: G.table.turn },
     { id: 'bed', kind: 'bed', room: 'bedroom', position: H.bed_lie.at, stand: flat(H.bed_sleep.at), facing: H.bed_sleep.turn },
+    { id: 'desk_lamp', kind: 'switch', room: 'garage', ref: 'desk_lamp', name: 'desk lamp', position: garage.POINTS.table_lamp_mount.at, stand: flat(garage.POINTS.table_lamp_mount.at) },
     { id: 'light_switch', kind: 'switch', room: 'garage', ref: 'light_switch', position: G.light_switch.at, stand: ahead(G.light_switch, 0.45) },
     ...switches.map(([id, p]) => ({ id, kind: 'switch', room: home.LIGHTS[p.lights[0]].room, ref: id, position: p.at, stand: ahead(p, 0.45) })),
     ...Object.entries(home.LIGHTS).filter(([, l]) => l.switchedAt).map(([id, l]) => ({ id, kind: 'switch', room: l.room, ref: id, position: l.at, stand: flat(l.at) })),
@@ -96,7 +119,8 @@ export function buildHouse() {
     passages: home.PORTALS.filter((p) => !p.door).map((p) => ({ rooms: p.rooms, polygon: strips.find((f) => !f.door && inPolygon(f.polygon, ...p.at)).polygon })),
     strips: strips.filter((f) => !f.door),
     spawn: { room: 'garage', stand: flat(G.spawn.at), facing: G.spawn.turn },
-    bench: { eye: G.bench_eye.at, look: G.bench_eye.look },
+    bench: { eye: G.bench_eye.at, look: G.bench_eye.look, lamp },
+    seat: { chair: parts.filter((p) => /^chair_/.test(p.name) && p.room === 'garage').map((p) => p.name), at: flat(G.chair_seat.at), facing: G.chair_seat.turn },
     // Parts that move
     levers: [['light_switch', G.light_switch], ...switches].map(([switchId, p]) => ({ part: p.part, switchId, on: p.on, off: p.off })),
     clocks: [G.wall_clock, H.kitchen_clock].map(({ hour, minute }) => ({ hour, minute })),

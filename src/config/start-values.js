@@ -38,7 +38,7 @@ export const config = {
     side: 0.32,                  // START VALUE: metres to the right, so Joe does not cover what he looks at
     walkFov: 60,                 // START VALUE: degrees from top to bottom while walking
     benchFov: 42,                // START VALUE: degrees at the table: closer, like leaning in
-    sitSeconds: 0.7,             // START VALUE: how long the view takes to move to the table and back
+    sitSpeed: 1.6,               // START VALUE: pace of sitting down and standing up; at 1 it takes 2.4 s
   },
   // FUTURE HOOK: land_for_sale. When all three are reached, the "land for sale" listing appears. CLAUDE.md section 3, "End of Part 1"
   part1Milestone: {

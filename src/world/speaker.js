@@ -1,6 +1,8 @@
 // One speaker taken apart into the pieces that can move: every part (slot), every screw, every plug.
 // Where a piece is follows from the repair state only, so a loaded save looks exactly like the table that was left.
 import * as THREE from 'three';
+import { turnsOf } from '../repair/actions.js';
+import { repairTuning } from '../repair/tuning.js';
 import { fixedParts } from './house-view.js';
 
 const M = 0.001, FOLLOW = 9; // START VALUE: how fast a piece glides to its new place, per second
@@ -90,8 +92,8 @@ export function createSpeaker(id, model, kit, lamps, state) {
       if (!screw || screw.where === 'lost' || screw.where === 'hand') { piece.group.visible = false; continue; } // in the hand: table.js draws it there
       if (screw.where === 'hole') {
         const inHole = Object.keys(d.holes).find((x) => d.holes[x].screw === screwId) ?? hole, there = model.holes[inHole], pose = poseOf(model.plan(d).holes[inHole].part);
-        const turns = Math.min(1, d.holes[inHole].turned) * h.mm; // mm it has come out
-        own.setFromAxisAngle(shift.set(...there.out), turns / 0.6 * Math.PI * 2); // 0.6 mm a turn
+        const turns = d.holes[inHole].turned / turnsOf(screw, repairTuning) * h.mm; // mm it has come out
+        own.setFromAxisAngle(shift.set(...there.out), d.holes[inHole].turned * Math.PI * 2);
         goal.turn.copy(pose.turn).multiply(own);
         goal.pos.copy(vec(there.at).add(shift.set(...there.out).multiplyScalar(turns * M))).applyQuaternion(pose.turn).add(pose.pos).sub(vec(h.at).applyQuaternion(goal.turn));
       } else { // on its side in the tray or on the mat
@@ -114,6 +116,8 @@ export function createSpeaker(id, model, kit, lamps, state) {
   build();
   return {
     id, root, model, slots, screws, plugs, build, place,
+    /** How far the screw in this hole has come out, in mm. */
+    out(hole) { const h = dev().holes[hole], screw = state().screws[h.screw]; return screw ? h.turned / turnsOf(screw, repairTuning) * model.holes[hole].mm : 0; },
     /** A model point (mm) of a piece, where it is now, in the table's space. */
     point(piece, mm, target = new THREE.Vector3()) { return target.copy(vec(mm)).applyQuaternion(piece.turn).add(piece.pos); },
     direction: (piece, v, target = new THREE.Vector3()) => target.set(...v).applyQuaternion(piece.turn).normalize(),

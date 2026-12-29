@@ -24,7 +24,7 @@ export const speakerModels = {
         build({ faults, colour }) {
           const outer = buildSquareLoop({ colour, faults: faults.filter((f) => shell.faults[f]) });
           const inside = buildSquareLoopInsides({ faults: faults.filter((f) => FAULTS.includes(f)), skip: ['battery_foam'] }); // the shell has the foam pad
-          return [...outer.parts.map((p) => ({ ...p, tint: outer.tints[p.material] })), ...inside.parts];
+          return [...outer.parts, ...inside.parts];
         },
         /** -> { slot } | { hole } | { joint, plug: true for the plug itself } */
         belongs({ name, unit }) {
