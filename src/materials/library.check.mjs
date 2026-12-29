@@ -1,0 +1,82 @@
+// Self-check for the material library. Run from anywhere: node src/materials/library.check.mjs [folder for PNGs]
+// Text needs a real browser canvas, so this starts headless Chromium (Playwright) on a private local server.
+import { createServer } from 'node:http';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../../', import.meta.url)), outDir = process.argv[2];
+const contract = await readFile(join(root, 'src/CONTRACT.md'), 'utf8');
+const ids = [...contract.matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]);
+if (ids.length < 18) throw new Error(`Only found ${ids.length} material ids in CONTRACT.md`);
+
+const server = createServer(async (q, s) => {
+  const path = new URL(q.url, 'http://x').pathname;
+  if (path === '/') return s.setHeader('content-type', 'text/html').end('<!doctype html>');
+  try {
+    const body = await readFile(join(root, normalize(path)));
+    s.setHeader('content-type', path.endsWith('js') ? 'text/javascript' : 'application/octet-stream').end(body);
+  } catch { s.writeHead(404).end(); }
+}).listen(0, '127.0.0.1');
+await new Promise((ok) => server.once('listening', ok));
+const browser = await createRequire(import.meta.url)('playwright').chromium.launch();
+try {
+  const page = await browser.newPage();
+  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  const result = await page.evaluate(async ([ids, png]) => {
+    const { buildMaterials } = await import('/src/materials/library.js');
+    const times = []; let mats, first;
+    for (let i = 0; i < 3; i++) { const t = performance.now(); mats = await buildMaterials(); times.push(Math.round(performance.now() - t)); first ??= mats; }
+    const bad = [], seen = new Map(), images = {};
+    const ok = (test, text) => { if (!test) bad.push(text); };
+    const unit = (n) => typeof n === 'number' && n >= 0 && n <= 1, pow2 = (n) => n > 0 && (n & (n - 1)) === 0;
+    for (const id of ids) ok(mats[id], `${id}: missing`);
+    for (const [id, m] of Object.entries(mats)) {
+      ok(m.baseColor?.length === 4 && m.baseColor.every(unit), `${id}: baseColor`);
+      ok(unit(m.metallic) && unit(m.roughness), `${id}: metallic/roughness`);
+      for (const k of ['opacity', 'clearcoat', 'clearcoatRoughness']) ok(m[k] === undefined || unit(m[k]), `${id}: ${k}`);
+      ok(!m.emissive || (m.emissive.length === 3 && m.emissive.every(unit) && m.emissiveIntensity > 0), `${id}: emissive`);
+      ok(!m.uvScale || (m.uvScale.length === 2 && m.uvScale.every((n) => n > 0)), `${id}: uvScale`);
+      ok(m.ior === undefined || (m.ior >= 1 && m.ior <= 2.5), `${id}: ior`);
+      const maps = Object.entries(m).filter(([k]) => k.endsWith('Map'));
+      ok(maps.length > 0, `${id}: flat, no texture at all`);
+      for (const [k, t] of maps) {
+        const name = `${id}.${k}`;
+        ok(t.data instanceof Uint8Array && t.data.length === t.width * t.height * 4, `${name}: data length`);
+        ok(pow2(t.width) && pow2(t.height) && t.width <= 2048 && t.height <= 2048, `${name}: size ${t.width}x${t.height}`);
+        ok(t.colorSpace === (k === 'baseColorMap' || k === 'emissiveMap' ? 'srgb' : 'linear'), `${name}: colorSpace`);
+        ok(t.wrap === 'repeat' || t.wrap === 'clamp', `${name}: wrap`);
+        ok(t.data.every((v, i) => v === first[id][k].data[i]), `${name}: differs between two builds`);
+        if (k === 'normalMap') {
+          let z = 255, sum = 0;
+          for (let i = 0; i < t.data.length; i += 4) { z = Math.min(z, t.data[i + 2]); sum += (t.data[i] - 127.5) ** 2 + (t.data[i + 1] - 127.5) ** 2; }
+          ok(z >= 128, `${name}: normal points inward`);
+          ok(Math.sqrt(sum / (t.data.length / 4)) > 1.5, `${name}: flat, detail lost in 8 bits`);
+        }
+        if (!seen.has(t)) seen.set(t, name);
+      }
+    }
+    // Row order: the clock (upper part of the screen) must be stored in the upper v half.
+    const s = mats.display_panel.emissiveMap, white = (v) => { let n = 0; const y = Math.floor(v * s.height); for (let x = 0; x < s.width; x++) if (s.data[(y * s.width + x) * 4 + 2] > 250) n++; return n; };
+    ok(white(1 - 180 / 845) > 60 && white(180 / 845) < 5, 'display_panel: upside down');
+    let bytes = 0; const list = [];
+    for (const [t, name] of seen) {
+      bytes += t.data.length; list.push(`${name} ${t.width}x${t.height}`);
+      if (!png) continue;
+      const c = new OffscreenCanvas(t.width, t.height), g = c.getContext('2d'), row = t.width * 4, d = new Uint8ClampedArray(t.data.length);
+      for (let y = 0; y < t.height; y++) d.set(t.data.subarray(y * row, (y + 1) * row), (t.height - 1 - y) * row);
+      g.putImageData(new ImageData(d, t.width, t.height), 0, 0);
+      const b = new Uint8Array(await (await c.convertToBlob()).arrayBuffer()); let str = '';
+      for (let i = 0; i < b.length; i += 32768) str += String.fromCharCode(...b.subarray(i, i + 32768));
+      images[name] = btoa(str);
+    }
+    return { bad, times, bytes, list, images, count: Object.keys(mats).length };
+  }, [ids, !!outDir]);
+  if (outDir) { await mkdir(outDir, { recursive: true }); for (const [n, b] of Object.entries(result.images)) await writeFile(join(outDir, `${n}.png`), Buffer.from(b, 'base64')); }
+  console.log(`${result.count} materials, ${result.list.length} textures, ${(result.bytes / 1e6).toFixed(1)} MB (without mipmaps)`);
+  console.log(result.list.join('\n'));
+  console.log(`buildMaterials(): first ${result.times[0]} ms, then ${result.times.slice(1).join(', ')} ms`);
+  console.log(result.bad.length ? `FAILED:\n${result.bad.join('\n')}` : 'ALL CHECKS PASSED');
+  process.exitCode = result.bad.length ? 1 : 0;
+} finally { await browser.close(); server.close(); }
