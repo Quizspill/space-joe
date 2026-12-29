@@ -1,6 +1,6 @@
 # Stage 3: audio gear modeller A
 
-Speakers done so far: **Square Loop**, **Nibble 2**, **Loudbar Pint**. Next: Big Puck. The other six speakers belong to stage 4.
+Speakers done so far: **Square Loop**, **Nibble 2**, **Loudbar Pint**, **Big Puck** (built by modeller B, brought onto the same conventions). Next: the insides of Big Puck. The other six speakers belong to stage 4.
 The pictures in `stage-3-audio-a/` use plain preview colours. The final look comes from the PBR agents.
 
 ## How to use a speaker model (boards modeller, mechanics, rendering)
@@ -57,6 +57,29 @@ My calls: all screw lengths and heads (the sheet has none); the divider has a sl
 
 Looked at together with its real boards, battery and cables: ports, switches, screws and plugs line up (picture `loudbar-pint-opened`). I moved the driver wires in `src/models/boards/loudbarPint.js` to the real lugs of the driver and led both cables through the divider slots.
 
+## Big Puck: one convention for all speakers
+The shape did not change. `buildBigPuck({ faults: [...], colour, far, portOpen })` now works like the others, and its `mounts` use the same names and the fields `at` and `normal`. Its light version has 15,356 triangles, more than the others: with fewer, the round edge looked angular.
+
+Renamed material ids (old = new), for the PBR agents:
+
+| old | new |
+|---|---|
+| `speaker_cone_paper` | `paper_cone` |
+| `speaker_surround_rubber` | `rubber_black` |
+| `speaker_basket_steel` | `zinc_steel` |
+| `magnet_ferrite` | `ferrite` |
+| `spider_fabric` | `spider_cloth` |
+| `coil_copper` | `copper_winding` |
+| `abs_shell` | `matte_abs` |
+| `silicone_band` | `soft_rubber` |
+| `lint_dirt` | `lint` |
+| `corrosion_crust` | `corroded_contact` |
+| `screw_rusted` | `screw_steel_rusted` |
+| `glue_hot` | `clear_glue` |
+| `speaker_label` | `label_mehday_bp1` |
+
+Kept, because my speakers have nothing that looks the same: `speaker_grille_steel`, `speaker_grille_steel_far`, `speaker_cone_scorched`, `gasket_paper` (black, mine is brown), `solder_joint`, `screw_black`, `sticky_grime`. They are described in `MATERIALS` in `kit-b.js`.
+
 ## New materials for the PBR agents
 UVs are real size (1 UV = 64 mm) unless "0..1" is noted. "Tinted" = make it neutral and near white; the colour comes from the part's `tint`.
 | id | what it is | wear story |
@@ -80,6 +103,7 @@ UVs are real size (1 UV = 64 mm) unless "0..1" is noted. "Tinted" = make it neut
 | `phenolic_board`, `tinned_terminal`, `corroded_contact`, `tinsel_lead` | brown board; tinned lug with solder; green-white crust; braided copper lead | flux stains |
 | `screw_steel_rusted` | rusted version of `screw_steel` | orange-brown, pitted |
 | `light_pipe`, `clear_glue`, `old_glue`, `lint` | milky clear plastic; hot glue; yellowed dried glue; grey-blue pocket fluff | none |
+| `label_mehday_bp1` | round rating label of Big Puck, 44 mm, UVs 0..1 | rubbed edges |
 | `label_mehday_sl1` | rating sticker, 34 x 15 mm, UVs 0..1 | rubbed edges |
 | `label_driver_4r3w` | round print on the magnet, 18 mm, UVs 0..1, "4 ohm 3 W" | none |
 
