@@ -1,6 +1,6 @@
 // Mango Pulse 15: outside of a modern flagship-style phone, built entirely from code. Format: src/CONTRACT.md.
 // All sizes in millimetres. Model space: +Y = top of the phone, +Z = screen side, +X = right side seen from the front.
-import { Mesh, Path, roundRect, circle, polar, offset, move } from './geometry.js';
+import { UV_TILE_MM, Mesh, Path, roundRect, circle, polar, offset, move } from './geometry.js';
 
 const W = 71.5, H = 147, D = 7.8;      // body without the camera plateau
 const CORNER_R = 10.5, CORNER_SEG = 40, CORNER_RAMP = 0.35;
@@ -19,6 +19,7 @@ const FACE_BOTTOM = [Math.PI / 2, 0, 0], FACE_TOP = [-Math.PI / 2, 0, 0], FACE_B
 
 const body = () => roundRect(W, H, CORNER_R, CORNER_SEG, CORNER_RAMP);
 const pill = (w, h, n = 16) => (w > h ? roundRect(w, h, h / 2, n) : roundRect(w, h, w / 2, n));
+// 0..1 across the part, v = 0 at the bottom
 const unitUV = (w, h, cx = 0, cy = 0) => (x, y) => [(x - cx) / w + 0.5, (y - cy) / h + 0.5];
 
 // ---------- openings in the four sides ----------
@@ -91,7 +92,7 @@ function straight(m, side, a, b, holes, s0) {
   for (const p of RIMS) m.loft([onSide(side, a), onSide(side, b)], p, { open: true, s0 });
   const rect = (h) => [[a, -h], [b, -h], [b, h], [a, h]].map(([x, y]) => ({ x, y }));
   m.setBasis(side.o, side.t, [0, 0, 1], side.n);
-  m.cap(rect(FLAT), holes.map((h) => offset(h.outline, HOLE_E)), 0, true, (x, y) => [(s0 + x - a) / 128, (y + FLAT) / 128]);
+  m.cap(rect(FLAT), holes.map((h) => offset(h.outline, HOLE_E)), 0, true, (x, y) => [(s0 + x - a) / UV_TILE_MM, (y + FLAT) / UV_TILE_MM]);
   for (const h of holes) m.pocket(h.outline, HOLE_E, h.depth || WALL, !!h.depth);
   m.cap(rect(SHELF - 0.1), holes.filter((h) => !h.depth).map((h) => h.outline), -WALL, false).setBasis();
 }
@@ -146,33 +147,34 @@ const INK = 3.085, UNDER = 0.005, LAP = 0.03;          // top of the ink; layers
 
 function buildFront() {
   const edge = frontOutline(), active = offset(body(), -ACTIVE), parts = [];
+  const uv = unitUV(W - 2 * GLASS, H - 2 * GLASS);
 
   const glass = new Mesh();
-  glass.loft(edge, new Path(-0.05, GLASS_IN).arc('d', 0, GLASS_IN + 0.05, 3).line(0, 3.45).arc('z', -1.1, D / 2, 12));
-  glass.cap(offset(edge, -1.1), [], D / 2).cap(offset(edge, -0.05), [], GLASS_IN, false);
+  glass.loft(edge, new Path(-0.05, GLASS_IN).arc('d', 0, GLASS_IN + 0.05, 3).line(0, 3.45).arc('z', -1.1, D / 2, 12), { uv });
+  glass.cap(offset(edge, -1.1), [], D / 2, true, uv).cap(offset(edge, -0.05), [], GLASS_IN, false, uv);
   parts.push(glass.part('cover_glass', 'cover_glass', { origin: [0, 0, GLASS_IN] }));
 
   const cut = move(pill(CUTOUT.w, CUTOUT.h, 24), 0, CUTOUT.y);
   parts.push(new Mesh().slab(active, 2.75, INK - UNDER, 0, { holes: [cut], uv: unitUV(ACTIVE_W, ACTIVE_H) })
     .part('display_panel', 'display_panel', { origin: [0, 0, 2.75] }));
-  parts.push(new Mesh().slab(offset(edge, -0.06), 2.9, INK, 0, { holes: [offset(active, -LAP)] })
+  parts.push(new Mesh().slab(offset(edge, -0.06), 2.9, INK, 0, { holes: [offset(active, -LAP)], uv })
     .part('display_border', 'display_border', { origin: [0, 0, 2.9] }));
   // black adhesive gasket on the frame's ledge: seals the glass and darkens the gap around it
-  parts.push(new Mesh().slab(offset(body(), -SEAT - 0.01), SHELF, 2.89, 0, { holes: [offset(body(), -2.2)] })
+  parts.push(new Mesh().slab(offset(body(), -SEAT - 0.01), SHELF, 2.89, 0, { holes: [offset(body(), -2.2)], uv })
     .part('display_gasket', 'display_border', { origin: [0, 0, SHELF] }));
 
   // front camera island: black plate with an opening for the camera and one for the sensors
   const o = [0, CUTOUT.y, INK];
   const lensHole = move(circle(1.28, 64), CUTOUT.lens, 0), sensorHole = move(pill(3.4, 1.5), CUTOUT.sensor, 0);
-  parts.push(new Mesh().slab(offset(pill(CUTOUT.w, CUTOUT.h, 24), LAP), -0.3, 0, 0, { holes: [lensHole, sensorHole].map((h) => offset(h, -LAP)) })
+  parts.push(new Mesh().slab(offset(pill(CUTOUT.w, CUTOUT.h, 24), LAP), -0.3, 0, 0, { holes: [lensHole, sensorHole].map((h) => offset(h, -LAP)), uv: unitUV(CUTOUT.w + 2 * LAP, CUTOUT.h + 2 * LAP) })
     .part('front_camera_plate', 'display_border', { position: o }));
   parts.push(new Mesh().slab(pill(3.4, 1.5), -0.3, -UNDER, 0, { uv: unitUV(3.4, 1.5) })
     .part('front_sensor_window', 'sensor_window', { position: [CUTOUT.sensor, CUTOUT.y, INK] }));
   const at = { position: [CUTOUT.lens, CUTOUT.y, INK] };
   // camera barrel: a stepped cup, so nothing behind it can be seen
   parts.push(new Mesh().loft(circle(1.28, 64), new Path(0, -1.3).line(0, -UNDER).line(-0.2, -UNDER)
-    .line(-0.4, -0.25).line(-0.4, -0.33).line(-0.5, -0.33).line(-0.5, -0.8))
-    .cap(circle(0.78, 64), [], -0.8).cap(circle(1.28, 64), [], -1.3, false).part('front_camera_barrel', 'display_border', at));
+    .line(-0.4, -0.25).line(-0.4, -0.33).line(-0.5, -0.33).line(-0.5, -0.8), { uv: unitUV(2.56, 2.56) })
+    .cap(circle(0.78, 64), [], -0.8, true, unitUV(2.56, 2.56)).cap(circle(1.28, 64), [], -1.3, false, unitUV(2.56, 2.56)).part('front_camera_barrel', 'display_border', at));
   parts.push(dome(0.77, -0.8, -0.55, 0.22, 64).part('front_camera_lens', 'lens_glass', at));
 
   parts.push(new Mesh().slab(pill(9, 0.42, 12), 2.89, 3.2, 0.03)
@@ -186,6 +188,12 @@ function dome(r, z0, z1, rise, seg) {
   m.loft(circle(r, seg), new Path(-e, z0).arc('d', 0, z0 + e, 2).line(0, z1 - e).arc('z', -e, z1, 3)
     .curve((t) => { const q = (1 - t) * (r - e); return [q - r, z1 + rise * (1 - (q / (r - e)) ** 2)]; }, 8), { uv });
   return m.cap(circle(r - e, seg), [], z0, false, uv);
+}
+
+// Metal ring. UVs: u = once around, v = 0 (inner) to 1 (outer) over the part you can see, so machining lines run around it.
+function ring(r, seg, path, visible, hidden) {
+  const from = path.length, to = visible(path).length, around = 2 * r * seg * Math.sin(Math.PI / seg);
+  return new Mesh().loft(circle(r, seg), hidden(path), { uv: (x, y, s, v) => [s / around, (to - v) / (to - from)] });
 }
 
 // ---------- back ----------
@@ -211,31 +219,33 @@ function buildBack() {
     { outline: move(circle(SENSOR.r + 0.05, 80), MODULES_X, SENSOR.y), depth: 0.8 },
     { outline: move(circle(BACK_MIC.r, 32), MODULES_X, BACK_MIC.y), depth: 0.6 },
   ];
+  const topUV = unitUV(61.7, 25.2); // plateau including its base fillet
   const plateau = new Mesh().loft(shape, new Path(0.35, -PLATEAU_H - 0.1).line(0.35, -PLATEAU_H).arc('d', 0, -PLATEAU_H + 0.35, 6)
-    .line(0, -0.75).arc('z', -0.75, 0, 12));
-  plateau.cap(offset(shape, -0.75), holes.map((h) => offset(h.outline, 0.06)), 0).cap(offset(shape, 0.35), [], -PLATEAU_H - 0.1, false);
-  for (const h of holes) plateau.pocket(h.outline, 0.06, h.depth);
+    .line(0, -0.75).arc('z', -0.75, 0, 12), { uv: topUV });
+  plateau.cap(offset(shape, -0.75), holes.map((h) => offset(h.outline, 0.06)), 0, true, topUV).cap(offset(shape, 0.35), [], -PLATEAU_H - 0.1, false, topUV);
+  for (const h of holes) plateau.pocket(h.outline, 0.06, h.depth, true, topUV);
   parts.push(plateau.part('camera_plateau', 'camera_plateau_glass', place(0, 0)));
 
   for (const l of LENSES) {
-    const at = place(l.x, 0), R = l.r, rim = circle(R, 112);
-    parts.push(new Mesh().loft(rim, new Path(-0.04, -1.42).arc('d', 0, -1.38, 2).line(0, 0.75).arc('z', -0.32, 1.05, 10)
-      .line(-0.6, 1.05).arc('d', -0.95, 0.68, 10).line(-0.95, 0.35).line(-1.25, 0.35).line(-1.25, -1.42).line(-0.04, -1.42))
+    const at = place(l.x, 0), R = l.r;
+    parts.push(ring(R, 112, new Path(-0.04, -1.42).arc('d', 0, -1.38, 2).line(0, 0), (p) => p.line(0, 0.75).arc('z', -0.32, 1.05, 10)
+      .line(-0.6, 1.05).arc('d', -0.95, 0.68, 10).line(-0.95, 0.35).line(-1.25, 0.35), (p) => p.line(-1.25, -1.42).line(-0.04, -1.42))
       .part(`lens_${l.name}_ring`, 'lens_ring', at));
     parts.push(dome(R - 0.97, 0.37, 0.62, 0.16, 112).part(`lens_${l.name}_glass`, 'lens_glass', at));
     // black barrel with light-trap steps, closed at the bottom
     const r = R - 1.27, step = (k) => -r * k;
     const barrel = new Path(0, -1.42).line(0, 0.27).arc('z', -0.05, 0.32, 3).line(step(0.12), 0.32).line(step(0.2), 0.05);
     for (const [k, z] of [[0.2, -0.1], [0.27, -0.1], [0.27, -0.25], [0.34, -0.25], [0.34, -0.4], [0.41, -0.4], [0.41, -1]]) barrel.line(step(k), z);
-    parts.push(new Mesh().loft(circle(r, 96), barrel).cap(circle(r * 0.59, 96), [], -1).cap(circle(r, 96), [], -1.42, false)
+    parts.push(new Mesh().loft(circle(r, 96), barrel, { uv: unitUV(2 * r, 2 * r) })
+      .cap(circle(r * 0.59, 96), [], -1, true, unitUV(2 * r, 2 * r)).cap(circle(r, 96), [], -1.42, false, unitUV(2 * r, 2 * r))
       .part(`lens_${l.name}_barrel`, 'display_border', at));
     parts.push(dome(r * 0.59 - 0.02, -1, -0.75, 0.35, 64).part(`lens_${l.name}_element`, 'lens_glass', at));
   }
 
   // flash: thin steel trim around a diffuser with moulded concentric ridges
   const flash = place(MODULES_X, FLASH.y), R = FLASH.r;
-  parts.push(new Mesh().loft(circle(R + 0.27, 96), new Path(0, -0.78).line(0, 0).arc('z', -0.12, 0.12, 5).arc('d', -0.25, -0.02, 5)
-    .line(-0.25, -0.78).line(0, -0.78)).part('flash_ring', 'lens_ring', flash));
+  parts.push(ring(R + 0.27, 96, new Path(0, -0.78).line(0, 0), (p) => p.arc('z', -0.12, 0.12, 5).arc('d', -0.25, -0.02, 5)
+    .line(-0.25, -0.1), (p) => p.line(-0.25, -0.78).line(0, -0.78)).part('flash_ring', 'lens_ring', flash));
   const flashUV = unitUV(2 * R, 2 * R);
   parts.push(new Mesh().loft(circle(R, 72), new Path(-0.04, -0.7).arc('d', 0, -0.66, 2).line(0, -0.1).arc('z', -0.06, -0.04, 3)
     .curve((t) => [-0.06 - t * (R - 0.06), -0.04 - 0.035 * (1 - Math.cos(t * 12 * Math.PI))], 42), { uv: flashUV })
@@ -297,10 +307,10 @@ function buildScrew(turn) {
   const lobes = (a) => { const f = ((a + fifth / 2) % fifth + fifth) % fifth - fifth / 2; return c * Math.cos(f) + Math.sqrt(rl * rl - (c * Math.sin(f)) ** 2); };
   // averaging over a few degrees rounds the points between the lobes, as a real cutting tool does
   const radius = (a) => { let s = 0, w = 0; for (let i = -6; i <= 6; i++) { const g = Math.exp(-i * i / 12); s += g * lobes(a - turn + i * 0.025); w += g; } return s / w; };
-  const recess = polar(radius, 120), head = circle(0.85, 64), e = 0.02, uv = unitUV(1.7, 1.7);
-  const m = new Mesh().loft(head, new Path(0, -0.95).line(0, -0.42).arc('z', -0.14, -0.26, 6), { uv });
-  m.cap(offset(head, -0.14), [offset(recess, e)], -0.26, true, uv).cap(head, [], -0.95, false, uv);
-  m.loft(recess, new Path(e, -0.26).arc('d', 0, -0.26 - e, 3).line(0, -0.66), { uv }).cap(recess, [], -0.66, true, uv);
+  const recess = polar(radius, 120), head = circle(0.85, 64), e = 0.02;
+  const m = new Mesh().loft(head, new Path(0, -0.95).line(0, -0.42).arc('z', -0.14, -0.26, 6));
+  m.cap(offset(head, -0.14), [offset(recess, e)], -0.26).cap(head, [], -0.95, false);
+  m.loft(recess, new Path(e, -0.26).arc('d', 0, -0.26 - e, 3).line(0, -0.66)).cap(recess, [], -0.66);
 
   // threaded shank, a separate closed shape that starts inside the head
   const z0 = -4, z1 = -0.9, pitch = 0.3, n = 16, rows = 60, base = m.p.length / 3;
@@ -311,10 +321,10 @@ function buildScrew(turn) {
   for (let j = 0; j <= rows; j++) for (let i = 0; i <= n; i++) {
     const a = i / n * 2 * Math.PI, z = z0 + (z1 - z0) * j / rows, R = r(a, z), h = 0.02, C = Math.cos(a), S = Math.sin(a);
     const rz = (r(a, z + h) - r(a, z - h)) / (2 * h), ra = (r(a + h, z) - r(a - h, z)) / (2 * h) / R, l = Math.hypot(1, rz, ra);
-    m.vert(R * C, R * S, z, (C + ra * S) / l, (S - ra * C) / l, -rz / l, [i / n, j / rows]);
+    m.vert(R * C, R * S, z, (C + ra * S) / l, (S - ra * C) / l, -rz / l, [a * 0.5 / UV_TILE_MM, z / UV_TILE_MM]);
     if (i < n && j < rows) { const q = base + j * (n + 1) + i; m.tri(q, q + 1, q + n + 2); m.tri(q, q + n + 2, q + n + 1); }
   }
-  return m.cap(circle(r(0, z0), n), [], z0, false, uv).cap(circle(r(0, z1), n), [], z1, true, uv);
+  return m.cap(circle(r(0, z0), n), [], z0, false).cap(circle(r(0, z1), n), [], z1);
 }
 
 export function buildPhone() {

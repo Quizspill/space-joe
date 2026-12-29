@@ -7,7 +7,7 @@
 //           Walking up the outside of a solid gives outward normals; walking down gives the inside wall of a hole.
 
 const MM = 0.001;
-export const UV_TILE_MM = 128; // tiled materials: 1 UV unit = 128 mm, so a 1024 map gives 8 texels per mm
+export const UV_TILE_MM = 64; // tiled materials: 1 UV unit = 64 mm, agreed with the PBR agent
 
 // ---------- outlines ----------
 
@@ -75,6 +75,7 @@ export const move = (outline, dx, dy) => outline.map((p) => ({ ...p, x: p.x + dx
 
 export class Path {
   constructor(d, z) { this.d = d; this.z = z; this.pts = []; }
+  get length() { return this.pts.reduce((s, p, i, a) => (i ? s + Math.hypot(p.d - a[i - 1].d, p.z - a[i - 1].z) : 0), 0); }
   add(d, z, nd, nz) {
     const q = this.pts.at(-1);
     // a repeated point is kept only if its normal differs: that is a real hard edge
@@ -268,9 +269,9 @@ export class Mesh {
   }
 
   // Walls and floor of a hole sunk into a face at z = 0. The face itself must leave out offset(outline, e).
-  pocket(outline, e, depth, floor = true) {
-    this.loft(outline, new Path(e, 0).arc('d', 0, -e, 4).line(0, -depth));
-    return floor ? this.cap(outline, [], -depth) : this;
+  pocket(outline, e, depth, floor = true, uv) {
+    this.loft(outline, new Path(e, 0).arc('d', 0, -e, 4).line(0, -depth), { uv });
+    return floor ? this.cap(outline, [], -depth, true, uv) : this;
   }
 
   // origin: point (mm, mesh space) that becomes the part's own zero. position: where that zero sits in the model (mm).

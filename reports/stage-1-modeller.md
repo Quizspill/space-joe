@@ -1,13 +1,13 @@
 # Stage 1 hand-off: phones modelling agent
 
 **Model:** "Mango Pulse 15" (invented brand), outside only, built entirely from code.
-**Result:** 47 parts, 142,336 triangles (budget 150,000). Self-check passes.
+**Result:** 47 parts, 143,200 triangles (budget 150,000). Self-check passes.
 
 ## Files
 - `src/models/phone.js`: the phone. `buildPhone()` returns `{ name, parts }` as in `src/CONTRACT.md`.
 - `src/models/geometry.js`: modelling helpers (rounded outlines, swept profiles, flat faces with holes). Meant to be reused by later device models.
 - `src/models/phone.check.mjs`: self-check.
-- `reports/stage-1-modeller/`: `front.png`, `back.png`, `bottom_edge.png`, `camera.png`, `side_buttons.png`. These use plain test colours, NOT the PBR agent's materials.
+- `reports/stage-1-modeller/`: `front.png`, `back.png`, `bottom_edge.png`, `camera.png`, `side_buttons.png`. They use the PBR agent's materials (branch `claude/stage-1-pbr`, commit bcc23ac) in a throwaway three.js viewer, not the final scene.
 
 ## How to test
 Run `node src/models/phone.check.mjs` from the repo root. It should end with `OK`.
@@ -27,18 +27,21 @@ Besides the checks in the brief, it proves every part is a closed surface (no op
 
 ## Notes for the PBR agent
 - **No material ids were added.** `display_border` (black) is also used for the gasket, the front camera plate and all lens barrels.
-- UVs 0..1 across the part: `glass_back`, `display_panel`, `lens_glass`, `flash_lens`, `sensor_window`, and the screw heads and recesses. Screw threads use 0..1 around and along the shank.
-- Every other material: 1 UV unit = 128 mm, so a 1024 map gives 8 texels per mm. For a finer repeat use `uvScale` (for example 32 makes one tile 4 mm).
+- Texture layout (UVs) follows the PBR agent's proposal of Dec 29, all five points:
+  - Metals, plastics and mesh: 1 UV unit = 64 mm.
+  - `lens_ring`: u once around, v = 0 (inner) to 1 (outer) across the part you can see. The hidden underside runs past 0..1.
+  - `lens_glass`, `flash_lens`, `cover_glass`, `display_border`, `camera_plateau_glass`, `sensor_window`: 0..1 across each part.
+  - `glass_back`, `display_panel`: as in the contract. The back panel is 69.9 x 145.4 mm, not 71.5 x 147; the logo proportions still look right.
 - Back glass: the plateau covers u 0.06 to 0.94, v 0.79 to 0.97. Keep the logo below v 0.79.
 - Display: the camera pill covers u 0.43 to 0.57, v 0.96 to 0.99. Keep the clock and status icons clear of it. The ink border hides the outer 0.03 mm.
 
 ## Notes for the rendering agent
-- `cover_glass` must be transparent. If `lens_glass` is transparent too, the barrels and inner elements show; if it is opaque they are just hidden (about 13,400 triangles).
+- `cover_glass` must be transparent. The PBR agent's `lens_glass` is opaque and painted, so the modelled lens barrels and inner elements behind it are never seen (about 13,400 triangles per phone). Either make it partly transparent to show them, or skip the `lens_*_barrel` and `lens_*_element` parts when drawing. Lead's call.
 - Every part turns about one axis only, so the rotation order cannot be misread.
 - In this container, the browser flags in my brief lost the GPU device and gave blank pictures. These worked: `--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --enable-features=Vulkan --use-vulkan=swiftshader --use-angle=swiftshader`. Read the canvas (`toDataURL`) straight after `render()`; a page screenshot came out empty.
 
 ## Missing or not checked
-- **Not tested on Nate's Dell**, on any real GPU, in Babylon.js, or with the real materials (the PBR branch did not exist yet when I looked).
+- **Not tested on Nate's Dell**, on any real GPU, or in Babylon.js.
 - No insides (Stage 3). The space behind the frame is empty, but nothing outside shows it.
 - Sizes come from general knowledge of phones and USB-C ports, not from a measured reference or device sheet. The Stage 3 device research should confirm them.
 - A few single stray pixels remain in extreme close-ups on the software GPU. I traced one: an edge-on lens ring on the back showing through the depth test, not a hole in the model. The others were not traced. Look for them on the Dell.
@@ -69,19 +72,19 @@ front_camera_lens           lens_glass              1790 tris
 earpiece_mesh               speaker_mesh             796 tris
 back_glass                  glass_back              5572 tris
 camera_plateau              camera_plateau_glass   13412 tris
-lens_main_ring              lens_ring               6272 tris
+lens_main_ring              lens_ring               6496 tris
 lens_main_glass             lens_glass              3134 tris
 lens_main_barrel            display_border          2684 tris
 lens_main_element           lens_glass              1790 tris
-lens_ultrawide_ring         lens_ring               6272 tris
+lens_ultrawide_ring         lens_ring               6496 tris
 lens_ultrawide_glass        lens_glass              3134 tris
 lens_ultrawide_barrel       display_border          2684 tris
 lens_ultrawide_element      lens_glass              1790 tris
-lens_tele_ring              lens_ring               6272 tris
+lens_tele_ring              lens_ring               6496 tris
 lens_tele_glass             lens_glass              3134 tris
 lens_tele_barrel            display_border          2684 tris
 lens_tele_element           lens_glass              1790 tris
-flash_ring                  lens_ring               2496 tris
+flash_ring                  lens_ring               2688 tris
 flash_lens                  flash_lens              6910 tris
 rear_sensor_window          sensor_window           1276 tris
 rear_mic_mesh               speaker_mesh             380 tris

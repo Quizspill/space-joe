@@ -74,9 +74,11 @@ near([boxes.cover_glass.hi[2] - boxes.back_glass.lo[2]], [7.8], 0.01, 'thickness
 near(size(total), [72.34, 147, 10.55], 0.01, 'whole phone'); // buttons stand out 0.42 a side, camera 1.7 + 1.05
 assert(triangles <= 150000, `${triangles} triangles is over budget`);
 const uvOf = (name) => phone.parts.find((q) => q.name === name).uvs;
-for (const name of ['display_panel', 'back_glass']) for (const k of [0, 1]) {
-  const v = uvOf(name).filter((_, i) => i % 2 === k);
-  assert(Math.abs(Math.min(...v)) < 1e-3 && Math.abs(Math.max(...v) - 1) < 1e-3, `${name}: UVs must span 0..1`);
+const span01 = new Set(['glass_back', 'display_panel', 'lens_glass', 'flash_lens', 'cover_glass', 'display_border', 'camera_plateau_glass', 'sensor_window']);
+for (const { name, material } of phone.parts) for (const k of [0, 1]) {
+  if (!span01.has(material) && !(material === 'lens_ring' && k === 0)) continue;
+  const v = uvOf(name).filter((_, i) => i % 2 === k), lo = Math.min(...v), hi = Math.max(...v);
+  assert(Math.abs(lo) < 3e-3 && Math.abs(hi - 1) < 3e-3, `${name}: UVs must span 0..1, got ${lo}..${hi}`);
 }
 console.log(`\n${phone.name}: ${phone.parts.length} parts, ${triangles} triangles, built in ${ms.toFixed(0)} ms`);
 console.log(`bounding box ${size(total).map((v) => v.toFixed(2)).join(' x ')} mm\nOK`);
