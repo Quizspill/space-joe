@@ -19,6 +19,7 @@ export function buildPhone(): {
 Part = {
   name: string,               // unique, snake_case, e.g. 'frame', 'screw_bottom_left'
   material: string,           // a material id from the list below
+  tint?: '#rrggbb',           // optional colour multiplier on the material's base colour (Stage 3: device colour variants share one texture set)
   positions: Float32Array,    // xyz per vertex, metres, in the part's local space
   normals:   Float32Array,    // xyz per vertex, unit length
   uvs:       Float32Array,    // uv per vertex (see texture rule below)
