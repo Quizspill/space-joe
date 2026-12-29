@@ -6,12 +6,28 @@ import { createRequire } from 'node:module';
 import { join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TOOL_MATERIALS } from '../models/tools/materials.js';
+import { buildSquareLoop } from '../models/speakers/squareLoop.js';
+import { buildNibble2 } from '../models/speakers/nibble2.js';
+import { buildBigPuck } from '../models/speakers/bigPuck.js';
+import { buildSquareLoopInsides } from '../models/boards/squareLoop.js';
+import { buildNibble2Insides } from '../models/boards/nibble2.js';
+import * as SL from '../models/speakers/squareLoop.parts.js';
+import * as N2 from '../models/speakers/nibble2.parts.js';
+import * as BP from '../models/speakers/bigPuck.parts.js';
+import { FAULTS } from '../models/boards/insides.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), outDir = process.argv[2];
 const contract = await readFile(join(root, 'src/CONTRACT.md'), 'utf8');
 const ids = [...contract.matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]);
 if (ids.length < 18) throw new Error(`Only found ${ids.length} material ids in CONTRACT.md`);
-const groups = { phone: ids, tools: Object.keys(TOOL_MATERIALS) };
+const usedBy = (...models) => [...new Set(models.flatMap((m) => m.parts.map((p) => p.material)))];
+const speaker = (shell, faults, insides) => usedBy(shell(), ...faults.map((f) => shell({ faults: [f] })), insides(), ...FAULTS.map((f) => insides({ faults: [f] })));
+const groups = {
+  phone: ids, tools: Object.keys(TOOL_MATERIALS),
+  squareLoop: speaker(buildSquareLoop, Object.keys(SL.parts.faults), buildSquareLoopInsides), nibble2: speaker(buildNibble2, Object.keys(N2.parts.faults), buildNibble2Insides),
+  nibble2_board_b: usedBy(buildNibble2Insides({ variant: 'board_b' })),
+  bigPuck: usedBy(buildBigPuck(), buildBigPuck({ detail: 'shelf' }), ...Object.keys(BP.faults).map((f) => buildBigPuck({ faults: { [f]: true } }))),
+};
 
 const server = createServer(async (q, s) => {
   const path = new URL(q.url, 'http://x').pathname;
