@@ -436,11 +436,12 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   slab.castShadow = true;
   slab.layers.set(1);
   frame.add(slab);
-  let wasSitting = false;
+  let wasSitting = false, lampShadowAt = 0;
   function shadows(sitting) {
     if (sitting) frame.traverse((o) => { if (o !== slab) o.layers.enable(1); });
     if (sitting !== wasSitting) { deskLight.shadow.camera.layers.set(sitting ? 1 : 0); wasSitting = sitting; onMoved(); }
-    if (sitting && deskLight.intensity > 0) deskLight.shadow.needsUpdate = true;
+    const now = performance.now(); // the lamp's shadow redraws the whole table: 10 times a second is smooth enough for hands and parts
+    if (sitting && deskLight.intensity > 0 && now - lampShadowAt > 100) { deskLight.shadow.needsUpdate = true; lampShadowAt = now; }
   }
 
   // ---------- each frame ----------
