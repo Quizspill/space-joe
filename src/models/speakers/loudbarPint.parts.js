@@ -50,7 +50,7 @@ export const parts = {
     status_led_2: { at: at(30, 78.5, -23.7), normal: at(1, 78.5, 0), note: 'blue' },
     battery: { at: [0, -4, 0], normal: [0, 1, 0], size: [50, 34, 10], note: 'middle of the pack; its top is glued to the back of the magnet at y 1.1' },
     button_strip: { at: [0, 6, 28], normal: [0, 0, 1], size: [8, 36, 1], note: 'front face; lies on two posts in a pocket of the can, ribbon leaves at the bottom through the front slot of the divider' },
-    ...Object.fromEntries([['volume_up', 18], ['play', 6], ['volume_down', -6]].map(([k, y]) => [`switch_${k}`, { at: [0, y, 30], normal: [0, 0, 1], note: 'top of the click switch; the rubber pin ends 0.1 mm in front of it' }])),
+    ...Object.fromEntries([['volume_up', 18], ['play', 6], ['volume_down', -6]].map(([k, y]) => [`switch_${k}`, { at: [0, y, 30.5], normal: [0, 0, 1], note: 'top of the click switch; the rubber pin ends 0.1 mm in front of it' }])),
     battery_wires: { note: '2 wires, red plug; through the left slot of the divider' },
     driver_wires: { at: [[2.6, 21.9, -21.1], [-2.6, 21.9, -21.1]], normal: [0, 0, -1], slackMm: 45, note: 'solder holes of the driver tags; 2 wires, white plug, through the right slot of the divider' },
   },

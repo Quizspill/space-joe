@@ -92,6 +92,9 @@ My calls: battery size, chips and the voltage booster; the sheet does not give t
 
 Pictures: `big-puck-insides`, `big-puck-board`.
 
+## Shared fit check
+`node src/models/speakers/fit.check.mjs` (5 seconds) checks all four speakers: ports, switches, lights, board screws and driver wires of the insides against the `mounts` of the shell. It also shoots a line out of every switch and port at the real shape, so a wrong number in a list cannot hide an error. It found that the button pins of Loudbar Pint poked 0.4 mm into the switches; that is fixed. It does not test whether other parts, such as wires and posts, touch each other: I only looked at that in pictures.
+
 ## New materials for the PBR agents
 UVs are real size (1 UV = 64 mm) unless "0..1" is noted. "Tinted" = make it neutral and near white; the colour comes from the part's `tint`.
 | id | what it is | wear story |
