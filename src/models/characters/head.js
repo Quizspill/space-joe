@@ -5,7 +5,7 @@ import { EYE } from './rig.js';
 
 const R = 12.1, PI = Math.PI; // eyeball radius
 // eyelid opening: half height above/below the pupil line at distance s along the eye (-1 inner corner .. 1 outer corner)
-const HALF = 14.6, lidTop = (s) => 4.1 * Math.sqrt(Math.max(0, 1 - s * s)) * (1 + 0.1 * s) + 1.1 * s, lidLow = (s) => -4.7 * Math.max(0, 1 - s * s) ** 0.62 + 1.1 * s;
+const HALF = 14.6, lidTop = (s) => 3.5 * Math.sqrt(Math.max(0, 1 - s * s)) * (1 + 0.1 * s) + 1.1 * s, lidLow = (s) => -4.4 * Math.max(0, 1 - s * s) ** 0.62 + 1.1 * s;
 const inEye = (x, y) => { // > 0 inside the opening, roughly in mm
   const s = (x - EYE[0]) / HALF;
   return Math.min(lidTop(s) - (y - EYE[1]), y - EYE[1] - lidLow(s), (1 - Math.abs(s)) * HALF);

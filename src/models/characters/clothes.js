@@ -36,10 +36,10 @@ function shirtFolds(x, y, z) {
   let d = 0;
   if (arm < 1) {
     const lx = Math.abs(x), pit = Math.hypot(lx - 165, (y - 1390) * 0.8), spoke = Math.atan2(y - 1390, 165 - lx); // folds fan out from the armpit
-    d += 5 * bump(pit, 85, 60) * step(1440, 1390, y) * ridge(spoke * 2.6 + 3 * Math.sign(x), pit / 150, front * 3 + 1);
-    d += 5 * bump(y, 1035, 95) * ridge(y / 46 + 1.6 * s + noise(s * 2, c * 2, 1), 1.3 * c, 1.3 * s + 8) * (0.45 + 0.55 * side); // blousing at the waist
-    d += 5.5 * step(1190, 930, y) * ridge(a * 2.3 + 0.15 * noise(y / 90, 3), y / 260, 5); // hanging folds
-    d += 3 * step(0.2, -0.5, c) * bump(y, 1250, 130) * ridge(x / 55, y / 210, 9);
+    d += 6.5 * bump(pit, 85, 60) * step(1440, 1390, y) * ridge(spoke * 2.6 + 3 * Math.sign(x), pit / 150, front * 3 + 1);
+    d += 7 * bump(y, 1035, 95) * ridge(y / 46 + 1.6 * s + noise(s * 2, c * 2, 1), 1.3 * c, 1.3 * s + 8) * (0.45 + 0.55 * side); // blousing at the waist
+    d += 7.5 * step(1190, 930, y) * ridge(a * 2.3 + 0.15 * noise(y / 90, 3), y / 260, 5); // hanging folds
+    d += 4.5 * step(0.2, -0.5, c) * bump(y, 1250, 130) * ridge(x / 55, y / 210, 9);
     d += 1.6 * noise(x / 60, y / 60, z / 60 + 2);
     if (c > 0.4) d *= step(8, 40, Math.abs(x)) * 0.75 + 0.25; // the button band stays flatter
     if (c > 0.2 && x > 30) d *= lerp(0.45, 1, step(-6, 14, rectangle(x, y, 49, 135, 1250, 1378))); // flatter under the pocket
@@ -53,7 +53,7 @@ export function shirtField() {
   if (shirt) return shirt;
   const F = shirt = torso();
   F.add((x, y, z) => sleeve(...inArm(x, y, z)), 24);
-  F.puff(shirtFolds, 5).cut((x, y, z) => { const q = inArm(x, y, z); return Math.max(q[1] + 306, Math.hypot(q[0], q[2]) - 90); }, 1);
+  F.puff(shirtFolds, 8).cut((x, y, z) => { const q = inArm(x, y, z); return Math.max(q[1] + 306, Math.hypot(q[0], q[2]) - 90); }, 1);
   return F;
 }
 const TEE = 5.5;
@@ -121,10 +121,10 @@ function buttons(F) {
   return out;
 }
 export function buildTee() {
-  const F = torso().puff(() => -TEE, 6).puff((x, y, z) => 1.4 * noise(x / 26, y / 30, z / 26), 1.5);
+  const F = torso().puff((x) => -TEE - 9 * step(58, 80, Math.abs(x)), 15).puff((x, y, z) => 1.4 * noise(x / 26, y / 30, z / 26), 1.5);
   const G = new Field([...F.ops], F.slack).clip((x, y, z) => y - neckline(z) + 11 - 0.6 * Math.max(0, Math.abs(x) - 66), 2).clip((x, y, z) => Math.max(1395 - y, Math.abs(x) - 100, -z - 40), 1);
   const g = thin(mesh(G, lines([-108, 3], [108, 3]), lines([1388, 5], [1420, 3], [1560, 3]), lines([-60, 6], [0, 3], [130, 3])), 4000);
-  const pts = []; for (let i = 0; i <= 72; i++) { const a = i / 72 * 2 * PI, d = [Math.sin(a), 0, Math.cos(a)]; let y = 1512, p; for (let k = 0; k < 6; k++) { p = F.hit(V.add([0, y, -14], d, 200), [0, y, -14]); y = neckline(p[2]) - 6; } pts.push(V.add(p, d, 0.4)); }
+  const pts = []; for (let i = 0; i <= 72; i++) { const a = i / 72 * 2 * PI, z = Math.cos(a) * (Math.cos(a) > 0 ? 61 : 58) - 14; pts.push([Math.sin(a) * 62, neckline(z) - 7, z]); }
   const rib = cord(pts, 8.5, { sides: 14, flat: 0.3, up: (p) => V.norm([p[0], 12, p[2] + 14]), close: false });
   return joined([unwrap(g, () => torsoChart), rib]);
 }
@@ -142,9 +142,9 @@ const leg = trunk([[20, 103, -8, 62, 76, 59, 2], [60, 102, -8, 60, 72, 58, 2], [
   [620, 96, -2, 71, 76, 68, 2.1], [740, 93, -4, 81, 87, 82, 2.1], [850, 89, -6, 90, 94, 97, 2.2], [940, 84, -8, 86, 90, 104, 2.2]], 16);
 function jeansFolds(x, y, z) {
   const m = Math.sign(x) || 1, lx = Math.abs(x), a = Math.atan2(lx - 97, z + 8), c = Math.cos(a), s = Math.sin(a), k = m * 6 + 20;
-  let d = 7 * step(300, 95, y) * ridge(y / 30 + 0.55 * c + 0.5 * noise(2 * s, 2 * c, k), 0.8 * s + k, 0.8 * c); // stacked on the shoe
-  d += 5 * bump(y, 500, 78) * (0.35 + 0.65 * step(0.2, -0.7, c)) * ridge(y / 36 - 0.8 * c + 0.3 * s, 0.8 * s + k + 5, 0.8 * c); // back of the knee
-  d += 3.4 * bump(y, 700, 130) * ridge(y / 85 + 1.2 * s + 0.4 * c, 0.9 * s + k + 9, 0.9 * c);
+  let d = 8.5 * step(300, 95, y) * ridge(y / 30 + 0.55 * c + 0.5 * noise(2 * s, 2 * c, k), 0.8 * s + k, 0.8 * c); // stacked on the shoe
+  d += 7 * bump(y, 500, 78) * (0.35 + 0.65 * step(0.2, -0.7, c)) * ridge(y / 36 - 0.8 * c + 0.3 * s, 0.8 * s + k + 5, 0.8 * c); // back of the knee
+  d += 5 * bump(y, 700, 130) * ridge(y / 85 + 1.2 * s + 0.4 * c, 0.9 * s + k + 9, 0.9 * c);
   const r = Math.hypot(lx, y - 862); if (r < 260) d += 4.5 * bump(r, 95, 75) * ridge(Math.atan2(y - 862, lx) * 3.4 + k, r / 170, z > 0 ? 1 : 5); // whiskers from the crotch
   d += 1.5 * noise(x / 45, y / 60, z / 45);
   const flat = Math.abs(s) > 0.93 && y > 45 && y < 1000; // felled seams down both sides
@@ -153,7 +153,7 @@ function jeansFolds(x, y, z) {
   return d;
 }
 let jeans;
-export function jeansField() { return jeans ??= new Field().add(pelvis, 1).add((x, y, z) => leg(Math.abs(x), y, z), 16).puff(jeansFolds, 7); }
+export function jeansField() { return jeans ??= new Field().add(pelvis, 1).add((x, y, z) => leg(Math.abs(x), y, z), 16).puff(jeansFolds, 10); }
 const legHem = (a) => 46 + 13 * Math.cos(a); // rests on the instep, almost touches the ground behind
 export function buildJeans(keep, tint) {
   const F = jeansField(), G = new Field([...F.ops], F.slack).clip((x, y, z) => legHem(Math.atan2(Math.abs(x) - 102, z + 8)) + 10 - y, 1).clip((x, y) => y - 1030, 2);

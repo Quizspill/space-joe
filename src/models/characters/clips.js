@@ -159,7 +159,7 @@ const REACHED = { ...UP, hips: V.add(UP.hips, [-6, -1, 26]), back: [9, 14, 0], h
 const M = BED * 1000, LYING = Q.basis([0, 0, 1], [1, 0, 0], [0, 1, 0]), EDGE = seated(BED, 9);
 const PILLOW = { head: [15, 0, 0], back: [5, 0, 0] };
 const ASLEEP = { ...EDGE, hips: [120, M + 112, -560], turn: LYING, ...PILLOW, shut: 1,
-  foot_l: [-712, M + 72, -440], foot_r: [-708, M + 72, -660], footTurn_l: Q.mul(LYING, Q.euler(36, 12, 0)), footTurn_r: Q.mul(LYING, Q.euler(36, -14, 0)), knee_l: V.norm([0.1, 1, 0.25]), knee_r: V.norm([0.1, 1, -0.25]),
+  foot_l: [-712, M + 72, -440], foot_r: [-708, M + 72, -660], footTurn_l: Q.mul(LYING, Q.euler(16, 12, 0)), footTurn_r: Q.mul(LYING, Q.euler(16, -14, 0)), knee_l: V.norm([0.1, 1, 0.25]), knee_r: V.norm([0.1, 1, -0.25]),
   wrist_l: [245, M + 262, -505], handTurn_l: hand('l', [0.25, -0.12, -1], [0.05, -1, 0.1]), elbow_l: V.norm([-0.5, 0.62, -0.6]),
   wrist_r: [50, M + 62, -850], handTurn_r: hand('r', [-1, -0.05, 0.12], [0, -1, 0.1]), elbow_r: V.norm([-0.1, 0.9, 0.42]), grip_l: ['relaxed', 0.1], grip_r: ['relaxed', 0.2] };
 const HALFWAY = { ...ASLEEP, shut: 0, hips: [40, M + 122, -480], turn: slerp(EDGE.turn, LYING, 0.52), back: [26, 0, -4], head: [16, 0, 0],
