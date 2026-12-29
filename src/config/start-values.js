@@ -7,6 +7,8 @@ export const config = {
     awakeHours: 16,              // [DECIDED, not a guess] hours awake each day. part-1-spec.md section 5
     wakeHour: 7,                 // START VALUE: the day starts at 07:00. src/CONTRACT-STAGE2.md, "Rules"
     bedFromHour: 20,             // START VALUE: Joe can go to bed from 20:00. DECISIONS_LOG.md, Stage 2
+    tiredFromHour: 21,           // START VALUE: the screen says "Getting tired" from 21:00. reports/stage-2-review.md, finding 6
+    veryTiredFromHour: 22,       // START VALUE: the screen says "Very tired" from 22:00. reports/stage-2-review.md, finding 6
     startDate: '2027-06-07',     // START VALUE: day 1, a Monday. DECISIONS_LOG.md, Stage 2
     maxStepSeconds: 0.25,        // START VALUE: longest real time one frame may add, so a freeze never jumps the clock. src/CONTRACT-STAGE2.md, "Rules"
   },
