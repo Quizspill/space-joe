@@ -40,6 +40,7 @@ const groups = {
   loudbarPint: speaker(buildLoudbarPint, Object.keys(LP.parts.faults), buildLoudbarPintInsides),
   joe: joeIds,
   garage: roomIds(buildGarage()),
+  house: roomIds(buildHouse()),
 };
 
 const server = createServer(async (q, s) => {

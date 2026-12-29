@@ -110,7 +110,7 @@ function stains() {
  * Flat-sawn boards, grain along U. boards = how many across the map (their seams tile); knots = how many;
  * gloss extras are the look's job. Returns maps plus the fields (line = dark late wood, gap, knot) for painted wood.
  */
-function woodGrain(S, seed, { boards = 1, rings = 34, knots = 0, gap = 0, dirt = 0.5, scars = 40, pore = 1 } = {}) {
+function woodGrain(S, seed, { boards = 1, rings = 34, knots = 0, gap = 0, dirt = 0.5, scars = 40, pore = 1, wave = 0.16, dark = 36 } = {}) {
   const r = rng(seed), warp = noise(S, 5, seed + 1), warp2 = noise(S, 24, seed + 2), fibre = noise(S, S >> 1, seed + 3), cloud = fbm(S, 3, 5, seed + 4), cut = scratches(S, scars, S / 9, seed + 5);
   const bh = S / boards, look = Array.from({ length: boards }, () => ({ off: r() * S | 0, tone: (r() - 0.5) * 22, joint: r() * S, ph: r() }));
   const kn = Array.from({ length: knots }, () => ({ x: r() * S, y: r() * S, q: (5 + 9 * r()) * S / 512 }));
@@ -123,7 +123,7 @@ function woodGrain(S, seed, { boards = 1, rings = 34, knots = 0, gap = 0, dirt =
       bend += Math.sign(dy) * k.q * 1.6 * Math.exp(-((dx / (k.q * 5)) ** 2) - ((dy / (k.q * 3)) ** 2));
       if (d < k.q) kk = Math.max(kk, smooth(k.q, k.q * 0.55, d + warp2[j] * 2) * (0.75 + 0.25 * Math.sin(d * 1.6)));
     }
-    const t = (y + bend) / S * rings + warp[j] * 2.6 + warp2[j] * 0.45 + b.ph * 7, f = t - Math.floor(t);
+    const t = (y + bend) / S * rings + warp[j] * 2.2 + warp2[j] * wave + b.ph * 7, f = t - Math.floor(t);
     line[i] = smooth(0.35, 0.93, f) * smooth(1, 0.93, f);
     knot[i] = kk; tone[i] = b.tone;
     streak[i] = fibre[((y * 6) % S) * S + ((sx >> 2))] * 0.7 + fibre[((y * 3) % S) * S + sx] * 0.3;
@@ -134,7 +134,7 @@ function woodGrain(S, seed, { boards = 1, rings = 34, knots = 0, gap = 0, dirt =
   return {
     line, seam, knot, cloud, cut, streak,
     baseColorMap: grey(S, (i) => {
-      const t = 244 + tone[i] + streak[i] * 13 * pore - line[i] * 48 - knot[i] * 135 - seam[i] * 110 - worn(i) * 26 - cut[i] * 38 + cloud[i] * 10;
+      const t = 244 + tone[i] + streak[i] * 13 * pore - line[i] * dark - knot[i] * 135 - seam[i] * 110 - worn(i) * 26 - cut[i] * 38 + cloud[i] * 10;
       return [t + 4, t - line[i] * 9 - knot[i] * 20, t - 6 - line[i] * 18 - knot[i] * 30 - worn(i) * 8];
     }),
     ormMap: half(S, (i) => [1 - seam[i] * 0.7, ROUGH - line[i] * 0.06 + streak[i] * 0.06 + worn(i) * 0.14 + cloud[i] * 0.05 + cut[i] * 0.08]),
@@ -367,3 +367,4 @@ export const ROOM = {
   lamp_glow: lampGlow,
 };
 
+export { wallMaps, woodGrain, woodLook, look, grey, half, dots, tile, MAP, ROUGH };
