@@ -108,7 +108,7 @@ export function buildAdapter() {
 }
 
 // Power cable between two scene points in METRES (LAMP.cable at the base, LAMP.plug.cable at the adapter). It does not move, so build it once.
-export function buildLampCable(ends, { floor = -Infinity, lengthMm = LAMP.cable.lengthMm } = {}) {
+export function buildLampCable(ends, { floor = -Infinity, lengthMm = LAMP.cable.lengthMm, light = false } = {}) {
   const line = relaxCable(null, ends, { length: lengthMm / 1000, radius: LAMP.cable.radiusMm / 1000, floor, nodes: Math.round(lengthMm / 13) });
-  return { name: 'Lamp cable', parts: [tube(new Mesh(), smoothLine(line.map(mm), 6), LAMP.cable.radiusMm, 16).part('lamp_cable', 'pvc_lead_black')] };
+  return { name: 'Lamp cable', parts: [tube(new Mesh(), smoothLine(line.map(mm), light ? 2 : 6), LAMP.cable.radiusMm, light ? 7 : 16).part('lamp_cable', 'pvc_lead_black')] };
 }
