@@ -19,7 +19,7 @@ function say(screen, id, text, kind) {
 const sayExported = (screen, id, ok) => (ok ? say(screen, id, 'Downloaded', 'good') : say(screen, id, 'Not exported', 'bad'));
 
 /** Runs the button's action once at a time, and shows any crash as a card instead of losing it. */
-function wire(ui, screen, actions) {
+export function wire(ui, screen, actions) {
   let busy = false;
   screen.el.addEventListener('click', async (e) => {
     const button = e.target.closest('[data-do]');
@@ -163,7 +163,7 @@ export async function openTitle(ui) {
 export function openPause(ui) {
   const trouble = () => (ui.hud.saveProblem ? notice(esc(ui.hud.saveProblem)) : '');
   const { game } = ui, { clock } = game;
-  const bedFrom = `From ${String(game.config.time.bedFromHour).padStart(2, '0')}:00`;
+  const broken = game.save.canExport === false; // a file of this game would be refused when loaded again
   const screen = ui.stack.push({
     className: 'column',
     label: 'Paused',
@@ -178,10 +178,10 @@ export function openPause(ui) {
       <div data-id="trouble">${trouble()}</div>
       <button class="btn tape continue" data-do="resume" data-focus>${icon('play')}<span>Resume</span><small>Esc</small></button>
       <nav class="rows">
-        ${row('bed', 'bed', 'Go to bed', game.canSleep ? '' : bedFrom, game.canSleep ? '' : 'disabled')}
         ${row('save', 'save', 'Save now')}
-        ${row('export', 'export', 'Export save file')}
+        ${row('export', 'export', 'Export save file', broken ? 'Not possible now' : '', broken ? 'disabled' : '')}
         ${row('import', 'load', 'Import save file')}
+        ${row('controls', 'keys', 'Controls')}
         ${row('settings', 'sliders', 'Settings')}
         ${row('quit', 'exit', 'Quit to title')}
       </nav>
@@ -190,7 +190,6 @@ export function openPause(ui) {
   });
   wire(ui, screen, {
     resume: () => screen.close(),
-    bed: () => { screen.close(); ui.sleep(); }, // STAGE 3: move to the bed in the house
     async save() {
       const ok = await game.save.now();
       screen.el.querySelector('[data-id=trouble]').innerHTML = trouble();
@@ -199,12 +198,13 @@ export function openPause(ui) {
     },
     export: () => sayExported(screen, 'export', game.save.exportFile()),
     import: () => importGame(ui),
+    controls: () => openControls(ui),
     settings: () => openSettings(ui),
     async quit() {
       if (!await game.quitToTitle()) {
         const answer = await ask(ui, {
           title: 'Quit without saving?',
-          body: `<p>${esc(ui.hud.saveProblem)}</p><p>If you quit now, everything that is not saved is gone. Export a save file first to keep it.</p>`,
+          body: `<p>${esc(ui.hud.saveProblem)}</p><p>If you quit now, everything that is not saved is gone.${game.save.canExport === false ? '' : ' Export a save file first to keep it.'}</p>`,
           buttons: [{ id: 'stay', label: 'Keep playing', main: true }, { id: 'quit', label: 'Quit without saving' }],
           safe: 'stay',
         });
@@ -222,9 +222,25 @@ const SHARPNESS = [
   { value: 0.6, label: 'Fast', text: 'Softer edges and the smoothest movement.' },
 ];
 
+const WARNING = [ // the repair rules never let it go under 0.3: the warning can be faint, never off
+  { value: 0.3, label: 'Faint', text: 'The red edge is easy to miss.' },
+  { value: 0.65, label: 'Medium', text: 'The red edge is softer.' },
+  { value: 1, label: 'Strong', text: 'The red edge is as clear as Joe’s skill allows.' },
+];
+
+const nearest = (options, value) => options.reduce((a, b) => (Math.abs(b.value - value) < Math.abs(a.value - value) ? b : a));
+
+function choice(key, legend, options, value) {
+  const now = nearest(options, value);
+  return `<fieldset class="choice" data-setting="${key}">
+    <legend>${legend}</legend>
+    <div>${options.map((o, i) => `<label><input type="radio" name="${key}" value="${i}" ${o === now ? 'checked' : ''}><span>${o.label}</span></label>`).join('')}</div>
+    <p>${now.text}</p>
+  </fieldset>`;
+}
+
 function openSettings(ui) {
-  const { game } = ui;
-  const now = SHARPNESS.reduce((a, b) => (Math.abs(b.value - game.settings.renderScale) < Math.abs(a.value - game.settings.renderScale) ? b : a));
+  const { game } = ui, choices = { renderScale: SHARPNESS, warningTint: WARNING };
   const screen = ui.stack.push({
     className: 'column',
     label: 'Settings',
@@ -232,11 +248,8 @@ function openSettings(ui) {
     onEsc: () => screen.close(),
     html: `<div class="bench">
       <h2>Settings</h2>
-      <fieldset class="choice">
-        <legend>Picture sharpness</legend>
-        <div>${SHARPNESS.map((s) => `<label><input type="radio" name="sharpness" value="${s.value}" ${s === now ? 'checked data-focus' : ''}><span>${s.label}</span></label>`).join('')}</div>
-        <p data-id="about">${now.text}</p>
-      </fieldset>
+      ${choice('renderScale', 'Picture sharpness', SHARPNESS, game.settings.renderScale)}
+      ${choice('warningTint', 'Red warning before a mistake', WARNING, game.settings.warningTint)}
       <label class="switch">
         <span><b>Show frame rate</b><small>Pictures drawn per second. 30 or more feels smooth.</small></span>
         <input type="checkbox" role="switch" ${game.settings.showFps ? 'checked' : ''}><i></i>
@@ -244,14 +257,45 @@ function openSettings(ui) {
       <button class="btn back" data-do="back">${icon('back')}Back</button>
     </div>`,
   });
+  screen.el.querySelector(':checked').focus({ preventScroll: true });
   screen.el.addEventListener('change', ({ target }) => {
-    if (target.type === 'radio') {
-      game.setSetting('renderScale', Number(target.value));
-      screen.el.querySelector('[data-id=about]').textContent = SHARPNESS.find((s) => s.value === Number(target.value)).text;
-    } else {
+    if (target.type !== 'radio') {
       game.setSetting('showFps', target.checked);
-      ui.hud.syncFps();
+      return ui.hud.syncFps();
     }
+    const box = target.closest('fieldset'), key = box.dataset.setting, option = choices[key][target.value];
+    game.setSetting(key, option.value);
+    box.querySelector('p').textContent = option.text;
+    if (key === 'warningTint') ui.bench.previewTint(option.value);
+  });
+  wire(ui, screen, { back: () => screen.close() });
+}
+
+const CONTROLS = [
+  ['Walking', [['W A S D', 'Walk'], ['Shift', 'Walk faster'], ['Mouse', 'Look around'], ['E', 'Use what is in front of you'], ['V', 'See Joe, or see through his eyes'], ['Esc', 'Menu']]],
+  ['At the table', [
+    ['Screw', 'Hold the button on it and turn the mouse in a circle. Left loosens, right tightens. Use the bit that fits'],
+    ['Clip or glue', 'Put the pry tool in the seam and lever it gently'],
+    ['Part', 'Hold it and lift straight up. Watch for wires'],
+    ['Plug', 'Hold the plug, not the wires, and pull straight'],
+    ['Meter', 'Put both probes on metal and hold still'],
+    ['Red edge', 'Something is about to go wrong. Ease off'],
+    ['N, J', 'Repair notes, job card'],
+    ['Esc', 'Put the tool down, then stand up'],
+  ]],
+];
+
+function openControls(ui) {
+  const screen = ui.stack.push({
+    className: 'column wide',
+    label: 'Controls',
+    covers: true,
+    onEsc: () => screen.close(),
+    html: `<div class="bench">
+      <h2>Controls</h2>
+      <div class="halves">${CONTROLS.map(([title, list]) => `<section><h3>${title}</h3><dl class="controls">${list.map(([key, what]) => `<dt>${key}</dt><dd>${what}</dd>`).join('')}</dl></section>`).join('')}</div>
+      <button class="btn back" data-do="back" data-focus>${icon('back')}Back</button>
+    </div>`,
   });
   wire(ui, screen, { back: () => screen.close() });
 }

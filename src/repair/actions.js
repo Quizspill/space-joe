@@ -105,12 +105,14 @@ const turn = {
     if (!screw) return { feel: 'free', progress: 1 };
     const bit = r.tools.bit, tools = r.tools.bits, d = clamp(num(input.turn), -3, 3), speed = Math.abs(d) / dt;
     const press = force(c, input.press), tilt = clamp01(num(input.tilt) + c.hand.tilt), turns = turnsOf(screw, T);
+    if (press < 0.05) { s.wind = 0; s.peak = 0; return { feel: null, progress: state.turned / turns }; } // lifted off the screw: backing away is always safe
     const fit = bitFit(bit, screw.drive, screw.head, T), wedged = bit.startsWith('SL') && screw.head >= 0.6;
     const grip = fit * (0.4 + 0.6 * tools[bit]) * (wedged ? 1 : 1 - 0.8 * screw.head) * Math.min(1, press / 0.4) * (1 - 0.5 * tilt) + 0.001;
 
     // Turning the other way lets the tension out. After a real push that also works a rusty screw loose, little by little.
     if (d !== 0 && Math.sign(d) !== Math.sign(s.wind)) {
       if (s.peak > 0.35 && screw.rust > 0) { screw.rust = Math.max(0, screw.rust - S.rockLoosens); c.event('screw_moves', { hole: s.hole }); }
+      else if (s.peak > 0.35 && wedged) state.tight = Math.max(0, state.tight - S.rockWedged); // so a stripped screw is slow work, not a dead end
       s.peak = 0;
       s.wind = 0;
     }
@@ -467,7 +469,10 @@ const plugin = {
     const P = c.T.plug, j = c.plan.joints[s.joint], state = c.dev.joints[s.joint], push = force(c, input.push), angle = Math.abs(num(input.angle));
     const bent = unitIn(c.r, c.dev, j.to).bent[s.joint] ?? 0;
     if (c.risk('bend', state.seat < 1 ? push * angle / (P.badAngle * 0.45) : push / 0.95)) { hurt.bend(c, s.joint); state.seat = 0; c.settle(); }
-    if (unitIn(c.r, c.dev, j.from).type === 'battery' && c.dev.wetUntil > c.now && c.risk('wet', 0.5 + push)) hurt.short(c);
+    if (unitIn(c.r, c.dev, j.from).type === 'battery' && c.dev.wetUntil > c.now && push > 0.1) {
+      if (c.risk('wet', 0.7 + push)) hurt.short(c);
+      return { feel: 'giving', progress: state.seat };
+    }
     if (push > P.pushNeeded && angle < P.badAngle && bent <= 0.5 && state.seat < 1) {
       state.seat = Math.min(1, state.seat + dt * P.rate * (push - P.pushNeeded + 0.25));
       c.tie(s.joint);
@@ -571,7 +576,10 @@ const cable = {
       if (c.risk('bend', Math.abs(dev.port.side) > 0.8 ? 0.6 + push : 0)) hurt.port(c);
       return { feel: 'snug', progress: 1 };
     }
-    if (dev.wetUntil > c.now && c.risk('wet', 0.5 + push)) { hurt.short(c); return { feel: 'blocked', progress: 0 }; }
+    if (dev.wetUntil > c.now && push > 0.1) { // still wet inside: the tint comes up as the plug goes in, and then it shorts
+      if (c.risk('wet', 0.7 + push)) hurt.short(c);
+      return { feel: 'giving', progress: 0.3 };
+    }
     if (host.dirt >= 0.7) { // the lint stops the plug
       if (c.risk('bend', push / 0.8)) hurt.port(c);
       return { feel: 'blocked', progress: 0.5 };

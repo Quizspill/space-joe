@@ -40,7 +40,7 @@ export function buildDevice(r, id, sheetId, revision, colour) {
     id, role: 'own', sheet: sheetId, revision, colour,
     looks: { scratches: 0, dents: 0, dust: 0, stains: 0, yellowed: 0, sticker: false, seed: 0 },
     slots, holes, joints, port: { cable: false, side: 0 }, on: false, wetUntil: 0, played: 0, soak: 0,
-    truth: [], complaint: '', missingAtStart: [], damage: [], minutes: 0, injury: null, done: null,
+    truth: [], complaint: '', missingAtStart: [], spotted: [], damage: [], minutes: 0, injury: null, done: null,
   };
 }
 
@@ -216,6 +216,8 @@ export function startingJobs(r, T) {
     Object.assign(u, { crust: 0, bent: {}, buttons: {}, dirt: Math.min(u.dirt, 0.2) });
     if (needed === 'battery') Object.assign(u, { health: 0.75 + 0.2 * random(), charge: 0.35 + 0.35 * random() });
   }
+  // one cell left lying for long: its safety circuit is off, so the meter shows 0 V. Charging it once wakes it up
+  if (needed === 'battery' && random() < T.jobs.sleepingBattery) Object.assign(r.units[donor.slots[need.at]?.unit ?? donor.slots.battery.unit], { asleep: true, charge: 0 });
   const wrong = problems(r, donor, T).map((p) => p.type);
   donor.truth = donor.truth.filter((f) => wrong.includes(f.type));
   return ['neighbour', 'own', 'donor'];

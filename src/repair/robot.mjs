@@ -115,7 +115,7 @@ export function createRobot(game, repair) {
     },
     plug(joint) {
       const j = plan().joints[joint], state = dev().joints[joint];
-      if (j.kind === 'solder' || j.kind === 'contacts' || state.seat >= 1 || !dev().slots[j.from].unit || !dev().slots[j.to].unit || R().units[dev().slots[j.from].unit].wire !== 'ok') return;
+      if (j.kind === 'solder' || j.kind === 'contacts' || state.seat >= 1 || !dev().slots[j.from].unit || !dev().slots[j.to].unit || R().units[dev().slots[j.from].unit].wire !== 'ok' || R().units[dev().slots[j.to].unit].bent[joint] > 0.5) return;
       if (R().units[dev().slots[j.from].unit].type === 'battery' && dev().wetUntil > R().now) { robot.sleep(); frame(null); }
       if (j.kind === 'ribbon') robot.act('latch', { joint }, {}, { flip: 1 }, () => state.latch === 'open');
       robot.act('plugin', { joint }, {}, { push: 0.6, angle: 2 }, () => state.seat >= 1);
@@ -159,6 +159,14 @@ export function createRobot(game, repair) {
         robot.glueDown(slot);
       };
       Object.keys(p.parts).forEach(close);
+    },
+    /** Plugs the charging cable in for a while, for a battery that sleeps. */
+    wake() {
+      const asleep = () => Object.values(dev().slots).some((s) => s.unit && R().units[s.unit].asleep);
+      if (!asleep()) return;
+      robot.act('cable', {}, {}, { push: 0.6 }, () => dev().port.cable);
+      for (let i = 0; i < 20 / DT && asleep(); i++) frame(null);
+      repair.unplugCable();
     },
     rubClean(target, tool, done) { robot.act('clean', target, { tool }, { mm: 6, force: 0.4 }, done, 60); },
 

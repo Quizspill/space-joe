@@ -59,10 +59,12 @@ Barlow (SIL Open Font Licence, files in `src/ui/fonts/`, no outside downloads). 
 - Small solid plates, no headings, no sentences longer than a few words.
 - Ignores the mouse, except on its real buttons.
 - When another window is in front, a plate at the top says "Paused, click to go on", so a stopped clock never looks like a frozen game.
+- **Prompt:** one plate, bottom centre: the key, what it does, what it does it to ("E Sit down at the table"). If it is not possible yet, the reason stands there instead, without the key.
 - Changes only when its value changes: the clock once per game minute, money on `moneychange`.
 
 **Menus** (clock stopped):
 - **Bench column**: title, pause and settings. A column on the left over a dark fade, with the scene still visible on the right.
+- **Sheet**: a paper on the right with the table still visible on the left (repair notes, job card). The key that opened it also closes it.
 - **Card**: one decision in the middle (a question, bedtime, the new day). The screen behind goes dark.
 - **Full scene**: the night. Covers everything.
 - The HUD hides behind the bench column and the full scene, so the same number is never on screen twice.
@@ -78,9 +80,19 @@ Barlow (SIL Open Font Licence, files in `src/ui/fonts/`, no outside downloads). 
 | `.choice` | pick one of a few | real radio buttons underneath |
 | `.switch` | on or off | a real checkbox underneath |
 | `.facts` | label and value lines, like a receipt | values on the right |
+| `.tick` | a line the player ticks on the notes sheet | a real checkbox underneath |
+| `.note-paper` | somebody's own words | light paper; only for text a person in the game wrote |
 | `.notice` | something the player must know, with an icon | plain words, and what to do about it |
 
 States for every control: rest, hover (one step lighter), pressed (`scale(.98)`), focus (3 px amber ring, 3 px away), switched off (dimmed, with the reason written next to it).
+
+### At the table
+- **Red warning tint:** a full-screen layer under the HUD, stronger at the edges. Only its opacity changes. It uses the simulation's `tint` value as it is. The setting goes from faint to strong, never off.
+- A few words appear with the tint, as faint as it is ("The bit is slipping"). They name the sign Joe feels, never the damage, so colour is not the only warning.
+- **No action button for anything Joe does with his hands.** The HUD only opens papers and stands up. There are no progress bars, checklists of steps or timers.
+- The notes sheet never finds a fault for the player: it only offers what Joe has looked at, and never says whether the diagnosis is right. After a job, the card also says only what Joe can know.
+- There is no audio yet, so the speaker's light, sound and smell are also written bottom right.
+- The meter's LCD is drawn once (`src/ui/meter-display.js`). The 3D meter and the HUD show the same drawing.
 
 ## 7. Icons
 One set, in `src/ui/icons.js`: 24 x 24 grid, 1.75 line, round ends, no fill, coloured by the text next to them. An icon alone needs an `aria-label`. No emoji and no second icon set.
@@ -137,6 +149,5 @@ There is still only one game-wide style. The two markets are **apps on Joe's pho
 The exact values are chosen and contrast-checked when those screens are built (Stage 4). They must not copy the colours or logo of a real shop.
 
 Other later screens:
-- **Bench and repair view:** HUD rules. The red warning tint is a full-screen layer under the HUD, and only its opacity changes.
 - **Parts stock and skills:** a wide card with `.rows`.
 - **Shops and the depot:** their signs belong to the 3D world. Their menus use the bench column.

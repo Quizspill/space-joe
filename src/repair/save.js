@@ -65,7 +65,7 @@ export function checkRepairState(raw) {
       ...like(model, rest, path), revision,
       bent: Object.fromEntries((isObject(bent) ? Object.entries(bent) : bad(`${path}.bent`)).map(([k, x]) => [joints.includes(k) ? k : bad(`${path}.bent`), share(x, `${path}.bent`)])),
       buttons: Object.fromEntries((isObject(buttons) ? Object.entries(buttons) : bad(`${path}.buttons`))
-        .map(([k, x]) => [sheets[u.sheet].buttons.includes(k) ? k : bad(`${path}.buttons`), ['ok', 'sticky', 'dead'].includes(x) ? x : bad(`${path}.buttons`)])),
+        .map(([k, x]) => [sheets[u.sheet].buttons.includes(k) ? k : bad(`${path}.buttons`), ['ok', 'sticky', 'flaky', 'dead'].includes(x) ? x : bad(`${path}.buttons`)])),
     };
     if (!['device', 'mat', 'bin'].includes(r.units[id].place)) bad(`${path}.place`);
     for (const k of ['health', 'charge', 'crust', 'dirt', 'swollen', 'cone', 'grit']) share(r.units[id][k], `${path}.${k}`);
@@ -91,10 +91,11 @@ export function checkRepairState(raw) {
       const h = d.holes[hole] ?? bad(`${path}.${hole}`), { screw, ...rest } = m;
       holes[hole] = { ...like(rest, h, `${path}.${hole}`), screw: once(idOrNull(h.screw, r.screws, `${path}.${hole}.screw`), usedScrews, `${path}.${hole}.screw`) };
     }
-    const { slots: _s, holes: _h, truth: _t, damage: _d, missingAtStart: _m, injury: _i, done: _o, revision: _r, id: _id, ...simple } = model;
+    const { slots: _s, holes: _h, truth: _t, damage: _d, missingAtStart: _m, spotted: _p, injury: _i, done: _o, revision: _r, id: _id, ...simple } = model;
     const list = (key) => (Array.isArray(d[key]) ? plain(d[key], `${path}.${key}`) : bad(`${path}.${key}`));
     r.devices[id] = {
       id, ...like(simple, d, path), revision, slots, holes, truth: list('truth'), damage: list('damage'), missingAtStart: list('missingAtStart'),
+      spotted: d.spotted === undefined ? [] : list('spotted').map((x) => textOrNull(x, `${path}.spotted`) ?? bad(`${path}.spotted`)),
       injury: textOrNull(d.injury ?? null, `${path}.injury`),
       done: [null, 'return', 'keep', 'parts'].includes(d.done ?? null) ? d.done ?? null : bad(`${path}.done`),
     };
