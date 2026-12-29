@@ -53,7 +53,7 @@ export function mountUI(rootElement, game)   // src/ui/index.js
 - IndexedDB database `space-joe`, store `saves`, key `slot1` (one slot in Part 1; a FUTURE note allows more).
 - Saved object: `{ saveVersion: 1, savedAt, gameVersion, state }`. `saveVersion` starts at 1 and NEVER changes without a migration function in `src/core/migrations.js` (CLAUDE.md: changing the save format after saves exist is hard to undo, so tell Nate first).
 - Autosave: on sleep (new day), every 2 game hours (START VALUE), when the tab is hidden, and from "Save now". Show a small "Saved" note.
-- Export: downloads `space-joe-save-day-<N>.json` (pretty JSON). Import (trust boundary): reject files over 5 MB, non-JSON, wrong shape, unknown future saveVersion, or values of the wrong type; show a plain-words reason; never crash; ask before replacing the current game.
+- Export: downloads `space-joe-save-day-<N>.json` (pretty JSON). Import (trust boundary): reject files over 50 MB (raised from 5 MB after the Stage 2 review, so long games still import), non-JSON, wrong shape, unknown future saveVersion, or values of the wrong type; show a plain-words reason; never crash; ask before replacing the current game.
 - If IndexedDB is unavailable (private mode), the game still runs, and the UI says saving is off and export still works.
 
 ## Future hooks
