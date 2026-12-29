@@ -12,7 +12,7 @@ const no = (reason, say) => ({ ok: false, reason, say });
 const RISK_FREE = { danger: 0, tint: 0, risk: null, feel: null, progress: 0, drift: { x: 0, y: 0 }, events: [] };
 
 export function createRepair({ game, tuning: T = repairTuning }) {
-  let session = null, seconds = 0, events = [], strain = {}, shown = { danger: 0, risk: null }, lastReading = null;
+  let session = null, seconds = 0, judged = new Set(), events = [], strain = {}, shown = { danger: 0, risk: null }, lastReading = null;
   const R = () => game.state.repair;
   const device = (id) => { const dev = Object.hasOwn(R().devices, id) && R().devices[id]; if (!dev) throw new RangeError(`No speaker ${id}`); return dev; };
   const gameMinutes = () => (game.clock.day - 1) * 1440 + game.clock.hour * 60 + game.clock.minute;
@@ -50,6 +50,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       risk(name, level) {
         level = Number.isFinite(level) ? Math.max(0, level) : 0;
         const held = strain[name] ?? 0;
+        judged.add(name);
         // half the grace time at most in one frame, so even a slow computer shows the warning first
         strain[name] = level >= 1 ? held + Math.min(dt, h.grace / 2.5) : Math.max(0, held - dt * T.warning.recoverPerSecond);
         if (strain[name] >= h.grace) { show(name, 1); strain[name] = 0; return true; }
@@ -105,6 +106,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
         s.points = s.points.map((p) => (p > 0.5 ? 0.95 : p)); // the points that got glue
         event('glue_dry', { device: dev.id });
       }
+      if (!dev.port.cable) for (const { unit } of Object.values(dev.slots)) if (unit && r.units[unit].heat) r.units[unit].heat = Math.max(0, r.units[unit].heat - minutes / 25);
       if (!dev.on && !dev.port.cable) continue;
       const plan = planFor(dev), before = powerOf(r, dev, T), batteries = slotsOfType(plan, 'battery').map((slot) => ({ slot, u: unitIn(r, dev, slot) })).filter((b) => b.u);
       const hours = minutes / 60;
@@ -115,7 +117,6 @@ export function createRepair({ game, tuning: T = repairTuning }) {
           u.charge = Math.min(1, u.charge + hours / plan.sheet.hours.charge / Math.max(0.2, u.health));
           if (u.swollen > 0.2) { // charging a swollen battery: it warms up, and the tint shows it
             u.heat = clamp01(u.heat + minutes / 25);
-            shown = u.heat > shown.danger ? { risk: 'puncture', danger: u.heat } : shown;
             if (u.heat >= 1) {
               Object.assign(u, { pierced: true, health: 0, charge: 0 });
               dev.on = false;
@@ -180,13 +181,19 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       const now = gameMinutes(), minutes = Math.min(5, Math.max(0, now - r.now)); // a night is not a soak test
       r.now = now;
       if (minutes > 0) pass(minutes);
+      for (const dev of Object.values(r.devices)) for (const { unit } of dev.port.cable ? Object.values(dev.slots) : []) { // a swollen battery on the charger glows red all the time, hand on it or not
+        const u = r.units[unit];
+        if (u?.swollen > 0.2 && !u.pierced && u.heat > shown.danger) shown = { risk: 'puncture', danger: u.heat };
+      }
       let result = {};
+      judged.clear();
       if (session) {
         const dev = device(session.device), c = context(dev, dt), given = input ?? {};
         if (Number.isFinite(given.terminalMm) && powerOf(r, dev, T).joined && c.risk('short', given.terminalMm <= 0.5 ? 1.05 : 0.95 * clamp01(1 - given.terminalMm / 12))) {
           hurt.short(c);
         }
         result = actions[session.action].step(c, session.data, dt, given);
+        for (const name of Object.keys(strain)) if (!judged.has(name)) strain[name] = Math.max(0, strain[name] - dt * T.warning.recoverPerSecond);
         dev.minutes += dt * (game.config?.time?.gameMinutesPerRealSecond ?? 1);
       }
       const h = hand();
