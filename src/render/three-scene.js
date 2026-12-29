@@ -129,7 +129,9 @@ export async function createScene(canvas, { model, materials, hdrUrl, copies = 1
   controls.maxPolarAngle = Math.PI / 2 - 0.05;
   controls.enabled = false;
 
-  function resize() {
+  // scale is optional and stays in force; anything else, such as a resize event, is ignored
+  function resize(scale) {
+    if (typeof scale === 'number' && scale >= 0.25 && scale <= 2) renderScale = scale;
     renderer.setPixelRatio(devicePixelRatio * renderScale);
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
