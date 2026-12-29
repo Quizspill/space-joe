@@ -145,7 +145,7 @@ h3 + .facts { margin-top: var(--s2); }
 .hud-day > span { display: flex; gap: var(--s4); color: var(--dim); font-size: var(--t-small); }
 .hud-day > span > span { display: inline-flex; align-items: center; gap: var(--s1); }
 .hud-day .icon { width: 1.125rem; height: 1.125rem; }
-.has-screen .hud-time .btn, .hud-tired:empty { display: none; }
+.hud-tired:empty { display: none; }
 .hud-tired { font-weight: 600; color: var(--tape); }
 .hud-paused { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: var(--s2); min-height: 3rem; padding: 0 1.25rem 0 var(--s4); font-weight: 600; }
 .has-screen .hud-paused, .hud-paused:empty { display: none; }
@@ -169,6 +169,69 @@ kbd { font: 400 var(--t-small)/1 Barlow, 'Segoe UI', sans-serif; color: var(--di
 .ruler-numbers span { position: absolute; transform: translateX(-50%); }
 .ruler-numbers span:first-child { transform: none; }
 .ruler-numbers span:last-child { transform: translateX(-100%); }
+
+/* ---- walking and the table ---- */
+.over-view { pointer-events: none; } /* clicks beside the buttons belong to the 3D view */
+.over-view > .screen { pointer-events: auto; }
+/* The only pure red in the game: you are about to break something. Only its opacity changes. */
+.tint { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(ellipse at center, #ff10101f 30%, #ff101073 72%, #f00c); }
+.cues { position: absolute; bottom: 0; left: 50%; width: max-content; max-width: 44rem; transform: translateX(-50%); display: grid; justify-items: center; gap: var(--s2); }
+.has-screen .cues, .has-screen .bench-bar { display: none; }
+.cue { display: flex; align-items: center; gap: var(--s3); min-height: 2.75rem; padding: var(--s2) 1.25rem; border-radius: var(--r-panel); background: #131b19eb; box-shadow: 0 0 0 1px var(--line); }
+.cue:empty { display: none; }
+.cue small { color: var(--dim); font-size: var(--t-small); }
+.cue-risk { opacity: 0; font-weight: 600; }
+.cue[data-cue="say"] { opacity: 0; transition: opacity var(--slow); }
+.cue[data-cue="say"].show { opacity: 1; }
+.cue-prompt { font-size: var(--t-3); }
+.key { display: grid; place-items: center; min-width: 1.875rem; height: 1.875rem; border-radius: var(--r-control); background: var(--text); color: var(--ink-900); font-weight: 600; }
+.bench-bar { position: absolute; left: 0; bottom: 0; display: grid; gap: var(--s2); }
+.bench-bar .btn { justify-content: flex-start; background: #131b19eb; }
+.bench-bar .btn:hover { background: var(--ink-600); }
+.bench-bar kbd { margin-left: auto; padding-left: var(--s4); }
+.ui:has(.bench-bar:not([hidden])) .fps { bottom: calc(var(--s5) + 10.25rem); }
+.bench-state { position: absolute; right: 0; bottom: 0; display: grid; justify-items: end; gap: var(--s2); }
+.device-state { padding: var(--s3) 1.25rem; display: grid; gap: var(--s1); }
+.device-state:empty { display: none; }
+.meter { padding: var(--s2); }
+.meter canvas { display: block; width: 15rem; border-radius: var(--r-control); }
+
+.sheet { display: flex; justify-content: flex-end; background: linear-gradient(270deg, #0b100fd9, #0b100f00 60rem); animation: appear var(--slow); }
+.paper { width: min(36rem, 100%); min-height: 100%; height: max-content; padding: 2rem; display: grid; align-content: start; gap: var(--s5); background: var(--ink-800); box-shadow: 0 0 0 1px var(--line); animation: arrive var(--slow) var(--out); }
+.paper h2 { font-size: var(--t-2); line-height: 1.1; }
+.paper h3 { font-size: var(--t-3); font-weight: 600; margin-bottom: var(--s2); }
+.paper header p, .paper .empty { color: var(--dim); }
+.paper .empty.bad { color: var(--bad); }
+.paper section { display: grid; gap: var(--s2); justify-items: start; }
+.paper section > div { width: 100%; }
+.paper .hint { padding: 0; margin-top: var(--s2); }
+.paper .hint b { color: var(--text); }
+.ticks { display: grid; }
+.ticks.two { grid-template-columns: 1fr 1fr; column-gap: var(--s5); }
+.tick { display: flex; align-items: center; gap: var(--s3); min-height: 2.75rem; padding: var(--s1) 0; border-radius: var(--r-control); cursor: pointer; }
+.tick input { position: absolute; opacity: 0; pointer-events: none; }
+.tick i { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: var(--r-control); background: var(--ink-900); box-shadow: inset 0 0 0 1px #d6e8e066; }
+.tick i .icon { width: 1.2rem; height: 1.2rem; opacity: 0; stroke-width: 2.75; }
+.tick:hover i { background: var(--ink-600); }
+.tick :checked + i { background: var(--text); color: var(--ink-900); }
+.tick :checked + i .icon { opacity: 1; }
+.ui .tick:has(:focus-visible), .ui textarea:focus-visible { outline: 3px solid var(--tape); outline-offset: 3px; }
+.written, .warnings { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.written li { display: flex; align-items: center; gap: var(--s3); min-height: 2.75rem; }
+.written small { margin-left: auto; color: var(--dim); font-size: var(--t-small); white-space: nowrap; }
+.cross { flex: none; width: 2.75rem; padding: 0; background: none; box-shadow: none; color: var(--dim); }
+.warnings li { display: flex; gap: var(--s3); }
+.warnings .icon { color: var(--bad); }
+.ui textarea { width: 100%; padding: var(--s3) var(--s4); border: 0; border-radius: var(--r-control); background: var(--ink-900); box-shadow: inset 0 0 0 1px #d6e8e066; color: inherit; font: inherit; resize: vertical; user-select: text; }
+/* The neighbour's own words, on the paper they were written on. */
+.note-paper { margin: 0; padding: var(--s5); display: grid; gap: var(--s2); background: #e9e4d3; color: #23261f; font-size: var(--t-3); }
+.controls { display: grid; grid-template-columns: 7rem 1fr; gap: var(--s2) var(--s4); }
+.controls dt { font-weight: 600; }
+.controls dd { color: var(--dim); }
+.column.wide { background: linear-gradient(90deg, #0b100ff5 0, #0b100fe8 58rem, #0b100f00 80rem); }
+.wide .bench { width: 56rem; }
+.halves { display: grid; grid-template-columns: 21rem 1fr; gap: var(--s6); }
+.bench h3 { font-size: var(--t-3); font-weight: 600; margin-bottom: var(--s2); }
 
 /* ---- the night ---- */
 .night { overflow: hidden; background: #0a121b; animation: appear .6s; }

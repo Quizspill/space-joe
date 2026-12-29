@@ -4,7 +4,7 @@ import { HDRLoader } from '../../vendor/three/addons/HDRLoader.js';
 import { OrbitControls } from '../../vendor/three/addons/OrbitControls.js';
 import { LOOK, layOut, cameraAt, matGeometry, eulerToQuat, repeatUvs, glassOrder } from './shared.js';
 
-function makeTexture(tex) {
+export function makeTexture(tex) {
   const t = new THREE.DataTexture(tex.data, tex.width, tex.height, THREE.RGBAFormat);
   t.colorSpace = tex.colorSpace === 'srgb' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.wrapS = t.wrapT = tex.wrap === 'clamp' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
@@ -17,7 +17,8 @@ function makeTexture(tex) {
   return t;
 }
 
-function makeMaterial(def, name, map) {
+/** tint: '#rrggbb', multiplies the base colour (src/CONTRACT.md). */
+export function makeMaterial(def, name, map, tint) {
   const orm = map(def.ormMap);
   const m = new THREE.MeshPhysicalMaterial({
     name,
@@ -41,10 +42,11 @@ function makeMaterial(def, name, map) {
     m.depthWrite = false;
     m.opacity = def.baseColor[3] * (def.opacity ?? 1);
   }
+  if (tint) m.color.multiply(new THREE.Color(tint));
   return m;
 }
 
-function makeGeometry(part, uvScale) {
+export function makeGeometry(part, uvScale) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(part.positions, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(part.normals, 3));
@@ -94,9 +96,9 @@ export async function createScene(canvas, { model, materials, hdrUrl, copies = 1
     if (!textures.has(tex)) textures.set(tex, makeTexture(tex));
     return textures.get(tex);
   };
-  const materialFor = (id) => {
+  const materialFor = (id, tint = '') => {
     if (!materials[id]) throw new Error(`No material "${id}" in the material library`);
-    return (library[id] ??= makeMaterial(materials[id], id, textureFor));
+    return (library[id + tint] ??= makeMaterial(materials[id], id, textureFor, tint));
   };
 
   const mat = new THREE.Mesh(makeGeometry(matGeometry(layout.matSize), materials.antistatic_mat?.uvScale), materialFor('antistatic_mat'));
@@ -106,7 +108,7 @@ export async function createScene(canvas, { model, materials, hdrUrl, copies = 1
   const phone = new THREE.Group();
   const order = glassOrder(model.parts, materials);
   for (const part of model.parts) {
-    const mesh = new THREE.Mesh(makeGeometry(part, materials[part.material]?.uvScale), materialFor(part.material));
+    const mesh = new THREE.Mesh(makeGeometry(part, materials[part.material]?.uvScale), materialFor(part.material, part.tint));
     mesh.name = part.name;
     mesh.position.set(...part.position);
     mesh.quaternion.set(...eulerToQuat(part.rotation));

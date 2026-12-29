@@ -1,0 +1,296 @@
+// The garage and the house: Joe walking about, the cameras, the things he can use, and drawing it all.
+import * as THREE from 'three';
+import { HDRLoader } from '../../vendor/three/addons/HDRLoader.js';
+import { LOOK } from '../render/shared.js';
+import { createKit, createHouseView } from './house-view.js';
+import { createFigure } from './joe.js';
+import { createControls } from './controls.js';
+import { fits, heightAt, onFloor, openShare, slide, turnTowards } from './floor.js';
+
+const VERBS = { sit: 'Sit down', bed: 'Go to bed' };
+const LOOK_UP = 1.2, LOOK_DOWN = -1.3; // radians
+const CAMERA_ROOM = 0.12; // metres the camera keeps from a wall
+
+export async function createWorld(canvas, { game, house, joe, materials, hdrUrl }) {
+  const { walking, camera: cam } = game.config;
+  const renderer = new THREE.WebGPURenderer({ canvas });
+  await renderer.init();
+  if (!renderer.backend.isWebGPUBackend) {
+    renderer.dispose();
+    throw new Error('three.js did not get a WebGPU device');
+  }
+  renderer.frameAutoUpdate = false; // render() starts each frame itself, or shadows and counters go stale
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = LOOK.exposure;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(cam.walkFov, 1, 0.02, 200);
+  const hdr = await new HDRLoader().loadAsync(hdrUrl);
+  hdr.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = hdr;
+
+  const kit = createKit(materials), view = createHouseView(house, kit, scene);
+  const roomOf = (id) => view.rooms[id]?.room;
+  const { spawn, bench } = house;
+  const figure = createFigure(joe, kit, view.rooms[spawn.room].lamps);
+  scene.add(figure.group);
+
+  let mode = 'walk', target = null, speed = 0, yaw = 0, pitch = -0.15, back = cam.distance, sit = 0, idle = 0, level = 0; // level: height of the floor under him
+  const saved = () => game.state.world;
+  const active = () => game.isPlaying && !game.clock.isPaused;
+
+  // Where he can walk, and where the camera can be: it may hang over the furniture, but stays inside the walls.
+  let ground, air;
+  function plan() {
+    const strips = house.doors.filter((d) => view.doors[d.id].open).map((d) => d.floor);
+    ground = { floors: [...house.rooms.flatMap((r) => r.floors), ...strips], blocks: house.rooms.flatMap((r) => r.blocks) };
+    air = { floors: ground.floors, blocks: [] };
+  }
+
+  /** Puts Joe where the save says. A place that no longer exists (the house was changed) becomes the starting place. */
+  function enter() {
+    const w = saved(), isMap = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
+    for (const key of ['doors', 'lights']) if (!isMap(w[key])) w[key] = {};
+    for (const id of Object.keys(view.doors)) view.setDoor(id, w.doors[id] === true, true);
+    view.setLights(w.lights);
+    plan();
+    if (!roomOf(w.room)?.floors.length || ![w.x, w.z, w.facing].every(Number.isFinite) || !fits(ground, w.x, w.z, walking.bodyRadius * 0.9)) {
+      Object.assign(w, { room: spawn.room, x: spawn.stand[0], z: spawn.stand[1], facing: spawn.facing });
+    }
+    if (w.view !== 'first') w.view = 'third';
+    yaw = w.facing;
+    pitch = -0.15;
+    speed = sit = 0;
+    level = heightAt(ground, w.x, w.z);
+    back = cam.distance;
+    figure.setLamps(view.rooms[w.room].lamps);
+    setMode('walk');
+    findTarget();
+  }
+
+  function setMode(next) {
+    if (mode === next) return;
+    mode = next;
+    if (mode === 'bench') controls.release(); else if (active()) controls.lock();
+    game.events.dispatchEvent(new CustomEvent('modechange', { detail: { mode } }));
+  }
+
+  // ---- things to use ----
+  function describe(t) {
+    if (t.kind === 'door') return { verb: view.doors[t.ref].open ? 'Close the door' : 'Open the door' };
+    if (t.kind === 'switch') return { verb: lightsOn(t.ref) ? 'Switch the light off' : 'Switch the light on' };
+    if (t.kind === 'bed' && !game.canSleep) return { ready: false, why: 'Too early for bed' };
+    return { verb: VERBS[t.kind] };
+  }
+  const lightsOn = (id) => saved().lights[id] ?? house.rooms.flatMap((r) => r.lights ?? []).find((l) => l.switchId === id)?.on ?? true;
+
+  function findTarget() {
+    let best = null, score = Infinity;
+    if (mode === 'walk' && game.isPlaying) {
+      const w = saved(), look = [Math.sin(yaw), Math.cos(yaw)];
+      for (const t of house.targets) {
+        if (t.room !== w.room) continue;
+        const dx = t.position[0] - w.x, dz = t.position[2] - w.z, far = Math.hypot(dx, dz);
+        const near = Math.min(far, Math.hypot(t.stand[0] - w.x, t.stand[1] - w.z));
+        const ahead = far < 0.15 ? 1 : (dx * look[0] + dz * look[1]) / far;
+        if (near > walking.reach || ahead < 0.2) continue;
+        const s = near - ahead; // near and in front of him wins
+        if (s < score) { score = s; best = t; }
+      }
+    }
+    const next = best && { id: best.id, kind: best.kind, ready: true, why: '', verb: VERBS[best.kind], ...describe(best) };
+    if (next?.id === target?.id && next?.verb === target?.verb && next?.ready === target?.ready) return;
+    target = next;
+    game.events.dispatchEvent(new CustomEvent('targetchange', { detail: { target } }));
+  }
+
+  function use() {
+    findTarget();
+    if (!target?.ready || !active()) return;
+    const t = house.targets.find((other) => other.id === target.id), w = saved();
+    if (t.kind === 'door') {
+      const door = view.doors[t.ref];
+      if (door.open) { // never shut it on him
+        const shut = { ...ground, floors: ground.floors.filter((f) => f !== door.door.floor) };
+        if (!fits(shut, w.x, w.z, walking.bodyRadius * 0.9)) return;
+      }
+      w.doors[t.ref] = !door.open;
+      view.setDoor(t.ref, w.doors[t.ref]);
+      plan();
+    } else if (t.kind === 'switch') {
+      w.lights[t.ref] = !lightsOn(t.ref);
+      view.setLights(w.lights);
+    } else if (t.kind === 'bed') {
+      game.events.dispatchEvent(new CustomEvent('bedtime'));
+    } else if (t.kind === 'sit') {
+      w.facing = t.facing;
+      setMode('bench');
+      game.save.now('bench');
+    }
+    findTarget();
+  }
+  function stand() {
+    if (mode !== 'bench') return;
+    yaw = saved().facing;
+    pitch = -0.3;
+    setMode('walk');
+    findTarget();
+  }
+
+  const controls = createControls(canvas, {
+    isActive: () => active() && mode === 'walk',
+    onLook(dx, dy) {
+      yaw -= dx * walking.mouseTurn;
+      pitch = Math.min(LOOK_UP, Math.max(LOOK_DOWN, pitch - dy * walking.mouseTurn));
+    },
+    onPress(code) {
+      if (code === 'KeyE') use();
+      if (code === 'KeyV') {
+        saved().view = saved().view === 'first' ? 'third' : 'first';
+        game.events.dispatchEvent(new CustomEvent('viewchange', { detail: { view: saved().view } }));
+      }
+      if (code === 'ShiftLeft' || code === 'ShiftRight') fast = true;
+    },
+    onFree: () => game.events.dispatchEvent(new CustomEvent('mousefree')),
+  });
+  let fast = false;
+  addEventListener('keyup', (e) => { if (e.key === 'Shift') fast = false; });
+  addEventListener('blur', () => { fast = false; });
+
+  game.events.addEventListener('loaded', enter);
+  game.events.addEventListener('newday', findTarget);
+  game.events.addEventListener('pausechange', ({ detail }) => {
+    if (detail.paused) { controls.release(); speed = 0; }
+    else if (mode === 'walk' && game.isPlaying) controls.lock();
+  });
+
+  // ---- each frame ----
+  function walk(dt) {
+    const w = saved(), [right, forward] = controls.direction, moving = right || forward;
+    const most = moving ? (fast ? walking.fastSpeed : walking.speed) : 0;
+    speed += Math.max(-walking.speedUp * dt, Math.min(walking.speedUp * dt, most - speed));
+    if (moving) {
+      const s = Math.sin(yaw), c = Math.cos(yaw);
+      const dir = [s * forward - c * right, c * forward + s * right];
+      const [x, z] = slide(ground, [w.x, w.z], dir.map((v) => v * speed * dt), walking.bodyRadius);
+      const went = Math.hypot(x - w.x, z - w.z) / dt;
+      if (went < speed * 0.3) speed = went; // against a wall his legs stop too
+      [w.x, w.z] = [x, z];
+      w.facing = turnTowards(w.facing, Math.atan2(dir[0], dir[1]), walking.turn * dt);
+      if (!onFloor(roomOf(w.room), x, z)) {
+        const next = house.rooms.find((r) => onFloor(r, x, z));
+        if (next) { w.room = next.id; figure.setLamps(view.rooms[next.id].lamps); }
+      }
+    }
+    if (w.view === 'first') w.facing = yaw;
+    w.facing = Math.atan2(Math.sin(w.facing), Math.cos(w.facing));
+    figure.play(speed > 0.1 ? 'walk' : 'idle', speed);
+  }
+
+  const eye = new THREE.Vector3(), aim = new THREE.Vector3(), from = new THREE.Quaternion(), look = new THREE.Matrix4();
+  const UP = new THREE.Vector3(0, 1, 0);
+  function placeCamera(dt) {
+    const w = saved(), room = roomOf(w.room), head = figure.eyeHeight;
+    level += (heightAt(ground, w.x, w.z) - level) * Math.min(1, dt * 12); // up a step in one smooth move
+    const floorY = level;
+    const first = w.view === 'first', cp = Math.cos(pitch);
+    const dir = [Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp];
+    figure.group.position.set(w.x, floorY, w.z);
+    figure.group.rotation.y = w.facing;
+    if (first) {
+      eye.set(w.x + Math.sin(yaw) * 0.09, floorY + head, w.z + Math.cos(yaw) * 0.09);
+    } else {
+      // Behind him and a little to the right, pulled in at once when a wall is in the way and let out slowly.
+      const side = cam.side, at = (d) => [w.x - dir[0] * d - Math.cos(yaw) * side, w.z - dir[2] * d + Math.sin(yaw) * side];
+      const [tx, tz] = at(cam.distance), share = openShare(air, [w.x, w.z], [tx, tz], CAMERA_ROOM);
+      const reach = Math.max(0.05, share * cam.distance);
+      back = Math.min(reach, back + dt * 3);
+      const k = back / cam.distance;
+      const y = floorY + head - 0.05 - dir[1] * back;
+      eye.set(w.x + (tx - w.x) * k, Math.min(room.ceilingY - 0.1, Math.max(floorY + 0.15, y)), w.z + (tz - w.z) * k);
+    }
+    figure.showHead(!first);
+    figure.group.visible = (first || back > 0.45) && sit < 0.6;
+    aim.set(eye.x + dir[0], eye.y + dir[1], eye.z + dir[2]);
+    camera.position.copy(eye);
+    camera.up.copy(UP);
+    camera.lookAt(aim);
+
+    sit = Math.min(1, Math.max(0, sit + (mode === 'bench' ? dt : -dt) / cam.sitSeconds));
+    if (sit > 0) { // glide between standing and leaning over the table
+      const t = sit * sit * (3 - 2 * sit);
+      from.setFromRotationMatrix(look.lookAt(eye.fromArray(bench.eye), aim.fromArray(bench.look), UP));
+      camera.position.lerp(eye, t);
+      camera.quaternion.slerp(from, t);
+      camera.fov = cam.walkFov + (cam.benchFov - cam.walkFov) * t;
+      camera.updateProjectionMatrix();
+    }
+  }
+
+  /** The title screen: a slow look around the garage. */
+  function idleCamera(dt) {
+    idle += dt;
+    const room = roomOf(spawn.room), y = heightAt(room, ...spawn.stand) + 1.5, turn = spawn.facing + Math.sin(idle / 14) * 0.7;
+    camera.position.set(spawn.stand[0], y, spawn.stand[1]);
+    camera.lookAt(spawn.stand[0] + Math.sin(turn), y - 0.12, spawn.stand[1] + Math.cos(turn));
+    figure.group.visible = false;
+  }
+
+  /** The wall clocks, and daylight through the windows: full by day, a blue rest at night. */
+  function daylight() {
+    const { clock } = game.state, h = clock.minute / 60;
+    const day = Math.min(1, Math.max(0, Math.min((h - 5) / 3, (21.5 - h) / 3)));
+    view.setTime(clock.minute);
+    scene.environmentIntensity = 0.06 + 0.4 * day;
+  }
+
+  let scale = game.settings.renderScale;
+  const world = {
+    get target() { return target; },
+    get mode() { return mode; },
+    get view() { return saved().view ?? 'third'; },
+    use, stand,
+    /** Esc at the table: true if it was used here, so the menu stays shut. */
+    onEsc() { if (mode !== 'bench') return false; stand(); return true; },
+    lost: renderer.backend.device.lost, // resolves if the graphics device goes away; drawing then silently stops
+    resize(next) {
+      if (typeof next === 'number') scale = next;
+      renderer.setPixelRatio(devicePixelRatio * scale);
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+      camera.aspect = canvas.clientWidth / canvas.clientHeight;
+      camera.updateProjectionMatrix();
+    },
+    render(dt) {
+      if (!game.isPlaying) {
+        idleCamera(dt);
+        view.update(dt, spawn.room);
+      } else {
+        if (!active()) dt = 0;
+        if (dt > 0) {
+          if (mode === 'walk') { walk(dt); findTarget(); }
+          figure.update(dt);
+        }
+        placeCamera(dt);
+        view.update(dt, saved().room);
+      }
+      daylight();
+      renderer.updateFrame();
+      renderer.render(scene, camera);
+    },
+    stats: () => ({ drawCalls: renderer.info.render.drawCalls, triangles: renderer.info.render.triangles }),
+  };
+
+  plan();
+  view.setLights({});
+  world.resize();
+  // Draw every room once now, so opening a door later does not stutter while its materials are prepared.
+  const culled = [];
+  scene.traverse((o) => { o.visible = true; if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
+  await renderer.compileAsync(scene, camera);
+  for (const mesh of culled) mesh.frustumCulled = true;
+  world.render(0);
+  await renderer.backend.device.queue.onSubmittedWorkDone();
+  if (game.isPlaying) enter(); // the player was quicker than the download
+  return world;
+}

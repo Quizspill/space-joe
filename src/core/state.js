@@ -23,6 +23,7 @@ export function newState(config) {
     clock: { startDate: config.time.startDate, day: 1, minute: config.time.wakeHour * 60 },
     money: 0, // game.newGame() pays the starting money in, so financial_history always adds up to the balance
     owns: { bike: true, house: true }, // the bike is used in the town stage, the house and garage from Stage 3
+    world: {},  // where Joe is: { room, x, z, facing, view, doors, lights }. src/world/world.js repairs whatever does not fit the house
     hooks: newHooks(),
   };
 }

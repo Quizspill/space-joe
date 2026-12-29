@@ -1,5 +1,5 @@
 // The pile of open screens. Only the top one can be used; the ones below are inert.
-const FOCUSABLE = 'button:not(:disabled), input:not(:disabled)';
+const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), textarea';
 
 export function createStack(root, game) {
   const open = [];
@@ -50,7 +50,7 @@ export function createStack(root, game) {
 
   root.addEventListener('keydown', (e) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-    if (!step || !top() || e.target.type === 'radio') return; // radio buttons use the arrows themselves
+    if (!step || !top() || e.target.matches('[type=radio], textarea')) return; // these use the arrows themselves
     const items = [...top().el.querySelectorAll(FOCUSABLE)].filter((i) => i.type !== 'radio' || i.checked);
     if (!items.length) return;
     e.preventDefault();

@@ -3,6 +3,7 @@ import { createStack } from './stack.js';
 import { createHud } from './hud.js';
 import { openTitle, openPause } from './menus.js';
 import { openDayEnd, openNight } from './night.js';
+import { createBench } from './bench.js';
 
 const css = document.createElement('link');
 css.rel = 'stylesheet';
@@ -13,24 +14,27 @@ document.head.append(css);
 /** Call once, when `game` is complete. Resolves when the title screen is showing. */
 export async function mountUI(root, game) {
   await styled;
-  root.classList.add('ui');
+  root.classList.add('ui', 'over-view');
   const stack = createStack(root, game);
   const ui = {
     game,
     stack,
-    enterGame() { ui.hud.show(); stack.clear(); if (game.clock.isExhausted) openDayEnd(ui); },
-    async showTitle() { stack.clear(); ui.hud.hide(); await openTitle(ui); },
-    sleep: () => openNight(ui),
+    enterGame() { ui.hud.show(); stack.clear(); ui.bench.refresh(); if (game.clock.isExhausted) openDayEnd(ui); },
+    async showTitle() { stack.clear(); ui.hud.hide(); ui.bench.calm(); await openTitle(ui); },
   };
-  ui.hud = createHud(root, game, { onMenu: () => openPause(ui), onBed: ui.sleep });
+  ui.hud = createHud(root, game, { onMenu: () => openPause(ui) });
+  ui.bench = createBench(root, ui);
 
   game.events.addEventListener('exhausted', () => openDayEnd(ui));
+  game.events.addEventListener('bedtime', () => openNight(ui)); // Joe used his bed in the house
+  // While Joe walks, the first Esc only frees the mouse and never arrives here as a key.
+  game.events.addEventListener('mousefree', () => { if (game.isPlaying && !stack.top()) openPause(ui); });
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     e.preventDefault();
     if (e.repeat) return;
     if (stack.top()) stack.top().onEsc?.();
-    else if (game.isPlaying) openPause(ui);
+    else if (game.isPlaying && !game.world?.onEsc()) openPause(ui); // at the table Esc first puts the tool down, then stands up
   });
   await openTitle(ui);
 }
