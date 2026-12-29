@@ -2,13 +2,15 @@
 // Units are the 1600 x 900 view box. The houses stand on y = 780.
 const BASE = 780;
 const NIGHT = {
-  far: '#1a2b36', farLit: '#c08f48', farDark: '#213540', hill: '#13212a',
+  farLit: '#c08f48', farDark: '#0f1a21', hills: ['#15262f', '#12212a', '#0f1c22'], bricks: ['#1f2a31', '#232c31', '#1c282d', '#262d33'],
+  cornice: '#2c3a42', steeple: '#2a3942', roofFar: '#131e25', tower: '#22303a', tank: '#27363f',
   walls: ['#1a272d', '#1d2629', '#182829', '#1c252d'], line: '#00000038', roof: '#0e161b', shingle: '#1a252b', trim: '#2b3b43',
   door: '#10191d', glass: '#0f1c25', shine: '#24394a', brick: '#1c2023', tree: ['#0b1516', '#0f1c1c', '#142423'], bark: '#0b1112',
   lawn: '#0f1a18', path: '#1c2629', kerb: '#263236', road: '#0c1214', mark: '#2c3638', metal: '#0a1013',
 };
 const DAWN = {
-  far: '#8b8d98', farLit: '#b9a49a', farDark: '#9c9ba3', hill: '#717f7c',
+  farLit: '#f0c58f', farDark: '#5f5a60', hills: ['#8f9c98', '#768a80', '#5d7567'], bricks: ['#a9796a', '#b58c76', '#96695f', '#bd9d85'],
+  cornice: '#d8c6b0', steeple: '#e9dfd0', roofFar: '#5a5f69', tower: '#6b737a', tank: '#b9c0bf',
   walls: ['#7f9490', '#c4a888', '#a9786a', '#8b93a3'], line: '#00000024', roof: '#454850', shingle: '#5d5f67', trim: '#ece0cd',
   door: '#5d3f39', glass: '#6d7f8c', shine: '#f3c795', brick: '#85594c', tree: ['#314a40', '#40604f', '#5b7a5c'], bark: '#4a3b35',
   lawn: '#4f6c4f', path: '#b7aa99', kerb: '#cdc0ae', road: '#4b4f55', mark: '#d9c391', metal: '#3b3f45',
@@ -21,19 +23,63 @@ const rect = (x, y, w, h, fill, more = '') => `<rect x="${+x.toFixed(1)}" y="${+
 const shape = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
 const lines = (d, stroke, width = 1) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}"/>`;
 
-function skyline(c) {
-  const r = random(41);
-  let out = '';
-  for (let x = -20; x < 1620;) {
-    const w = 46 + Math.round(r() * 60), near = Math.max(0, 1 - Math.abs(x - 1000) / 900);
-    const h = 70 + Math.round(r() * 80 + near * 140), y = 720 - h;
-    out += rect(x, y, w, h + 60, c.far);
-    if (r() > 0.6) out += rect(x + w * 0.3, y - 14, w * 0.3, 14, c.far);
-    if (r() > 0.75) out += rect(x + w * 0.7, y - 34, 2, 34, c.far);
-    for (let wy = y + 12; wy < 700; wy += 15) for (let wx = x + 8; wx < x + w - 10; wx += 12) out += rect(wx, wy, 5, 8, r() > 0.86 ? c.farLit : c.farDark);
-    x += w + Math.round(r() * 14);
+/** Wooded hills. Each ridge is a soft curve with small treetops along it. */
+function ridge(points, seed, trees, fill) {
+  const r = random(seed);
+  const height = (x) => { // smooth steps between the given heights
+    const at = (x / 1600) * (points.length - 1), i = Math.min(points.length - 2, Math.max(0, Math.floor(at))), t = Math.min(1, Math.max(0, at - i));
+    return points[i] + (points[i + 1] - points[i]) * t * t * (3 - 2 * t);
+  };
+  let d = 'M-20 800', tops = '';
+  for (let x = -20; x <= 1620; x += 10) d += `L${x} ${height(x).toFixed(1)}`;
+  for (let x = -14; x < 1620; x += trees * (0.5 + r() * 0.6)) {
+    const y = height(x) + 5, w = trees * (0.45 + r() * 0.35), h = trees * (0.7 + r() * 1.1);
+    tops += r() > 0.45
+      ? `M${(x - w * 0.55).toFixed(1)} ${y.toFixed(1)}l${(w * 0.55).toFixed(1)} ${(-h * 1.25).toFixed(1)}l${(w * 0.55).toFixed(1)} ${(h * 1.25).toFixed(1)}z`
+      : `M${(x - w).toFixed(1)} ${y.toFixed(1)}a${w.toFixed(1)} ${(h * 0.7).toFixed(1)} 0 0 1 ${(w * 2).toFixed(1)} 0z`;
   }
-  return out + shape(`M0 712Q200 660 430 704T900 700T1330 694T1600 706V800H0z`, c.hill);
+  return shape(`${d}V800z${tops}`, fill);
+}
+
+/** A brick main-street building, two to four storeys, with a cornice, arched windows and a shop front. */
+function brickBuilding(x, w, storeys, colour, r, c) {
+  const base = 712, h = storeys * 25 + 8, top = base - h, n = Math.max(2, Math.floor(w / 16)), gap = w / n;
+  let out = rect(x, top, w, h + 40, colour) + rect(x - 2, top - 5, w + 4, 4, c.cornice) + rect(x, top - 1, w, 3, c.line);
+  if (r() > 0.5) out += rect(x + w * 0.68, top - 16, 8, 12, colour) + rect(x + w * 0.68 - 1, top - 18, 10, 3, c.cornice);
+  for (let s = 0; s < storeys - 1; s++) for (let i = 0; i < n; i++) {
+    const wx = x + i * gap + gap / 2 - 3.5, wy = top + 9 + s * 25;
+    out += `<path d="M${wx.toFixed(1)} ${wy + 14}v-11q3.5-5 7 0v11z" fill="${r() > 0.84 ? c.farLit : c.farDark}"/>` + rect(wx - 1.5, wy + 14, 10, 2, c.cornice);
+  }
+  return out + rect(x + 3, base - 21, w - 6, 5, c.cornice) + rect(x + 5, base - 15, w - 10, 16, c.farDark);
+}
+
+function church(x, c) {
+  const wall = c.steeple;
+  return rect(x + 20, 668, 74, 80, wall) + shape(`M${x + 14} 670L${x + 30} 636H${x + 88}L${x + 100} 670z`, c.roofFar)
+    + [38, 56, 74].map((d) => `<path d="M${x + d} 702v-15q4.5-8 9 0v15z" fill="${c.farDark}"/>`).join('')
+    + rect(x, 620, 26, 130, wall) + rect(x - 2, 618, 30, 4, c.cornice) + rect(x + 3, 598, 20, 20, wall) + `<path d="M${x + 9} 616v-9q4-6 8 0v9z" fill="${c.farDark}"/>`
+    + rect(x + 1, 596, 24, 3, c.cornice) + shape(`M${x + 2} 597L${x + 13} 546L${x + 24} 597z`, c.roofFar) + rect(x + 12.3, 534, 1.6, 14, c.roofFar) + rect(x + 9, 538, 8, 1.6, c.roofFar);
+}
+
+function waterTower(x, c) {
+  return lines(`M${x - 16} 672L${x - 11} 612M${x + 16} 672L${x + 11} 612M${x - 5} 672V612M${x + 5} 672V612`, c.tower, 2.4)
+    + lines(`M${x - 14.5} 654L${x + 12.5} 632M${x + 14.5} 654L${x - 12.5} 632M${x - 14} 652H${x + 14}M${x - 12.5} 632H${x + 12.5}`, c.tower, 1.2)
+    + rect(x - 21, 609, 42, 4, c.tower) + shape(`M${x - 18} 609v-26h36v26z`, c.tank) + rect(x - 18, 591, 36, 2, c.line) + rect(x - 18, 600, 36, 2, c.line) + rect(x + 7, 583, 11, 26, c.line)
+    + shape(`M${x - 21} 584Q${x} 562 ${x + 21} 584z`, c.roofFar) + rect(x - 1, 564, 2, 9, c.roofFar);
+}
+
+/** Behind the street: a small upstate town among wooded hills (part-1-spec.md section 9, item 7). Nothing tall. */
+function smallTown(c) {
+  const r = random(41);
+  let out = ridge([596, 560, 604, 632, 616, 590, 566, 600], 3, 9, c.hills[0]) + ridge([628, 652, 640, 668, 660, 636, 640, 616], 17, 13, c.hills[1]);
+  out += waterTower(1246, c) + church(806, c);
+  let i = 0;
+  for (const [from, to] of [[318, 770], [905, 960], [1330, 1420]]) for (let x = from; x < to;) {
+    const w = Math.min(40 + Math.round(r() * 34), to - x + 30);
+    out += brickBuilding(x, w, 2 + Math.floor(r() * 2.7), c.bricks[i++ % c.bricks.length], r, c);
+    x += w + (r() > 0.7 ? 12 : 1);
+  }
+  return out + ridge([700, 712, 706, 716, 710, 716, 708, 702], 29, 17, c.hills[2]);
 }
 
 /** A sash window with frame, sill, glazing bars and a diagonal reflection. */
@@ -182,6 +228,6 @@ export function town() {
       <radialGradient id="moon-face" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#fbfbf2"/><stop offset="1" stop-color="#c9d0cc"/></radialGradient></defs>
       <circle cx="50" cy="50" r="110" fill="url(#moon-glow)"/><circle cx="50" cy="50" r="46" fill="url(#moon-face)"/>
       <g fill="#aab4b3" opacity=".5"><path d="M24 34q8-12 22-9t10 14-12 10-14 6-6-21z"/><path d="M58 48q14-6 22 5t-3 20-18 3-11-14 10-14z"/><path d="M28 62q8-2 12 6t-4 10-12-6 4-10z"/><circle cx="64" cy="26" r="5"/><circle cx="52" cy="83" r="4"/><circle cx="18" cy="52" r="3"/><circle cx="80" cy="38" r="2.5"/></g></svg></div>
-    ${svg('town', skyline(NIGHT) + street(NIGHT))}${svg('lamp', lamp)}
-    <div class="dawn"><div class="sun"></div>${svg('town', skyline(DAWN) + street(DAWN))}</div>`;
+    ${svg('town', smallTown(NIGHT) + street(NIGHT))}${svg('lamp', lamp)}
+    <div class="dawn"><div class="sun"></div>${svg('town', smallTown(DAWN) + street(DAWN))}</div>`;
 }

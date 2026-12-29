@@ -32,11 +32,11 @@ All in headless Chromium with a software graphics renderer.
 - **Cost during play:** in 5 seconds, 6 small layout updates, about 1 ms of layout and 11 ms of style work in total. The page changes once per game minute, not per frame.
 - `node src/ui/format.test.mjs` prints `OK`.
 
-**About the pictures:** they use one real frame of the 3D scene as a still background, because live 3D is very slow on this computer. An earlier full run with the live scene worked, on the core agent's first version. With the final version, live 3D only got part of the way (title, HUD, day end, pause) before my time limit. There were no errors up to there, but I did not look at those pictures. The pictures are shrunk to 256 colours to stay under about 400 KB, so any banding is from that.
+**About the pictures:** they use one real frame of the 3D scene as a still background, because live 3D is very slow on this computer. An earlier full run with the live scene worked, on the core agent's first version. With the final version, live 3D only got part of the way (title, HUD, day end, pause) before my time limit. There were no errors up to there, but I did not look at those pictures. Except for the night and new-day pictures, they are cut to 256 colours to stay under about 400 KB, so any banding is from that.
 
 ## Not checked, or needs someone else
 1. **The Dell.** Please look at the night scene there first: it is the heaviest thing in the UI. Under heavy load here it took up to 10 seconds instead of 5.
-2. **Picture sharpness** is saved, but the core agent says it only applies after a reload until `three-scene.js` gets a live setter. Until that lands, the setting does not do what it promises, so it should land before Nate sees the stage.
+2. **Picture sharpness** now applies live. Checked with the real 3D scene in a 640-wide window: it draws 640, 512 and 384 pixels wide on Sharp, Balanced and Fast. What each step gains on the Dell is not measured.
 3. **The "3D picture could not be shown" message** belongs to the core agent (`index.html`), looks unlike the rest, and covers the bottom left corner where the frame rate sits. I suggest they use the UI colours and move it to the bottom centre.
 4. A screen reader was not tried. The labels are in place.
 5. The HawkScan security scan was not run: it needs an API key this session does not have. All text from save files is escaped before it is shown.
@@ -47,6 +47,11 @@ All in headless Chromium with a software graphics renderer.
 - At 23:00 the keyboard starts on "Not yet", so a key pressed while working cannot send Joe to bed by accident. "Go to bed" then stays in the HUD.
 - The street in the night picture is a drawing, not the real town. It should be redrawn to match Joe's real house in Stage 3 and the town in Stage 6. It always shows summer trees; seasons can be added then.
 - The market colours in the style guide are directions only. Exact values come in Stage 5.
+
+## Fixed after the lead's review
+- The big-city skyline behind Joe's street is gone. Behind the houses there are now wooded hills, 2 to 4 storey brick buildings, a church steeple and a water tower (part-1-spec.md section 9, item 7).
+- The new-day card has a small, clean shadow. The streaks were the old wide shadow lying over the bright gaps between the skyscrapers, made worse by the 256-colour picture. The night screen has no card and no such shadow.
+- The sun moved out from behind the card.
 
 ## How to see it
 Merge `claude/stage-2-core` and `claude/stage-2-ui`, serve the repo root, open the page. Press F3 for "Jump to 22:55" to see the day end.
