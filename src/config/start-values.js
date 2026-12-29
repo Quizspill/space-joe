@@ -16,7 +16,8 @@ export const config = {
   },
   saving: {
     autosaveGameHours: 2,        // START VALUE: autosave every 2 game hours. src/CONTRACT-STAGE2.md, "Saving"
-    maxImportBytes: 5 * 1024 * 1024, // START VALUE: largest save file accepted (5 MB). src/CONTRACT-STAGE2.md, "Saving"
+    maxImportBytes: 50 * 1024 * 1024, // START VALUE: largest save file accepted (50 MB). One money change adds about 180 bytes, so the first 5 MB
+                                      // limit would one day have refused the game's own export. reports/stage-2-review.md, finding 11
   },
   // FUTURE HOOK: land_for_sale. When all three are reached, the "land for sale" listing appears. CLAUDE.md section 3, "End of Part 1"
   part1Milestone: {

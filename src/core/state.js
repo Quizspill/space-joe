@@ -27,13 +27,15 @@ export function newState(config) {
   };
 }
 
-/** Thrown when a save cannot be used. The message is plain words, ready to show to the player. */
+/** Thrown when a save cannot be used. The message is plain words, ready to show to the player; `cause` is the detail for the console. */
 export class SaveProblem extends Error {}
+export class NewerSave extends SaveProblem {}
+export const damaged = (cause) => new SaveProblem('This save file is damaged and cannot be loaded. Try another file.', { cause });
 
 export const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const cents = (v) => Number.isFinite(v) && Math.abs(v) <= 1e12;
 const text = (v) => typeof v === 'string' && v.length <= 500;
-const dayNumber = (v) => Number.isInteger(v) && v >= 1 && v <= 1e6;
+const dayNumber = (v) => Number.isInteger(v) && v >= 1 && v <= 36525; // 100 years of play
 const stamp = { day: dayNumber, date: isDate, time: (v) => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) };
 /** Plain values a later stage may have added to a record. */
 const plain = (v) => v === null || typeof v === 'boolean' || Number.isFinite(v) || text(v);
@@ -51,7 +53,7 @@ const unknownKeys = (value, model) => Object.keys(value).filter((key) => key !==
  * from a newer page loses nothing in an older one.
  */
 function copyLike(model, value, path) {
-  const bad = () => { throw new SaveProblem(`This save file is damaged: "${path}" is missing or has the wrong kind of value.`); };
+  const bad = () => { throw damaged(`"${path}" is missing or has the wrong kind of value`); };
   if (Array.isArray(model)) {
     // Lists hold records. Lists that no stage fills yet keep their records as they are.
     if (!Array.isArray(value) || !value.every(isObject)) bad();
@@ -85,8 +87,9 @@ function copyLike(model, value, path) {
 export function checkState(raw, config) {
   const state = copyLike(newState(config), raw, 'state');
   const { clock } = state, { wakeHour, awakeHours } = config.time;
-  if (!isDate(clock.startDate) || !dayNumber(clock.day) || clock.minute > 1440) {
-    throw new SaveProblem('This save file is damaged: its date or time makes no sense.');
+  const saneYear = clock.startDate >= '2000' && clock.startDate < '2101';
+  if (!isDate(clock.startDate) || !saneYear || !dayNumber(clock.day) || clock.minute > 1440) {
+    throw damaged('its date or time makes no sense');
   }
   // The waking hours are START VALUES: a save from before a change to them is moved into the new day, not refused.
   clock.minute = Math.min(Math.max(clock.minute, wakeHour * 60), (wakeHour + awakeHours) * 60);

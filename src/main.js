@@ -10,13 +10,19 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('view');
 document.title = names.game.title;
 
-/** A full-screen message for when the game cannot run. */
+/** A full-screen message for when the game cannot run. Look: the card in src/ui/ui.css. */
 function stop(title, ...lines) {
-  const heading = Object.assign(document.createElement('h1'), { textContent: title });
-  const paragraphs = lines.map((textContent) => Object.assign(document.createElement('p'), { textContent }));
-  $('message').replaceChildren(heading, ...paragraphs);
+  const make = (tag, className, ...children) => {
+    const el = Object.assign(document.createElement(tag), { className });
+    el.append(...children);
+    return el;
+  };
+  const reload = make('button', 'btn tape', 'Reload this page');
+  reload.addEventListener('click', () => location.reload());
+  $('message').replaceChildren(make('div', 'card', make('h2', '', title), ...lines.map((line) => make('p', '', line)), make('div', 'buttons', reload)));
   $('message').hidden = false;
   $('ui').hidden = true;
+  reload.focus();
 }
 
 /** Two open copies would save over each other, so only one tab may run the game. True if this tab may. */
@@ -53,22 +59,34 @@ async function start() {
   }
   if (!await onlyTab()) {
     return stop('The game is already open in another tab',
-      'Two open copies would save over each other. Close the other tab, then reload this page.');
+      'Two open copies would save over each other. Close the other tab first.');
   }
 
   const game = createGame({ config, names });
+  await game.save.peek();
+  if (game.save.isNewer) {
+    return stop('Reload to get the newest version',
+      'Your saved game was made by a newer version of the game than this page. Your save is safe and has not been changed.',
+      'If this message comes back after reloading, hold Ctrl and press F5.');
+  }
   let scene = null, turntable = 0, smooth = 1000 / 60;
 
   if (!document.hasFocus()) game.pause('blur');
-  addEventListener('blur', () => game.pause('blur'));
+  addEventListener('blur', () => {
+    game.pause('blur');
+    if (game.isPlaying) game.save.now('blur');
+  });
   addEventListener('focus', () => game.resume('blur'));
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) return game.resume('hidden');
     game.pause('hidden');
     if (game.isPlaying) game.save.now('hidden');
   });
+  let unsaved = false;
+  game.events.addEventListener('saveerror', () => { unsaved = true; });
+  game.events.addEventListener('saved', () => { unsaved = false; });
   addEventListener('beforeunload', (e) => {
-    if (game.isPlaying && game.save.available === false) e.preventDefault(); // nothing was saved: let the browser ask first
+    if (game.isPlaying && unsaved) e.preventDefault(); // the last save failed: let the browser ask first
   });
   game.events.addEventListener('saved', () => navigator.storage?.persist?.(), { once: true }); // ask the browser not to clear saves
 
@@ -103,5 +121,5 @@ function backdropFailed(error) {
 
 start().catch((error) => {
   console.error(error);
-  stop('The game could not start', 'Check your internet connection and reload the page.', `Technical detail: ${error.message ?? error}`);
+  stop('The game could not start', 'Check your internet connection, then reload.', `Technical detail: ${error.message ?? error}`);
 });
