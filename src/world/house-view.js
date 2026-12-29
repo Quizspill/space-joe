@@ -62,8 +62,10 @@ function join(pieces) {
   return joined.setIndex(new THREE.BufferAttribute(index, 1));
 }
 
+const CELL = 2; // metres
+const SHADOW_GAP_MS = 250;
 /** One mesh per material for things that never move apart. part.instances = [{ position, rotation }] repeats a part. */
-export function fixedParts(parts, kit, lamps) {
+export function fixedParts(parts, kit, lamps, cell = 0) {
   const group = new THREE.Group(), solid = new Map(), glass = glassOrder(parts, kit.defs);
   const add = (geometry, part, order = 0) => {
     const mesh = new THREE.Mesh(geometry, kit.material(part, lamps));
@@ -79,7 +81,12 @@ export function fixedParts(parts, kit, lamps) {
       const geometry = kit.geometry({ ...part, positions: part.positions.slice(), normals: part.normals.slice() }).applyMatrix4(matrixOf(place).multiply(own));
       if (glass.has(part)) add(geometry, part, glass.get(part)); // see-through parts keep their own draw order
       else {
-        const key = part.material + (part.tint ?? '');
+        let key = part.material + (part.tint ?? '');
+        if (cell) { // rooms: joined per material AND per block, so frustum culling can skip the blocks behind the camera
+          geometry.computeBoundingBox();
+          const mid = geometry.boundingBox.getCenter(new THREE.Vector3());
+          key += ` ${Math.floor(mid.x / cell)} ${Math.floor(mid.z / cell)}`;
+        }
         if (!solid.has(key)) solid.set(key, { part, pieces: [] });
         solid.get(key).pieces.push(geometry);
       }
@@ -209,7 +216,7 @@ export function createHouseView(house, kit, scene, renderer) {
     own.push(rest);
     const around = pmrem.fromScene(empty, 0, 0.1, 1);
     own.around = around.texture;
-    rooms[room.id] = { room, around, stale: 0, lamps: own, group: fixedParts(room.parts.filter((p) => !movers.has(p.name)), kit, own) };
+    rooms[room.id] = { room, around, stale: 0, lamps: own, group: fixedParts(room.parts.filter((p) => !movers.has(p.name)), kit, own, CELL) };
     for (const part of room.parts) if (movers.has(part.name)) rooms[room.id].group.add(moving[part.name] = movingPart(part, kit, own));
     rooms[room.id].group.traverse((o) => o.layers.enable(SUN_LAYER));
     root.add(rooms[room.id].group);
@@ -236,7 +243,7 @@ export function createHouseView(house, kit, scene, renderer) {
   Object.assign(sun.shadow.camera, { left: -65, right: 65, top: 55, bottom: -55, near: 1, far: 220 });
   sun.target.position.set(7, 0, 5);
   root.add(sun, sun.target);
-  const views = Object.fromEntries([...house.outside].map(([id, parts]) => [id, fixedParts(parts, kit, [sun])]));
+  const views = Object.fromEntries([...house.outside].map(([id, parts]) => [id, fixedParts(parts, kit, [sun], CELL * 4)]));
   root.add(...Object.values(views));
   let sunMinute = -Infinity, lookMinute = -Infinity, beamWait = 0;
   const show = (seen, all) => {
@@ -258,8 +265,11 @@ export function createHouseView(house, kit, scene, renderer) {
   const view = {
     rooms, doors, root,
     /** The shadows in this room are out of date. */
-    moved(roomId) {
-      for (const lamp of rooms[roomId].lamps) {
+    moved(roomId, now_ = false) {
+      const now = performance.now(), room = rooms[roomId];
+      if (!now_ && now - (room.shadowAt ?? -1e9) < SHADOW_GAP_MS) return; // each shadow redraws the whole room: a few times a second is plenty
+      room.shadowAt = now;
+      for (const lamp of room.lamps) {
         if (!lamp.castShadow || !(lamp.intensity > 0)) continue;
         if (lamp.isDirectionalLight) { if (beamWait > 0) continue; beamWait = 0.1; } // a sunbeam may lag a little: that saves drawing the room once more per frame
         lamp.shadow.needsUpdate = true;
@@ -283,7 +293,7 @@ export function createHouseView(house, kit, scene, renderer) {
     setLights(on) {
       // Brightness 0, not hidden: a changed number of lights would make the browser rebuild every material and stutter.
       for (const { lamp, light } of lamps) if (light.switchId) lamp.intensity = (on[light.switchId] ?? light.on ?? true) ? light.intensity : 0;
-      for (const id of Object.keys(rooms)) { view.moved(id); rooms[id].stale = 2; } // twice: light goes from wall to wall
+      for (const id of Object.keys(rooms)) { view.moved(id, true); rooms[id].stale = 2; } // twice: light goes from wall to wall
       for (const l of house.levers) moving[l.part].rotation.x = (on[l.switchId] ?? true) ? l.on : l.off;
     },
     /** The clocks on the walls show the game's time, and the sun goes from the left end of the street to the right. */
@@ -323,7 +333,7 @@ export function createHouseView(house, kit, scene, renderer) {
       for (const d of Object.values(doors)) {
         const size = Math.abs(d.door.openAngle) || 1, to = d.open ? 1 : 0, most = (dt * DOOR_SPEED) / size;
         if (d.angle === to && d.group.rotation.y === to * d.door.openAngle) continue;
-        d.door.rooms.forEach(view.moved);
+        d.door.rooms.forEach((id) => view.moved(id, true));
         d.angle += Math.min(most, Math.max(-most, to - d.angle));
         d.group.rotation.y = d.angle * d.door.openAngle;
       }
