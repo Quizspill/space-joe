@@ -32,7 +32,7 @@ Written by the lead; the PBR texture agents own and extend the "Materials" secti
 - Text, logos and drawings use the browser's canvas (browser only). Everything else is plain maths. Noise is always seeded, so every build gives the same picture on the same computer; letter shapes follow the computer's own system font.
 - Texture row 0 is the bottom (v = 0). `paint()` already flips canvas drawings.
 - Very shallow relief (grain, hairlines) is stored 4 times too steep and used with `normalScale` 0.25 (`FINE`). Stored at true depth it rounds away to nothing in 8 bits.
-- Invented brands and text only. They sit in `NAMES` at the top of `library.js` until the central names file exists.
+- Invented brands and text only. Names come from `src/data/names.js` (the one central names file).
 - After any change run `node src/materials/library.check.mjs` and look at the pictures.
 
 ### UV layouts and texel density
