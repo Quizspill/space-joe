@@ -9,6 +9,8 @@ import { layout as squareLoopLayout } from '../models/boards/squareLoop.layout.j
 import { design as nibble2 } from '../models/boards/nibble2.design.js';
 import { layout as nibble2Layout } from '../models/boards/nibble2.layout.js';
 import { layout as nibble2bLayout } from '../models/boards/nibble2b.layout.js';
+import { design as puck } from '../models/boards/bigPuck.design.js';
+import { layout as puckLayout } from '../models/boards/bigPuck.layout.js';
 import { design as pint } from '../models/boards/loudbarPint.design.js';
 import { layout as pintLayout } from '../models/boards/loudbarPint.layout.js';
 import { layout as pintModuleLayout } from '../models/boards/loudbarPintModule.layout.js';
@@ -51,7 +53,7 @@ function boardFace(design, layout, side) {
     for (const p of pads) { const a = (p.w + p.h) / 4 + Math.abs(p.w - p.h) / 4; taken.push([px(p.x) - a, py(p.y) - a, px(p.x) + a, py(p.y) + a]); }
     // Words go only where no part, hole or other word is; a name with no room is left off, as on real crowded boards.
     const write = (t, size, spots) => { const a = size * 0.42 * t.length, b = size * 0.55, at = spots.find(([x, y]) => onBoard(x0 + (side > 0 ? x - a : w - x - a), y1 - y - b, x0 + (side > 0 ? x + a : w - x + a), y1 - y + b) && !taken.some((q) => x - a < q[2] && x + a > q[0] && y - b < q[3] && y + b > q[1])); if (!at) return false; taken.push([at[0] - a, at[1] - b, at[0] + a, at[1] + b]); c.font = `600 ${size / 0.72}px ${FONT}`; c.fillText(t, ...at, a * 2); return true; };
-    const outline = outlineOf(design), inside = (x, y) => outline.reduce((k, p, i) => { const q = outline[(i + 1) % outline.length]; return (p.y > y) !== (q.y > y) && x < (q.x - p.x) * (y - p.y) / (q.y - p.y) + p.x ? !k : k; }, false), onBoard = (a, b, d, e) => [[a, b], [d, b], [d, e], [a, e]].every((p) => inside(...p));
+    const outline = outlineOf(design), inside = (x, y) => outline.reduce((k, p, i) => { const q = outline[(i + 1) % outline.length]; return (p.y > y) !== (q.y > y) && x < (q.x - p.x) * (y - p.y) / (q.y - p.y) + p.x ? !k : k; }, false), onBoard = (a, b, d, e) => Array.from({ length: 13 }, (_, i) => a + (d - a) * i / 12).every((x) => inside(x, b) && inside(x, e));
     const grid = []; for (let y = 1; y < h; y += 0.5) for (let x = 1; x < w; x += 0.5) grid.push([x, y]);
     design.print.forEach((t) => [1.5, 1.1].some((size) => write(t, size, grid)));
     mine.forEach((it, i) => {
@@ -120,7 +122,7 @@ export const crusts = { white: once(() => white(381)), green: once(() => green(3
 
 export const BOARDS = {
   ...board('pcb_square_loop', squareLoop, squareLoopLayout), ...board('pcb_nibble2', nibble2[0], nibble2Layout), ...board('pcb_nibble2b', nibble2[1], nibble2bLayout),
-  ...board('pcb_loudbar_pint', pint[0], pintLayout), ...board('pcb_loudbar_pint_module', pint[1], pintModuleLayout), ...board('pcb_loudbar_pint_strip', pint[2], pintStripLayout),
+  ...board('pcb_big_puck', puck, puckLayout), ...board('pcb_loudbar_pint', pint[0], pintLayout), ...board('pcb_loudbar_pint_module', pint[1], pintModuleLayout), ...board('pcb_loudbar_pint_strip', pint[2], pintStripLayout),
   pcb_fr4: fr4, mask_green: () => paleplastic([0.012, 0.09, 0.03], 0.42, 0.3),
   ic_epoxy: () => marks('ic_epoxy', 1024, [33, 33, 35], [150, 150, 148], lines(0.12, 0.19)),
   resistor_glaze: () => marks('resistor_glaze', 512, [24, 24, 27], [226, 226, 220], lines(0.27, 0.3), { roughness: 0.42 }),

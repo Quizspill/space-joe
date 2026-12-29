@@ -42,7 +42,7 @@ const BUTTONS = [
   { name: 'power', deg: 90 - 11.5, icon: 'power' }, { name: 'bluetooth', deg: 90 + 11.5, icon: 'pair' },
 ].map((b) => ({ ...b, u: uAt(b.deg) }));
 const LIGHTS = [{ name: 'charge', deg: -90 - 8.3 }, { name: 'bluetooth', deg: -90 + 8.3 }].map((l) => ({ ...l, u: uAt(l.deg) }));
-const MIC_DEG = 218, MIC_Z = 14.5;
+const MIC_DEG = 210, MIC_Z = 14.5;
 // The band's loose end: hinge at +TAB.hinge along the side, rounded tip on the other side of the port.
 const TAB = { tip: -14.5, hinge: 14, half: 9.4, deep: 1.55, gap: 0.22 };
 const tabOutline = (grow) => { // rounded tip, straight sides, small corners at the hinge
@@ -137,7 +137,7 @@ function sheetWithRecess(m, { us, vs, t, through, recess, port, deep, e }) {
 }
 
 // ---------- case ----------
-const TOP_DEG = [62, 118, 242, 298], BOARD_DEG = [45, 135, 225, 315];
+const TOP_DEG = [58, 122, 238, 302], BOARD_DEG = [45, 135, 225, 315];
 const at = (r, deg) => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg))];
 
 // Screw post: tube with a pilot hole and a rounded top, plus a rib to the wall when `rib` is given.
