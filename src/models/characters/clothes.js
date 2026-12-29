@@ -124,7 +124,7 @@ export function buildTee() {
   const F = torso().puff((x) => -TEE - 9 * step(58, 80, Math.abs(x)), 15).puff((x, y, z) => 1.4 * noise(x / 26, y / 30, z / 26), 1.5);
   const G = new Field([...F.ops], F.slack).clip((x, y, z) => y - neckline(z) + 11 - 0.6 * Math.max(0, Math.abs(x) - 66), 2).clip((x, y, z) => Math.max(1395 - y, Math.abs(x) - 100, -z - 40), 1);
   const g = thin(mesh(G, lines([-108, 3], [108, 3]), lines([1388, 5], [1420, 3], [1560, 3]), lines([-60, 6], [0, 3], [130, 3])), 4000);
-  const pts = []; for (let i = 0; i <= 72; i++) { const a = i / 72 * 2 * PI, z = Math.cos(a) * (Math.cos(a) > 0 ? 61 : 58) - 14; pts.push([Math.sin(a) * 62, neckline(z) - 7, z]); }
+  const pts = []; for (let i = 0; i <= 72; i++) { const a = PI + i / 72 * 2 * PI, z = Math.cos(a) * (Math.cos(a) > 0 ? 61 : 58) - 14; pts.push([Math.sin(a) * 62, neckline(z) - 7, z]); }
   const rib = cord(pts, 8.5, { sides: 14, flat: 0.3, up: (p) => V.norm([p[0], 12, p[2] + 14]), close: false });
   return joined([unwrap(g, () => torsoChart), rib]);
 }
