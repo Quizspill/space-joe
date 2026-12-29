@@ -45,13 +45,22 @@ All in headless Chromium with a software graphics renderer.
 - Look: dark mat green with one amber accent taken from Kapton tape, which is used in phones and on spacecraft. Typeface Barlow, stored in the repo.
 - Pure red is kept for the repair warning tint, so errors are orange.
 - At 23:00 the keyboard starts on "Not yet", so a key pressed while working cannot send Joe to bed by accident. "Go to bed" then stays in the HUD.
-- The street in the night picture is a drawing, not the real town. It should be redrawn to match Joe's real house in Stage 3 and the town in Stage 6. It always shows summer trees; seasons can be added then.
-- The market colours in the style guide are directions only. Exact values come in Stage 5.
+- The street in the night picture is a drawing, not the real town. It should be redrawn to match Joe's real house in Stage 3 and the town in Stage 5. It always shows summer trees; seasons can be added then.
+- The market colours in the style guide are directions only. Exact values come in Stage 4.
 
 ## Fixed after the lead's review
 - The big-city skyline behind Joe's street is gone. Behind the houses there are now wooded hills, 2 to 4 storey brick buildings, a church steeple and a water tower (part-1-spec.md section 9, item 7).
 - The new-day card has a small, clean shadow. The streaks were the old wide shadow lying over the bright gaps between the skyscrapers, made worse by the 256-colour picture. The night screen has no card and no such shadow.
 - The sun moved out from behind the card.
+
+## Fixed after the Stage 2 review (on top of core eb10abc)
+- **#1:** New game looks at the storage again before it starts, so a one-time storage failure can no longer skip the "replace your save?" question.
+- **#5:** "Export the damaged save" is on the title under the damaged notice, and on the "An older save was opened" card.
+- **#6:** the tired hours come from `config.time.tiredFromHour` and `veryTiredFromHour`.
+- **#10:** a plate at the top says "Paused, click to go on" when another window is in front.
+- **#13:** stage numbers corrected in `UI_STYLE_GUIDE.md` and here.
+- Saving can now fail for several reasons, so the HUD says "Not saved", and the pause menu and the quit card give the reason in plain words. The "Saved" note stays quiet for the automatic saves at New game and when the window loses focus.
+- **Tested:** the whole flow above again with the real core code, headless, still backdrop. New checks: the damaged-save download on the title, storage failing at start-up and then working, a broken game state that cannot be saved, the plate shown, hidden under menus and gone on return, and the tired texts at 20:58, 21:00, 21:58 and 22:00. The button on the older-save card was looked at but not clicked. Pictures 16 to 20 are new, 22 and 23 are added.
 
 ## How to see it
 Merge `claude/stage-2-core` and `claude/stage-2-ui`, serve the repo root, open the page. Press F3 for "Jump to 22:55" to see the day end.

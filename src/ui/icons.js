@@ -1,6 +1,7 @@
 // The game's one icon set: 24 x 24 grid, 1.75 line, round ends, coloured by the surrounding text.
 const PATHS = {
   play: '<path d="M8 5.2v13.6L19 12z"/>',
+  pause: '<path d="M9 5.5v13M15 5.5v13"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   load: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 16v3.5h15V16"/>',
   export: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4.5 16v3.5h15V16"/>',
