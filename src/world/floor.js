@@ -1,4 +1,5 @@
 // Where Joe can stand and how he slides along walls. Plain numbers on the floor plan (x, z), so Node can test it.
+// A plan is { floors: [{ y, polygon }], blocks: [polygon] }: floors that touch or overlap are one, blocks are furniture on them.
 
 /** Is the point inside one polygon [[x, z], ...]? */
 export function inPolygon(polygon, x, z) {
@@ -9,33 +10,35 @@ export function inPolygon(polygon, x, z) {
   }
   return inside;
 }
-export const onFloor = (floors, x, z) => floors.some((polygon) => inPolygon(polygon, x, z));
+export const onFloor = ({ floors, blocks }, x, z) => floors.some((f) => inPolygon(f.polygon, x, z)) && !blocks.some((b) => inPolygon(b, x, z));
+/** The height of the floor here: the top one where a step lies on another floor. */
+export const heightAt = ({ floors }, x, z) => Math.max(...floors.filter((f) => inPolygon(f.polygon, x, z)).map((f) => f.y));
 
 const RING = Array.from({ length: 16 }, (_, i) => [Math.cos((i / 8) * Math.PI), Math.sin((i / 8) * Math.PI)]);
-/** Does a body `radius` wide fit here? Polygons that touch or overlap count as one floor. */
-export const fits = (floors, x, z, radius) => onFloor(floors, x, z) && RING.every(([c, s]) => onFloor(floors, x + c * radius, z + s * radius));
+/** Does a body `radius` wide fit here? */
+export const fits = (plan, x, z, radius) => onFloor(plan, x, z) && RING.every(([c, s]) => onFloor(plan, x + c * radius, z + s * radius));
 
 const STEP = 0.05; // metres checked at a time, so a slow frame never jumps through a wall
 const TURNS = [0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75].map((degrees) => (degrees * Math.PI) / 180);
 
 /** Moves from [x, z] by [dx, dz] and slides along whatever is in the way. Returns the new [x, z]. */
-export function slide(floors, [x, z], [dx, dz], radius) {
+export function slide(plan, [x, z], [dx, dz], radius) {
   const length = Math.hypot(dx, dz), steps = Math.ceil(length / STEP);
   for (let i = 0; i < steps; i++) {
     for (const turn of TURNS) {
       const c = Math.cos(turn), s = Math.sin(turn); // along a wall only the part of the step that points that way counts
       const nx = x + ((dx * c - dz * s) * c) / steps, nz = z + ((dx * s + dz * c) * c) / steps;
-      if (fits(floors, nx, nz, radius)) { x = nx; z = nz; break; }
+      if (fits(plan, nx, nz, radius)) { x = nx; z = nz; break; }
     }
   }
   return [x, z];
 }
 
 /** How far along the line from [x, z] towards [tx, tz] the floor plan stays open, 0 to 1. For keeping the camera inside. */
-export function openShare(floors, [x, z], [tx, tz], radius) {
+export function openShare(plan, [x, z], [tx, tz], radius) {
   const steps = Math.max(1, Math.ceil(Math.hypot(tx - x, tz - z) / STEP));
   for (let i = 1; i <= steps; i++) {
-    if (!fits(floors, x + ((tx - x) * i) / steps, z + ((tz - z) * i) / steps, radius)) return (i - 1) / steps;
+    if (!fits(plan, x + ((tx - x) * i) / steps, z + ((tz - z) * i) / steps, radius)) return (i - 1) / steps;
   }
   return 1;
 }

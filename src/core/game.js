@@ -1,7 +1,7 @@
 // The `game` object that main.js hands to the UI (src/CONTRACT-STAGE2.md). No browser screen code in here, so Node can test it.
 import { createClock } from './clock.js';
 import { newState, SaveProblem } from './state.js';
-import { browserStorage, createSlot, describeSave, downloadFile, packSave, readSaveFile } from './save.js';
+import { browserStorage, createSlot, describeSave, downloadFile, packSave, readSaveFile, unpackSave } from './save.js';
 import { createSettings } from './settings.js';
 
 export function createGame({ config, names, storage = browserStorage(), download = downloadFile }) {
@@ -138,9 +138,14 @@ export function createGame({ config, names, storage = browserStorage(), download
         start(structuredClone(found.save.state), 'continue');
         return { ok: true, usedBackup: found.usedBackup };
       },
-      /** Downloads the running game as a file. False if no game is running. */
-      exportFile() {
+      /** False if no game is running, or if something in it broke so that its file could not be loaded again. */
+      get canExport() {
         if (!playing) return false;
+        try { unpackSave(packSave(state), config); return true; } catch { return false; }
+      },
+      /** Downloads the running game as a file. False if canExport is false. */
+      exportFile() {
+        if (!game.save.canExport) return false;
         download(`space-joe-save-day-${clock.day}.json`, JSON.stringify(packSave(state), null, 2));
         return true;
       },

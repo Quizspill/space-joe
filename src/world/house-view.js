@@ -14,15 +14,18 @@ export function createKit(materials) {
   };
   return {
     defs: materials,
-    material(id, lamps) {
+    /** tinted: the part brings its own colour per point (Joe's skin and hair). */
+    material(id, lamps, tinted = false) {
       if (!materials[id]) throw new Error(`No material "${id}" in the material library`);
       if (!made.has(lamps)) made.set(lamps, { node: lightsNode(lamps), byId: {} });
       const set = made.get(lamps);
-      if (!set.byId[id]) {
-        set.byId[id] = makeMaterial(materials[id], id, textureFor);
-        set.byId[id].lightsNode = set.node;
+      const key = tinted ? `${id} tinted` : id;
+      if (!set.byId[key]) {
+        set.byId[key] = makeMaterial(materials[id], id, textureFor);
+        set.byId[key].lightsNode = set.node;
+        set.byId[key].vertexColors = tinted;
       }
-      return set.byId[id];
+      return set.byId[key];
     },
     geometry: (part) => makeGeometry(part, materials[part.material]?.uvScale),
   };
@@ -89,10 +92,21 @@ function makeLamp({ kind, position, target, color, intensity, distance = 0, angl
   return lamp;
 }
 
+/** One part as its own mesh, for things that move. */
+export function movingPart(part, kit, lamps) {
+  const mesh = new THREE.Mesh(kit.geometry(part), kit.material(part.material, lamps, !!part.colors));
+  mesh.name = part.name;
+  mesh.position.set(...part.position);
+  mesh.rotation.set(...part.rotation, 'ZYX'); // X first, then Y, then Z (src/CONTRACT.md)
+  mesh.castShadow = mesh.receiveShadow = !kit.defs[part.material].transparent;
+  return mesh;
+}
+
 const DOOR_SPEED = 4; // radians per second
 
 export function createHouseView(house, kit, scene) {
-  const lamps = [], rooms = {}, doors = {};
+  const lamps = [], rooms = {}, doors = {}, moving = {};
+  const movers = new Set([...house.levers.map((l) => l.part), ...house.clocks.flatMap((c) => [c.hour, c.minute])]);
   const root = new THREE.Group();
   scene.add(root);
   for (const room of house.rooms) {
@@ -103,15 +117,17 @@ export function createHouseView(house, kit, scene) {
       lamps.push({ lamp, light });
       return lamp;
     });
-    rooms[room.id] = { room, lamps: own, group: fixedParts(room.parts, kit, own) };
+    rooms[room.id] = { room, lamps: own, group: fixedParts(room.parts.filter((p) => !movers.has(p.name)), kit, own) };
+    for (const part of room.parts) if (movers.has(part.name)) rooms[room.id].group.add(moving[part.name] = movingPart(part, kit, own));
     root.add(rooms[room.id].group);
   }
   for (const door of house.doors) {
     const both = door.rooms.flatMap((id) => rooms[id].lamps); // seen from both sides
     const group = fixedParts(door.parts, kit, both);
     group.position.set(...door.hinge);
-    root.add(group);
-    doors[door.id] = { door, group, angle: 0, open: false };
+    const frame = fixedParts(door.frame, kit, both);
+    root.add(group, frame);
+    doors[door.id] = { door, group, frame, angle: 0, open: false };
   }
   root.updateMatrixWorld(true);
 
@@ -123,6 +139,14 @@ export function createHouseView(house, kit, scene) {
     setLights(on) {
       // Brightness 0, not hidden: a changed number of lights would make the browser rebuild every material and stutter.
       for (const { lamp, light } of lamps) lamp.intensity = (on[light.switchId] ?? light.on ?? true) ? light.intensity : 0;
+      for (const l of house.levers) moving[l.part].rotation.x = (on[l.switchId] ?? true) ? l.on : l.off;
+    },
+    /** The clocks on the walls show the game's time. */
+    setTime(minute) {
+      for (const c of house.clocks) {
+        moving[c.hour].rotation.z = -(minute / 720) * 2 * Math.PI;
+        moving[c.minute].rotation.z = -(minute / 60) * 2 * Math.PI;
+      }
     },
     /** Swings the doors and hides the rooms that cannot be seen from `roomId`. */
     update(dt, roomId) {
@@ -133,7 +157,7 @@ export function createHouseView(house, kit, scene) {
       }
       const seen = visibleRooms(house, roomId, (id) => doors[id].angle > 0);
       for (const [id, { group }] of Object.entries(rooms)) group.visible = seen.has(id);
-      for (const { door, group } of Object.values(doors)) group.visible = door.rooms.some((id) => seen.has(id));
+      for (const { door, group, frame } of Object.values(doors)) group.visible = frame.visible = door.rooms.some((id) => seen.has(id));
     },
   };
   return view;

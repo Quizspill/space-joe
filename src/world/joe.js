@@ -13,18 +13,20 @@ export function createFigure(data, kit, lamps) {
   });
   data.bones.forEach(({ parent }, i) => (parent < 0 ? group : bones[parent]).add(bones[i]));
   group.updateMatrixWorld(true);
+  const eyeHeight = bones.find((b) => b.name === 'eye_l').getWorldPosition(new THREE.Vector3()).y;
   const skeleton = new THREE.Skeleton(bones), meshes = [];
   for (const part of data.parts) {
     const geometry = kit.geometry(part);
-    geometry.setAttribute('skinIndex', new THREE.BufferAttribute(part.skinIndex, 4));
-    geometry.setAttribute('skinWeight', new THREE.BufferAttribute(part.skinWeight, 4));
-    const mesh = new THREE.SkinnedMesh(geometry, kit.material(part.material, lamps));
+    geometry.setAttribute('skinIndex', new THREE.BufferAttribute(part.skinIndices, 4));
+    geometry.setAttribute('skinWeight', new THREE.BufferAttribute(part.skinWeights, 4));
+    if (part.colors) geometry.setAttribute('color', new THREE.BufferAttribute(part.colors, 3));
+    const mesh = new THREE.SkinnedMesh(geometry, kit.material(part.material, lamps, !!part.colors));
     mesh.name = part.name;
     mesh.castShadow = mesh.receiveShadow = !kit.defs[part.material].transparent;
     mesh.frustumCulled = false; // his bounds move with his bones; he is nearly always in view anyway
     mesh.bind(skeleton, new THREE.Matrix4());
     group.add(mesh);
-    meshes.push({ mesh, material: part.material, head: /^(head|hair|eye|teeth|brow|lash)/.test(part.name) });
+    meshes.push({ mesh, material: part.material, tinted: !!part.colors, head: /^(head|hair|eye|cornea|teeth)/.test(part.name) });
   }
 
   const mixer = new THREE.AnimationMixer(group), actions = {};
@@ -40,7 +42,7 @@ export function createFigure(data, kit, lamps) {
 
   let current = null;
   return {
-    group, bones,
+    group, bones, eyeHeight,
     /** speed in m/s: the walk plays at the pace at which the feet do not slide. */
     play(name, speed) {
       const next = actions[name];
@@ -55,6 +57,6 @@ export function createFigure(data, kit, lamps) {
     /** In first person his own head must not be in the way. */
     showHead(shown) { for (const m of meshes) if (m.head) m.mesh.visible = shown; },
     /** Lit by the lamps of the room he is in. */
-    setLamps(next) { for (const m of meshes) m.mesh.material = kit.material(m.material, next); },
+    setLamps(next) { for (const m of meshes) m.mesh.material = kit.material(m.material, next, m.tinted); },
   };
 }

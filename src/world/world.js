@@ -5,7 +5,7 @@ import { LOOK } from '../render/shared.js';
 import { createKit, createHouseView } from './house-view.js';
 import { createFigure } from './joe.js';
 import { createControls } from './controls.js';
-import { fits, onFloor, openShare, slide, turnTowards } from './floor.js';
+import { fits, heightAt, onFloor, openShare, slide, turnTowards } from './floor.js';
 
 const VERBS = { sit: 'Sit down', bed: 'Go to bed' };
 const LOOK_UP = 1.2, LOOK_DOWN = -1.3; // radians
@@ -32,19 +32,20 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
 
   const kit = createKit(materials), view = createHouseView(house, kit, scene);
   const roomOf = (id) => view.rooms[id]?.room;
-  const chair = house.targets.find((t) => t.id === 'table_chair'), spawn = house.spawn ?? { room: chair.room, stand: chair.stand, facing: chair.facing + Math.PI };
+  const { spawn, bench } = house;
   const figure = createFigure(joe, kit, view.rooms[spawn.room].lamps);
   scene.add(figure.group);
 
-  let mode = 'walk', target = null, speed = 0, yaw = 0, pitch = -0.15, back = cam.distance, sit = 0, idle = 0;
+  let mode = 'walk', target = null, speed = 0, yaw = 0, pitch = -0.15, back = cam.distance, sit = 0, idle = 0, level = 0; // level: height of the floor under him
   const saved = () => game.state.world;
   const active = () => game.isPlaying && !game.clock.isPaused;
 
-  const doorStrips = () => house.doors.filter((d) => view.doors[d.id].open).map((d) => d.floor);
-  let floors = [], outlines = [];
+  // Where he can walk, and where the camera can be: it may hang over the furniture, but stays inside the walls.
+  let ground, air;
   function plan() {
-    floors = [...house.rooms.flatMap((r) => r.floors ?? []), ...doorStrips()];
-    outlines = [...house.rooms.flatMap((r) => (r.outline ? [r.outline] : r.floors ?? [])), ...doorStrips()];
+    const strips = house.doors.filter((d) => view.doors[d.id].open).map((d) => d.floor);
+    ground = { floors: [...house.rooms.flatMap((r) => r.floors), ...strips], blocks: house.rooms.flatMap((r) => r.blocks) };
+    air = { floors: ground.floors, blocks: [] };
   }
 
   /** Puts Joe where the save says. A place that no longer exists (the house was changed) becomes the starting place. */
@@ -54,13 +55,14 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
     for (const id of Object.keys(view.doors)) view.setDoor(id, w.doors[id] === true, true);
     view.setLights(w.lights);
     plan();
-    if (!roomOf(w.room)?.floors || ![w.x, w.z, w.facing].every(Number.isFinite) || !fits(floors, w.x, w.z, walking.bodyRadius * 0.9)) {
+    if (!roomOf(w.room)?.floors.length || ![w.x, w.z, w.facing].every(Number.isFinite) || !fits(ground, w.x, w.z, walking.bodyRadius * 0.9)) {
       Object.assign(w, { room: spawn.room, x: spawn.stand[0], z: spawn.stand[1], facing: spawn.facing });
     }
     if (w.view !== 'first') w.view = 'third';
     yaw = w.facing;
     pitch = -0.15;
     speed = sit = 0;
+    level = heightAt(ground, w.x, w.z);
     back = cam.distance;
     figure.setLamps(view.rooms[w.room].lamps);
     setMode('walk');
@@ -88,8 +90,7 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
     if (mode === 'walk' && game.isPlaying) {
       const w = saved(), look = [Math.sin(yaw), Math.cos(yaw)];
       for (const t of house.targets) {
-        if (t.kind === 'spot') continue;
-        if (t.room !== w.room && !(t.kind === 'door' && view.doors[t.ref].door.rooms.includes(w.room))) continue;
+        if (t.room !== w.room) continue;
         const dx = t.position[0] - w.x, dz = t.position[2] - w.z, far = Math.hypot(dx, dz);
         const near = Math.min(far, Math.hypot(t.stand[0] - w.x, t.stand[1] - w.z));
         const ahead = far < 0.15 ? 1 : (dx * look[0] + dz * look[1]) / far;
@@ -111,8 +112,8 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
     if (t.kind === 'door') {
       const door = view.doors[t.ref];
       if (door.open) { // never shut it on him
-        const without = floors.filter((f) => f !== door.door.floor);
-        if (!fits(without, w.x, w.z, walking.bodyRadius * 0.9)) return;
+        const shut = { ...ground, floors: ground.floors.filter((f) => f !== door.door.floor) };
+        if (!fits(shut, w.x, w.z, walking.bodyRadius * 0.9)) return;
       }
       w.doors[t.ref] = !door.open;
       view.setDoor(t.ref, w.doors[t.ref]);
@@ -172,13 +173,13 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
     if (moving) {
       const s = Math.sin(yaw), c = Math.cos(yaw);
       const dir = [s * forward - c * right, c * forward + s * right];
-      const [x, z] = slide(floors, [w.x, w.z], dir.map((v) => v * speed * dt), walking.bodyRadius);
+      const [x, z] = slide(ground, [w.x, w.z], dir.map((v) => v * speed * dt), walking.bodyRadius);
       const went = Math.hypot(x - w.x, z - w.z) / dt;
       if (went < speed * 0.3) speed = went; // against a wall his legs stop too
       [w.x, w.z] = [x, z];
       w.facing = turnTowards(w.facing, Math.atan2(dir[0], dir[1]), walking.turn * dt);
-      if (!onFloor(roomOf(w.room).floors, x, z)) {
-        const next = house.rooms.find((r) => r.floors?.length && onFloor(r.floors, x, z));
+      if (!onFloor(roomOf(w.room), x, z)) {
+        const next = house.rooms.find((r) => onFloor(r, x, z));
         if (next) { w.room = next.id; figure.setLamps(view.rooms[next.id].lamps); }
       }
     }
@@ -190,7 +191,9 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), from = new THREE.Quaternion(), look = new THREE.Matrix4();
   const UP = new THREE.Vector3(0, 1, 0);
   function placeCamera(dt) {
-    const w = saved(), room = roomOf(w.room), head = joe.eyeHeight ?? joe.height * 0.93, floorY = room.floorY ?? 0;
+    const w = saved(), room = roomOf(w.room), head = figure.eyeHeight;
+    level += (heightAt(ground, w.x, w.z) - level) * Math.min(1, dt * 12); // up a step in one smooth move
+    const floorY = level;
     const first = w.view === 'first', cp = Math.cos(pitch);
     const dir = [Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp];
     figure.group.position.set(w.x, floorY, w.z);
@@ -200,12 +203,12 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
     } else {
       // Behind him and a little to the right, pulled in at once when a wall is in the way and let out slowly.
       const side = cam.side, at = (d) => [w.x - dir[0] * d - Math.cos(yaw) * side, w.z - dir[2] * d + Math.sin(yaw) * side];
-      const [tx, tz] = at(cam.distance), share = openShare(outlines, [w.x, w.z], [tx, tz], CAMERA_ROOM);
+      const [tx, tz] = at(cam.distance), share = openShare(air, [w.x, w.z], [tx, tz], CAMERA_ROOM);
       const reach = Math.max(0.05, share * cam.distance);
       back = Math.min(reach, back + dt * 3);
       const k = back / cam.distance;
       const y = floorY + head - 0.05 - dir[1] * back;
-      eye.set(w.x + (tx - w.x) * k, Math.min((room.ceilingY ?? 2.4) - 0.1, Math.max(floorY + 0.15, y)), w.z + (tz - w.z) * k);
+      eye.set(w.x + (tx - w.x) * k, Math.min(room.ceilingY - 0.1, Math.max(floorY + 0.15, y)), w.z + (tz - w.z) * k);
     }
     figure.showHead(!first);
     figure.group.visible = (first || back > 0.45) && sit < 0.6;
@@ -217,7 +220,7 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
     sit = Math.min(1, Math.max(0, sit + (mode === 'bench' ? dt : -dt) / cam.sitSeconds));
     if (sit > 0) { // glide between standing and leaning over the table
       const t = sit * sit * (3 - 2 * sit);
-      from.setFromRotationMatrix(look.lookAt(eye.fromArray(chair.eye), aim.fromArray(chair.look), UP));
+      from.setFromRotationMatrix(look.lookAt(eye.fromArray(bench.eye), aim.fromArray(bench.look), UP));
       camera.position.lerp(eye, t);
       camera.quaternion.slerp(from, t);
       camera.fov = cam.walkFov + (cam.benchFov - cam.walkFov) * t;
@@ -228,16 +231,17 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
   /** The title screen: a slow look around the garage. */
   function idleCamera(dt) {
     idle += dt;
-    const room = roomOf(spawn.room), y = (room.floorY ?? 0) + 1.5, turn = spawn.facing + Math.sin(idle / 14) * 0.7;
+    const room = roomOf(spawn.room), y = heightAt(room, ...spawn.stand) + 1.5, turn = spawn.facing + Math.sin(idle / 14) * 0.7;
     camera.position.set(spawn.stand[0], y, spawn.stand[1]);
     camera.lookAt(spawn.stand[0] + Math.sin(turn), y - 0.12, spawn.stand[1] + Math.cos(turn));
     figure.group.visible = false;
   }
 
-  /** Daylight through the windows: full by day, a blue rest at night. */
+  /** The wall clocks, and daylight through the windows: full by day, a blue rest at night. */
   function daylight() {
     const { clock } = game.state, h = clock.minute / 60;
     const day = Math.min(1, Math.max(0, Math.min((h - 5) / 3, (21.5 - h) / 3)));
+    view.setTime(clock.minute);
     scene.environmentIntensity = 0.06 + 0.4 * day;
   }
 
