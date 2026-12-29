@@ -1,0 +1,101 @@
+# Stage 1 hand-off: phones modelling agent
+
+**Model:** "Mango Pulse 15" (invented brand), outside only, built entirely from code.
+**Result:** 47 parts, 142,336 triangles (budget 150,000). Self-check passes.
+
+## Files
+- `src/models/phone.js`: the phone. `buildPhone()` returns `{ name, parts }` as in `src/CONTRACT.md`.
+- `src/models/geometry.js`: modelling helpers (rounded outlines, swept profiles, flat faces with holes). Meant to be reused by later device models.
+- `src/models/phone.check.mjs`: self-check.
+- `reports/stage-1-modeller/`: `front.png`, `back.png`, `bottom_edge.png`, `camera.png`, `side_buttons.png`. These use plain test colours, NOT the PBR agent's materials.
+
+## How to test
+Run `node src/models/phone.check.mjs` from the repo root. It should end with `OK`.
+Besides the checks in the brief, it proves every part is a closed surface (no open edges).
+
+## Sizes
+- Body 71.5 x 147 x 7.8 mm (glass to glass). Whole phone 72.34 x 147.00 x 10.55 mm: buttons stand out 0.42 mm on each side, camera plateau 1.7 mm, lens rings 1.05 mm more.
+- Corners cut like a 10.5 mm radius, but the curve fades in and out so reflections run through without a visible join.
+- Build time in this container: about 235 ms in Chromium, about 225 ms in Node (first call; a repeat is a little faster).
+
+## Finished
+- Aluminium frame cut right through by six antenna bands; real wall thickness; rounded edges on every opening.
+- Front: cover glass with rolled edge, display, ink border, gasket, pill cut-out with camera and sensor window, earpiece slit with mesh.
+- Back: glass panel, raised plateau, three lenses (ring, cover glass, stepped barrel, inner element each), ridged flash, sensor window, mic.
+- Sides: power, volume up, volume down, action button; SIM tray with eject hole and its real drawer behind the face.
+- Bottom: USB-C style port (shell, tongue, 24 contacts), six speaker holes, four mic holes, two five-lobe screws with threaded shanks.
+
+## Notes for the PBR agent
+- **No material ids were added.** `display_border` (black) is also used for the gasket, the front camera plate and all lens barrels.
+- UVs 0..1 across the part: `glass_back`, `display_panel`, `lens_glass`, `flash_lens`, `sensor_window`, and the screw heads and recesses. Screw threads use 0..1 around and along the shank.
+- Every other material: 1 UV unit = 128 mm, so a 1024 map gives 8 texels per mm. For a finer repeat use `uvScale` (for example 32 makes one tile 4 mm).
+- Back glass: the plateau covers u 0.06 to 0.94, v 0.79 to 0.97. Keep the logo below v 0.79.
+- Display: the camera pill covers u 0.43 to 0.57, v 0.96 to 0.99. Keep the clock and status icons clear of it. The ink border hides the outer 0.03 mm.
+
+## Notes for the rendering agent
+- `cover_glass` must be transparent. If `lens_glass` is transparent too, the barrels and inner elements show; if it is opaque they are just hidden (about 13,400 triangles).
+- Every part turns about one axis only, so the rotation order cannot be misread.
+- In this container, the browser flags in my brief lost the GPU device and gave blank pictures. These worked: `--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --enable-features=Vulkan --use-vulkan=swiftshader --use-angle=swiftshader`. Read the canvas (`toDataURL`) straight after `render()`; a page screenshot came out empty.
+
+## Missing or not checked
+- **Not tested on Nate's Dell**, on any real GPU, in Babylon.js, or with the real materials (the PBR branch did not exist yet when I looked).
+- No insides (Stage 3). The space behind the frame is empty, but nothing outside shows it.
+- Sizes come from general knowledge of phones and USB-C ports, not from a measured reference or device sheet. The Stage 3 device research should confirm them.
+- A few single stray pixels remain in extreme close-ups on the software GPU. I traced one: an edge-on lens ring on the back showing through the depth test, not a hole in the model. The others were not traced. Look for them on the Dell.
+- The SIM eject hole is a blind hole with a metal floor, so it looks bright when lit straight on. The real one ends at a dark lever, which belongs with the Stage 3 insides.
+
+## My choices where the brief left room
+- Wide camera plateau with three lenses in a row, to avoid copying one real phone.
+- Volume and power on the right; action button and SIM tray on the left.
+- Added beyond the brief: display gasket, a top microphone hole, port contacts.
+
+## Part list
+```
+frame                       alu_frame              25056 tris
+antenna_band_top            antenna_band             156 tris
+antenna_band_left_upper     antenna_band             156 tris
+antenna_band_left_lower     antenna_band             156 tris
+antenna_band_bottom         antenna_band             156 tris
+antenna_band_right_lower    antenna_band             156 tris
+antenna_band_right_upper    antenna_band             156 tris
+cover_glass                 cover_glass             7272 tris
+display_panel               display_panel           1048 tris
+display_border              display_border          1512 tris
+display_gasket              display_border          1312 tris
+front_camera_plate          display_border           916 tris
+front_sensor_window         sensor_window            260 tris
+front_camera_barrel         display_border           892 tris
+front_camera_lens           lens_glass              1790 tris
+earpiece_mesh               speaker_mesh             796 tris
+back_glass                  glass_back              5572 tris
+camera_plateau              camera_plateau_glass   13412 tris
+lens_main_ring              lens_ring               6272 tris
+lens_main_glass             lens_glass              3134 tris
+lens_main_barrel            display_border          2684 tris
+lens_main_element           lens_glass              1790 tris
+lens_ultrawide_ring         lens_ring               6272 tris
+lens_ultrawide_glass        lens_glass              3134 tris
+lens_ultrawide_barrel       display_border          2684 tris
+lens_ultrawide_element      lens_glass              1790 tris
+lens_tele_ring              lens_ring               6272 tris
+lens_tele_glass             lens_glass              3134 tris
+lens_tele_barrel            display_border          2684 tris
+lens_tele_element           lens_glass              1790 tris
+flash_ring                  lens_ring               2496 tris
+flash_lens                  flash_lens              6910 tris
+rear_sensor_window          sensor_window           1276 tris
+rear_mic_mesh               speaker_mesh             380 tris
+button_volume_up            steel_polished          1900 tris
+button_volume_down          steel_polished          1900 tris
+button_power                steel_polished          1900 tris
+button_action               steel_polished          1900 tris
+sim_tray                    sim_tray                3392 tris
+port_shell                  port_metal              2960 tris
+port_tongue                 port_insert             1144 tris
+port_contacts               port_metal              3360 tris
+screw_bottom_left           screw_steel             4168 tris
+screw_bottom_right          screw_steel             4168 tris
+speaker_mesh_bottom         speaker_mesh            1128 tris
+mic_mesh_bottom             speaker_mesh             752 tris
+mic_mesh_top                speaker_mesh             188 tris
+```
