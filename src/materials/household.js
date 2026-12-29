@@ -72,7 +72,7 @@ const wood = (rgb, seed) => { // grain along V
 };
 
 export const HOUSEHOLD = {
-  masking_tape: maskingTape, enamel_white: enamel, tea_towel_check: towel, alcohol_label: alcoholLabel, glue_tube_print: glueTube, charger_print: chargerPrint,
+  masking_tape: maskingTape, enamel_tray: enamel, tea_towel_check: towel, alcohol_label: alcoholLabel, glue_tube_print: glueTube, charger_print: chargerPrint,
   pp_ice_blue: () => paleplastic([0.42, 0.62, 0.74], 0.42), pp_white: () => paleplastic([0.78, 0.77, 0.72], 0.45), cap_red: () => paleplastic([0.5, 0.018, 0.016], 0.42),
   pc_white: () => paleplastic([0.77, 0.75, 0.68], 0.24, 0.5), usb_tongue: () => paleplastic([0.74, 0.73, 0.69], 0.5, 0.5), usb_shell: () => metal([0.6, 0.575, 0.52], 0.4), tpe_white: () => ({ ...rubber([0.7, 0.69, 0.64], 0.7, 0.5), baseColor: [0.7, 0.69, 0.64, 1], baseColorMap: moulded().light }),
   wood_pick: () => wood([222, 194, 150], 631), wood_pick_dirty: () => wood([122, 112, 98], 633), paper_stick: () => paper([0.76, 0.75, 0.71], 0.9, 0.5),
