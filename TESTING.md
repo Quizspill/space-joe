@@ -1,6 +1,33 @@
-# How to test on your Dell (one page)
+# How to test on your Dell
 
-You only need Chrome. Nothing to install.
+You only need Chrome. Nothing to install. Plug the Dell in, close other tabs, and press **F11** for full screen.
+
+## Part 1: the game (Stage 2 and later)
+1. Open Chrome, click the address bar, paste this and press Enter:
+   `https://quizspill.github.io/space-joe/`
+   - **You should now see** the title screen with **New game**.
+   - If you see "404", wait 2 minutes and press F5.
+2. Click **New game**.
+   - **You should now see** the phone on the mat, the clock in the top left (it starts at 07:00), the date, "Summer", "Day 1", and **$100** at the top right.
+   - Watch the clock for a few seconds: it goes up 1 game minute every real second.
+3. Press **Esc**.
+   - **You should now see** the pause menu, and the clock stops. Press **Esc** again (or click **Resume**) to carry on.
+4. Test the end of the day without waiting 16 minutes:
+   - Press **F3**. A small box appears in the bottom right (this is a testing tool only; it is hidden in the real game).
+   - Click **Jump to 22:55** in that box, then press **F3** again to hide it.
+   - Wait 5 seconds. **You should now see** a message at 23:00 saying Joe is too tired, with **Go to bed** and **Not yet**.
+5. Click **Go to bed**.
+   - **You should now see** a night scene over a small town, then a card for "Tuesday 8 June" with **Food -$5** and **Money $95**.
+   - Click **Start the day**. The clock shows 07:00 again.
+6. Saving:
+   - Press **Esc**, click **Save now**. **You should see** "Saved".
+   - Press **F5** to reload the page. Click **Continue**. **You should see** Day 2 and $95 again.
+7. Backup of your save:
+   - Press **Esc**, click **Export save file**. A file named like `space-joe-save-day-2.json` lands in your Downloads folder.
+   - To load it later: on the title screen or in the pause menu, click **Import save file** and pick that file.
+8. Settings: press **Esc**, click **Settings**. "Picture sharpness" (**Sharp**, **Balanced**, **Fast**) changes straight away. Use **Balanced** or **Fast** if the game ever feels slow.
+
+## Part 2: the speed check (optional)
 
 ## A. Open the game page
 1. On the Dell, open **Chrome**.
