@@ -1,12 +1,9 @@
 // The shared material library. Format and ids: src/CONTRACT.md. Reference values: STYLE_GUIDE.md "Materials".
 // Tiling materials expect real-size UVs: 1 UV unit = 64 mm (a 512 px map would give 8 texels per mm).
 import { rng, noise, fbm, scratches, fill, orm, normalTex, paint, tex, smooth, clamp01 } from './tex.js';
+import { names } from '../data/names.js';
 
-// Invented names. Move into the central names file when it exists (Stage 2).
-const NAMES = {
-  brand: 'Mango', madeIn: 'Designed by Mango in Owlsburg', model: 'Pulse 15   Model MP15-A   Rated 5 V 3 A',
-  mat: 'ZAPNADA', matLine: 'STATIC-SAFE BENCH MAT   1000 x 1000 mm',
-};
+const { mango, zapnada } = names.companies, { pulse15 } = mango.devices;
 const BACK_MM = [69.9, 145.4]; // back panel size, keeps the logo undistorted
 const FONT = 'system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 // Very shallow relief would round away to nothing in 8 bits, so it is stored 4 times too steep and scaled back here.
@@ -57,8 +54,8 @@ function backGlass(smudge) {
   const ink = paint(W, H, mw, mh, (c) => { // red = logo, green = fine print
     c.save(); c.translate(mw / 2, mh / 2); drawLogo(c, '#f00'); c.restore();
     c.fillStyle = '#0f0'; c.textAlign = 'center';
-    c.font = `500 1.75px ${FONT}`; c.fillText(NAMES.madeIn, mw / 2, mh - 15.4, 50);
-    c.font = `400 1.45px ${FONT}`; c.fillText(NAMES.model, mw / 2, mh - 12.7, 50);
+    c.font = `500 1.75px ${FONT}`; c.fillText(mango.madeIn, mw / 2, mh - 15.4, 50);
+    c.font = `400 1.45px ${FONT}`; c.fillText(`${pulse15.short}   Model ${pulse15.modelNumber}   Rated 5 V 3 A`, mw / 2, mh - 12.7, 50);
   });
   const grain = noise(512, 512, 21), soft = noise(512, 170, 22), cloud = fbm(512, 2, 3, 23);
   const at = (x, y) => (y & 511) * 512 + (x & 511);
@@ -111,7 +108,7 @@ function lockScreen() {
     c.font = `500 21px ${FONT}`; c.fillText('Tuesday 14 October', w / 2, 122, 300);
     c.font = `600 98px ${FONT}`; c.fillText('10:24', w / 2, 214, 330);
     // status bar
-    c.textAlign = 'left'; c.font = `600 14px ${FONT}`; c.fillText(NAMES.brand, 34, 34, 90);
+    c.textAlign = 'left'; c.font = `600 14px ${FONT}`; c.fillText(mango.name, 34, 34, 90);
     for (let i = 0; i < 4; i++) { c.globalAlpha = i < 3 ? 1 : 0.4; c.beginPath(); c.roundRect(296 + i * 5, 31 - i * 2.6, 3.4, 3.4 + i * 2.6, 1); c.fill(); }
     c.globalAlpha = 0.5; c.lineWidth = 1.1; c.beginPath(); c.roundRect(323, 22.5, 25, 12, 3.6); c.stroke();
     c.beginPath(); c.roundRect(349.6, 26.4, 1.7, 4.2, 0.8); c.fill();
@@ -148,8 +145,8 @@ function benchMat() {
     c.fillStyle = 'rgb(200,0,0)'; c.font = `500 6px ${FONT}`;
     for (let i = 50; i < 975; i += 50) { c.fillText(i / 10, i + 1.5, 963, 12); if (i > 50) c.fillText(i / 10, 35, 998 - i, 12); }
     c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; c.fillRect(756, 906, 216, 51.5); c.globalCompositeOperation = 'lighter'; // clear the grid behind the brand print
-    c.fillStyle = 'rgb(235,0,0)'; c.textAlign = 'right'; c.font = `800 26px ${FONT}`; c.fillText(NAMES.mat, 962, 944, 160);
-    c.font = `500 7.5px ${FONT}`; c.fillText(NAMES.matLine, 962, 956, 160);
+    c.fillStyle = 'rgb(235,0,0)'; c.textAlign = 'right'; c.font = `800 26px ${FONT}`; c.fillText(zapnada.name, 962, 944, 160);
+    c.font = `500 7.5px ${FONT}`; c.fillText('STATIC-SAFE BENCH MAT   1000 x 1000 mm', 962, 956, 160);
     c.strokeStyle = 'rgb(235,0,0)'; c.lineWidth = 2.6; c.lineJoin = 'round'; // a bolt that stops at a line: our own mark
     c.beginPath(); c.moveTo(785, 916); c.lineTo(775, 931); c.lineTo(785, 931); c.lineTo(777, 945); c.moveTo(766, 950); c.lineTo(794, 950); c.stroke();
     for (let i = 0; i < 5200; i++) { const g = 40 + 150 * r() * r(); c.fillStyle = `rgb(0,${g | 0},0)`; const q = 0.2 + 0.45 * r() * r(); c.beginPath(); c.arc(r() * 1000, r() * 1000, q, 0, 7); c.fill(); }
