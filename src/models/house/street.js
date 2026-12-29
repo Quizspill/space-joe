@@ -1,8 +1,9 @@
 // The view out of the windows: a real 3D street front, a neighbour, and the back yard. Nobody walks here in this stage, so it stops at
 // what the windows show. Format: src/CONTRACT.md. Positions: street.parts.js. Parts carry room = 'street', 'side' or 'backyard'.
-import { FLAT, bar, box as bevelled, curve, lerp, place, plate, random, sheet, soft, solid, taper, tube as fineTube, turn as fineTurn } from '../props/kit.js';
+import { FLAT, bar, box as bevelled, curve, lerp, place, plate, random, sheet, solid, taper, tube as fineTube, turn as fineTurn } from '../props/kit.js';
 import { RAISED, panelSlab as finePanels } from '../props/building.js';
-import { DRIVEWAY, GROUND, HOUSES, LAMPS, POLES, STRIPS, TREES, X } from './street.parts.js';
+import { hedge, shrub, tree } from './plants.js';
+import { DRIVEWAY, GROUND, HEDGES, HOUSES, LAMPS, POLES, SHRUBS, STRIPS, TREES, X } from './street.parts.js';
 
 const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const quad = (m, pts, n, uvs) => { const v = pts.map((p, i) => m.vert(...p, ...n, uvs[i])); m.tri(v[0], v[1], v[2]); m.tri(v[0], v[2], v[3]); };
@@ -30,50 +31,7 @@ function panelSlab(m, x0, x1, y0, y1, t, panels, edge, o) {
   box(m, [x0, x1], [y0, y1], [-t / 2, t / 2 - 8]); for (const [a, b, c, d] of panels) box(m, [a + 25, b - 25], [c + 25, d - 25], [t / 2 - 9, t / 2]);
 }
 
-// ---------- leaves, trees, hedges, grass ----------
-/** One leaf: a kite folded along its rib. out = direction away from the plant, it softens the shading. */
-function leaf(m, p, dir, out, len, w) {
-  if (light) { // one triangle with the same length and width
-    const across = unit(cross(dir, out)); let q = [[-w / 2, 0], [w / 2, 0], [0, len]].map(([s, l]) => p.map((v, k) => v + dir[k] * l + across[k] * s)), f = unit(cross(q[1].map((v, k) => v - q[0][k]), q[2].map((v, k) => v - q[0][k])));
-    if (f[0] * out[0] + f[1] * out[1] + f[2] * out[2] < 0) { q = [q[1], q[0], q[2]]; f = f.map((v) => -v); }
-    const v = q.map((x, i) => m.vert(...x, ...unit(f.map((c, k) => c + 0.55 * out[k])), [[0, 0], [1, 0], [0.5, 1]][i])); m.tri(...v); return;
-  }
-  let side = unit(cross(dir, out)), n = cross(side, dir);
-  if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) { side = side.map((v) => -v); n = n.map((v) => -v); }
-  const at = (l, s, d) => p.map((v, k) => v + dir[k] * l + side[k] * s - n[k] * d), a = p, b = at(len * 0.42, w / 2, w * 0.14), c = at(len, 0, len * 0.12), d = at(len * 0.42, -w / 2, w * 0.14);
-  for (const [q, t] of [[[a, b, c], [[0.5, 0], [1, 0.42], [0.5, 1]]], [[a, c, d], [[0.5, 0], [0.5, 1], [0, 0.42]]]]) {
-    let f = unit(cross(q[1].map((v, k) => v - q[0][k]), q[2].map((v, k) => v - q[0][k]))); const flip = f[0] * n[0] + f[1] * n[1] + f[2] * n[2] < 0; if (flip) f = f.map((v) => -v);
-    const s = unit(f.map((v, k) => v + 0.55 * out[k])), v = q.map((x, i) => m.vert(...x, ...s, t[i])); if (flip) m.tri(v[0], v[2], v[1]); else m.tri(v[0], v[1], v[2]);
-  }
-}
-const ball = (r) => { const z = 2 * r() - 1, a = r() * 6.2832, q = Math.sqrt(1 - z * z); return [q * Math.cos(a), z, q * Math.sin(a)]; };
-/** Street maple, about 8.5 m: trunk, three orders of branches, leaves in clusters round the twigs. */
-export function tree(seed, { perTwig = 150, size = 1, far = false } = {}) {
-  const r = random(seed), twigs = [], limbs = [];
-  const grow = (from, dir, len, rad, order) => {
-    const line = [from]; let d = dir;
-    for (let i = 0; i < 4; i++) { d = unit([d[0] + (r() - 0.5) * 0.35, d[1] + 0.09, d[2] + (r() - 0.5) * 0.35]); line.push(line.at(-1).map((v, k) => v + d[k] * len / 4)); }
-    limbs.push([light && order === 2 ? [line[0], line[2], line[4]] : curve(line, far || (light && order) ? 1 : order || light ? 2 : 4), rad, order]);
-    if (order === 2) { twigs.push(line[2], line[4]); return; }
-    const kids = order === 0 ? 7 : 4, spin = r() * 6;
-    for (let i = 0; i < kids; i++) {
-      const t = order === 0 ? 0.52 + 0.48 * i / (kids - 1) : 0.35 + 0.6 * i / (kids - 1), k = Math.min(3, Math.floor(t * 4)), p = line[k].map((v, q) => lerp(v, line[k + 1][q], t * 4 - k)), a = spin + i * 2.4, up = order === 0 ? 0.35 + 0.9 * (t - 0.5) : 0.25;
-      grow(p, unit([Math.cos(a) + d[0] * order * 0.8, up, Math.sin(a) + d[2] * order * 0.8]), len * (order === 0 ? 0.58 - 0.18 * (t - 0.5) : 0.55), rad * (order === 0 ? 0.5 : 0.45), order + 1);
-    }
-  };
-  grow([0, -120, 0], [0.03, 1, 0.02], 5600, 165, 0);
-  return [solid('trunk', 'bark', (m) => { for (const [line, rad, order] of limbs) if (!(light && far && order === 2)) tube(m, line, order ? (t) => rad * (1 - 0.6 * t) : (t) => rad * (1 - 0.55 * t) + 130 * Math.exp(-t * 30), { n: (far ? [8, 4, 3] : light ? [16, 8, 3] : [14, 7, 4])[order] }); }),
-    solid('leaves', 'leaves', (m) => { for (const c of twigs) for (let i = 0; i < perTwig; i++) { const o = ball(r), q = 780 * (0.35 + 0.65 * r() ** 0.6), p = [c[0] + o[0] * q, c[1] + o[1] * q * 0.72, c[2] + o[2] * q], out = unit([o[0] + p[0] / 6000, o[1] + 0.35, o[2] + p[2] / 6000]), s = size * (115 + 75 * r()); leaf(m, p, unit([o[0] + (r() - 0.5) * 1.2, -0.35 - r() * 0.5, o[2] + (r() - 0.5) * 1.2]), out, s, s * 0.85); } })];
-}
-/** Clipped hedge or shrub: a dense shell of leaves over a dark core. */
-export const hedge = (name, [w, h, d], count, seed, big = light ? 2 : 1) => [solid(`${name}_core`, 'lawn_soil', (m) => (light ? box(m, [130 - w / 2, w / 2 - 130], [0, h - 140], [130 - d / 2, d / 2 - 130]) : soft(m, [w - 130, h - 60, d - 130], Math.min(w, h, d) * 0.3, big > 1 ? 330 : 160, undefined, [0, h / 2 - 30, 0]))), solid(`${name}_leaves`, 'leaves', (m) => {
-  const r = random(seed);
-  for (let i = 0; i < count; i++) {
-    const o = ball(r), k = 1 / Math.max(Math.abs(o[0]), Math.abs(o[1]), Math.abs(o[2])), e = [w, h, d].map((v) => v / 2), round = [0, 1, 2].map((q) => Math.sign(o[q]) * Math.min(1, Math.abs(o[q] * k)) * lerp(1, Math.abs(o[q]), 0.45));
-    const p = [round[0] * e[0], h / 2 + round[1] * e[1], round[2] * e[2]].map((v) => v + (r() - 0.5) * 60); if (p[1] < 30) continue;
-    const s = (62 + 40 * r()) * big; leaf(m, p, unit([o[0] + (r() - 0.5) * 1.6, 0.3 + r() * 0.6, o[2] + (r() - 0.5) * 1.6]), unit(o), s, s * 0.62);
-  }
-})];
+// ---------- grass ----------
 /** 3 x 3 m of single grass blades. */
 export const grass = (seed, n = 3000) => solid('grass', 'grass_blades', (m) => {
   const r = random(seed);
@@ -260,11 +218,12 @@ export function buildStreet({ full = false } = {}) {
   put('street', [solid('driveway', 'concrete_rough', (m) => { for (const w of [[d0 + 4, (d0 + d1) / 2 - 4], [(d0 + d1) / 2 + 4, d1 - 4]]) slabs(m, w, [6700, 13000], 4, (z) => lerp(-20, walk, soft01((z - 6700) / 6300)) + 2); for (const z of [14500]) box(m, [d0 - 200, d1 + 200], [walk - 160, walk - 4], [z, z + 1500], 10); }),
     solid('front_steps', 'concrete_rough', (m) => { for (let i = 0; i < 3; i++) box(m, [3700, 5000], [yard - 150, 270 - i * 145], [i ? 6660 + 690 + i * 300 : 6660, 6660 + 1000 + i * 300], 14); slabs(m, [3950, 4750], [8300, 13000], 7, (z) => lerp(yard, walk, soft01((z - 9000) / 4000)) + 8); }),
     solid('step_rail', 'steel_dark', (m) => { for (const x of [3780, 4920]) { tube(m, [[x, 270, 6760], [x, 1150, 6760], [x, 1150, 7600], [x, 800, 8250], [x, -100, 8250]], 17, { n: 10 }); for (let i = 1; i < 7; i++) tube(m, [[x, 270, 6760 + i * 130], [x, 1145, 6760 + i * 130]], 8, { n: 6 }); } })], {}, 'yard');
-  const shrub = hedge('shrub', [1150, 850, 900], full ? 1900 : 420, 4), hedgeRow = hedge('row', [2400, 1100, 800], full ? 4200 : 1100, 9);
-  light = false; const nearShrub = full ? shrub : hedge('shrub', [1150, 850, 900], 1000, 4, 1.35); light = !full; // right under the living-room windows
-  for (const [x, z, t] of [[5650, 7480, 0], [6900, 7480, 2.2], [8100, 7480, 4.1], [9900, 7480, 1]]) put('street', nearShrub, { at: [x / 1000, GROUND.yard - 0.02, z / 1000], turn: t }, 'shrub');
-  for (let i = 0; i < 3; i++) { put('street', hedgeRow, { at: [-12.6 + i * 2.35, -0.05, 31.2], turn: i % 2 * Math.PI }, 'hedge'); put('street', hedgeRow, { at: [16.3, -0.18, 8.2 + i * 2.35], turn: Math.PI / 2 + i % 2 * Math.PI }, 'hedge'); }
-  for (const x of [20.6, 22.4, 25.6, 27.4, -25, -19]) put('street', shrub, { at: [x, -0.05, 32.7], turn: x }, 'shrub');
+  // plants: a seed of its own for each, nothing is placed twice
+  const plants = (list, make, where) => list.forEach(([x, z, turn, ...rest], i) => { const { room = 'street', y = rest[0], name } = where; put(room, make(i, ...rest), { at: [x, y, z], turn }, name); });
+  const far1 = full ? 'full' : 'far', near1 = full ? 'full' : 'near';
+  plants(SHRUBS.joe, (i, size) => shrub(11 + i, size, near1), { y: GROUND.yard - 0.02, name: 'shrub' }); // right under the living-room windows
+  plants(HEDGES, (i, y, size) => hedge(31 + i, size, full ? 'full' : i % 2 ? 'near' : 'far'), { name: 'hedge' });
+  plants(SHRUBS.across, (i, size) => shrub(51 + i, size, far1), { y: -0.05, name: 'shrub' });
   const blades = [grass(1, full ? 3000 : 800), grass(2, full ? 3000 : 800)], lawnAt = (room, x, z, f) => put(room, [blades[(Math.round(x) + Math.round(z)) & 1]], { at: [x, f(x * 1000, z * 1000) / 1000, z], turn: ((Math.round(x * 7 + z * 3)) % 4) * Math.PI / 2 }, 'grass');
   for (const x of [6.45, 9.45, 12.45]) for (const z of [8.3, 11.3]) lawnAt('street', x, z, front);
 
@@ -284,10 +243,9 @@ const gable = h.kind === 'gable', away = [gable ? 'left' : 'back', h.at[0] < 6 ?
     made[key] ??= streetHouse(h.kind, h.siding, light && h.name.startsWith('across') && h.kind !== 'ranch' ? away : []); light = !full; return made[key];
   };
   for (const h of HOUSES) put(h.name.startsWith('across') ? 'street' : h.name.startsWith('behind') ? 'backyard' : 'side', house(h), { at: h.at, turn: h.turn }, h.name);
-  const maple = [3, 8].map((seed) => tree(seed, full ? {} : { perTwig: 32, size: 2.05 })), nearby = full ? maple : [3, 8].map((seed) => tree(seed, { perTwig: 66, size: 1.42 })), distant = [5, 14].map((seed) => tree(seed, { perTwig: full ? 34 : 9, size: full ? 2 : 3.5, far: true }));
-  TREES.forEach(([x, z, size, t], i) => put(z < 0 ? 'backyard' : 'street', scaled((i < 2 ? nearby : maple)[i % 2], size), { at: [x, z < 0 ? GROUND.yard : GROUND.walk, z], turn: t }, 'maple'));
-  for (let i = 0; i < (full ? 11 : 9); i++) put('street', scaled(distant[i % 2], 1.25), { at: [-42 + i * (full ? 9.3 : 11.4) + (i % 3), 0.35, 48 + (i * 5) % 7], turn: i * 1.3 }, 'far_tree');
-  for (let i = 0; i < 5; i++) put('backyard', scaled(distant[i % 2], 1.3), { at: [-22 + i * 11.5, 0, -47 - (i * 3) % 5], turn: i * 2.1 }, 'far_tree');
+  TREES.forEach(([x, z, size, t], i) => put(z < 0 ? 'backyard' : 'street', tree(101 + i, { size, form: i % 6, tier: full ? 'full' : i < 2 ? 'near' : 'mid' }), { at: [x, z < 0 ? GROUND.yard : GROUND.walk, z], turn: t }, 'maple'));
+  for (let i = 0; i < (full ? 11 : 9); i++) put('street', tree(201 + i, { size: 1.12 + (i * 5 % 4) * 0.09, form: (i * 5 + 1) % 6, tier: full ? 'mid' : 'far' }), { at: [-42 + i * (full ? 9.3 : 11.4) + (i % 3), 0.35, 48 + (i * 5) % 7], turn: i * 1.3 }, 'far_tree');
+  for (let i = 0; i < 5; i++) put('backyard', tree(301 + i, { size: 1.15 + (i * 3 % 5) * 0.08, form: (i * 5 + 3) % 6, tier: full ? 'mid' : 'far' }), { at: [-22 + i * 11.5, 0, -47 - (i * 3) % 5], turn: i * 2.1 }, 'far_tree');
 
   // side yard and back yard
   const flat = (x, z) => yard - 20 + wave(x, z);
@@ -298,13 +256,7 @@ const gable = h.kind === 'gable', away = [gable ? 'left' : 'back', h.at[0] < 6 ?
   const panel = [fencePanel()];
   for (let i = 0; i < 12; i++) put('backyard', panel, { at: [-6.6 + i * 2.4, GROUND.yard - 0.03, -19] }, 'fence');
   for (let i = 0; i < 6; i++) { put('backyard', panel, { at: [-7.8, GROUND.yard - 0.03, -17.8 + i * 2.4], turn: Math.PI / 2 }, 'fence'); put('backyard', panel, { at: [21, GROUND.yard - 0.03, -17.8 + i * 2.4], turn: -Math.PI / 2 }, 'fence'); }
-  put('backyard', shrub, { at: [0.4, GROUND.yard - 0.02, -17.9], turn: 1 }, 'back_shrub'); put('backyard', shrub, { at: [9.6, GROUND.yard - 0.02, -17.8], turn: 3 }, 'back_shrub');
+  plants(SHRUBS.back, (i, size) => shrub(71 + i, size, full ? 'full' : 'mid'), { room: 'backyard', y: GROUND.yard - 0.02, name: 'back_shrub' });
   light = false;
   return { name: 'Street and yards', parts };
-}
-/** Larger or smaller copy of a finished group, one copy per size. */
-const sizes = new Map();
-function scaled(group, k) {
-  if (k === 1) return group;
-  return group.map((p) => { const key = `${k}`, own = sizes.get(p.positions) ?? sizes.set(p.positions, {}).get(p.positions); return { ...p, positions: own[key] ??= p.positions.map((v) => v * k), position: p.position.map((v) => v * k) }; });
 }

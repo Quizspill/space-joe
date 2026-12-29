@@ -4,7 +4,7 @@ Workbench, garage and house interior modeller (AGENTS.md C1, category 11). Branc
 
 **In short:** Joe's garage, all five house rooms, and a 3D street, side yard and back yard behind the windows are built from code. All three self-checks pass. The colours in the pictures are plain preview colours: the real textures still have to be made. **Nothing has been run on the Dell or on any real graphics card**, so the frame rate is unknown.
 
-Pictures: `reports/stage-3-room/` (14 PNG files, one or more per room, taken at eye height).
+Pictures: `reports/stage-3-room/` (15 PNG files, one or more per room, taken at eye height).
 
 ## Files (all new)
 
@@ -36,23 +36,30 @@ Pictures: `reports/stage-3-room/` (14 PNG files, one or more per room, taken at 
 | bathroom | 52 | 21 | 61,808 | 2.1 MB |
 | doors, house model | 25 | 3 | 30,056 | 1.2 MB |
 | shell (roof deck) | 1 | 1 | 44 | 0 |
-| street | 192 | 30 | 92,682 | 4.8 MB |
+| street | 192 | 30 | 298,550 | 23.1 MB |
 | side | 21 | 17 | 35,290 | 2.0 MB |
-| backyard | 83 | 21 | 38,638 | 1.8 MB |
+| backyard | 83 | 21 | 92,368 | 6.5 MB |
 
 Data counts shared shapes once per tag. Merging copies them, so merged data is larger.
 
-Rough worst case: standing in the living room with hallway, kitchen, doors and street all drawn is about 470,000 triangles, before shadows.
+Rough worst case: standing in the living room with hallway, kitchen, doors and street all drawn is about 675,000 triangles, before shadows (470,000 before the plants were rebuilt).
 
 ### Light street (default) and full street
 
-`buildStreet()` gives the light version for looking out of the windows. `buildStreet({ full: true })` gives the first, full version (street 532,052 triangles, back yard 185,534) for the town stage, when Joe walks up to these houses.
+`buildStreet()` gives the light version for looking out of the windows. `buildStreet({ full: true })` gives the first, full version (street 917,342 triangles, back yard 309,542) for the town stage, when Joe walks up to these houses.
 
-The lead asked for this for the Dell. **It is less detailed outside, so Nate should know:** boards, bricks and shingles are flat faces, edges have no bevels, trees have fewer and larger leaves, there is less grass, and two trees far behind the houses are gone. Outlines, windows, porches and colours are the same. The neighbour's house beside the garage keeps full detail, because its wall is 6 m from the window.
+The lead asked for this for the Dell. **It is less detailed outside, so Nate should know:** boards, bricks and shingles are flat faces, edges have no bevels, there is less grass, and two trees far behind the houses are gone. Outlines, windows, porches and colours are the same. The neighbour's house beside the garage keeps full detail, because its wall is 6 m from the window.
 
-The goal was about 80,000 for the street; it is 92,682. The last 12,000 went back into the two nearest trees and the shrubs right under the living-room windows, which looked poor without them.
+### Trees, shrubs and hedges (`plants.js`, rebuilt on Nate's two rules)
 
-**Textures must now carry the small detail outside:** clapboard laps every 102 mm, shingle courses every 143 mm (both across V), brick joints, and a leaf shape with a cut-out edge for `leaves` (otherwise leaves are plain triangles or kites close up).
+- **No copies:** all 24 trees, 12 shrubs and 6 hedges have their own seed, size, branching, lean and crown. Trees use six growth forms, some with a sawn-off limb. The self-check fails if two plants share a shape.
+- **Solid, no leaf pictures:** stems, limbs, twigs, and folded leaf blades whose outline is modelled (maple leaves with five points near, three further away, simple folded blades far off or in the shade). The blades have a fold but no thickness of their own. Colour comes only from the middle of the `leaves` picture, so its cut-out edge is never used, and the check proves that.
+- **Cost: the street went from 92,682 to 298,550 triangles, about twice the hoped-for 150,000.** The back yard went from 38,638 to 92,368. Of the street, trees are 162,638, hedges 52,050, shrubs 38,090, and everything else is 45,772 as before. The first try, 258,194, had thin crowns and see-through hedges. Building it all takes about 1.6 s on our test machine (0.5 s before, measured once each). **Not measured on the Dell.**
+- If the Dell cannot hold it: the numbers per distance are in the `TREE`, `SHRUB` and `HEDGE` tables at one place each.
+- For the texture agent: `leaves` still has `alphaTest`, which these plants do not need. A version without it should draw faster. The house plant still uses the cut-out.
+- Not changed: grass is modelled blades, but its two patches are still repeated. The same goes for houses of one kind, lamps, poles and fence panels.
+
+**Textures must now carry the small detail outside:** clapboard laps every 102 mm, shingle courses every 143 mm (both across V), and brick joints.
 
 **Sun shadows:** only parts matching `CASTS_SHADOW` in `street.parts.js` need to cast them (near trees, Joe's shrubs, the neighbour, back yard trees and fence). Everything else outside may skip it.
 
@@ -73,7 +80,7 @@ One shared space in metres: x = 0 garage window wall, x = 3.6 house wall, street
 - Rooms are a modest one-floor house: hallway 4.6 x 1.1 m, living room 4.6 x 3.7 m, kitchen 2.9 x 4.9 m, bedroom 3.5 x 3.4 m, bathroom 1.7 x 2.4 m.
 - Joe's bedroom has a telescope, a model rocket and a space poster, as a quiet hint at the later parts.
 - No cars on the street: vehicles are another category. The sky is not a model; the scene background must supply it.
-- Trees far behind the houses use fewer, larger leaves.
+- Trees far behind the houses use fewer, larger leaves. Four shades of green, because each shade is one more draw call.
 - Walls of the houses across the road that no window can show have no windows of their own (light version).
 
 ## Missing
