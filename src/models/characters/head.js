@@ -85,7 +85,7 @@ export function headField() {
 // ---------- where hair grows: 0 = bare skin .. 1 = full hair ----------
 export function hairline(x, y, z) {
   const a = Math.abs(x), wob = 1.8 * noise(x / 5, y / 5, z / 5);
-  const front = 73 - 8 * bump(a, 40, 13) + wob; // forehead: higher in the middle, dipping at the temples
+  const front = 75 - 9 * bump(a, 41, 14) + wob + 3 * noise(x / 12 + 2, 7); // forehead: higher in the middle, dipping at the temples
   const top = step(front - 3, front + 3, y + 0.18 * Math.max(0, z - 60));
   const before = step(3.5, -3.5, z - SIDEBURN(y, 0) + wob);                       // edge towards the face
   const below = step(-4, 4, y - NAPE(z, 0) + wob);                                 // edge above the neck
@@ -210,7 +210,7 @@ export const tintEye = (p) => {
   const s = p[0] < 0 ? -1 : 1, x = p[0] * s - EYE[0], y = p[1] - EYE[1], r = Math.hypot(x, y), a = Math.atan2(y, x);
   if (r < 2.02) return [0.01, 0.01, 0.012];
   if (r < IRIS) { const k = 0.75 + 0.35 * noise(a * 7, 3) - 0.55 * step(4.7, 5.9, r) + 0.35 * bump(r, 3, 1.1); return [0.20 * k, 0.17 * k, 0.09 * k]; } // hazel
-  const pink = step(8, 12, Math.abs(x)); return [0.74, 0.70 - 0.14 * pink, 0.66 - 0.16 * pink].map((v) => v * lerp(1, 0.55, step(1.5, 5.5, y)));
+  const pink = step(8, 12, Math.abs(x)); return [0.62, 0.585 - 0.12 * pink, 0.55 - 0.14 * pink].map((v) => v * lerp(1, 0.55, step(1.5, 5.5, y)));
 };
 
 // Charts: the face is one flat front view (uv 0..1 over 200 x 256 mm, middle at x = 0, y = -26), the rest is wrapped round the head at real size.
