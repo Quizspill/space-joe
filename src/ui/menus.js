@@ -9,6 +9,15 @@ const notice = (text) => `<p class="notice">${icon('warn')}<span>${text}</span><
 
 const savingOff = () => notice('Saving is off, because this browser window blocks storage (private windows do this). You can still play. Use “Export save file” in the pause menu to keep your game.');
 
+/** Shows what came of a row's action, at the end of that row. */
+function say(screen, id, text, kind) {
+  const el = screen.el.querySelector(`[data-note="${id}"]`);
+  el.innerHTML = `${icon(kind === 'bad' ? 'warn' : 'check')}${text}`;
+  el.className = kind;
+  screen.el.querySelector('.sr').textContent = text;
+}
+const sayExported = (screen, id, ok) => (ok ? say(screen, id, 'Downloaded', 'good') : say(screen, id, 'Not exported', 'bad'));
+
 /** Runs the button's action once at a time, and shows any crash as a card instead of losing it. */
 function wire(ui, screen, actions) {
   let busy = false;
@@ -46,7 +55,7 @@ export function ask(ui, { title, body = '', buttons, safe, reason }) {
   });
 }
 
-const tell = (ui, title, text, reason) => ask(ui, { title, reason, body: `<p>${text}</p>`, buttons: [{ id: 'ok', label: 'Close' }], safe: 'ok' });
+const tell = (ui, title, text) => ask(ui, { title, body: `<p>${text}</p>`, buttons: [{ id: 'ok', label: 'Close' }], safe: 'ok' });
 
 const facts = (heading, s) => `<div><h3>${heading}</h3><dl class="facts">
   <dt>Day</dt><dd class="num">${Number(s.day)}</dd>
@@ -109,7 +118,7 @@ export async function openTitle(ui) {
     html: `<div class="bench">
       <h1>${esc(game.names.game.title)}</h1>
       ${game.save.available === false ? savingOff() : ''}
-      ${problem ? notice(`${esc(problem)} A copy of it is kept.`) : ''}
+      ${problem ? `${notice(esc(problem))}<div class="rows">${row('damaged', 'export', 'Export the damaged save')}</div>` : ''}
       ${saved ? `<button class="btn tape continue" data-do="continue" data-focus>${icon('play')}<span>Continue</span><small class="num">Day ${Number(saved.day)}, ${money(Number(saved.money))}</small></button>` : ''}
       ${saved ? '' : `<button class="btn tape continue" data-do="new" data-focus>${icon('play')}<span>New game</span></button>`}
       <nav class="rows">
@@ -118,19 +127,28 @@ export async function openTitle(ui) {
         ${row('settings', 'sliders', 'Settings')}
       </nav>
       ${saved ? `<p class="hint">Last saved ${esc(savedWhen(saved.savedAt))}</p>` : ''}
+      <p class="sr" role="status"></p>
     </div>`,
   });
   wire(ui, screen, {
+    damaged: async () => sayExported(screen, 'damaged', await game.save.exportDamaged()),
     async continue() {
       const loaded = await game.continueGame();
       if (!loaded.ok) return tell(ui, 'Your game could not be opened', esc(loaded.reason));
       ui.enterGame();
-      if (loaded.usedBackup) await tell(ui, 'An older save was opened', 'The newest save was damaged, so this is the one before it.', 'menu');
+      if (loaded.usedBackup && await ask(ui, {
+        title: 'An older save was opened',
+        reason: 'menu',
+        body: '<p>The newest save was damaged, so this is the one before it.</p>',
+        buttons: [{ id: 'export', label: 'Export the damaged save' }, { id: 'close', label: 'Close' }],
+        safe: 'close',
+      }) === 'export') await game.save.exportDamaged();
     },
     async new() {
-      if (saved && await ask(ui, {
+      const mine = await game.save.peek(); // look again: the browser's storage can fail once and then work
+      if (mine && await ask(ui, {
         title: 'Start a new game?',
-        body: `<p>There is one save, so a new game replaces this one. To keep it, press Continue and export a save file first.</p>${facts('Your game now', saved)}`,
+        body: `<p>There is one save, so a new game replaces this one. To keep it, press Continue and export a save file first.</p>${facts('Your game now', mine)}`,
         buttons: [{ id: 'start', label: 'Replace with a new game', main: true }, { id: 'keep', label: 'Keep my game' }],
         safe: 'keep',
       }) === 'keep') return;
@@ -143,6 +161,7 @@ export async function openTitle(ui) {
 }
 
 export function openPause(ui) {
+  const trouble = () => (ui.hud.saveProblem ? notice(esc(ui.hud.saveProblem)) : '');
   const { game } = ui, { clock } = game;
   const bedFrom = `From ${String(game.config.time.bedFromHour).padStart(2, '0')}:00`;
   const screen = ui.stack.push({
@@ -156,7 +175,7 @@ export function openPause(ui) {
         <p class="num now-clock">${clock.timeString()}</p>
         <p><b>${longDate(clock.dateISO)}</b><br><span class="num">Day ${clock.day}, ${money(game.state.money)}</span></p>
       </header>
-      ${game.save.available === false ? savingOff() : ''}
+      <div data-id="trouble">${trouble()}</div>
       <button class="btn tape continue" data-do="resume" data-focus>${icon('play')}<span>Resume</span><small>Esc</small></button>
       <nav class="rows">
         ${row('bed', 'bed', 'Go to bed', game.canSleep ? '' : bedFrom, game.canSleep ? '' : 'disabled')}
@@ -169,31 +188,24 @@ export function openPause(ui) {
       <p class="sr" role="status"></p>
     </div>`,
   });
-  const say = (id, text, kind) => {
-    const el = screen.el.querySelector(`[data-note="${id}"]`);
-    el.innerHTML = `${icon(kind === 'bad' ? 'warn' : 'check')}${text}`;
-    el.className = kind;
-    screen.el.querySelector('.sr').textContent = text;
-  };
   wire(ui, screen, {
     resume: () => screen.close(),
     bed: () => { screen.close(); ui.sleep(); }, // STAGE 3: move to the bed in the house
     async save() {
-      if (await game.save.now()) say('save', 'Saved', 'good');
-      else say('save', 'Not saved. Export a file.', 'bad');
+      const ok = await game.save.now();
+      screen.el.querySelector('[data-id=trouble]').innerHTML = trouble();
+      say(screen, 'save', ok ? 'Saved' : 'Not saved', ok ? 'good' : 'bad');
+      if (!ok) screen.el.querySelector('.sr').textContent = `Not saved. ${ui.hud.saveProblem}`;
     },
-    export() {
-      if (game.save.exportFile()) say('export', 'In your downloads', 'good');
-      else say('export', 'Not exported', 'bad');
-    },
+    export: () => sayExported(screen, 'export', game.save.exportFile()),
     import: () => importGame(ui),
     settings: () => openSettings(ui),
     async quit() {
       if (!await game.quitToTitle()) {
         const answer = await ask(ui, {
           title: 'Quit without saving?',
-          body: '<p>This game could not be saved in the browser. If you quit now, it is gone. Export a save file first to keep it.</p>',
-          buttons: [{ id: 'stay', label: 'Keep playing', main: true }, { id: 'quit', label: 'Quit and lose this game' }],
+          body: `<p>${esc(ui.hud.saveProblem)}</p><p>If you quit now, everything that is not saved is gone. Export a save file first to keep it.</p>`,
+          buttons: [{ id: 'stay', label: 'Keep playing', main: true }, { id: 'quit', label: 'Quit without saving' }],
           safe: 'stay',
         });
         if (answer === 'stay') return;
