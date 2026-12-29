@@ -1,4 +1,4 @@
-import { LOOK, layOut, cameraAt, matGeometry, eulerToQuat, repeatUvs } from './shared.js';
+import { LOOK, layOut, cameraAt, matGeometry, eulerToQuat, repeatUvs, glassOrder } from './shared.js';
 
 const VENDOR = new URL('../../vendor/babylon/', import.meta.url).href;
 
@@ -132,6 +132,7 @@ export async function createScene(canvas, { model, materials, hdrUrl, copies = 1
   const mat = makeMesh(matGeometry(layout.matSize), 'mat', materials.antistatic_mat?.uvScale, materialFor('antistatic_mat'), scene);
   mat.receiveShadows = true;
 
+  const order = glassOrder(model.parts, materials);
   const phone = model.parts.map((part) => {
     const mesh = makeMesh(part, part.name, materials[part.material]?.uvScale, materialFor(part.material), scene);
     mesh.position.set(...part.position);
@@ -145,6 +146,7 @@ export async function createScene(canvas, { model, materials, hdrUrl, copies = 1
     phone.forEach((source, p) => {
       const mesh = i === 0 ? source : source.clone(source.name); // shares geometry and material
       mesh.parent = copy;
+      if (order.has(model.parts[p])) mesh.alphaIndex = order.get(model.parts[p]);
       if (materials[model.parts[p].material].transparent) return;
       mesh.receiveShadows = true;
       shadows.addShadowCaster(mesh);

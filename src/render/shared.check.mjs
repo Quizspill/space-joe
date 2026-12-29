@@ -1,6 +1,6 @@
 // Self-check for the layout maths. Run: node src/render/shared.check.mjs
 import assert from 'node:assert/strict';
-import { eulerToQuat, rotate, restOnGround, layOut, cameraAt } from './shared.js';
+import { eulerToQuat, rotate, restOnGround, layOut, cameraAt, glassOrder } from './shared.js';
 
 const near = (a, b, why) => a.forEach((v, i) => assert(Math.abs(v - b[i]) < 1e-6, `${why}: ${a} is not ${b}`));
 
@@ -23,4 +23,9 @@ for (const copies of [1, 2, 7, 45]) {
   assert.equal(new Set(l.places.map((p) => p.position.join())).size, copies, 'no two copies in one spot');
   for (let t = 0; t < 20; t += 0.5) assert(cameraAt(t, l)[1] > 0.02, 'camera stays above the mat');
 }
+const at = (z, material) => ({ material, positions: new Float32Array([0, 0, z]), position: [0, 0, 0], rotation: [0, 0, 0] });
+const cover = at(-3, 'glass'), lens = at(-2, 'glass'), ring = at(-4, 'steel');
+const order = glassOrder([cover, ring, lens], { glass: { transparent: true }, steel: {} });
+assert(order.get(lens) < order.get(cover) && !order.has(ring), 'inner glass first, solid parts left alone');
+
 console.log('OK');

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { fog, positionView, uniform } from 'three/tsl';
 import { HDRLoader } from '../../vendor/three/addons/HDRLoader.js';
 import { OrbitControls } from '../../vendor/three/addons/OrbitControls.js';
-import { LOOK, layOut, cameraAt, matGeometry, eulerToQuat, repeatUvs } from './shared.js';
+import { LOOK, layOut, cameraAt, matGeometry, eulerToQuat, repeatUvs, glassOrder } from './shared.js';
 
 function makeTexture(tex) {
   const t = new THREE.DataTexture(tex.data, tex.width, tex.height, THREE.RGBAFormat);
@@ -104,12 +104,14 @@ export async function createScene(canvas, { model, materials, hdrUrl, copies = 1
   scene.add(mat);
 
   const phone = new THREE.Group();
+  const order = glassOrder(model.parts, materials);
   for (const part of model.parts) {
     const mesh = new THREE.Mesh(makeGeometry(part, materials[part.material]?.uvScale), materialFor(part.material));
     mesh.name = part.name;
     mesh.position.set(...part.position);
     mesh.quaternion.set(...eulerToQuat(part.rotation));
     mesh.castShadow = mesh.receiveShadow = !materials[part.material].transparent;
+    mesh.renderOrder = order.get(part) ?? 0;
     phone.add(mesh);
   }
   for (const place of layout.places) {
