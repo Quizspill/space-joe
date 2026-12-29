@@ -28,15 +28,19 @@ const onlyTab = () => new Promise((resolve) => {
   }).catch(() => resolve(true));
 });
 
-async function loadBackdrop() {
+async function loadBackdrop(game) {
   const [{ buildPhone }, { buildMaterials }, { createScene }] = await Promise.all([
     import('./models/phone.js'), import('./materials/library.js'), import('./render/three-scene.js'),
   ]);
   const scene = await createScene(canvas, {
     model: buildPhone(), materials: await buildMaterials(), hdrUrl: 'assets/hdri/studio_small_09_1k.hdr', copies: 1,
+    renderScale: game.settings.renderScale,
   });
   scene.setOrbit(false);
-  addEventListener('resize', () => scene.resize());
+  const resize = () => scene.resize(game.settings.renderScale);
+  addEventListener('resize', resize);
+  game.events.addEventListener('settingchange', resize);
+  scene.lost?.then((info) => backdropFailed(info.message)); // the graphics driver restarted
   return scene;
 }
 
@@ -53,7 +57,7 @@ async function start() {
   }
 
   const game = createGame({ config, names });
-  let scene = null, turntable = 0;
+  let scene = null, turntable = 0, smooth = 1000 / 60;
 
   if (!document.hasFocus()) game.pause('blur');
   addEventListener('blur', () => game.pause('blur'));
@@ -61,10 +65,10 @@ async function start() {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) return game.resume('hidden');
     game.pause('hidden');
-    if (game.active) game.save.now('hidden');
+    if (game.isPlaying) game.save.now('hidden');
   });
   addEventListener('beforeunload', (e) => {
-    if (game.active && game.save.available === false) e.preventDefault(); // nothing was saved: let the browser ask first
+    if (game.isPlaying && game.save.available === false) e.preventDefault(); // nothing was saved: let the browser ask first
   });
   game.events.addEventListener('saved', () => navigator.storage?.persist?.(), { once: true }); // ask the browser not to clear saves
 
@@ -75,18 +79,20 @@ async function start() {
   const updateOverlay = createDebugOverlay($('debug'), { game, canvas, getStats: () => scene?.stats() });
   startLoop((passed, now) => {
     const seconds = passed / 1000;
+    smooth += (passed - smooth) * 0.05;
+    game.fps = 1000 / Math.max(smooth, 0.01);
     game.step(seconds);
     // The backdrop turns with game time, and on the title screen; it stands still when the game is paused.
-    if (!game.active || !game.clock.isPaused) turntable += Math.min(seconds, config.time.maxStepSeconds) * TURNTABLE_SPEED;
+    if (!game.isPlaying || !game.clock.isPaused) turntable += Math.min(seconds, config.time.maxStepSeconds) * TURNTABLE_SPEED;
     try {
       scene?.render(turntable);
     } catch (error) {
       scene = null;
       backdropFailed(error);
     }
-    updateOverlay(passed, now);
+    updateOverlay(now);
   });
-  loadBackdrop().then((loaded) => { scene = loaded; }, backdropFailed);
+  loadBackdrop(game).then((loaded) => { scene = loaded; }, backdropFailed);
 }
 
 function backdropFailed(error) {

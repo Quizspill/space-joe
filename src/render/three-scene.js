@@ -152,6 +152,7 @@ export async function createScene(canvas, { model, materials, hdrUrl, copies = 1
 
   return {
     library: 'three',
+    lost: renderer.backend.device.lost, // resolves if the graphics device goes away; drawing then silently stops
     render,
     resize,
     stats: () => ({ drawCalls: renderer.info.render.drawCalls, triangles: renderer.info.render.triangles }),

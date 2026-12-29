@@ -5,7 +5,7 @@ export function createDebugOverlay(root, { game, canvas, getStats }) {
   const button = (label, action) => {
     const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
     b.addEventListener('click', () => {
-      if (game.active) action();
+      if (game.isPlaying) action();
       b.blur(); // or the next press of Space would skip time again
     });
     return b;
@@ -23,19 +23,18 @@ export function createDebugOverlay(root, { game, canvas, getStats }) {
     if (!e.repeat) root.hidden = !root.hidden;
   });
 
-  let smooth = 0, shownAt = 0;
+  let shownAt = 0;
   /** Call every frame. */
-  return (passed, now) => {
-    smooth = smooth ? smooth + (passed - smooth) * 0.05 : passed;
+  return (now) => {
     if (root.hidden || now - shownAt < 250) return;
     shownAt = now;
     const { drawCalls = '-', triangles = '-' } = getStats() ?? {};
     text.textContent = [
-      `${(1000 / Math.max(smooth, 0.01)).toFixed(1)} fps   ${smooth.toFixed(1)} ms`,
+      `${game.fps.toFixed(1)} fps   ${(1000 / game.fps).toFixed(1)} ms`,
       `draw calls ${drawCalls}`,
       `triangles  ${triangles.toLocaleString('en-US')}`,
       `drawing    ${canvas.width} x ${canvas.height}`,
-      game.active ? `day ${clock.day} ${clock.timeString()}   tired ${Math.round(clock.tiredness * 100)}%${clock.isPaused ? '   paused' : ''}` : 'title screen',
+      game.isPlaying ? `day ${clock.day} ${clock.timeString()}   tired ${Math.round(clock.tiredness * 100)}%${clock.isPaused ? '   paused' : ''}` : 'title screen',
     ].join('\n');
   };
 }

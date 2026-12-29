@@ -1,5 +1,7 @@
 # Stage 1 code contract (written by the lead, Dec 29, 2026)
 
+> Update after Stage 1: three.js won on Nate's Dell. Babylon.js and `babylon-scene.js` were removed; the speed check now lives at `bench/index.html` (three.js only). Babylon mentions below are kept as the record of the Stage 1 comparison.
+
 Every Stage 1 agent codes to this file. If you need to change it, write a note to the lead; do not change it yourself.
 
 Plain JavaScript ES modules. No build step. GitHub Pages serves the repo root as-is, so every import path is relative (`./`, `../`) and every file must work from `https://<user>.github.io/space-joe/`.

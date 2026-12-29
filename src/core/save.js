@@ -117,7 +117,7 @@ export function createSlot({ storage, config, emit }) {
       return null;
     },
 
-    async write(state, cause) {
+    async write(state, reason) {
       const current = packSave(state); // copied now, so later changes cannot leak in
       if (!known) await slot.load(); // never overwrite a save that was not looked at first
       try {
@@ -127,13 +127,13 @@ export function createSlot({ storage, config, emit }) {
         console.warn('Could not save:', error);
         slot.available = false;
         emit('saveerror', { reason: OFF });
-        return { ok: false, reason: OFF };
+        return false;
       }
       slot.available = true;
       last = current;
       unreadable = null;
-      emit('saved', { cause, savedAt: current.savedAt });
-      return { ok: true };
+      emit('saved', { reason, savedAt: current.savedAt });
+      return true;
     },
   };
   return slot;

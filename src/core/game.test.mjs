@@ -15,7 +15,7 @@ const fresh = (money = 100) => {
 // Pause reasons: the clock runs only when no reason is left
 {
   const game = createGame({ config, names, storage });
-  assert.ok(game.clock.isPaused && !game.active, 'the title screen holds the clock');
+  assert.ok(game.clock.isPaused && !game.isPlaying, 'the title screen holds the clock');
   game.newGame();
   assert.ok(!game.clock.isPaused);
   const changes = [];
@@ -41,8 +41,8 @@ const fresh = (money = 100) => {
 {
   const game = fresh();
   game.pause('menu'); game.pause('blur');
-  assert.deepEqual(await game.quitToTitle(), { ok: true });
-  assert.equal(game.active, false);
+  assert.equal(await game.quitToTitle(), true);
+  assert.equal(game.isPlaying, false);
   game.newGame();
   assert.ok(game.clock.isPaused);
   game.resume('blur');
@@ -75,6 +75,19 @@ const fresh = (money = 100) => {
   assert.deepEqual([summary.foodPaid, summary.money], [true, 0]);
   assert.deepEqual(game.state.hooks.event_log.map((e) => e.type), ['new_game', 'day_start', 'sleep', 'day_start', 'sleep', 'day_start']);
   assert.match(game.state.hooks.event_log.at(-1).text, /Not enough money for food/);
+}
+
+// Settings: only known names and sensible values are kept
+{
+  const game = fresh(), changes = [];
+  game.events.addEventListener('settingchange', (e) => changes.push(e.detail));
+  game.setSetting('renderScale', 0.75);
+  game.setSetting('showFps', true);
+  assert.deepEqual(game.settings, { renderScale: 0.75, showFps: true });
+  assert.deepEqual(changes, [{ key: 'renderScale', value: 0.75 }, { key: 'showFps', value: true }]);
+  for (const [key, value] of [['renderScale', 9], ['renderScale', '1'], ['renderScale', NaN], ['showFps', 1], ['toString', 1]]) {
+    assert.throws(() => game.setSetting(key, value), TypeError);
+  }
 }
 
 // Every hook in FUTURE_HOOKS.md has its slot, and nothing else does

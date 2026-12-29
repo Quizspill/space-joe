@@ -30,15 +30,16 @@ const file = (content) => new File([typeof content === 'string' ? content : JSON
 
 // Save, then continue in a new page
 const first = make();
-assert.equal(await first.game.save.hasSave(), null);
-assert.equal((await first.game.save.now()).ok, false, 'nothing to save on the title screen');
+assert.equal(await first.game.save.peek(), null);
+assert.equal(await first.game.save.now(), false, 'nothing to save on the title screen');
 assert.equal((await first.game.continueGame()).ok, false);
 first.game.newGame();
 first.game.clock.advance(100);
-assert.deepEqual(await first.game.save.now(), { ok: true });
+assert.equal(await first.game.save.now(), true);
+assert.equal(await first.game.save.hasSave(), true);
 {
   const { game } = make(first.storage);
-  const { savedAt, ...summary } = await game.save.hasSave();
+  const { savedAt, ...summary } = await game.save.peek();
   assert.deepEqual(summary, { day: 1, dateISO: '2027-06-07', money: 100 });
   assert.ok(Date.parse(savedAt));
   assert.deepEqual(await game.continueGame(), { ok: true, usedBackup: false });
@@ -64,7 +65,7 @@ assert.deepEqual(await first.game.save.now(), { ok: true });
   assert.equal(heard.filter(([type]) => type === 'saved').length, 6);
   game.sleep();
   await settle();
-  assert.equal(heard.at(-1)[1].cause, 'newday');
+  assert.equal(heard.at(-1)[1].reason, 'sleep');
 }
 
 // The save that is replaced is kept as the previous one, and used when the newest is damaged
@@ -88,7 +89,7 @@ assert.deepEqual(await first.game.save.now(), { ok: true });
 // Both damaged: no crash, the player is told, and a new game does not destroy the damaged save
 {
   const { game, heard, storage } = make(fakeStorage({ current: { saveVersion: 99 } }));
-  assert.equal(await game.save.hasSave(), null);
+  assert.equal(await game.save.peek(), null);
   assert.match(heard[0][1].reason, /newer version/);
   game.newGame();
   await game.save.now();
@@ -100,31 +101,31 @@ assert.deepEqual(await first.game.save.now(), { ok: true });
   const storage = fakeStorage(structuredClone(first.storage.slots));
   storage.broken = true;
   const { game, files, heard } = make(storage);
-  assert.equal(await game.save.hasSave(), null);
+  assert.equal(await game.save.peek(), null);
   assert.equal(game.save.available, false);
   game.newGame();
-  assert.equal((await game.save.now()).ok, false);
+  assert.equal(await game.save.now(), false);
   assert.match(heard.at(-1)[1].reason, /Export/);
-  assert.equal((await game.quitToTitle()).ok, false);
-  assert.ok(game.active, 'a failed save does not throw the game away');
-  assert.equal(game.save.exportFile().ok && files.length, 1);
+  assert.equal(await game.quitToTitle(), false);
+  assert.ok(game.isPlaying, 'a failed save does not throw the game away');
+  assert.equal(game.save.exportFile() && files.length, 1);
   storage.broken = false;
-  assert.equal((await game.save.now()).ok, true);
+  assert.equal(await game.save.now(), true);
   assert.equal(storage.slots.previous.state.clock.minute, 520);
   storage.broken = true;
-  assert.equal((await game.quitToTitle({ force: true })).ok, true);
-  assert.equal(game.active, false);
+  assert.equal(await game.quitToTitle({ force: true }), true);
+  assert.equal(game.isPlaying, false);
 }
 
-// Export and import round trip; importing changes nothing until apply()
+// Export and import round trip; importing asks nothing: readFile() is the look before it
 const { game, files, storage } = make();
-assert.equal(game.save.exportFile().ok, false);
+assert.equal(game.save.exportFile(), false);
 game.newGame();
 game.clock.advance(960);
 game.sleep();
 game.changeMoney(-12.34, 'Test');
 game.clock.advance(33.3);
-assert.deepEqual(game.save.exportFile(), { ok: true, fileName: 'space-joe-save-day-2.json' });
+assert.equal(game.save.exportFile(), true);
 assert.equal(files[0].name, 'space-joe-save-day-2.json');
 assert.ok(files[0].text.includes('\n  "saveVersion": 1'), 'readable JSON');
 const good = JSON.parse(files[0].text);
@@ -132,10 +133,10 @@ assert.deepEqual(Object.keys(good), ['saveVersion', 'savedAt', 'gameVersion', 's
 {
   const other = make();
   other.game.newGame();
-  const result = await other.game.save.importFile(file(files[0].text));
-  assert.deepEqual([result.ok, result.day, result.dateISO, result.money], [true, 2, '2027-06-08', 82.66]);
+  const { ok, summary } = await other.game.save.readFile(file(files[0].text));
+  assert.deepEqual([ok, summary.day, summary.dateISO, summary.money], [true, 2, '2027-06-08', 82.66]);
   assert.equal(other.game.clock.day, 1);
-  assert.equal((await result.apply()).ok, true);
+  assert.equal((await other.game.save.importFile(file(files[0].text))).ok, true);
   assert.deepEqual(other.game.state, game.state);
   assert.equal(other.storage.slots.current.state.clock.day, 2);
   assert.equal(other.storage.slots.previous.state.clock.day, 1, 'the replaced game is the previous save');
@@ -173,16 +174,17 @@ for (const [what, bad, reason] of [
   ['bad history', change((s, state) => { state.hooks.financial_history[1].amount = 'x'; }), /financial_history\[1\].amount/],
   ['bad log text', change((s, state) => { state.hooks.event_log[0].text = {}; }), /event_log\[0\].text/],
 ]) {
-  const result = await game.save.importFile(bad);
-  assert.equal(result.ok, false, what);
-  assert.match(result.reason, reason, what);
+  for (const look of [game.save.readFile, game.save.importFile]) {
+    const result = await look(bad);
+    assert.equal(result.ok, false, what);
+    assert.match(result.reason, reason, what);
+  }
 }
 assert.deepEqual(game.state, before);
 
 // Unknown extras are left out, and "__proto__" in a file is harmless
 {
   const result = await game.save.importFile(file(files[0].text.replace('"money":', '"__proto__": { "hacked": true }, "extra": 1, "money":')));
-  await result.apply();
   assert.equal(result.ok, true);
   assert.deepEqual(game.state, before);
   assert.equal({}.hacked, undefined);

@@ -2,26 +2,25 @@
 import { createClock } from './clock.js';
 import { newState, SaveProblem } from './state.js';
 import { browserStorage, createSlot, describeSave, downloadFile, packSave, readSaveFile } from './save.js';
-
-const NO_GAME = { ok: false, reason: 'No game is running.' };
+import { createSettings } from './settings.js';
 
 export function createGame({ config, names, storage = browserStorage(), download = downloadFile }) {
   const events = new EventTarget();
   const emit = (type, detail) => events.dispatchEvent(new CustomEvent(type, { detail }));
   const reasons = new Set(['title']);
-  let state = newState(config), active = false; // on the title screen there is always a harmless blank state
+  let state = newState(config), playing = false; // on the title screen there is always a harmless blank state
 
   const clock = createClock({ config, emit, getState: () => state, isPaused: () => reasons.size > 0 });
   const slot = createSlot({ storage, config, emit });
   const stamp = () => ({ day: clock.day, date: clock.dateISO, time: clock.timeString() });
   // FUTURE HOOK: event_log
   const log = (type, text) => state.hooks.event_log.push({ ...stamp(), type, text });
-  const saveGame = async (cause) => (active ? slot.write(state, cause) : NO_GAME);
+  const saveGame = async (reason) => playing && slot.write(state, reason);
   const pauseChanged = () => emit('pausechange', { paused: clock.isPaused, reasons: [...reasons] });
 
   function start(next, source) {
     state = next;
-    active = true;
+    playing = true;
     if (source === 'new') {
       log('new_game', `${names.character.full} starts out.`);
       log('day_start', 'Day 1 begins.');
@@ -31,26 +30,38 @@ export function createGame({ config, names, storage = browserStorage(), download
     game.resume('title');
   }
 
+  async function withFile(file, use) {
+    let save;
+    try { save = await readSaveFile(file, config); } catch (error) {
+      if (error instanceof SaveProblem) return { ok: false, reason: error.message };
+      console.error(error);
+      return { ok: false, reason: 'This file could not be read as a save file.' };
+    }
+    return use(save);
+  }
+
   const game = {
     config, names, events, clock,
     get state() { return state; },
     /** false on the title screen. */
-    get active() { return active; },
+    get isPlaying() { return playing; },
+    /** The current frame rate, kept up to date by the game loop. */
+    fps: 0,
+    ...createSettings(emit),
 
     newGame() { start(newState(config), 'new'); },
     /** Loads the saved game and starts it. */
     continueGame: () => game.save.loadLatest(),
-    /** Saves, then goes back to the title. If saving fails the game stays open, unless { force: true }. */
+    /** Saves, then goes back to the title: true. If saving fails the game stays open: false, unless { force: true }. */
     async quitToTitle({ force = false } = {}) {
-      if (!active) return { ok: true };
-      const result = await saveGame('quit');
-      if (!result.ok && !force) return result;
-      active = false;
+      if (!playing) return true;
+      if (!await saveGame('quit') && !force) return false;
+      playing = false;
       state = newState(config);
       // Forget reasons held by screens that are now gone, or the next game would start stuck.
       for (const reason of reasons) if (reason !== 'hidden' && reason !== 'blur') reasons.delete(reason);
       game.pause('title');
-      return { ok: true };
+      return true;
     },
 
     /** The clock runs only while no reason is held. Holding the same reason twice counts once. */
@@ -81,7 +92,7 @@ export function createGame({ config, names, storage = browserStorage(), download
       return true;
     },
 
-    get canSleep() { return active && (clock.isExhausted || clock.hour >= config.time.bedFromHour); },
+    get canSleep() { return playing && (clock.isExhausted || clock.hour >= config.time.bedFromHour); },
     /** Passes the night. Returns the new-day summary, or null if it is too early for bed. */
     sleep() {
       if (!game.canSleep) return null;
@@ -95,52 +106,43 @@ export function createGame({ config, names, storage = browserStorage(), download
         foodCost, foodPaid, money: state.money, overnight,
       };
       emit('newday', summary);
-      saveGame('newday');
+      saveGame('sleep');
       return summary;
     },
 
     save: {
       /** true or false once the browser's storage was tried, null before that. */
       get available() { return slot.available; },
-      now: (cause = 'manual') => saveGame(cause),
+      /** Resolves to true if the game was stored. If not, a 'saveerror' event says why in plain words. */
+      now: (reason = 'manual') => saveGame(reason),
       /** Resolves to { day, dateISO, money, savedAt } of the saved game, or null if there is none. */
-      async hasSave() {
+      async peek() {
         const found = await slot.load();
         return found && describeSave(found.save);
       },
+      hasSave: async () => await game.save.peek() !== null,
+      /** Loads and starts the saved game. usedBackup is true if the newest save was damaged and the one before it was used. */
       async loadLatest() {
         const found = await slot.load();
         if (!found) return { ok: false, reason: 'There is no saved game to continue.' };
         start(structuredClone(found.save.state), 'continue');
         return { ok: true, usedBackup: found.usedBackup };
       },
+      /** Downloads the running game as a file. False if no game is running. */
       exportFile() {
-        if (!active) return NO_GAME;
-        const fileName = `space-joe-save-day-${clock.day}.json`;
-        download(fileName, JSON.stringify(packSave(state), null, 2));
-        return { ok: true, fileName };
+        if (!playing) return false;
+        download(`space-joe-save-day-${clock.day}.json`, JSON.stringify(packSave(state), null, 2));
+        return true;
       },
-      /**
-       * Checks a file and changes nothing yet. Resolves to { ok: false, reason }, or to
-       * { ok: true, day, dateISO, money, savedAt, apply }: ask the player, then call apply() to replace the current game.
-       */
-      async importFile(file) {
-        try {
-          const save = await readSaveFile(file, config);
-          return {
-            ok: true, ...describeSave(save),
-            async apply() {
-              if (active) await saveGame('import'); // the replaced game stays in the "previous" slot
-              start(structuredClone(save.state), 'import');
-              return saveGame('import');
-            },
-          };
-        } catch (error) {
-          if (error instanceof SaveProblem) return { ok: false, reason: error.message };
-          console.error(error);
-          return { ok: false, reason: 'This file could not be read as a save file.' };
-        }
-      },
+      /** Checks a file and changes nothing: { ok: true, summary: { day, dateISO, money, savedAt } } or { ok: false, reason }. */
+      readFile: (file) => withFile(file, (save) => ({ ok: true, summary: describeSave(save) })),
+      /** Checks a file again and replaces the current game with it. Ask the player first. { ok: true } or { ok: false, reason }. */
+      importFile: (file) => withFile(file, async (save) => {
+        if (playing) await saveGame('import'); // the replaced game stays in the "previous" slot
+        start(save.state, 'import');
+        await saveGame('import');
+        return { ok: true };
+      }),
     },
   };
 
