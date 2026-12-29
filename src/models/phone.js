@@ -1,6 +1,7 @@
-// Mango Pulse 15: outside of a modern flagship-style phone, built entirely from code. Format: src/CONTRACT.md.
+// First phone (names.companies.mango.devices.pulse15): outside of a modern flagship-style phone, built entirely from code. Format: src/CONTRACT.md.
 // All sizes in millimetres. Model space: +Y = top of the phone, +Z = screen side, +X = right side seen from the front.
 import { UV_TILE_MM, Mesh, Path, roundRect, circle, polar, offset, move } from './geometry.js';
+import { names } from '../data/names.js';
 
 const W = 71.5, H = 147, D = 7.8;      // body without the camera plateau
 const CORNER_R = 10.5, CORNER_SEG = 40, CORNER_RAMP = 0.35;
@@ -63,7 +64,7 @@ function sideHoles() {
 
 // ---------- frame and antenna bands ----------
 // Cross-section of the frame wall: d = 0 is the outer face, "rim" is the edge, lip and glass ledge.
-// FUTURE HOOK (Stage 3): the wall's inward side is left out. A closed phone cannot show it, the real chassis goes there, and
+// Stage 3 note: the wall's inward side is left out. A closed phone cannot show it, the real chassis goes there, and
 // a near edge-on wall right behind the screen edge showed through as bright dashes on GPUs with coarse triangle precision.
 const rimPath = (top) => {
   const f = top ? 1 : -1, p = top ? new Path(0, FLAT) : new Path(-WALL, -SHELF);
@@ -323,5 +324,5 @@ function buildScrew(turn) {
 }
 
 export function buildPhone() {
-  return { name: 'Mango Pulse 15', parts: [...buildFrame(), ...buildFront(), ...buildBack(), ...buildSides()] };
+  return { name: names.companies.mango.devices.pulse15.name, parts: [...buildFrame(), ...buildFront(), ...buildBack(), ...buildSides()] };
 }
