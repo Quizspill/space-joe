@@ -66,6 +66,9 @@ export const names = {
     multimeter: { brand: 'Ohmly', name: 'Ohmly OK-20 Multimeter', short: 'Multimeter', modelNumber: 'OK-20' }, // 20 selector positions
     deskLamp: { brand: 'Glowmo', name: 'Glowmo Bendy Desk Lamp', short: 'Desk lamp', modelNumber: 'GM-L2' },
     battery9V: { brand: 'Fizzlecell', name: 'Fizzlecell 9V Battery', short: '9V battery', modelNumber: 'FC-9V' }, // in the multimeter
+    alcohol: { brand: 'Dabwell', name: 'Dabwell Rubbing Alcohol', short: 'Rubbing alcohol', modelNumber: null }, // 70% isopropyl, 473 ml
+    glue: { brand: 'Clingleton', name: 'Clingleton Clear Flexible Glue', short: 'Glue', modelNumber: null }, // 28 ml tube
+    charger: { brand: 'Hanker', name: 'Hanker Trickle 10', short: 'Phone charger', modelNumber: 'HK-T10' }, // 5 V, 2 A; same company as companies.hanker
   },
 
   // Apps, sites and services
