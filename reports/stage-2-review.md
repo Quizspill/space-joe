@@ -87,3 +87,30 @@ Nate's Dell, real frame rates, real window switching, a full disk, a graphics dr
 
 ## Changed by me
 `FUTURE_HOOKS.md`: two wrong line numbers for `game.js` (169 and 96, now 90 and 17). `TESTING.md`: the last line still talked about two libraries. No game code was changed.
+
+---
+
+# Second look (saving fixes)
+
+Reviewed: `claude/stage-2-foundations` at 9af504e.
+
+## Verdict: PASS
+All three must-fix findings are fixed, and so are 4 and 5. I repeated my first tests in the browser. Pictures of the new messages: `stage-2-review/12-second-look.png`.
+
+| Finding | What I did | Result |
+|---|---|---|
+| 1. Storage fails, then New game | Saved a $1,000 game, then made the storage fail 1, 2 or 3 times at the next start | Fixed. After 1 or 2 failures New game asks first. After 3 the new game starts, says it is not saved and why, and never touches the $1,000 save. Quitting to the title shows that save again |
+| 2. Wrong value in the state | Word in a list, `NaN` money, text over 500 characters, a function in a list. Two saves each | Fixed. All 8 saves refused with a plain reason, the browser asks before leaving, and the good $1,000 save opens after a reload |
+| 3. Save on New game and on losing focus | Looked in the storage right after each. Then changed the money and left the page at once | Fixed. Both save. 7 of 7 closes and 7 of 7 reloads kept the last change, with other browsers running. My first round lost 5 of 8 |
+| 4. Newer save version | Put a version 2 save in the main slot, and in the backup slot | Fixed. The game stops with a "Reload" card and changes nothing, also after reloading |
+| 5. Damaged save | Exported it from the title and from the "older save" card, then started a new game | Fixed. The file holds the damaged save, and it is still kept after the new game |
+
+Also checked: export, import, the night and the new day still work ($95 on day 2). All 16 bad files I tried are refused in plain words, now including the date after the year 9999. A 51 MB file is refused. The core and UI format tests pass. The "Paused, click to go on" plate shows (finding 10).
+
+## Small notes, nothing to wait for
+- **A. A broken game can still be exported.** After a refused save as in finding 2, the quit card says to export a file to keep the game, but that file would be refused on import (`src/core/game.js`, `exportFile`; read in the code, not clicked through). For this one case the card should only say to reload. Owner: UI agent.
+- **B. `src/data/names.js` still has the old stage numbers** in its TODO notes (finding 13). Owner: lead.
+- **C. A save that starts while the page closes can still be lost in theory**, as the core report says. Saving on losing focus makes it much less likely. From Stage 3, also save after each important moment.
+
+## Not checked
+The Dell, real window switching (I sent the browser's own focus events), and live 3D: these runs had the 3D scene blocked, as before. I did not try an import straight after a storage failure. No security scan was run.
