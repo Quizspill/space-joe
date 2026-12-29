@@ -47,8 +47,9 @@ export function checkRepairState(raw) {
   const base = newRepairState();
   if (raw.v !== base.v) bad('v');
   const { bit } = isObject(raw.tools) ? raw.tools : bad('tools');
-  const r = { ...base, ...like({ seed: 1, rolls: 0, now: 0, static: 0 }, raw, 'state') };
+  const r = { ...base, ...like({ rolls: 0, now: 0, static: 0 }, raw, 'state') };
   r.tools = { ...like({ bits: base.tools.bits, meter: base.tools.meter }, raw.tools, 'tools'), bit: bit === null || BITS.includes(bit) ? bit : bad('tools.bit') };
+  r.seed = Number.isInteger(raw.seed) && raw.seed >= 0 && raw.seed <= 0xffffffff ? raw.seed : bad('state.seed');
   if (r.rolls < 0 || !Number.isInteger(r.rolls)) bad('rolls');
 
   const revisionOf = (sheet, revision, path) => {
