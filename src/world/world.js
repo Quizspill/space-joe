@@ -64,7 +64,9 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   }
 
   /** Puts Joe where the save says. A place that no longer exists (the house was changed) becomes the starting place. */
+  let entered = false; // New game can be clicked while the world loads: draw the waiting view until Joe is placed
   function enter() {
+    entered = true;
     const w = saved(), isMap = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
     for (const key of ['doors', 'lights']) if (!isMap(w[key])) w[key] = {};
     for (const id of Object.keys(view.doors)) view.setDoor(id, w.doors[id] === true, true);
@@ -329,7 +331,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
       camera.updateProjectionMatrix();
     },
     render(dt) {
-      if (!game.isPlaying) {
+      if (!game.isPlaying || !entered) {
         idleCamera(dt);
         view.update(dt, [spawn.room], camera);
       } else {
