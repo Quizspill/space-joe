@@ -3,19 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Space game</title>
+<title>Space Joe</title>
 <link rel="icon" href="data:,">
+<script type="importmap">
+{"imports":{"three":"./vendor/three/three.webgpu.js","three/webgpu":"./vendor/three/three.webgpu.js","three/tsl":"./vendor/three/three.tsl.js"}}
+</script>
 <style>
-:root { color-scheme: dark; }
-body { margin:0; min-height:100vh; display:grid; place-content:center; justify-items:center; gap:20px; padding:24px; text-align:center; background:radial-gradient(circle at 50% 0,#172134 0,#0b0e13 65%); color:#e8edf4; font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif; }
-h1 { margin:0; font-size:26px; letter-spacing:-.01em; }
-a { color:#06121f; background:#5aa9ff; border-radius:10px; padding:11px 18px; font-weight:600; text-decoration:none; }
-a:hover { background:#7cbcff; }
-a:focus-visible { outline:2px solid #e8edf4; outline-offset:2px; }
+  /* Only the page frame. Everything the player normally sees is styled in src/ui/. */
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #0d0d0d; color: #eee; font: 16px/1.5 system-ui, sans-serif; }
+  [hidden] { display: none !important; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #ui { position: fixed; inset: 0; }
+  #message { position: fixed; inset: 0; z-index: 10; display: grid; align-content: center; justify-items: center; text-align: center; padding: 24px; background: #0d0d0d; }
+  #message > * { max-width: 60ch; margin: 0 0 12px; }
+  #notice { position: fixed; bottom: 12px; left: 12px; z-index: 5; margin: 0; padding: 8px 12px; background: #222; border-radius: 6px; }
+  #debug { position: fixed; top: 8px; right: 8px; z-index: 20; padding: 8px 10px; background: #000c; color: #9f9; border-radius: 6px; }
+  #debug pre { margin: 0 0 8px; font: 12px/1.4 ui-monospace, Consolas, monospace; }
+  #debug button { font: 12px system-ui, sans-serif; margin-right: 6px; }
 </style>
 </head>
 <body>
-<h1>Stage 2 in progress</h1>
-<a href="bench/">Open the Dell speed check</a>
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="ui"></div>
+<p id="notice" role="status" hidden>The 3D picture could not be shown. The game still works. Reload the page to try again.</p>
+<div id="debug" hidden></div>
+<main id="message"><p>Loading…</p></main>
+<noscript>This game needs JavaScript switched on.</noscript>
+<script type="module" src="./src/main.js"></script>
 </body>
 </html>
