@@ -35,6 +35,7 @@ const groups = {
   bigPuck: usedBy(buildBigPuck(), buildBigPuck({ detail: 'shelf' }), ...Object.keys(BP.faults).map((f) => buildBigPuck({ faults: [f] }))),
   joe: joeIds,
   garage: roomIds(buildGarage()),
+  house: roomIds(buildHouse()),
 };
 
 const server = createServer(async (q, s) => {

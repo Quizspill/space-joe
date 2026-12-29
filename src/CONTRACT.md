@@ -44,6 +44,7 @@ MaterialDef = {
   transparent?: boolean, opacity?: number, ior?: number,
   uvScale?: [su, sv],             // texture repeat; default [1, 1]
   doubleSided?: boolean,
+  alphaTest?: number,             // cut-out: points whose map alpha is below this are not drawn
 }
 Tex = { width, height, data: Uint8Array /* RGBA8 */, colorSpace: 'srgb' | 'linear', wrap: 'repeat' | 'clamp' }
 ```
