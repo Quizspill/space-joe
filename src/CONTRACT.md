@@ -42,6 +42,7 @@ MaterialDef = {
   emissive?: [r, g, b], emissiveMap?: Tex, emissiveIntensity?: number, // emissive map is sRGB
   clearcoat?: number, clearcoatRoughness?: number,
   transparent?: boolean, opacity?: number, ior?: number,
+  alphaTest?: number,             // cut-out edges (leaves, mesh): pixels with base alpha below this are not drawn; base map alpha is used (Stage 3)
   uvScale?: [su, sv],             // texture repeat; default [1, 1]
   doubleSided?: boolean,
 }

@@ -14,7 +14,14 @@ import { buildNibble2Insides } from '../models/boards/nibble2.js';
 import * as SL from '../models/speakers/squareLoop.parts.js';
 import * as N2 from '../models/speakers/nibble2.parts.js';
 import * as BP from '../models/speakers/bigPuck.parts.js';
+import * as LP from '../models/speakers/loudbarPint.parts.js';
+import { buildLoudbarPint } from '../models/speakers/loudbarPint.js';
+import { buildLoudbarPintInsides } from '../models/boards/loudbarPint.js';
+import { buildBigPuckInsides } from '../models/boards/bigPuck.js';
 import { FAULTS } from '../models/boards/insides.js';
+import { buildGarage } from '../models/garage/garage.js';
+import { buildHouse } from '../models/house/house.js';
+import { buildStreet } from '../models/house/street.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), outDir = process.argv[2];
 const contract = await readFile(join(root, 'src/CONTRACT.md'), 'utf8');
@@ -22,13 +29,19 @@ const ids = [...contract.matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]);
 if (ids.length < 18) throw new Error(`Only found ${ids.length} material ids in CONTRACT.md`);
 const usedBy = (...models) => [...new Set(models.flatMap((m) => m.parts.map((p) => p.material)))];
 const speaker = (shell, faults, insides) => usedBy(shell(), ...faults.map((f) => shell({ faults: [f] })), insides(), ...FAULTS.map((f) => insides({ faults: [f] })));
+// every material id anywhere inside a model, however its parts are grouped
+const roomIds = (o, out = new Set()) => { if (typeof o?.material === 'string') out.add(o.material); else if (o && typeof o === 'object' && !ArrayBuffer.isView(o)) for (const v of Object.values(o)) roomIds(v, out); return [...out]; };
 const joeIds = 'skin nail hair eye eye_cornea lash flannel cotton_tee denim canvas_shoe rubber_sole lace eyelet button sock'.split(' '); // the models are binary files: reports/stage-3-joe.md
 const groups = {
   phone: ids, tools: Object.keys(TOOL_MATERIALS),
   squareLoop: speaker(buildSquareLoop, Object.keys(SL.parts.faults), buildSquareLoopInsides), nibble2: speaker(buildNibble2, Object.keys(N2.parts.faults), buildNibble2Insides),
   nibble2_board_b: usedBy(buildNibble2Insides({ variant: 'board_b' })),
-  bigPuck: usedBy(buildBigPuck(), buildBigPuck({ detail: 'shelf' }), ...Object.keys(BP.faults).map((f) => buildBigPuck({ faults: { [f]: true } }))),
+  bigPuck: speaker(buildBigPuck, Object.keys(BP.faults ?? BP.parts.faults), buildBigPuckInsides), bigPuckFar: usedBy(buildBigPuck({ far: true })),
+  loudbarPint: speaker(buildLoudbarPint, Object.keys(LP.parts.faults), buildLoudbarPintInsides),
   joe: joeIds,
+  garage: roomIds(buildGarage()),
+  house: roomIds(buildHouse()),
+  street: roomIds(buildStreet()),
 };
 
 const server = createServer(async (q, s) => {
@@ -70,7 +83,7 @@ try {
       ok(!m.uvScale || (m.uvScale.length === 2 && m.uvScale.every((n) => n > 0)), `${id}: uvScale`);
       ok(m.ior === undefined || (m.ior >= 1 && m.ior <= 2.5), `${id}: ior`);
       const maps = Object.entries(m).filter(([k]) => k.endsWith('Map'));
-      ok(maps.length > 0 || ['eye_cornea', 'lash'].includes(id), `${id}: flat, no texture at all`); // Joe's report asks for these two without one
+      ok(maps.length > 0 || ['eye_cornea', 'lash', 'alcohol_clear'].includes(id), `${id}: flat, no texture at all`); // clear or hair-thin: nothing to see
       for (const [k, t] of maps) {
         const name = `${id}.${k}`;
         ok(t.data instanceof Uint8Array && t.data.length === t.width * t.height * 4, `${name}: data length`);

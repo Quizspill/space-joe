@@ -42,6 +42,7 @@ export function makeMaterial(def, name, map, tint) {
     m.depthWrite = false;
     m.opacity = def.baseColor[3] * (def.opacity ?? 1);
   }
+  if (def.alphaTest) m.alphaTest = def.alphaTest; // cut-outs (leaves): the map's alpha says where the surface is
   if (tint) m.color.multiply(new THREE.Color(tint));
   return m;
 }
