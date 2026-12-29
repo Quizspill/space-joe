@@ -8,7 +8,7 @@ const matrix = ({ position = [0, 0, 0], rotation = [0, 0, 0, 1] }) => new THREE.
 export function createHands(data, kit, lamps) {
   const figure = createFigure(data, kit, lamps), bone = Object.fromEntries(figure.bones.map((b) => [b.name, b]));
   const rest = Object.fromEntries(data.bones.map((b) => [b.name, b]));
-  const sides = Object.fromEntries(['l', 'r'].map((side) => [side, { grip: null, pos: new THREE.Vector3(), turn: new THREE.Quaternion(), placed: false }]));
+  const placed = {};
   /** Elbow to the zero point of what the hand holds. A hand without a socket is placed by its wrist. */
   const reach = (side, grip) => {
     const arm = matrix({ position: rest[`lower_arm_twist_${side}`].position }).multiply(matrix({ position: rest[`hand_${side}`].position }));
@@ -24,7 +24,7 @@ export function createHands(data, kit, lamps) {
      * from: the direction the forearm should come from. Returns the tool's rotation. The tool may turn about its own axis to let the arm come from there.
      */
     hold(side, grip, point, axis, from, dt) {
-      const s = sides[side], held = reach(side, grip), share = s.placed && dt >= 0 ? 1 - Math.exp(-EASE * dt) : 1;
+      const held = reach(side, grip), share = placed[side] ? 1 - Math.exp(-EASE * dt) : 1;
       held.decompose(pos, turn, one);
       arm.set(0, 1, 0).applyQuaternion(turn.invert()); // forearm seen from the tool
       const tool = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis);
@@ -32,12 +32,10 @@ export function createHands(data, kit, lamps) {
       const spin = Math.atan2(want.x, want.z) - Math.atan2(arm.x, arm.z);
       tool.multiply(quat.setFromAxisAngle(new THREE.Vector3(0, 1, 0), spin));
       to.compose(point, tool, new THREE.Vector3(1, 1, 1)).multiply(held.invert()).decompose(pos, turn, one);
-      if (!s.placed) { s.pos.copy(pos); s.turn.copy(turn); s.placed = true; }
-      s.pos.copy(pos); // the tip stays exactly on the spot, only the turn is eased
-      s.turn.copy(turn);
-      const root = bone[`lower_arm_${side}`];
-      root.position.copy(s.pos);
-      root.quaternion.copy(s.turn);
+      const root = bone[`lower_arm_${side}`]; // the tip stays exactly on the spot, only the fingers are eased
+      root.position.copy(pos);
+      root.quaternion.copy(turn);
+      placed[side] = true;
       for (const [name, q] of Object.entries(data.grips[grip][side].rotations)) bone[name].quaternion.slerp(quat.set(...q), share);
       return tool;
     },

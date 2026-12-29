@@ -170,6 +170,8 @@ export function createHouseView(house, kit, scene) {
     rooms, doors, root,
     /** The shadows in this room are out of date. */
     moved(roomId) { for (const lamp of rooms[roomId].lamps) if (lamp.shadow && lamp.intensity > 0) lamp.shadow.needsUpdate = true; },
+    /** The light that hangs on this switch. */
+    lampOf: (switchId) => lamps.find((l) => l.light.switchId === switchId).lamp,
     /** `now`: at once, without the swing (after loading). */
     setDoor(id, open, now) { doors[id].open = open; if (now) doors[id].angle = open ? 1 : 0; },
     /** Pulls the chair out from the table, in metres. */

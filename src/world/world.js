@@ -10,7 +10,7 @@ import { createTable, loadSpeakerModels } from './table.js';
 import { fits, heightAt, onFloor, openShare, slide, turnTowards } from './floor.js';
 
 const VERBS = { sit: 'Sit down', bed: 'Go to bed', take: 'Pick up', put: 'Put down' };
-const SIT = 1.5, PULL_IN = 0.9, CHAIR_OUT = 0.4; // seconds and metres of Joe's clips (src/models/characters/FORMAT.md)
+const SIT = 1.5, PULL_IN = 0.9, CHAIR_OUT = 0.4, EDGE = 0.95; // seconds and metres of Joe's clips (src/models/characters/FORMAT.md)
 const LOOK_UP = 1.2, LOOK_DOWN = -1.3; // radians
 const CAMERA_ROOM = 0.12; // metres the camera keeps from a wall
 
@@ -51,7 +51,8 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   const table = createTable({
     game, kit, scene, camera, canvas, hands, lamps: view.rooms.garage.lamps, models: await loadSpeakerModels(),
     bench: Object.assign(bench, { isActive: () => active() && mode === 'bench' && seat >= SIT + PULL_IN }),
-    lampOn: () => lightsOn('desk_lamp'), onChange: () => game.save.now('table'),
+    lampOn: () => lightsOn('desk_lamp'), deskLight: view.lampOf('desk_lamp'),
+    onChange: () => game.save.now('table'), onMoved: () => view.moved('garage'),
   });
 
   // Where he can walk, and where the camera can be: it may hang over the furniture, but stays inside the walls.
@@ -107,7 +108,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
 
   /** Speakers to pick up, or places for the one he carries. They stand in the garage; it never leaves the garage in his hands (doors need a hand). */
   function handy() {
-    const at = (place) => table.worldPlace(place === 'work' ? 'table_work' : place), one = (id, kind, place, name, ref) => ({ id, kind, ref, name, room: 'garage', position: at(place), stand: [at(place)[0], at(place)[2]] });
+    const at = (place) => table.worldPlace(place === 'work' ? 'table_work' : place), one = (id, kind, place, name, ref) => ({ id, kind, ref, name, room: 'garage', position: at(place), stand: [/^shelf|^old/.test(place) ? at(place)[0] : EDGE, at(place)[2]] }); // things on the table are reached from its edge
     if (!holding) return table.ids().map((id) => one(`take_${id}`, 'take', table.placeOf(id), table.label(id), id));
     return ['table', 'shelf', 'old'].map((kind) => table.freePlace(kind)).filter(Boolean).map((place) => one(`put_${place}`, 'put', place, place.startsWith('table') ? 'on the table' : 'on the shelf', place));
   }
@@ -163,10 +164,12 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
       if (game.state.repair.benchDevice === t.ref) game.repair.toBench(null);
       holding = t.ref;
       w.places[holding] = 'hands';
+      view.moved('garage');
       game.save.now('table');
     } else if (t.kind === 'put') {
       w.places[holding] = t.ref;
       holding = null;
+      view.moved('garage');
       game.save.now('table');
     }
     findTarget();

@@ -7,6 +7,10 @@ import { BITS, CASE } from '../models/tools/screwdriver.parts.js';
 import { buildSpudger } from '../models/tools/spudger.js';
 import { buildLead, buildMultimeter, buildPlug, buildProbe, leadPoints } from '../models/tools/multimeter.js';
 import { JACKS, METER, PLUG, PROBE, SELECTOR } from '../models/tools/multimeter.parts.js';
+import { buildAlcohol, buildGlue, buildPartsTray, buildSwab, buildToothpick, buildTowel, buildTray } from '../models/tools/household.js';
+import { PARTS_TRAY, screwSpot, TOWEL } from '../models/tools/household.parts.js';
+import { buildCharger, buildUsbCable, buildUsbPlug, usbCablePoints } from '../models/tools/charger.js';
+import { CHARGER, PLUG_FOR, USB } from '../models/tools/charger.parts.js';
 import { light, lightFrom } from '../models/tools/light.js';
 import { createMeterDisplay } from '../ui/meter-display.js';
 import { planFor } from '../repair/device.js';
@@ -23,8 +27,11 @@ const DIAL = { off: 'off', volts: 'dcv_20', ohms: 'ohm_200', beep: 'beep' }, MOD
 const FREE = ['table_drop_1', 'table_drop_2', 'shelf_drop_1', 'shelf_drop_2', 'old_speaker_box'];
 const FIRST_PLACE = { customer: 'table_drop_1', own: 'old_speaker_box', donor: 'shelf_drop_1' };
 const NEAR_PX = 16, SPOT_MM = 6; // START VALUES: how close the cursor must be to a screw, a button or a metal point
-const GRIP = { driver: 'screwdriver', pry: 'pry', meter: 'probe' };
-const NAMES = { driver: 'Screwdriver', pry: 'Pry tool', meter: 'Multimeter' };
+// Everything that lies on the table, in the table's space. START VALUES: chosen so that nothing overlaps and small things are close by.
+const LAYOUT = { towel: [0, 0.75, 0.12], tray: [0.39, 0.75, -0.09], parts: [0.39, 0.75, -0.25], case: [0.6, 0.75, -0.19], meter: [0.6, 0.75, 0.0], alcohol: [-0.42, 0.75, -0.04], sticks: 0.05, glue: 0.47 };
+const STICKS = { pry: 0.29, toothpick: 0.33, swab: 0.36 }; // x of the long thin tools: they lie side by side, tip at the back
+const GRIP = { pry: 'pry', toothpick: 'probe', swab: 'probe', glue: 'pinch', cable: 'pinch' };
+const NAMES = { driver: 'Screwdriver', pry: 'Pry tool', meter: 'Multimeter', toothpick: 'Toothpick', swab: 'Cotton swab with alcohol', glue: 'Glue', cable: 'Charging cable' };
 const short = (text) => text.replace(/[(,;].*$/, '').trim();
 
 /** Loads the models the game's speakers need. A speaker without a finished model is left out (readySpeakers keeps those out of new games). */
@@ -32,14 +39,14 @@ export async function loadSpeakerModels(ids = Object.keys(speakerModels)) {
   return Object.fromEntries(await Promise.all(ids.filter((id) => speakerModels[id]).map(async (id) => [id, { ...await speakerModels[id].load(), label: speakerModels[id].label, plan: planFor }])));
 }
 
-export function createTable({ game, kit, lamps, scene, camera, canvas, bench, hands: handData, models, lampOn, onChange }) {
+export function createTable({ game, kit, lamps, scene, camera, canvas, bench, hands: handData, models, lampOn, deskLight, onChange, onMoved }) {
   const R = () => game.state.repair, world = () => game.state.world;
   const frame = new THREE.Group(); // the table's own space: x right, y up, z towards Joe, zero on the floor under its middle
   frame.position.set(...PLACES.table.at);
   frame.rotation.y = PLACES.table.turn;
   scene.add(frame);
   frame.updateMatrixWorld(true);
-  const local = (p) => frame.worldToLocal(V(...p)), work = V(...TABLE_POINTS.work), top = work.y;
+  const local = (p) => frame.worldToLocal(V(...p)), work = V(...TABLE_POINTS.work).add(V(0, TOWEL.surfaceY, 0)), top = TABLE_POINTS.work[1];
   const placeAt = (id) => (id === 'work' ? work.clone() : local(POINTS[id].at));
 
   // ---------- tools ----------
@@ -52,7 +59,11 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     return group;
   };
   const tag = (group, data) => { group.traverse((o) => Object.assign(o.userData, data)); return group; };
-  const [ax, , az] = TABLE_POINTS.tool_area, caseAt = V(ax - 0.02, top, az - 0.02);
+  const caseAt = V(...LAYOUT.case);
+  put(buildTowel, LAYOUT.towel);
+  put(buildTray, LAYOUT.tray);
+  put(buildPartsTray, LAYOUT.parts);
+  put(() => buildAlcohol(0.8), LAYOUT.alcohol);
   const lid = new THREE.Group(), closed = buildCase(), isLid = (p) => CASE.lid.parts.includes(p.name);
   put(() => ({ ...closed, parts: closed.parts.filter((p) => !isLid(p)) }), caseAt.toArray());
   lid.position.set(...CASE.lid.point).add(caseAt);
@@ -73,16 +84,19 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   }
   shapeBits();
 
+  const LYING = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), PI / 2); // tip at the back, handle towards Joe
   const tools = {
     driver: { group: tag(put(buildDriver, [0, 0, 0]), { tool: 'driver' }), rest: { at: V(...CASE.driverBed.position).add(caseAt), turn: new THREE.Quaternion().setFromEuler(new THREE.Euler(...CASE.driverBed.rotation, 'ZYX')) } },
-    pry: { group: tag(put(() => buildSpudger('new'), [0, 0, 0]), { tool: 'pry' }), rest: { at: V(ax - 0.12, top + 0.0028, az + 0.09), turn: new THREE.Quaternion().setFromEuler(new THREE.Euler(-PI / 2, 0, 0.12, 'ZYX')) } },
+    ...Object.fromEntries([['pry', () => buildSpudger('new'), 0.0028], ['toothpick', () => buildToothpick('new'), 0.0011], ['swab', () => buildSwab('wet', 'new'), 0.0026]].map(([id, build, y]) =>
+      [id, { group: tag(put(build, [0, 0, 0]), { tool: id }), rest: { at: V(STICKS[id], top + y, LAYOUT.sticks), turn: LYING } }])),
+    glue: { group: tag(put(() => buildGlue('full'), [0, 0, 0]), { tool: 'glue' }), rest: { at: V(LAYOUT.glue, top + 0.0105, LAYOUT.sticks), turn: LYING } },
   };
 
   // The meter lies on its back. Its dial, probes, leads and display are moved here.
   const display = createMeterDisplay(), lcd = new THREE.CanvasTexture(display.canvas);
   lcd.colorSpace = THREE.SRGBColorSpace;
   const meter = new THREE.Group(), dial = new THREE.Group(), body = buildMultimeter('off');
-  meter.position.set(ax + 0.17, top + METER.size[2] / 2000, az + 0.02);
+  meter.position.set(LAYOUT.meter[0], top + METER.size[2] / 2000, LAYOUT.meter[2]);
   meter.rotation.x = -PI / 2;
   meter.add(tag(fixedParts(body.parts.filter((p) => p.name !== 'lcd_readout' && !SELECTOR.parts.includes(p.name)), kit, lamps), { tool: 'meter' }), dial);
   for (const part of body.parts.filter((p) => SELECTOR.parts.includes(p.name))) dial.add(tag(movingPart({ ...part, position: [0, 0, 0] }, kit, lamps), { tool: 'meter' }));
@@ -94,21 +108,50 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   frame.add(meter);
   meter.updateMatrixWorld(true);
   const inFrame = (p) => frame.worldToLocal(meter.localToWorld(V(...p)));
-  const probes = Object.fromEntries([['black', JACKS.com, 0.03], ['red', JACKS.vma, 0.055]].map(([color, jack, x], i) => {
+  const probes = Object.fromEntries([['black', JACKS.com, 0.4], ['red', JACKS.vma, 0.43]].map(([color, jack, x]) => {
     const plug = fixedParts(buildPlug(color).parts, kit, lamps);
     plug.position.set(...jack.point);
     meter.add(plug);
-    const rest = { at: V(ax + 0.17 + x + 0.01, top + 0.005, az + 0.1), turn: new THREE.Quaternion().setFromEuler(new THREE.Euler(-PI / 2, 0, 0.1 * i, 'ZYX')) };
+    const rest = { at: V(x, top + 0.005, LAYOUT.sticks), turn: LYING };
     const jackEnd = inFrame([jack.point[0], jack.point[1], jack.point[2] + PLUG.cable.point[2]]);
     return [color, { group: tag(put(() => buildProbe(color), [0, 0, 0]), { tool: 'meter' }), rest, jackEnd, jackDir: frame.worldToLocal(meter.localToWorld(V(0, 0, 1))).sub(frame.worldToLocal(meter.localToWorld(V()))).normalize(), lead: null, line: null, last: V() }];
   }));
+  const onFloor = (x, z) => (Math.abs(x) < PLACES.table.size[0] / 2 && Math.abs(z) < PLACES.table.size[2] / 2 ? top : 0); // a lead can hang over the edge
+  /** A cable that moves gets a new shape in the same mesh. */
+  function redraw(mesh, part) {
+    const geometry = kit.geometry(part);
+    if (mesh) { mesh.geometry.dispose(); mesh.geometry = geometry; return mesh; }
+    const made = movingPart(part, kit, lamps);
+    made.position.set(0, 0, 0);
+    made.frustumCulled = false;
+    frame.add(made);
+    return made;
+  }
   function drawLead(color) {
     const p = probes[color], { group } = p, end = V(...PROBE.cable.point).applyQuaternion(group.quaternion).add(group.position);
     if (p.lead && p.last.distanceTo(end) < 0.0005) return;
     p.last.copy(end);
-    p.line = leadPoints({ from: p.jackEnd.toArray(), fromDir: p.jackDir.toArray(), to: end.toArray(), toDir: V(...PROBE.cable.dir).applyQuaternion(group.quaternion).toArray() }, { floor: (x, z) => (Math.abs(x) < PLACES.table.size[0] / 2 && Math.abs(z) < PLACES.table.size[2] / 2 ? top : 0), previous: p.line });
-    const [part] = buildLead(color, p.line, true).parts, geometry = kit.geometry(part);
-    if (p.lead) { p.lead.geometry.dispose(); p.lead.geometry = geometry; } else { p.lead = movingPart(part, kit, lamps); p.lead.position.set(0, 0, 0); p.lead.frustumCulled = false; frame.add(p.lead); }
+    p.line = leadPoints({ from: p.jackEnd.toArray(), fromDir: p.jackDir.toArray(), to: end.toArray(), toDir: V(...PROBE.cable.dir).applyQuaternion(group.quaternion).toArray() }, { floor: onFloor, previous: p.line });
+    p.lead = redraw(p.lead, buildLead(color, p.line, true).parts[0]);
+  }
+
+  // Phone charger in the power strip next to the lamp, and its cable. The small plug fits the speaker on the table; the cable stays in when he lets go.
+  const outlet = V(...TABLE_POINTS.power_outlets).add(V(-0.05, 0, 0)), brick = put(buildCharger, outlet.toArray(), [-PI / 2, 0, 0]); // START VALUE: the outlet beside the lamp's
+  brick.updateMatrix();
+  const socket = V(...CHARGER.socket.point).applyMatrix4(brick.matrix), plugA = put(() => buildUsbPlug('a'), [0, 0, 0]);
+  plugA.quaternion.setFromUnitVectors(UP, V(...CHARGER.socket.into).negate().applyQuaternion(brick.quaternion));
+  plugA.position.copy(socket);
+  const usbEnd = V(...USB.a.cable.point).applyQuaternion(plugA.quaternion).add(plugA.position), usbDir = UP.clone().applyQuaternion(plugA.quaternion);
+  const cable = { group: new THREE.Group(), ends: {}, kind: 'micro', mesh: null, line: null, last: V(), rest: { at: V(-0.33, top + 0.0035, -0.02), turn: new THREE.Quaternion().setFromEuler(new THREE.Euler(PI / 2, 0, PI, 'ZYX')) } };
+  for (const kind of new Set(Object.values(PLUG_FOR))) { cable.ends[kind] = tag(fixedParts(buildUsbPlug(kind).parts, kit, lamps), { tool: 'cable' }); cable.group.add(cable.ends[kind]); }
+  frame.add(cable.group);
+  function drawCable() {
+    for (const [kind, end] of Object.entries(cable.ends)) end.visible = kind === cable.kind;
+    const { group } = cable, end = V(...USB[cable.kind].cable.point).applyQuaternion(group.quaternion).add(group.position);
+    if (cable.mesh && cable.last.distanceTo(end) < 0.0005) return;
+    cable.last.copy(end);
+    cable.line = usbCablePoints({ from: usbEnd.toArray(), fromDir: usbDir.toArray(), to: end.toArray(), toDir: UP.clone().applyQuaternion(group.quaternion).toArray() }, { floor: onFloor, previous: cable.line });
+    cable.mesh = redraw(cable.mesh, buildUsbCable(cable.line, true).parts[0]);
   }
 
   const hands = createHands(handData, kit, lamps);
@@ -152,6 +195,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     if (before && before !== id && speakers[before]) w.places[before] = freePlace('table') ?? freePlace() ?? w.places[id];
     w.places[id] = 'work';
     hands3D.black = null;
+    settle = 1;
     onChange();
     return true;
   }
@@ -160,6 +204,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   const mouse = { x: 0, y: 0 }, ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), size = () => canvas.getBoundingClientRect();
   let tool = null, mode = 0, carried = null, hit = null, offer = null, session = null, turning = null, shift = false, target = null, zoom = 0, reading = null, tinted = false, inspectIn = 0;
   const hands3D = { black: null };
+  let settle = 0; // seconds until everything that was moved lies still: then the room's other lamps draw their shadows again
   const project = (p) => { const s = size(), v = frame.localToWorld(p.clone()).project(camera); return { x: (v.x + 1) / 2 * s.width + s.left, y: (1 - v.y) / 2 * s.height + s.top }; };
   const projectDir = (p, d) => { const a = project(p), b = project(p.clone().addScaledVector(d, 0.01)), scale = 0.01 / (mmPerPx(p) / 1000); return { x: (b.x - a.x) / scale, y: (b.y - a.y) / scale }; };
   const mmPerPx = (p) => frame.localToWorld(p.clone()).distanceTo(camera.position) * 2000 * Math.tan(camera.fov * PI / 360) / size().height;
@@ -172,8 +217,8 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     ndc.set((mouse.x - s.left) / s.width * 2 - 1, 1 - (mouse.y - s.top) / s.height * 2);
     ray.setFromCamera(ndc, camera);
     // shortcut: three.js tests every triangle of what the mouse is over, one ray a frame. Add a simple shape per part if the Dell feels it.
-    const held = tool === 'driver' ? tools.driver.group : tool === 'pry' ? tools.pry.group : null, inHand = tool === 'driver' ? bits[BIT_OF[R().tools.bit]]?.group : null;
-    const things = frame.children.filter((o) => o.visible && o !== hands.group && o !== held && o !== inHand && !(tool === 'meter' && Object.values(probes).some((p) => p.group === o || p.lead === o)));
+    const held = tool === 'cable' ? cable.group : tools[tool]?.group, inHand = tool === 'driver' ? bits[BIT_OF[R().tools.bit]]?.group : null;
+    const things = frame.children.filter((o) => o.visible && o !== hands.group && o !== held && o !== inHand && !(tool === 'meter' && Object.values(probes).some((p) => p.group === o || p.lead === o)) && !(tool === 'cable' && o === cable.mesh));
     const first = ray.intersectObjects(things, true).find((h) => visible(h.object) && (h.object.userData.piece || h.object.userData.tool || h.object.userData.bit));
     const plane = new THREE.Plane(V(0, 1, 0), -(frame.position.y + top)), onTable = ray.ray.intersectPlane(plane, V());
     const at = first?.point ?? onTable;
@@ -197,13 +242,14 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     if (s && s !== c) return { verb: 'Put on the work area', name: s.model.label, do() { toWork(s.id); } };
     if (!c) return null;
     const dev = R().devices[c.id], plan = planFor(dev), model = c.model;
+    cable.kind = PLUG_FOR[plan.sheet.chargePort] ?? cable.kind;
     const best = (list, limit = NEAR_PX) => list.map((x) => ({ ...x, px: dist(project(x.at), mouse) })).filter((x) => x.px < limit && x.at.distanceTo(hit.at) < SPOT_MM / 1000 + 0.004).sort((a, b) => a.px - b.px)[0];
 
     if (carried) { // a screw between the fingers
       const hole = best(Object.entries(model.holes).filter(([h]) => dev.holes[h] && dev.holes[h].screw === null && c.slots[plan.holes[h].part]).map(([h, m]) => ({ hole: h, at: c.point(c.slots[plan.holes[h].part], m.at) })));
       const id = carried;
       if (hole) return { verb: 'Put the screw in this hole', name: '', do() { const done = game.repair.startScrew(id, hole.hole); if (done.ok) carried = null; else say(done.say); } };
-      return { verb: 'Lay the screw down', name: '', do() { game.repair.putScrew(id, hit.at.x > 0.2 && hit.at.z < 0 ? 'tray' : 'mat'); carried = null; } };
+      return { verb: 'Lay the screw down', name: '', do() { game.repair.putScrew(id, Math.abs(hit.at.x - LAYOUT.tray[0]) < 0.14 && Math.abs(hit.at.z - LAYOUT.tray[2]) < 0.07 ? 'tray' : 'mat'); carried = null; } };
     }
     if (tool === 'driver') {
       const hole = best(Object.entries(c.screws).filter(([h, p]) => p.group.visible && dev.holes[h]?.screw).map(([h, p]) => ({ hole: h, piece: p, at: c.point(c.slots[plan.holes[h].part], model.holes[h].at) })));
@@ -217,17 +263,31 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       if (hands3D.black.id === metal.id) return { verb: 'Take the black probe off', name: '', do() { hands3D.black = null; } };
       return { action: 'probe', target: { red: metal.id, black: hands3D.black.id }, options: { mode: MODES[mode] }, verb: 'Red probe on', name: metal.say, how: 'Hold still to read the meter', piece: metal.piece, at: metal.mm, out: model.up };
     }
+    const port = best([{ piece: c.slots[plan.port] ?? c.slots.case, at: c.point(c.slots[plan.port] ?? c.slots.case, model.port.at) }], NEAR_PX * 1.5), portAt = port && { piece: port.piece, at: model.port.at, out: model.port.out };
+    if (tool === 'cable') {
+      if (dev.port.cable) return { verb: 'Pull out', name: 'the cable', do() { game.repair.unplugCable(); } };
+      return port ? { action: 'cable', target: {}, verb: 'Push in', name: 'the cable', how: 'Hold and push straight in', ...portAt } : hit.piece ? { why: 'The cable goes into the charging port' } : null;
+    }
     const piece = hit.piece;
     if (!piece) return null;
+    if (tool === 'toothpick' || tool === 'swab') {
+      const common = { action: 'clean', options: { tool }, verb: 'Clean', how: 'Hold and rub back and forth. Shift: rub harder' };
+      if (port) return { ...common, target: { port: true }, name: 'the charging port', ...portAt };
+      if (piece.joint) return { ...common, target: { joint: piece.joint }, name: 'the contacts', piece, at: model.joints[piece.joint].at, out: model.joints[piece.joint].out };
+      const button = c.slots.case && best(Object.values(model.buttons).map((b) => ({ b, at: c.point(c.slots.case, b.at) })));
+      if (button) return { ...common, target: { buttons: true }, name: 'the buttons', piece: c.slots.case, at: button.b.at, out: button.b.out };
+      return piece.slot ? { ...common, target: { slot: piece.slot }, name: partLabel(c, piece.slot), piece, at: middleOf(piece), out: model.out[piece.slot] ?? model.up } : { why: 'Nothing to clean here' };
+    }
     if (piece.hole) {
       const screwId = `${c.id}.${piece.hole}`, { where } = R().screws[screwId] ?? {};
       if (where === 'tray' || where === 'mat') return tool ? { why: 'Put the tool down first' } : { verb: 'Pick up', name: 'the screw', do() { carried = screwId; } };
       return { why: 'This needs the screwdriver' };
     }
-    if (tool === 'pry') {
+    if (tool === 'pry' || tool === 'glue') {
       const { slot } = piece;
-      if (!slot || !plan.parts[slot].bond) return { why: 'Nothing to pry here' };
+      if (!slot || !plan.parts[slot].bond) return { why: tool === 'pry' ? 'Nothing to pry here' : 'No glue goes here' };
       const list = dev.slots[slot].points.map((_, i) => model.points[slot]?.[i] ?? middleOf(piece)), near = list.map((mm, i) => ({ i, mm, far: c.point(piece, mm).distanceTo(hit.at) })).sort((a, b) => a.far - b.far)[0];
+      if (tool === 'glue') return { action: 'press', target: { slot, point: near.i }, options: { glue: true }, verb: 'Glue and press', name: partLabel(c, slot), how: 'Hold and drag to press harder. Then let it dry', piece, at: near.mm, out: model.out[slot] ?? model.up };
       return { action: 'pry', target: { slot, point: near.i }, options: { tool: 'pry_tool' }, verb: 'Pry', name: partLabel(c, slot), how: 'Hold and lever along the seam, a little outwards. Gently', piece, at: near.mm, out: model.out[slot] ?? model.up };
     }
     if (piece.joint) {
@@ -244,6 +304,10 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     if (buttons && dev.slots.case && slot !== 'back') return { action: 'button', target: { name: buttons.name }, verb: 'Press', name: buttons.name, how: 'Hold and drag to press harder', piece: c.slots.case, at: buttons.b.at, out: buttons.b.out };
     const common = { piece, at: middleOf(piece), out: model.out[slot] ?? model.up }, name = partLabel(c, slot);
     if (dev.slots[slot].state === 'removed' || dev.slots[slot].state === 'loose') return { action: 'place', target: { slot }, verb: 'Put back', name, how: 'Hold and move it to its place', ...common };
+    if (shift && plan.parts[slot].bond) { // pressing a clip or a glued edge back down
+      const list = dev.slots[slot].points.map((_, i) => model.points[slot]?.[i] ?? middleOf(piece)), near = list.map((mm, i) => ({ i, mm, far: c.point(piece, mm).distanceTo(hit.at) })).sort((a, b) => a.far - b.far)[0];
+      return { action: 'press', target: { slot, point: near.i }, verb: 'Press down', name, how: 'Hold and drag to press harder', piece, at: near.mm, out: common.out };
+    }
     if (shift) return { action: 'rub', target: { slot }, verb: 'Press on', name, how: 'Hold and drag to press harder', ...common };
     if (slot === 'case') return null;
     return { action: 'lift', target: { slot }, verb: 'Lift out', name, how: 'Hold and pull it straight out. Watch for wires', ...common };
@@ -313,18 +377,40 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   addEventListener('contextmenu', (e) => { if (active() && !onUI(e)) e.preventDefault(); });
   addEventListener('wheel', (e) => { if (active() && !onUI(e)) zoom = Math.min(1, Math.max(0, zoom - Math.sign(e.deltaY) * 0.12)); }, { passive: true });
 
+  // ---------- shadows ----------
+  // While he works the desk lamp's shadow is drawn every frame, but only of what lies on the table (layer 1), not of the whole garage.
+  // A plain box that only the shadow sees stands in for the table top, so the floor below stays dark.
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(PLACES.table.size[0], 0.02, PLACES.table.size[2]), new THREE.MeshBasicMaterial());
+  slab.position.y = top - 0.012;
+  slab.castShadow = true;
+  slab.layers.set(1);
+  frame.add(slab);
+  let wasSitting = false;
+  function shadows(sitting) {
+    if (sitting) frame.traverse((o) => { if (o !== slab) o.layers.enable(1); });
+    if (sitting !== wasSitting) { deskLight.shadow.camera.layers.set(sitting ? 1 : 0); wasSitting = sitting; onMoved(); }
+    if (sitting && deskLight.intensity > 0) deskLight.shadow.needsUpdate = true;
+  }
+
   // ---------- each frame ----------
-  const spots = (() => {
-    let base = 0;
-    const cells = (i) => V(-0.15 - (i % 3) * 0.095, top, 0.24 - Math.floor(i / 3) * 0.095);
-    const tray = V(...TABLE_POINTS.parts_tray);
-    return { reset() { base = 0; }, next(n) { base += n; }, part: (_, i) => cells(base + i), screw: (i, where) => V((where === 'tray' ? tray.x : 0.16) + (i % 6) * 0.014 - 0.03, top, (where === 'tray' ? tray.z : 0.0) + Math.floor(i / 6) * 0.014) };
-  })();
+  // Where loose things lie: big parts in the parts tray, more on the towel's left side; screws in the wells of the ice tray, or on the towel
+  let used = 0;
+  const spots = {
+    part(_, i) {
+      const n = used + i;
+      if (n < 4) return V(...LAYOUT.parts).add(V(n % 2 ? 0.055 : -0.055, PARTS_TRAY.floor[1], n < 2 ? 0.035 : -0.035));
+      return V(-0.2 - Math.floor((n - 4) / 4) * 0.07, top + TOWEL.surfaceY, 0.24 - ((n - 4) % 4) * 0.075);
+    },
+    screw(i, where) {
+      if (where === 'tray') return V(...LAYOUT.tray).add(V(...screwSpot(i % 40).position));
+      return V(0.15 + (i % 5) * 0.012, top + TOWEL.surfaceY, 0.2 + Math.floor(i / 5) * 0.012);
+    },
+  };
   const turnBy = new THREE.Quaternion(), axis = V(), carry = { pos: V(), turn: new THREE.Quaternion() };
 
   /** handAt: world matrix of Joe's right hand, for a speaker he carries. */
   function placeSpeakers(dt, handAt) {
-    spots.reset();
+    used = 0;
     const w = world();
     for (const [id, s] of Object.entries(speakers)) {
       const dev = R().devices[id], at = w.places[id];
@@ -341,11 +427,11 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       }
       const held = session && current() === s && ['lift', 'unplug', 'plugin'].includes(session.action) ? { ...session.target, mm: session.mm ?? 0 } : null;
       s.place(base, spots, held, at === 'hands' ? 0 : dt);
-      spots.next(Object.entries(dev.slots).filter(([slot, x]) => slot !== 'case' && x.state !== 'attached' && x.unit !== null).length);
+      used += Object.entries(dev.slots).filter(([slot, x]) => slot !== 'case' && x.state !== 'attached' && x.unit !== null).length;
     }
   }
 
-  const tipAt = V(), tipAxis = V(), eased = { at: V(0.1, 0.9, 0.2), axis: UP.clone() }, ARM = V(0.45, 0.25, 0.85).normalize(), ARM_LEFT = V(-0.45, 0.25, 0.85).normalize(), REST = V(0.35, 0.42, 0.84).normalize(), REST_LEFT = V(-0.45, 0.3, 0.84).normalize();
+  const tipAt = V(), tipAxis = V(), eased = { at: V(0.1, 0.9, 0.2), axis: UP.clone() }, ARM = V(0.85, 0.2, 0.5).normalize(), ARM_LEFT = V(-0.85, 0.2, 0.5).normalize(), REST = V(0.35, 0.42, 0.84).normalize(), REST_LEFT = V(-0.45, 0.3, 0.84).normalize();
   /** The tool in the hand follows the mouse, stands on what it works on, and shakes when he is tired. */
   function placeTools(dt, f) {
     const c = current(), focus = session ?? (offer?.action ? offer : null), driver = tools.driver.group;
@@ -353,9 +439,9 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     tipAt.copy(hit?.at ?? work);
     tipAxis.set(0.25, 0.8, 0.55).normalize();
     if (focus && c) {
-      if (focus.action !== 'place' && focus.action !== 'clean') c.point(focus.piece, focus.at, tipAt);
+      if (focus.action !== 'place' && !(focus.action === 'clean' && session)) c.point(focus.piece, focus.at, tipAt);
       const out = c.direction(focus.piece, focus.out);
-      if (focus.action === 'turn') tipAxis.copy(out);
+      if (focus.action === 'turn' || focus.action === 'cable') tipAxis.copy(out);
       else if (focus.action === 'pry') tipAxis.lerp(out, 0.3).normalize();
       if (session?.action === 'pry' && f) tipAxis.addScaledVector(out, (f.progress ?? 0) * 0.4).normalize(); // levers up as the seam opens
     } else tipAt.addScaledVector(UP, 0.012);
@@ -368,33 +454,38 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     const bitId = BIT_OF[R().tools?.bit] ?? null, reach = (28 - 8.5) / 1000; // the bit sticks out of the driver this far
     for (const [id, bit] of Object.entries(bits)) if (id !== bitId) rest(bit.group, { at: axis.set(...bit.slot.position).add(caseAt), turn: turnBy.setFromEuler(new THREE.Euler(...bit.slot.rotation, 'ZYX')) });
     if (tool !== 'driver') rest(driver, tools.driver.rest);
-    if (tool !== 'pry') rest(tools.pry.group, tools.pry.rest);
+    for (const id of ['pry', 'toothpick', 'swab', 'glue']) if (tool !== id) rest(tools[id].group, tools[id].rest);
+    const inPort = c && R().devices[c.id].port.cable;
+    if (inPort) { const at = c.slots[planFor(R().devices[c.id]).port] ?? c.slots.case; cable.group.position.copy(c.point(at, c.model.port.at)); cable.group.quaternion.setFromUnitVectors(UP, c.direction(at, c.model.port.out)); } else if (tool !== 'cable') rest(cable.group, cable.rest);
     if (tool !== 'meter') for (const p of Object.values(probes)) rest(p.group, p.rest);
 
     let left = false;
     if (tool === 'driver') {
       const at = eased.at.clone().addScaledVector(eased.axis, bitId ? reach : 0);
       if (session) session.roll = (session.roll ?? 0) + (session.input?.turn ?? 0);
-      const grip = session && Math.sin((session.roll ?? 0) * 4) > 0 ? 'screwdriver_turn_a' : session ? 'screwdriver_turn_b' : GRIP.driver;
+      const grip = session && Math.sin((session.roll ?? 0) * 4) > 0 ? 'screwdriver_turn_a' : session ? 'screwdriver_turn_b' : 'screwdriver';
       driver.quaternion.copy(hands.hold('r', grip, at, eased.axis, ARM, dt));
       if (session) driver.quaternion.multiply(turnBy.setFromAxisAngle(UP, session.roll ?? 0));
       driver.position.copy(at);
       if (bitId) { bits[bitId].group.position.copy(at); bits[bitId].group.quaternion.copy(driver.quaternion); }
-    } else if (tool === 'pry') {
-      tools.pry.group.quaternion.copy(hands.hold('r', GRIP.pry, eased.at, eased.axis, ARM, dt));
-      tools.pry.group.position.copy(eased.at);
+    } else if (GRIP[tool]) {
+      const turn = hands.hold('r', GRIP[tool], eased.at, eased.axis, ARM, dt), group = tool === 'cable' ? cable.group : tools[tool].group;
+      if (!(tool === 'cable' && inPort)) { group.quaternion.copy(turn); group.position.copy(eased.at); }
     } else if (tool === 'meter') {
-      probes.red.group.quaternion.copy(hands.hold('r', GRIP.meter, eased.at, eased.axis, ARM, dt));
+      probes.red.group.quaternion.copy(hands.hold('r', 'probe', eased.at, eased.axis, ARM, dt));
       probes.red.group.position.copy(eased.at);
       const at = hands3D.black ? c.point(hands3D.black.piece, hands3D.black.mm) : eased.at.clone().add(V(-0.05, 0.03, 0.02)), lean = V(-0.35, 0.8, 0.45).normalize();
-      probes.black.group.quaternion.copy(hands.hold('l', GRIP.meter, at, lean, ARM_LEFT, dt));
+      probes.black.group.quaternion.copy(hands.hold('l', 'probe', at, lean, ARM_LEFT, dt));
       probes.black.group.position.copy(at);
       left = true;
     } else {
       const pressing = session && ['button', 'rub', 'press'].includes(session.action), pinching = carried || (session && !pressing);
       const out = pressing && c ? c.direction(session.piece, session.out) : eased.axis;
       if (pressing || pinching) hands.hold('r', pressing ? 'press' : 'pinch', eased.at, out, ARM, dt);
-      else hands.hold('r', 'relaxed', eased.at.clone().addScaledVector(REST, 0.19), REST, UP, dt); // an empty hand is placed by its wrist
+      else { // an empty hand is placed by its wrist, and stays near him: the model ends at the elbow, which must not come into view
+        const { x, z } = eased.at;
+        hands.hold('r', 'relaxed', V(Math.min(0.3, Math.max(0, x)), eased.at.y, Math.min(0.3, Math.max(0.16, z))).addScaledVector(REST, 0.19), REST, UP, dt);
+      }
     }
     if (carried) {
       const [id, hole] = [carried.slice(0, carried.lastIndexOf('.')), carried.slice(carried.lastIndexOf('.') + 1)], piece = speakers[id]?.screws[hole], h = speakers[id]?.model.holes[hole];
@@ -404,9 +495,10 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
         piece.group.position.copy(eased.at).sub(V(...h.at).multiplyScalar(0.001).applyQuaternion(piece.group.quaternion));
       }
     }
-    if (!left) hands.hold('l', 'relaxed', V(-0.15, top + 0.06, 0.24), REST_LEFT, UP, dt);
+    if (!left) hands.hold('l', 'relaxed', V(-0.2, top + 0.05, 0.27), REST_LEFT, UP, dt);
     dial.rotation.z = SELECTOR.positions.find((p) => p.id === (tool === 'meter' ? DIAL[MODES[mode]] : DIAL.off)).angle;
     for (const color of Object.keys(probes)) drawLead(color);
+    drawCable();
     if (display.show(tool === 'meter' ? reading ?? { text: '', unit: '', beep: false } : null)) lcd.needsUpdate = true;
   }
 
@@ -443,8 +535,8 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     onEsc() { if (!session && !tool && !carried) return false; drop(); return true; },
     /** Where his eyes are: leaning in with the wheel, and turning his head towards the mouse. Fills bench.eye and bench.look. */
     lean(dt) {
-      const s = size(), k = 1 - Math.exp(-5 * dt), still = session || turning;
-      if (!still) { view.x += (((mouse.x - s.left) / s.width - 0.5) * 0.62 - view.x) * k; view.z += (((mouse.y - s.top) / s.height - 0.5) * 0.24 - view.z) * k; }
+      const s = size(), k = 1 - Math.exp(-5 * dt), still = session || turning, part = (v) => Math.min(0.5, Math.max(-0.5, v - 0.5));
+      if (!still) { view.x += (part((mouse.x - s.left) / s.width) * 0.62 - view.x) * k; view.z += (part((mouse.y - s.top) / s.height) * 0.24 - view.z) * k; }
       const near = zoom * (hit?.speaker || session || current() ? 1 : 0.5);
       look.copy(home.look).add(V(0, 0, 0)).lerp(frame.localToWorld(work.clone().add(V(0, 0.02, 0))), near);
       const side = V(1, 0, 0).applyQuaternion(frame.quaternion), front = V(0, 0, 1).applyQuaternion(frame.quaternion), turn = 1 - 0.75 * near;
@@ -467,6 +559,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
             q.premultiply(turnBy.setFromAxisAngle(right, dy * 0.008)).premultiply(turnBy.setFromAxisAngle(UP, dx * 0.008)).normalize();
             w.turns[id] = q.toArray();
             turning = { x: mouse.x, y: mouse.y };
+            settle = 1;
           }
           aim();
           if (!session) offer = consider();
@@ -488,14 +581,17 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
         f = game.repair.update(dt, input);
         if (f.reading) reading = f.reading;
         if (f.events.some((e) => ['part_cracked', 'battery_punctured', 'wire_torn', 'cleaned', 'finished'].includes(e.type))) for (const s of Object.values(speakers)) s.build();
-        if (session && f.events.some((e) => ['screw_out', 'part_loose', 'part_removed', 'part_placed', 'unplugged', 'plugged', 'part_cracked'].includes(e.type))) stopHold();
+        if (session && f.events.some((e) => ['screw_out', 'part_loose', 'part_removed', 'part_placed', 'unplugged', 'plugged', 'part_cracked', 'cable_in'].includes(e.type))) stopHold();
         if (session || f.tint > 0 || tinted) feel({ tint: f.tint, risk: f.risk, reading });
         tinted = f.tint > 0;
         if (sitting) inspect(dt);
         shapeBits();
       }
+      if (f?.events.length) settle = 1;
+      if (settle > 0 && (settle -= dt) <= 0) onMoved();
       placeSpeakers(dt, handAt);
       placeTools(dt, f);
+      shadows(sitting);
     },
   };
 }
