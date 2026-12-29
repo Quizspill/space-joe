@@ -26,8 +26,8 @@ export const spec = {
   // glued to the driver magnet by its upper side, wires towards the left
   batteries: [{ unit: 'battery', sheet: 'battery', kind: 'pouch', L, W, T, swell: 3.2, wrap: 'pouch_foil', at: [0, 1, 0], turn: [90, 180, 0], out: [0, -1, 0], pads: packPads(L, W, T, 2), padDir: [1, 0, 0.6], heldBy: 'glue on the back of the driver' }],
   cables: [
-    { unit: 'battery_lead', joint: 'battery', sheet: 'battery', colours: ['red', 'black'], r: 0.55, from: { pack: 'battery' }, to: { board: 'main_board', ref: 'CN1' }, nets: ['BATP', 'GND'], via: [[-27.5, -11, 5], [-24, -14.5, 0]], side: [0, 0, 1], housing: 'connector_red', shakes: true },
-    { unit: 'driver_lead', joint: 'driver', sheet: 'driver', colours: ['red', 'black'], r: 0.55, from: { tags: [[21, 13.5, -3], [21, 13.5, 3]], dir: [1, -0.6, 0], normal: [0, -1, 0] }, to: { board: 'main_board', ref: 'CN2' }, nets: ['SPKP', 'SPKN'], via: [[28, 3, 0], [27, -11, 0]], side: [0, 0, -1], tears: 0, cold: true },
+    { unit: 'battery_lead', joint: 'battery', sheet: 'battery', colours: ['red', 'black'], r: 0.55, from: { pack: 'battery' }, to: { board: 'main_board', ref: 'CN1' }, nets: ['BATP', 'GND'], via: [[-27, -11.7, 0], [-24, -14.5, 0]], side: [0, 0, 1], housing: 'connector_red', shakes: true },
+    { unit: 'driver_lead', joint: 'driver', sheet: 'driver', colours: ['red', 'black'], r: 0.55, from: { tags: [[2.6, 21.9, -21.1], [-2.6, 21.9, -21.1]], dir: [0.5, -0.5, -1], normal: [0, 0, -1] }, to: { board: 'main_board', ref: 'CN2' }, nets: ['SPKP', 'SPKN'], via: [[13, 15, -24.5], [24.5, 7, -13], [28, -2, -1], [27, -11.7, 0]], side: [0, 0, -1], tears: 0, cold: true },
   ],
   ribbons: [{ unit: 'button_ribbon', joint: 'button_strip', sheet: 'button_strip', n: 6, up: [1, 0, 0], pts: [[0, -9.3, 28.13], [0, -11.5, 28.13], [0, -14, 28.2], [0, -19, 28.7], [0, -23, 28.6], [0, -24.7, 27.2], [0, TOP + 1.02, 25.4], [0, TOP + 1.02, 21.2]], ends: [{ board: 'button_strip', ref: 'J1', soldered: true }, { board: 'main_board', ref: 'CN3' }] }],
   extras: [{ unit: 'switch_cap', sheet: 'switch_cap', at: [slide.x, TOP + 1.75, -slide.y], turn: [-90, slide.rot, 0], out: [0, 1, 0], draw: cap }],
