@@ -53,3 +53,4 @@ Both hold the screen's 60 fps cap up to 16 phones; under heavy load three.js is 
 - 2026-12-29: The red warning tint can be turned down in settings but never fully off; for a beginner it comes later and fainter (spec 3.8b left this open). Claude's call, change on request.
 - 2026-12-29: AGENTS.md has no sound agent, so Stage 3 has no audio; raised with Nate at the Stage 3 report. Claude's call, change on request.
 - 2026-12-29: Stage 3 model building (garage and house, starting tools, Joe, device research) started while the Stage 2 review's three saving fixes were being made, because the models do not depend on the save code. Stage 2 goes live only after the fixes pass a second look. Claude's call, change on request.
+- 2026-12-29: Nate: "same thing as what i wanted for 2-3 just once 3 is done continue no extra stuff from me needed". When Stage 3 passes review it is merged to Pages, reported, and Stage 4 starts without waiting for Nate. [DECIDED by Nate]
