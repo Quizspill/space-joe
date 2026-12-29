@@ -7,7 +7,6 @@ const t0 = performance.now(), phone = buildPhone(), ms = performance.now() - t0;
 const contract = readFileSync(new URL('../CONTRACT.md', import.meta.url), 'utf8');
 const ids = new Set([...contract.matchAll(/^\| `(\w+)` \|/gm)].map((m) => m[1]));
 assert(ids.size > 10, 'could not read the material list from CONTRACT.md');
-ids.add('contact_gold'); // added Dec 29, 2026 by the lead, with the PBR agent
 // these parts have buried faces that are shaded like the surface next to them on purpose (see geometry.js slab)
 const BURIED = /^(display_panel|display_border|display_gasket|front_camera_plate|front_sensor_window)$/;
 
