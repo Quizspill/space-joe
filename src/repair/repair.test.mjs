@@ -506,11 +506,19 @@ assert.ok(fits('spk_nibble2', 'battery', null, 'board_b') && !fits('spk_nibble2'
   t.dev.joints.battery.crust = 0.8;
   t.unit('battery').swollen = 0.7;
   assert.deepEqual(t.repair.look('own').map((x) => x.id), ['bulge:battery']);
-  assert.equal(t.repair.notes.addSeen('own', 'crust:battery').ok, false);
+  assert.equal(t.repair.spot('own', 'crust:battery').ok, false, 'still covered');
   t.robot.open('baffle');
   assert.ok(t.repair.look('own').some((x) => x.id === 'crust:battery'));
+  assert.ok(t.repair.look('own').every((x) => x.spotted === false));
+  assert.equal(t.repair.notes.addSeen('own', 'crust:battery').ok, false, 'in reach, but nobody has looked there yet');
+  t.repair.spot('own', 'crust:battery'); t.repair.spot('own', 'crust:battery');
+  assert.deepEqual(t.dev.spotted, ['crust:battery']);
   t.repair.notes.addSeen('own', 'crust:battery'); t.repair.notes.addSeen('own', 'crust:battery');
   assert.equal(t.repair.notes.get('own').seen.length, 1);
+  assert.equal(t.repair.notes.remove('own', 'seen', 1).ok, false);
+  assert.ok(t.repair.notes.remove('own', 'seen', 0).ok);
+  assert.equal(t.repair.notes.get('own').seen.length, 0);
+  assert.throws(() => t.repair.notes.remove('own', 'diagnosis', 0));
   t.repair.notes.setDiagnosis('own', ['swollen_battery', 'port_dirt', 'port_dirt']);
   assert.deepEqual(t.repair.notes.advice('own').map((a) => a.canFixNow), [true, true]);
   assert.throws(() => t.repair.notes.setDiagnosis('own', ['__proto__']));
@@ -531,5 +539,33 @@ assert.ok(fits('spk_nibble2', 'battery', null, 'board_b') && !fits('spk_nibble2'
   }
   assert.throws(() => t.repair.hold('constructor', {}));
   assert.doesNotThrow(() => checkRepairState(JSON.parse(JSON.stringify(t.r))));
+}
+
+// ---- The title screen (no job yet), an old save without repair jobs, and loading another save in the middle of an action ----
+{
+  const t = table('spk_nibble2');
+  t.robot.open('baffle');
+  assert.ok(t.repair.hold('lift', { slot: 'board' }).ok);
+  t.game.state.repair = {};
+  assert.equal(t.robot.frame({ mm: 5, pull: 0.9 }).danger, 0);
+  assert.equal(t.repair.hold('lift', { slot: 'board' }).reason, 'empty_bench');
+  assert.equal(t.repair.swapIn('board', 'x').reason, 'empty_bench');
+  t.repair.unplugCable();
+  t.repair.touchMetal();
+  assert.equal(t.repair.takeBit('T6').ok, false);
+  assert.deepEqual(checkRepairState(t.game.state.repair), {});
+  assert.throws(() => t.repair.look('own'), RangeError);
+  t.repair.newGame(7);
+  assert.equal(Object.keys(t.game.state.repair.devices).length, 3);
+
+  const u = table('spk_nibble2');
+  u.robot.open('grille');
+  u.repair.takeBit('T6');
+  assert.ok(u.repair.hold('turn', { hole: 'front_1' }).ok);
+  const other = setup(3).game.state.repair;
+  u.game.state.repair = other;
+  const before = JSON.stringify(other.devices);
+  u.robot.frame({ turn: 1, press: 0.6 });
+  assert.equal(JSON.stringify(other.devices), before, 'the old hand touches nothing in the loaded game');
 }
 console.log('ok: repair rules');

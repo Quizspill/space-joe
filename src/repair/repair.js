@@ -12,9 +12,9 @@ const no = (reason, say) => ({ ok: false, reason, say });
 const RISK_FREE = { danger: 0, tint: 0, risk: null, feel: null, progress: 0, drift: { x: 0, y: 0 }, events: [] };
 
 export function createRepair({ game, tuning: T = repairTuning }) {
-  let session = null, seconds = 0, judged = new Set(), events = [], strain = {}, shown = { danger: 0, risk: null }, lastReading = null;
+  let session = null, heldState = null, seconds = 0, judged = new Set(), events = [], strain = {}, shown = { danger: 0, risk: null }, lastReading = null;
   const R = () => game.state.repair;
-  const device = (id) => { const dev = Object.hasOwn(R().devices, id) && R().devices[id]; if (!dev) throw new RangeError(`No speaker ${id}`); return dev; };
+  const device = (id) => { const all = R()?.devices ?? {}, dev = Object.hasOwn(all, id) && all[id]; if (!dev) throw new RangeError(`No speaker ${id}`); return dev; };
   const gameMinutes = () => (game.clock.day - 1) * 1440 + game.clock.hour * 60 + game.clock.minute;
   const stamp = () => ({ day: game.clock.day, date: game.clock.dateISO, time: game.clock.timeString() });
   /** The next random number. The count is saved, so loading a save does not give a second try with other luck. */
@@ -137,7 +137,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
     }
   }
 
-  const bench = () => { const id = R().benchDevice; return id === null ? null : device(id); };
+  const bench = () => { const id = R()?.benchDevice ?? null; return id === null ? null : device(id); };
   const reachable = (hole) => { const dev = bench(), h = planFor(dev).holes[hole]; return h && !covers(dev, h.under).length; };
 
   const repair = {
@@ -168,12 +168,14 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       if (game.clock.isExhausted) return no('too_tired', 'Joe is too tired to work. Time for bed.');
       const started = actions[action].begin(context(dev), target, options);
       if (started.refuse) return { ...no(started.refuse, started.say), ...(started.by && { by: started.by }) };
+      heldState = R();
       session = { action, device: dev.id, data: started };
       return { ok: true };
     },
     /** Once per frame while the game runs, in or out of the bench view. input null = hands off. */
     update(dt, input = null) {
       const r = R();
+      if (r !== heldState) { repair.release(); heldState = r; lastReading = null; } // another save was loaded: the hand holds nothing of it yet
       if (!r?.devices || !(dt > 0) || game.clock.isPaused) return { ...RISK_FREE, events: events.splice(0) };
       dt = Math.min(dt, game.config?.time?.maxStepSeconds ?? 0.25);
       seconds += dt;
@@ -208,6 +210,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
     // ---- drag and drop ----
     takeBit(bit) {
       const { tools } = R();
+      if (!tools) return no('empty_bench', 'There is nothing on the table.');
       if (bit !== null && !Object.hasOwn(tools.bits, bit)) return no('no_bit', 'This bit is not in the set.');
       tools.bit = bit;
       return { ok: true };
@@ -256,7 +259,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       exchange(c, slot, unitId);
       return { ok: true };
     },
-    touchMetal() { R().static = 0; },
+    touchMetal() { if (R()?.devices) R().static = 0; },
     unplugCable() {
       const dev = bench();
       if (dev?.port.cable) { dev.port = { cable: false, side: 0 }; event('cable_out'); }
@@ -264,6 +267,13 @@ export function createRepair({ game, tuning: T = repairTuning }) {
 
     // ---- looking and testing ----
     look: (id) => look(R(), device(id), T),
+    /** The player had this place up close in front of the eyes. Until then look() says spotted: false. */
+    spot(id, lookId) {
+      const found = repair.look(id).find((x) => x.id === lookId);
+      if (!found) return no('not_seen', 'That cannot be seen right now.');
+      if (!found.spotted) device(id).spotted.push(lookId);
+      return { ok: true };
+    },
     behaviour: (id) => behaviour(R(), device(id), T),
     testPoints: (id) => testPoints(R(), device(id)),
     plan: (id) => planFor(device(id)),
@@ -273,8 +283,8 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       get: (id) => { device(id); return R().notes[id]; },
       addSeen(id, lookId) {
         const found = repair.look(id).find((x) => x.id === lookId), { seen } = repair.notes.get(id);
-        if (!found) return no('not_seen', 'That cannot be seen right now.');
-        if (!seen.some((x) => x.id === lookId)) seen.push(found);
+        if (!found?.spotted) return no('not_seen', 'Joe has not seen that.');
+        if (!seen.some((x) => x.id === lookId)) seen.push({ id: found.id, where: found.where, say: found.say });
         return { ok: true };
       },
       addReading(id) {
@@ -286,6 +296,14 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       addTest(id) {
         const { on, light, sound, buttons } = repair.behaviour(id);
         repair.notes.get(id).tests.push({ on, light, sound, cable: device(id).port.cable, badButtons: device(id).on ? Object.keys(buttons).filter((b) => buttons[b] !== 'ok') : [], ...stamp() });
+        return { ok: true };
+      },
+      /** Crosses out one line. */
+      remove(id, list, index) {
+        if (!['seen', 'readings', 'tests'].includes(list)) throw new RangeError(`No list ${list} in the notes`);
+        const lines = repair.notes.get(id)[list];
+        if (!Number.isInteger(index) || index < 0 || index >= lines.length) return no('nothing', 'That line is not there.');
+        lines.splice(index, 1);
         return { ok: true };
       },
       setDiagnosis(id, types) {

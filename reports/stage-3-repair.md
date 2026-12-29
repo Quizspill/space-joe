@@ -17,7 +17,7 @@ From the project folder:
 - **Starting jobs:** a neighbour's speaker (paid, $25), Joe's own speaker (another model) and a cracked donor of Joe's model. Model, version, colour, wear, hidden faults, the neighbour's story, a lost screw and an earlier bad repair are rolled. 600 games gave more than 540 different pairs of jobs, with 9 models and all 12 fault types.
 - **Always fixable:** the paid job only gets faults that need no spare part. Joe's own needs a part from the donor. In about 1 game in 15 Joe's own also has a fault that needs a soldering iron. The notes then say in plain words that it has to wait, and he can keep it.
 - **Actions:** turn, pry, press, lift, place, ribbon latch, unplug, plug in, clean, multimeter, cable, buttons, rubbing out a rattle, part swap. Any order that physically works. No fix button and no timers.
-- **Mistakes, each with a red warning first:** slipping and stripping, grinding, snapped screw, cracked part, overtightening, too long a screw, torn wire, bent pins, bent port, pierced battery, sparks, wet board, torn cone, static, swollen battery on the charger. In the large run 11 of them were made about 3,000 times inside whole repairs, and every one showed the tint first. The others are tested one by one. A screw rolling off the bare mat has no tint: it is luck, and the tray prevents it.
+- **Mistakes, each with a red warning first:** slipping and stripping, grinding, snapped screw, cracked part, overtightening, too long a screw, torn wire, bent pins, bent port, pierced battery, sparks, wet board, torn cone, static, swollen battery on the charger. In the large run 11 of them were made about 3,500 times inside whole repairs, and every one showed the tint first. The others are tested one by one. A screw rolling off the bare mat has no tint: it is luck, and the tray prevents it.
 - **Backing off always works.** Lifting the tool or letting go stops the danger.
 - **Tired hands:** drift, wobble, less time to react, a fainter tint and more slips.
 - **Red tint:** later and fainter for a beginner, never gone, and the setting cannot go below 0.3.
@@ -31,6 +31,11 @@ From the project folder:
 - Plugging the cable into a wet board connected at once, without a warning or a short.
 - The tint of a hot battery flashed once a second instead of glowing.
 - A save with a worn button that works now and then would have been refused.
+
+## Added after agreeing with the core and UI agents
+- `repair.spot(deviceId, lookId)`: a fault counts as seen only after the player had it up close. Notes accept only spotted things.
+- `notes.remove(...)`: crossing out a line.
+- The repair code is safe on the title screen, with old saves, and when another save is loaded in the middle of an action.
 
 ## Missing
 - **Re-gluing a foam ring** (named in the contract, item 5). The sheets have no such fault: a torn driver is swapped for the donor's. Needs a decision by the lead.

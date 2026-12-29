@@ -261,5 +261,5 @@ export function look(r, dev, T) {
   }
   if (plan.buttons.host in dev.slots && !covers(dev, plan.buttons.under).length
     && Object.values(unitIn(r, dev, plan.buttons.host)?.buttons ?? {}).includes('sticky')) add('sticky', 'buttons', 'There is sticky dirt around the button switches.');
-  return out;
+  return out.map((x) => ({ ...x, spotted: dev.spotted.includes(x.id) }));
 }
