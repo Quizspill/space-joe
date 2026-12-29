@@ -1,6 +1,6 @@
 // Builds the house for three.js. One group per room, so a room that cannot be seen costs nothing.
 import * as THREE from 'three';
-import { lights as lightsNode } from 'three/tsl';
+import { lights as lightsNode, pmremTexture, saturation } from 'three/tsl';
 import { eulerToQuat, glassOrder } from '../render/shared.js';
 import { makeGeometry, makeMaterial, makeTexture } from '../render/three-scene.js';
 
@@ -29,6 +29,9 @@ export function createKit(materials) {
         set.byId[key] = makeMaterial(materials[id], id, textureFor, tint);
         set.byId[key].lightsNode = set.node;
         set.byId[key].vertexColors = !!colors;
+        // Light that comes back from the walls of its own room. Mirrors and metal show it as it is; on the rest the colours are softer, or an oak floor makes the ceiling red.
+        set.byId[key].envMap = lamps.around ?? null; // without it three.js dims the light with the brightness outside
+        if (lamps.around) set.byId[key].envNode = materials[id].metallic > 0.5 ? pmremTexture(lamps.around) : saturation(pmremTexture(lamps.around), 0.7); // START VALUE
       }
       return set.byId[key];
     },
@@ -112,7 +115,48 @@ export function flattened(objects, frame) {
   return group;
 }
 
-function makeLamp({ kind, position, target, color, intensity, distance = 0, shadowReach = distance || 8, angle = 1, penumbra = 0.5, castShadow }) {
+const SUN_LAYER = 2; // only what stands in a room casts its shadow in a sunbeam
+/** The sun through the windows of one room. A light of its own, because its shadow must be far sharper than that of the whole street. */
+function makeSunbeam({ middle, size }) {
+  const beam = new THREE.DirectionalLight(0xffffff, 0), { shadow } = beam, reach = Math.hypot(...size) / 2;
+  beam.target.position.set(...middle);
+  beam.castShadow = true;
+  shadow.autoUpdate = false;
+  shadow.mapSize.set(1024, 1024);
+  shadow.bias = -0.0005;
+  shadow.normalBias = 0.01;
+  shadow.radius = 2;
+  shadow.camera.layers.set(SUN_LAYER);
+  Object.assign(shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 40 });
+  return beam;
+}
+/** An unseen box around a room with holes for its windows. The walls are thin and have seams, and the sun would shine through those. */
+function makeDarkBox({ middle, size: [w, h, d], out, holes }) {
+  const box = new THREE.Group(), turn = Math.atan2(out[0], out[2]), black = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), GAP = 0.03, side = 0.5;
+  const front = new THREE.Shape([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new THREE.Vector2(x * (w / 2 + side), y * (h / 2 + side))));
+  for (const { at, opening: [a, b] } of holes) {
+    const x = (at[0] - middle[0]) * Math.cos(turn) - (at[2] - middle[2]) * Math.sin(turn), y = at[1] - middle[1];
+    front.holes.push(new THREE.Path([[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([i, j]) => new THREE.Vector2(x + i * a / 2, y + j * b / 2))));
+  }
+  const add = (geometry, x, y, z) => { const mesh = new THREE.Mesh(geometry, black); mesh.position.set(x, y, z); mesh.castShadow = true; mesh.layers.set(SUN_LAYER); box.add(mesh); };
+  add(new THREE.ShapeGeometry(front), 0, 0, d / 2 + GAP);
+  add(new THREE.BoxGeometry(w + side, 0.05, d + side), 0, h / 2 + GAP + 0.03, -side / 2 + GAP);
+  for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.05, h + side, d + side), s * (w / 2 + GAP + 0.1), 0, -side / 2 + GAP);
+  box.position.set(...middle);
+  box.rotation.y = turn;
+  return box;
+}
+/** The bright sky outside a window: wide and soft, strongest near the window. */
+function makeSkylight({ position, out }) {
+  const sky = new THREE.SpotLight(0xffffff, 0, 0, 1.35, 1);
+  sky.position.set(...position.map((v, i) => v + out[i] * 0.35 + (i === 1 ? 0.25 : 0)));
+  sky.target.position.set(...position.map((v, i) => v - out[i] - (i === 1 ? 0.45 : 0)));
+  return sky;
+}
+
+function makeLamp({ kind, position, target, color, intensity, distance = 0, shadowReach = distance || 8, angle = 1, penumbra = 0.5, castShadow, ...light }) {
+  if (kind === 'sun') return makeSunbeam(light);
+  if (kind === 'sky') return makeSkylight({ position, ...light });
   const lamp = kind === 'spot'
     ? new THREE.SpotLight(new THREE.Color(...color), intensity, distance, angle, penumbra)
     : new THREE.PointLight(new THREE.Color(...color), intensity, distance);
@@ -141,13 +185,15 @@ export function movingPart(part, kit, lamps) {
   return mesh;
 }
 
+const REST_LIGHT = 0.12, SKY_LIGHT = 3.5, SUN_LIGHT = 9; // START VALUES
 const DOOR_SPEED = 4; // radians per second
 
-export function createHouseView(house, kit, scene) {
+export function createHouseView(house, kit, scene, renderer) {
   const lamps = [], rooms = {}, doors = {}, moving = {};
   const movers = new Set([...house.levers.map((l) => l.part), ...house.clocks.flatMap((c) => [c.hour, c.minute]), ...house.seat.chair]);
   const root = new THREE.Group();
   scene.add(root);
+  const pmrem = new THREE.PMREMGenerator(renderer), empty = new THREE.Scene();
   for (const room of house.rooms) {
     const own = (room.lights ?? []).map((light) => {
       const lamp = makeLamp(light);
@@ -156,18 +202,28 @@ export function createHouseView(house, kit, scene) {
       lamps.push({ lamp, light });
       return lamp;
     });
-    rooms[room.id] = { room, lamps: own, group: fixedParts(room.parts.filter((p) => !movers.has(p.name)), kit, own) };
+    // The rest of the light in the dark: what eyes that are used to it still see.
+    const rest = new THREE.HemisphereLight(0x9fb4d8, 0x4a4038, REST_LIGHT);
+    root.add(rest);
+    own.push(rest);
+    const around = pmrem.fromScene(empty, 0, 0.1, 1);
+    own.around = around.texture;
+    rooms[room.id] = { room, around, stale: 0, lamps: own, group: fixedParts(room.parts.filter((p) => !movers.has(p.name)), kit, own) };
     for (const part of room.parts) if (movers.has(part.name)) rooms[room.id].group.add(moving[part.name] = movingPart(part, kit, own));
+    rooms[room.id].group.traverse((o) => o.layers.enable(SUN_LAYER));
     root.add(rooms[room.id].group);
+    for (const light of room.lights ?? []) if (light.kind === 'sun') rooms[room.id].group.add(makeDarkBox(light));
   }
+  const lampsOf = (ids) => Object.assign(ids.flatMap((id) => rooms[id].lamps), { around: rooms[ids[0]].around.texture });
   for (const door of house.doors) {
-    const both = door.rooms.flatMap((id) => rooms[id].lamps); // seen from both sides
+    const both = lampsOf(door.rooms); // seen from both sides
     const group = fixedParts(door.parts, kit, both);
     group.position.set(...door.hinge);
     root.add(group);
     doors[door.id] = { door, group, angle: 0, open: false };
   }
-  const frames = house.frames.map((f) => ({ rooms: f.rooms, group: fixedParts(f.parts, kit, f.rooms.flatMap((id) => rooms[id].lamps)) }));
+  // Two rooms at most: every lamp with a shadow takes one of the 16 textures that a material may use.
+  const frames = house.frames.map((f) => ({ rooms: f.rooms, group: fixedParts(f.parts, kit, lampsOf(f.rooms.slice(0, 2))) }));
   root.add(...frames.map((f) => f.group));
   // The sun lights only what is outside. Its shadow is one picture of the whole street, drawn again when the sun has moved on.
   const sun = new THREE.DirectionalLight(0xffffff, 1);
@@ -181,7 +237,13 @@ export function createHouseView(house, kit, scene) {
   root.add(sun, sun.target);
   const views = Object.fromEntries([...house.outside].map(([id, parts]) => [id, fixedParts(parts, kit, [sun])]));
   root.add(...Object.values(views));
-  let sunMinute = -Infinity;
+  let sunMinute = -Infinity, lookMinute = -Infinity, beamWait = 0;
+  const show = (seen, all) => {
+    for (const [id, group] of Object.entries(views)) group.visible = seen.has(id) || all;
+    for (const [id, { group }] of Object.entries(rooms)) group.visible = seen.has(id);
+    for (const { door, group } of Object.values(doors)) group.visible = door.rooms.some((id) => seen.has(id));
+    for (const { rooms: beside, group } of frames) group.visible = beside.some((id) => seen.has(id));
+  };
   root.updateMatrixWorld(true);
 
   // What a door or passage leaves open, as a box: only when the camera sees that box can it see the next room.
@@ -190,12 +252,26 @@ export function createHouseView(house, kit, scene) {
     box: new THREE.Box3().setFromPoints(polygon.flatMap(([x, z]) => [new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 2.6, z)])).expandByScalar(0.05),
   }));
   const windows = house.windows.map(({ rooms: between, min, max }) => ({ rooms: between, oneWay: true, box: new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(...max)) }));
-  const frustum = new THREE.Frustum(), clip = new THREE.Matrix4();
+  const shift = new THREE.Vector3(), frustum = new THREE.Frustum(), clip = new THREE.Matrix4();
 
   const view = {
     rooms, doors, root,
     /** The shadows in this room are out of date. */
-    moved(roomId) { for (const lamp of rooms[roomId].lamps) if (lamp.shadow && lamp.intensity > 0) lamp.shadow.needsUpdate = true; },
+    moved(roomId) {
+      for (const lamp of rooms[roomId].lamps) {
+        if (!lamp.castShadow || !(lamp.intensity > 0)) continue;
+        if (lamp.isDirectionalLight) { if (beamWait > 0) continue; beamWait = 0.1; } // a sunbeam may lag a little: that saves drawing the room once more per frame
+        lamp.shadow.needsUpdate = true;
+      }
+    },
+    /** Looks around from the middle of the room: this picture is the soft light in the room and what its mirrors and metal show. */
+    lookAround(roomId) {
+      const { room, around } = rooms[roomId], [xs, zs] = [0, 1].map((k) => room.floors[0].polygon.map((p) => p[k])), mid = (l) => (Math.min(...l) + Math.max(...l)) / 2;
+      show(visibleRooms([roomId], [...ways, ...windows].filter((w) => !w.door || doors[w.door].angle > 0)), false);
+      renderer.updateFrame();
+      pmrem.fromScene(scene, 0, 0.05, 150, { position: new THREE.Vector3(mid(xs), room.ceilingY - 1.15, mid(zs)), renderTarget: around });
+      rooms[roomId].stale--;
+    },
     /** The light that hangs on this switch. */
     lampOf: (switchId) => lamps.find((l) => l.light.switchId === switchId).lamp,
     /** `now`: at once, without the swing (after loading). */
@@ -205,8 +281,8 @@ export function createHouseView(house, kit, scene) {
     /** on: { switchId: boolean }. A switch that was never touched leaves its lamps as the modeller set them. */
     setLights(on) {
       // Brightness 0, not hidden: a changed number of lights would make the browser rebuild every material and stutter.
-      for (const { lamp, light } of lamps) lamp.intensity = (on[light.switchId] ?? light.on ?? true) ? light.intensity : 0;
-      for (const id of Object.keys(rooms)) view.moved(id);
+      for (const { lamp, light } of lamps) if (light.switchId) lamp.intensity = (on[light.switchId] ?? light.on ?? true) ? light.intensity : 0;
+      for (const id of Object.keys(rooms)) { view.moved(id); rooms[id].stale = 2; } // twice: light goes from wall to wall
       for (const l of house.levers) moving[l.part].rotation.x = (on[l.switchId] ?? true) ? l.on : l.off;
     },
     /** The clocks on the walls show the game's time, and the sun goes from the left end of the street to the right. */
@@ -219,6 +295,21 @@ export function createHouseView(house, kit, scene) {
         sun.color.setRGB(1, 0.95 - 0.35 * low ** 3, 0.88 - 0.6 * low ** 2);
         sun.intensity = 3.2 * day; // START VALUE
         sun.shadow.needsUpdate = true;
+        const toSun = sun.position.clone().sub(sun.target.position).normalize();
+        for (const { lamp, light } of lamps) {
+          if (light.kind === 'sky') {
+            lamp.color.setRGB(0.78 + 0.22 * low ** 2, 0.88 - 0.12 * low ** 3, 1 - 0.45 * low ** 3);
+            lamp.intensity = SKY_LIGHT * day;
+          }
+          if (light.kind === 'sun') {
+            const clear = light.slope ? THREE.MathUtils.smoothstep(toSun.y / Math.max(0.01, Math.abs(toSun.x)), light.slope, light.slope + 0.4) : 1;
+            lamp.position.copy(lamp.target.position).addScaledVector(toSun, 20);
+            lamp.color.copy(sun.color);
+            lamp.intensity = toSun.dot(shift.set(...light.out)) > 0.02 ? SUN_LIGHT * day * clear : 0;
+            lamp.shadow.needsUpdate = lamp.intensity > 0;
+          }
+        }
+        if (Math.abs(minute - lookMinute) >= 20) { lookMinute = minute; for (const r of Object.values(rooms)) r.stale = Math.max(r.stale, 1); }
       }
       for (const c of house.clocks) {
         moving[c.hour].rotation.z = -(minute / 720) * 2 * Math.PI;
@@ -227,6 +318,7 @@ export function createHouseView(house, kit, scene) {
     },
     /** Swings the doors and hides the rooms that the camera cannot see. from: rooms that the camera and Joe are in. */
     update(dt, from, camera) {
+      beamWait -= dt;
       for (const d of Object.values(doors)) {
         const size = Math.abs(d.door.openAngle) || 1, to = d.open ? 1 : 0, most = (dt * DOOR_SPEED) / size;
         if (d.angle === to && d.group.rotation.y === to * d.door.openAngle) continue;
@@ -238,10 +330,9 @@ export function createHouseView(house, kit, scene) {
       frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
       const open = [...ways, ...windows].filter((w) => (!w.door || doors[w.door].angle > 0) && frustum.intersectsBox(w.box));
       const seen = visibleRooms(from, open), out = Object.keys(views).some((id) => seen.has(id));
-      for (const [id, group] of Object.entries(views)) group.visible = seen.has(id) || (out && sun.shadow.needsUpdate); // the shadow needs all of it once
-      for (const [id, { group }] of Object.entries(rooms)) group.visible = seen.has(id);
-      for (const { door, group } of Object.values(doors)) group.visible = door.rooms.some((id) => seen.has(id));
-      for (const { rooms: beside, group } of frames) group.visible = beside.some((id) => seen.has(id));
+      const old = Object.keys(rooms).find((id) => seen.has(id) && rooms[id].stale > 0);
+      if (old) view.lookAround(old); // one a frame
+      show(seen, out && sun.shadow.needsUpdate); // the shadow needs all of the street once
     },
   };
   return view;

@@ -16,7 +16,7 @@ const CAMERA_ROOM = 0.12; // metres the camera keeps from a wall
 
 export async function createWorld(canvas, { game, house, joe, hands, materials, hdrUrl }) {
   const { walking, camera: cam } = game.config;
-  const renderer = new THREE.WebGPURenderer({ canvas });
+  const renderer = new THREE.WebGPURenderer({ canvas, antialias: true }); // smooth edges: 60 fps on the Dell in Stage 1
   await renderer.init();
   if (!renderer.backend.isWebGPUBackend) {
     renderer.dispose();
@@ -38,7 +38,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   const sky = mix(color('#bcd3e6'), color('#3f78bd'), up).mul(dayAmount).add(mix(color('#e8854a'), color('#40304a'), up).mul(glow)).add(mix(color('#0b1220'), color('#03060c'), up));
   scene.backgroundNode = sky;
 
-  const kit = createKit(materials), view = createHouseView(house, kit, scene);
+  const kit = createKit(materials), view = createHouseView(house, kit, scene, renderer);
   const roomOf = (id) => view.rooms[id]?.room;
   const { spawn, bench } = house;
   const figure = createFigure(joe, kit, view.rooms[spawn.room].lamps);
@@ -302,7 +302,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
     figure.group.visible = false;
   }
 
-  /** The wall clocks, and daylight through the windows: full by day, a blue rest at night. */
+  /** The wall clocks, the sun and the sky. Indoors the light comes from house-view.js. */
   function daylight() {
     const { clock } = game.state, h = clock.minute / 60;
     const day = Math.min(1, Math.max(0, Math.min((h - 5) / 3, (21.5 - h) / 3)));
@@ -364,6 +364,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   scene.traverse((o) => { o.visible = true; if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
   await renderer.compileAsync(scene, camera);
   for (const mesh of culled) mesh.frustumCulled = true;
+  for (const id of Object.keys(view.rooms)) view.lookAround(id); // the second look comes when he sees the room
   world.render(0);
   await renderer.backend.device.queue.onSubmittedWorkDone();
   if (game.isPlaying) enter(); // the player was quicker than the download
