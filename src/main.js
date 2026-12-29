@@ -72,8 +72,9 @@ async function start() {
   });
   game.events.addEventListener('saved', () => navigator.storage?.persist?.(), { once: true }); // ask the browser not to clear saves
 
-  const { mountUI } = await import('./ui/index.js');
-  mountUI($('ui'), game);
+  const [{ mountUI }, { icon }] = await Promise.all([import('./ui/index.js'), import('./ui/icons.js')]);
+  $('notice').insertAdjacentHTML('afterbegin', icon('warn'));
+  await mountUI($('ui'), game);
   $('message').hidden = true;
 
   const updateOverlay = createDebugOverlay($('debug'), { game, canvas, getStats: () => scene?.stats() });
