@@ -1,4 +1,4 @@
-// Jabble Nibble 2: rubber-skinned case, port flap, snap-in grille, inner frame with oval passive radiator, driver, foam, screws.
+// Jabble Nibble 2: rubber-skinned case, port flap, snap-in grille, inner frame with oval passive radiator, driver, screws.
 // Sizes: nibble2.parts.js. Board, battery and wires come from the boards and components modeller and sit on parts.mounts.
 import { Mesh, Path, roundRect, circle, polar, offset, move } from '../geometry.js';
 import { names } from '../../data/names.js';
@@ -12,8 +12,8 @@ const GRILLE = { d: -2.35, back: 13.15, front: 14.8 };
 const FRAME = { d: -2.95, front: 12.9, back: 10.9 };
 const DRIVER = { x: -17, z: 8.4 }, PASSIVE = { x: 22, w: 25, h: 46 };
 const BUTTONS = [['power', 'power'], ['bluetooth', 'bluetooth'], ['volume_down', 'minus'], ['volume_up', 'plus'], ['play', 'play']].map(([k, sign]) => ({ k, sign, x: P.mounts[`switch_${k}`].at[0] }));
-const BTN_Z = P.mounts.switch_power.at[2], USB = P.mounts.charge_port, JACK = P.mounts.audio_jack, LED = P.mounts.status_led.at, FLAP = { y: -7.8, z: -1.4, w: 26, h: 9, hinge: -19.2 };
-const ears = P.screws.slice(4, 8), boardScrew = P.screws[8];
+const BTN_Z = P.mounts.switch_power.at[2], USB = P.mounts.charge_port, JACK = P.mounts.audio_jack, LED = P.mounts.status_led.at, FLAP = { y: -7.8, z: -3.9, w: 26, h: 9, hinge: -19.2 };
+const ears = P.screws.slice(4, 8);
 
 const SIDES = [ // the straight run after corner i of the outline: t = direction of travel, n = outward
   { name: 'top', o: [0, H / 2, 0], t: [-1, 0, 0], n: [0, 1, 0] }, { name: 'left', o: [-W / 2, 0, 0], t: [0, -1, 0], n: [-1, 0, 0] },
@@ -36,7 +36,7 @@ function wall(m, dOut, dIn, z0, z1, holes) {
 }
 
 // a swollen pouch pushes the back out behind it and lifts the right side of the grille
-const bulge = ([x, y, z]) => [0, 0, -1.8 * (1 - K.smooth(5, 21, Math.abs(x - 20.5))) * (1 - K.smooth(8, 28, Math.abs(y + 5))) * (1 - K.smooth(-13, -9, z))];
+const bulge = ([x, y, z]) => [0, 0, -1.8 * (1 - K.smooth(5, 21, Math.abs(x - 20.5))) * (1 - K.smooth(8, 28, Math.abs(y + 8))) * (1 - K.smooth(-13, -9, z))];
 const popped = ([x, y]) => [0, 0, 1.7 * K.smooth(2, 41, x) * (1 - 0.25 * (y / 33) ** 2)];
 
 function buildRubber(f) {
@@ -62,7 +62,7 @@ function buildRubber(f) {
   return [m.part('case_rubber', 'soft_rubber'), dark.part('case_rubber_crack', 'crack_dark')];
 }
 
-function buildShell(f) {
+function buildShell(f, boardScrew) {
   const m = new Mesh();
   m.loft(outline, new Path(-7.25, BACK + SHELL).arc('d', -SHELL, BACK + 6.65, 8).line(-SHELL, -9)).cap(offset(outline, -7.25), [], BACK + SHELL, false);
   m.loft(outline, new Path(-SHELL, 12.4).line(-SHELL, TOP).line(-IN, TOP).line(-IN, 12.4));
@@ -75,22 +75,22 @@ function buildShell(f) {
     const along = [c.out[1] ? c.along : c.out[0] * (W / 2 - IN - 0.3), c.out[0] ? c.along : c.out[1] * (H / 2 - IN - 0.3)];
     K.block(m, [...along, 12.1], c.out[1] ? [5.4, 0.8, 0.8] : [0.8, 5.4, 0.8], 0.25, 0.2);
   }
-  for (const s of P.screws.slice(0, 4)) { // corner towers, tied to the walls
+  for (const s of P.screws.slice(0, 4)) { // short corner towers, hung on the walls so the board can lie under them
     const [x, y] = s.at, sx = Math.sign(x), sy = Math.sign(y);
-    K.boss(m, x, y, 3, 0.62, FLOOR - 0.3, 9.95, 1.2);
-    K.block(m, [x + sx * 4.2, y, -2.4], [3.6, 1, 21]); K.block(m, [x, y + sy * 4.0, -2.4], [1, 3.6, 21]);
+    K.boss(m, x, y, 3, 0.62, 0.2, 9.95, 1.2);
+    K.block(m, [x + sx * 3.8, y, 4.9], [3.6, 1.4, 9]); K.block(m, [x, y + sy * 3.6, 4.9], [1.4, 3.6, 9]);
   }
-  K.boss(m, ...boardScrew.at.slice(0, 2), 2.9, 0.62, FLOOR - 0.3, -4, -12.4);
-  for (const a of [0, 1, 2]) K.block(m, [boardScrew.at[0] + 4.1 * Math.cos(a * 2.09 + 0.52), boardScrew.at[1] + 4.1 * Math.sin(a * 2.09 + 0.52), -10.5], [2.8, 2.8, 6.4], 0.3);
-  K.boss(m, 7, 30.6, 2.1, 1.1, FLOOR - 0.3, -1.6, -5); // post that locates the board
+  K.boss(m, ...boardScrew.at.slice(0, 2), 2.9, 0.62, FLOOR - 0.3, -7, -13.6);
+  for (const a of [0, 1, 2]) K.block(m, [boardScrew.at[0] + 4.1 * Math.cos(a * 2.09 + 0.52), boardScrew.at[1] + 4.1 * Math.sin(a * 2.09 + 0.52), -11.6], [2.8, 2.8, 4.2], 0.3);
+  if (boardScrew.at[0] > 10) K.boss(m, 7, 30.6, 2.1, 1.1, FLOOR - 0.3, -4.6, -8); // post that locates the board
   // slot that grips the left end of the button strip, rests under the strip and the wide part
-  for (const z of [-2.0, -4.8]) K.block(m, [-32, 21.6, z], [2.4, 4, 1.4]);
-  K.block(m, [-36, 21.6, -7], [8.6, 1.2, 13]); K.block(m, [-32.8, 21.6, -7], [1.4, 4, 13]);
-  for (const x of [-21, -7, 25.4]) K.block(m, [x, 31, -8.8], [1.1, 5, 9.6]);
-  for (const y of [-21.5, 14]) K.block(m, [38.9, y, -8.8], [3.4, 1.1, 9.6]);
+  for (const z of [-5, -7.8]) K.block(m, [-34.2, 21.6, z], [2.4, 4, 1.4]);
+  K.block(m, [-37.4, 21.6, -9], [6, 1.2, 9.4]); K.block(m, [-35, 21.6, -9], [1.4, 4, 9.4]);
+  for (const x of [-21, -7, 25.4]) K.block(m, [x, 31, -10.4], [1.1, 5, 6.7]);
+  for (const y of [-21.5, 14]) K.block(m, [39.1, y, -10.4], [2.9, 1.1, 6.7]);
   // fence around the pouch, and stiffening ribs on the floor below the magnet
-  for (const y of [-25.7, 15.7]) K.block(m, [18, y, FLOOR + 0.9], [22, 1, 2.2]);
-  K.block(m, [2.8, -5, FLOOR + 0.9], [1, 30, 2.2]);
+  for (const y of [-28.7, 12.7]) K.block(m, [18, y, FLOOR + 0.9], [22, 1, 2.2]);
+  K.block(m, [2.8, -8, FLOOR + 0.9], [1, 30, 2.2]);
   for (const x of [-32, -24.5, -17, -9.5, -2]) K.block(m, [x, 0, FLOOR + 0.35], [0.9, 44, 1.1]);
   for (const y of [-16, 0, 16]) K.block(m, [-17, y, FLOOR + 0.35], [36, 0.9, 1.1]);
   if (f.has('swollen_battery')) K.bend(m, bulge, ([x, y, z]) => (z < -8 && x > 0 ? 3.5 : 6));
@@ -181,7 +181,7 @@ function buildFrame() {
   out.push(m.part('baffle', 'black_abs'));
 
   out.push(K.sweep(new Mesh(), K.around(offset(o, -0.3)), K.profile(circle(0.6, 14).map((p) => [p.x, 8.5 + p.y, 0.25]), 0, 2), { closed: true }).part('frame_seal', 'rubber_black'));
-  out.push(K.lathe(new Mesh(), K.solid([[0, -2], [0.9, -2], [0.9, 10.8], [1.6, 10.8], [1.6, 10.88], [1.1, 10.88], [1.1, 12.9, 0.4], [0, 12.9]], 0.05), { n: 28, r: 1 }).part('light_pipe', 'light_pipe', { origin: [0, 0, 0], position: [LED[0], LED[1], 0] }));
+  out.push(K.lathe(new Mesh(), K.solid([[0, -4.9], [0.9, -4.9], [0.9, 10.8], [1.6, 10.8], [1.6, 10.88], [1.1, 10.88], [1.1, 12.9, 0.4], [0, 12.9]], 0.05), { n: 28, r: 1 }).part('light_pipe', 'light_pipe', { origin: [0, 0, 0], position: [LED[0], LED[1], 0] }));
 
   // passive radiator: rubber roll all around a weighted plate, no magnet, no wires
   const roll = K.sheet((t) => { const d = 0.5 + 6.6 * t, q = K.clamp((t - 0.2) / 0.6); return [d, 10.62 + 1.9 * Math.sin(Math.PI * q) ** 1.6]; }, 0.45, 26), plate = offset(oval, -3.9);
@@ -194,12 +194,6 @@ function buildFrame() {
 
 function buildInside(f) {
   const swell = f.has('swollen_battery'), out = [], [bx, by, bz] = P.mounts.battery.at;
-  const foam = (name, w, h, z0, z1, x, y) => {
-    const m = new Mesh().slab(roundRect(w, h, 1, 6), z0, z1, 0.35);
-    K.push(m, (p) => 0.06 * K.noise(p[0] * 0.9, p[1] * 0.9, p[2] * 0.9), () => 3);
-    out.push(m.part(name, 'foam_black', { origin: [0, 0, 0], position: [x, y, 0] }));
-  };
-  foam('foam_bottom', 44, 3.4, -11.2, -3, -14, -H / 2 + IN + 1.7);
   out.push(new Mesh().slab(roundRect(26, 34, 0.6, 4), FLOOR + 0.02, bz - 0.02, 0.05).part('battery_tape', 'adhesive_tape', { origin: [0, 0, FLOOR], position: [bx, by, FLOOR + (swell ? -1.8 : 0)] }));
 
   const lug = (a) => { const q = ((a % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2) - Math.PI / 4; return 20 + 5 * Math.exp(-((q / 0.155) ** 4)); };
@@ -226,15 +220,17 @@ function buildFar(f) {
   return [body.setBasis().part('case_rubber', 'soft_rubber'), front.part('grille', 'metal_look_abs'), dots.part('grille_holes', 'speaker_cloth'), buildBadge(4), marks.setBasis().part('gaps', 'crack_dark')];
 }
 
-/** options.faults: any of Object.keys(parts.faults). options.colour: key of parts.colours. options.far: light version for a distance. */
-export function buildNibble2({ faults = [], colour = 'coal', far = false } = {}) {
+/** options.faults: any of Object.keys(parts.faults). options.colour: key of parts.colours. options.far: light version for a distance.
+ * options.variant: 'board_b' puts the board post and screw where the later board needs them. */
+export function buildNibble2({ faults = [], colour = 'coal', far = false, variant = 'board_a' } = {}) {
   const name = names.companies.jabble.devices.nibble2.name;
   if (far) return { name, parts: K.tinted(buildFar(new Set(faults)), P.colours[colour]) };
+  const screws = P.screws.map((s) => ({ ...s, at: P.variants[variant]?.[s.name] ?? s.at }));
   const f = new Set(faults), rust = f.has('corrosion');
   for (const k of f) if (!P.faults[k]) throw new Error(`Nibble 2 has no fault ${k}`);
-  const out = [...buildRubber(f), buildShell(f), ...buildGrille(f), ...buildFrame(), ...buildInside(f)];
+  const out = [...buildRubber(f), buildShell(f, screws[8]), ...buildGrille(f), ...buildFrame(), ...buildInside(f)];
   if (!f.has('missing_flap')) out.push(buildFlap());
-  for (const s of P.screws) if (!(f.has('missing_screw') && s.name === 'screw_front_br')) out.push(K.screwPart(s, { rust, stripped: f.has('botched') && s.name === 'screw_front_tr' ? 0.85 : 0 }));
+  for (const s of screws) if (!(f.has('missing_screw') && s.name === 'screw_front_br')) out.push(K.screwPart(s, { rust, stripped: f.has('botched') && s.name === 'screw_front_tr' ? 0.85 : 0 }));
   out.push(new Mesh().slab(roundRect(32, 13, 1, 4), 0, 0.07, 0.02, { uv: K.unitUV(32, 13), seg: 1 }).part('rating_label', 'label_jabble_jbn2', { origin: [0, 0, 0], position: [-14, -16, BACK + 0.01], rotation: K.FACE['-z'] }));
   if (f.has('port_dirt')) {
     const m = new Mesh(), [, y, z] = USB.at, x = W / 2 - 3;
