@@ -1,6 +1,6 @@
 # Stage 1 report: PBR texture agent 1
 
-Updated after tuning on the real phone model (`claude/stage-1-model`, commit 8aa3d7f).
+Updated after tuning on the real phone model (`claude/stage-1-model`, commit 6a7b6ca).
 
 ## Files
 - `src/materials/library.js`: `buildMaterials()`, all 18 contract materials plus `contact_gold`
@@ -22,11 +22,10 @@ Updated after tuning on the real phone model (`claude/stage-1-model`, commit 8aa
 ## Checked
 - `library.check.mjs` passes: ids, data lengths, power-of-two sizes, colour spaces, factor ranges, screen the right way up, same result on repeated builds, no normal map that has lost its detail.
 - I looked at the textures and at renders with the studio HDRI in three.js (WebGPU, software rendering). Problems found and fixed: grain too coarse, lens pure black, mat blotchy, steel hairlines lost to 8-bit rounding.
-- The same on the real phone model, front, back, cameras, side, top, port and lying on the mat. Fixed there: a possible seam in the finger-mark map, lens colours too loud, frame grain too coarse, streaks on the camera plateau.
+- The same on the real phone model, front, back, cameras, side, top, port and lying on the mat. Fixed there: a possible seam in the finger-mark map, lens colours too loud, frame grain too coarse, streaks on the camera plateau. The thin bright lines seen earlier at part edges were hidden faces in the model; the modeller removed them and they are gone in my renders.
 
 ## Not checked, or missing
 - Not tested in Babylon.js, on a real graphics chip or on the Dell. The previews are my own three.js page, not the lighting agent's scene.
-- **Thin bright lines and dots** show beside the antenna bands and along the screen edge at bench distance (see `phone-on-mat.png`). They look like tiny gaps or depth errors at part edges, not textures, but I did not trace the cause. The modeller reports similar stray pixels.
 - `lens_glass` is see-through on the lead's request, so the modelled barrels and inner lenses show. Cover and inner lens share this material and sit at the same part position, so a renderer that sorts by position cannot tell which is in front. Safest: draw transparent parts without writing depth, inner lens first. In three.js the default settings gave the same picture from the one angle I compared. Babylon.js needs a look.
 
 ## UV layout
