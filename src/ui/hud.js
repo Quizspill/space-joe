@@ -2,7 +2,7 @@
 import { icon } from './icons.js';
 import { money, longDate, capital, dayProgress } from './format.js';
 
-export function createHud(root, game, { onMenu, onBed }) {
+export function createHud(root, game, { onMenu }) {
   const { wakeHour, awakeHours, tiredFromHour, veryTiredFromHour } = game.config.time;
   const tiredAt = dayProgress(tiredFromHour, 0, wakeHour, awakeHours);
   root.insertAdjacentHTML('beforeend', `
@@ -13,7 +13,6 @@ export function createHud(root, game, { onMenu, onBed }) {
         <div class="hud-day"><b data-id="date"></b><span><span data-id="season"></span><span data-id="day"></span></span></div>
         ${ruler(wakeHour, awakeHours)}
         <p class="hud-tired" data-id="tired" role="status"></p>
-        <button class="btn tape" data-id="bed" hidden>${icon('bed')}Go to bed</button>
       </div>
       <div class="plate hud-paused" data-id="paused" role="status"></div>
       <div class="hud-right">
@@ -27,7 +26,6 @@ export function createHud(root, game, { onMenu, onBed }) {
   const $ = Object.fromEntries([...hud.querySelectorAll('[data-id]')].map((el) => [el.dataset.id, el]));
   const elapsed = hud.querySelector('.ruler-fill'), pointer = hud.querySelector('.ruler-pointer');
   $.menu.addEventListener('click', onMenu);
-  $.bed.addEventListener('click', onBed);
 
   // A live region speaks each time it is written to, so only write real changes.
   const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
@@ -39,8 +37,7 @@ export function createHud(root, game, { onMenu, onBed }) {
     elapsed.style.transform = `scaleX(${p})`;
     pointer.style.transform = `translateX(${p * 100}%)`;
     const late = clock.isExhausted || clock.hour >= tiredFromHour;
-    put($.tired, clock.isExhausted ? 'Too tired to work' : clock.hour >= veryTiredFromHour ? 'Very tired, bed soon' : late ? 'Getting tired' : '');
-    $.bed.hidden = !clock.isExhausted;
+    put($.tired, clock.isExhausted ? 'Too tired to work, time for bed' : clock.hour >= veryTiredFromHour ? 'Very tired, bed soon' : late ? 'Getting tired' : '');
     dusk.style.opacity = late ? 0.35 + 0.65 * (p - tiredAt) / (1 - tiredAt) : 0;
   }
 

@@ -6,15 +6,13 @@ import { town } from './town.js';
 
 export async function openDayEnd(ui) {
   const { game } = ui;
-  game.pause('dayend');
-  const answer = await ask(ui, {
+  await ask(ui, {
+    reason: 'dayend',
     title: `It is ${game.clock.timeString()}`,
-    body: `<p>${esc(game.names.character.first)} has been up for ${game.config.time.awakeHours} hours and is too tired to work. Anything on the bench stays there until morning.</p>`,
-    buttons: [{ id: 'bed', label: `${icon('bed')}Go to bed`, main: true }, { id: 'later', label: 'Not yet' }], // STAGE 3: move to the bed in the house
-    safe: 'later',
+    body: `<p>${esc(game.names.character.first)} has been up for ${game.config.time.awakeHours} hours and is too tired to work. Walk to the bed in the house to sleep. Anything on the table stays there until morning.</p>`,
+    buttons: [{ id: 'close', label: 'Close' }],
+    safe: 'close',
   });
-  if (answer === 'bed') await openNight(ui);
-  game.resume('dayend');
 }
 
 export async function openNight(ui) {
