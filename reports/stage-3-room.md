@@ -2,9 +2,9 @@
 
 Workbench, garage and house interior modeller (AGENTS.md C1, category 11). Branch `claude/stage-3-room`.
 
-**In short:** Joe's garage, all five house rooms, and a 3D street, side yard and back yard behind the windows are built from code. All three self-checks pass. The colours in the pictures are plain preview colours: the real textures still have to be made. **Nothing has been run on the Dell or on any real graphics card**, and the street is heavy (see "Unsure").
+**In short:** Joe's garage, all five house rooms, and a 3D street, side yard and back yard behind the windows are built from code. All three self-checks pass. The colours in the pictures are plain preview colours: the real textures still have to be made. **Nothing has been run on the Dell or on any real graphics card**, so the frame rate is unknown.
 
-Pictures: `reports/stage-3-room/` (13 PNG files, one or more per room, taken at eye height).
+Pictures: `reports/stage-3-room/` (14 PNG files, one or more per room, taken at eye height).
 
 ## Files (all new)
 
@@ -36,13 +36,25 @@ Pictures: `reports/stage-3-room/` (13 PNG files, one or more per room, taken at 
 | bathroom | 52 | 21 | 61,808 | 2.1 MB |
 | doors, house model | 25 | 3 | 30,056 | 1.2 MB |
 | shell (roof deck) | 1 | 1 | 44 | 0 |
-| street | 196 | 30 | 532,052 | 24.7 MB |
-| side | 21 | 17 | 44,090 | 2.5 MB |
-| backyard | 83 | 21 | 185,534 | 10.7 MB |
+| street | 192 | 30 | 92,682 | 4.8 MB |
+| side | 21 | 17 | 35,290 | 2.0 MB |
+| backyard | 83 | 21 | 38,638 | 1.8 MB |
 
 Data counts shared shapes once per tag. Merging copies them, so merged data is larger.
 
-Rough worst case: standing in the living room with hallway, kitchen, doors and street all drawn is about 910,000 triangles, before shadows.
+Rough worst case: standing in the living room with hallway, kitchen, doors and street all drawn is about 470,000 triangles, before shadows.
+
+### Light street (default) and full street
+
+`buildStreet()` gives the light version for looking out of the windows. `buildStreet({ full: true })` gives the first, full version (street 532,052 triangles, back yard 185,534) for the town stage, when Joe walks up to these houses.
+
+The lead asked for this for the Dell. **It is less detailed outside, so Nate should know:** boards, bricks and shingles are flat faces, edges have no bevels, trees have fewer and larger leaves, there is less grass, and two trees far behind the houses are gone. Outlines, windows, porches and colours are the same. The neighbour's house beside the garage keeps full detail, because its wall is 6 m from the window.
+
+The goal was about 80,000 for the street; it is 92,682. The last 12,000 went back into the two nearest trees and the shrubs right under the living-room windows, which looked poor without them.
+
+**Textures must now carry the small detail outside:** clapboard laps every 102 mm, shingle courses every 143 mm (both across V), brick joints, and a leaf shape with a cut-out edge for `leaves` (otherwise leaves are plain triangles or kites close up).
+
+**Sun shadows:** only parts matching `CASTS_SHADOW` in `street.parts.js` need to cast them (near trees, Joe's shrubs, the neighbour, back yard trees and fence). Everything else outside may skip it.
 
 ## Data for the game (same layout in `garage.parts.js` and `house.parts.js`)
 
@@ -62,6 +74,7 @@ One shared space in metres: x = 0 garage window wall, x = 3.6 house wall, street
 - Joe's bedroom has a telescope, a model rocket and a space poster, as a quiet hint at the later parts.
 - No cars on the street: vehicles are another category. The sky is not a model; the scene background must supply it.
 - Trees far behind the houses use fewer, larger leaves.
+- Walls of the houses across the road that no window can show have no windows of their own (light version).
 
 ## Missing
 
@@ -71,7 +84,7 @@ One shared space in metres: x = 0 garage window wall, x = 3.6 house wall, street
 
 ## Unsure
 
-- **Speed on the Dell.** The street is the most expensive part. Merge fixed parts by material, draw only what `sees` and `PORTALS` allow, and consider leaving the street out of the shadow pass. If it is still too slow, trees (leaves) are the first thing to discuss with the performance agent.
+- **Speed on the Dell.** Not measured. Merge fixed parts by material and draw only what `sees` and `PORTALS` allow.
 - **Thin bright lines in some wall corners** appear in the pictures. I think they come from my preview's coarse sun shadow (28 m wide, large bias), not from gaps in the walls, but I did not prove it. Look for them in the game.
 - Glass and the floor stains are see-through and must be drawn after solid parts.
 - The bathroom mirror only shows a blurry reflection unless the renderer adds a real one.
