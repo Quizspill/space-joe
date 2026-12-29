@@ -92,7 +92,7 @@ const views = {
       body: `<button class="btn tape" data-go="create">${icon('plus')}Create new listing</button>
         ${list.length ? `<ul class="list">${list.map((l) => `<li class="line">${photo(l, 'tiny')}<span><b>${esc(l.title)}</b><small>${money(l.soldFor ?? l.price)} · ${l.status === 'active' ? `Active · ${l.views} views · listed ${ago(ctx.game, l.postedAt)}` : l.status === 'sold' ? `Sold · you made ${money(l.profit)}` : 'Ended'}</small></span>
           ${l.status === 'active' ? `<button class="chip" data-do="unlist" data-arg="${esc(l.id)}">End</button>` : ''}</li>`).join('')}</ul>` : '<p class="empty">Nothing listed yet.</p>'}
-        <p class="empty">Buyers write to you over the next hours. Put the phone away to let time pass.</p>`,
+        <p class="empty">Buyers write to you over the next hours.</p>`,
     };
   },
   create: (ctx) => ({

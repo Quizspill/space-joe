@@ -19,7 +19,7 @@ Both market apps are built inside Joe's phone (**P**, or the Phone button). List
 - Lock and stolen checks, sub-skill clues and the named shop page are not built.
 
 ## My calls (change on request)
-- The clock stands still while the phone is out, like any menu (Stage 2 rule). So messaging costs no game time, which `jobs/02` 4.5 says it should: **lead or Nate to decide**.
+- The clock keeps running while the phone is out (lead's decision, part-1-spec.md section 5). Pause and game menus still stop it.
 - Marketplace and e-Buy use Nate's newer "look like the real kind of app" direction; `UI_STYLE_GUIDE.md` section 12 is updated to match.
 - Market data is saved in `state.market`.
 

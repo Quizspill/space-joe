@@ -19,11 +19,12 @@ export async function mountUI(root, game) {
   root.classList.add('ui', 'over-view');
   const stack = createStack(root, game);
   const market = createMarket(game);
+  let phone; // the last phone screen opened
   const ui = {
     game,
     stack,
     market,
-    phone() { if (game.isPlaying && !stack.top()) openPhone(ui, market); },
+    phone() { if (game.isPlaying && !stack.top()) phone = openPhone(ui, market); },
     enterGame() { ui.hud.show(); stack.clear(); ui.bench.refresh(); moveMarkets(); if (game.clock.isExhausted) openDayEnd(ui); },
     async showTitle() { stack.clear(); ui.hud.hide(); ui.bench.calm(); await openTitle(ui); },
   };
@@ -33,7 +34,7 @@ export async function mountUI(root, game) {
   // Buyers arrive and auctions end while the clock runs.
   function moveMarkets() {
     if (!game.isPlaying) return;
-    market.update();
+    if (market.update()) phone?.refresh();
     ui.hud.unread(market.unread());
   }
   for (const type of ['tick', 'newday']) game.events.addEventListener(type, moveMarkets);

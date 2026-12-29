@@ -92,8 +92,7 @@ const views = {
         ${a.leading === 'me' ? `<p class="good">You are winning. Your maximum is ${money(a.myMax)}.</p>` : a.leading ? '<p class="bad">Someone has bid higher than your maximum.</p>' : ''}
         <form data-form="bid" data-arg="${esc(id)}"><label class="field">Your maximum bid ($)<input name="max" type="number" min="${least}" step="0.5" value="${least}" data-focus data-key="max" required></label>
         <small class="dim">Enter ${money(least)} or more. We bid for you, only as high as needed, up to your maximum. Plus ${shipLine(l).replace('+', '')}.</small>
-        <button class="btn tape">Confirm bid</button></form>
-        <p class="empty">The auction only moves while the phone is away.</p>`,
+        <button class="btn tape">Confirm bid</button></form>`,
     };
   },
   checkout(ctx, id) {

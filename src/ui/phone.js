@@ -18,7 +18,7 @@ export function openPhone(ui, market) {
   const trail = [{ view: 'home' }];
   const local = { marketplace: {}, ebuy: {} }; // what each app remembers while the phone is out: filters, drafts
   const screen = ui.stack.push({
-    className: 'phone-screen', label: 'Phone', covers: true, reason: 'menu', onEsc: () => back(),
+    className: 'phone-screen', label: 'Phone', covers: true, onEsc: () => back(),
     html: `<div class="phone">
       <div class="status"><button class="icon-btn" data-do="back" aria-label="Back">${icon('back')}</button><span class="num" data-id="time"></span><span class="num" data-id="money"></span><button class="icon-btn" data-do="close" aria-label="Put the phone away">${icon('cross')}</button></div>
       <div class="app"></div>
@@ -54,9 +54,17 @@ export function openPhone(ui, market) {
     render(true);
   }
 
-  function render(moved) {
+  function status() {
     screen.el.querySelector('[data-id=time]').textContent = game.clock.timeString();
     screen.el.querySelector('[data-id=money]').textContent = money(game.state.money);
+  }
+  const tick = () => (screen.el.isConnected ? status() : game.events.removeEventListener('tick', tick));
+  game.events.addEventListener('tick', tick);
+  /** Something arrived while the phone is out. A page with a form is left alone, so nothing typed is lost. */
+  screen.refresh = () => { if (!el.querySelector('form')) render(false); };
+
+  function render(moved) {
+    status();
     const phone = screen.el.querySelector('.phone'), body = el.querySelector('.body'), scroll = body?.scrollTop ?? 0;
     const focused = el.contains(document.activeElement) ? document.activeElement.getAttribute('data-key') ?? document.activeElement.outerHTML.split('>')[0] : null;
     if (app) phone.dataset.app = app; else delete phone.dataset.app;

@@ -147,7 +147,7 @@ Nate (2026-12-29, newest) wants each app to be instantly recognisable as the kin
 | Corners | round | pill buttons, square photos |
 | Layout | two-column square photo grid, chat first | dense rows, bids, countdowns, shipping line |
 
-The phone itself is `src/ui/phone.js` and `phone.css`. It opens with **P** or the HUD button, holds the pause reason `menu`, and Esc goes back one step.
+The phone itself is `src/ui/phone.js` and `phone.css`. It opens with **P** or the HUD button, does **not** pause the clock (messaging takes game time, part-1-spec.md section 5), and Esc goes back one step.
 
 Other later screens:
 - **Parts stock and skills:** a wide card with `.rows`.
