@@ -30,14 +30,13 @@ export function createFigure(data, kit, lamps) {
   }
 
   const mixer = new THREE.AnimationMixer(group), actions = {};
-  for (const clip of data.clips) {
-    const tracks = clip.tracks.flatMap(({ bone, times, rotations, positions }) => [
-      ...(rotations ? [new THREE.QuaternionKeyframeTrack(`${bone}.quaternion`, times, rotations)] : []),
-      ...(positions ? [new THREE.VectorKeyframeTrack(`${bone}.position`, times, positions)] : []),
-    ]);
-    const action = mixer.clipAction(new THREE.AnimationClip(clip.name, clip.duration, tracks));
+  for (const [name, clip] of Object.entries(data.clips)) {
+    const tracks = clip.tracks.map(({ bone, property, times, values }) => (property === 'rotation'
+      ? new THREE.QuaternionKeyframeTrack(`${bone}.quaternion`, times, values)
+      : new THREE.VectorKeyframeTrack(`${bone}.position`, times, values)));
+    const action = mixer.clipAction(new THREE.AnimationClip(name, clip.duration, tracks));
     if (!clip.loop) { action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true; }
-    actions[clip.name] = { action, speed: clip.speed };
+    actions[name] = { action, speed: clip.speed };
   }
 
   let current = null;

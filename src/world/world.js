@@ -43,7 +43,7 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
   // Where he can walk, and where the camera can be: it may hang over the furniture, but stays inside the walls.
   let ground, air;
   function plan() {
-    const strips = house.doors.filter((d) => view.doors[d.id].open).map((d) => d.floor);
+    const strips = [...house.strips, ...house.doors.filter((d) => view.doors[d.id].open).map((d) => d.floor)];
     ground = { floors: [...house.rooms.flatMap((r) => r.floors), ...strips], blocks: house.rooms.flatMap((r) => r.blocks) };
     air = { floors: ground.floors, blocks: [] };
   }

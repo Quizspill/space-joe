@@ -136,10 +136,11 @@ export function createHouseView(house, kit, scene) {
     const both = door.rooms.flatMap((id) => rooms[id].lamps); // seen from both sides
     const group = fixedParts(door.parts, kit, both);
     group.position.set(...door.hinge);
-    const frame = fixedParts(door.frame, kit, both);
-    root.add(group, frame);
-    doors[door.id] = { door, group, frame, angle: 0, open: false };
+    root.add(group);
+    doors[door.id] = { door, group, angle: 0, open: false };
   }
+  const frames = house.frames.map((f) => ({ rooms: f.rooms, group: fixedParts(f.parts, kit, f.rooms.flatMap((id) => rooms[id].lamps)) }));
+  root.add(...frames.map((f) => f.group));
   root.updateMatrixWorld(true);
 
   const view = {
@@ -168,17 +169,19 @@ export function createHouseView(house, kit, scene) {
       }
       const seen = visibleRooms(house, roomId, (id) => doors[id].angle > 0);
       for (const [id, { group }] of Object.entries(rooms)) group.visible = seen.has(id);
-      for (const { door, group, frame } of Object.values(doors)) group.visible = frame.visible = door.rooms.some((id) => seen.has(id));
+      for (const { door, group } of Object.values(doors)) group.visible = door.rooms.some((id) => seen.has(id));
+      for (const { rooms: beside, group } of frames) group.visible = beside.some((id) => seen.has(id));
     },
   };
   return view;
 }
 
-/** The room itself, everything behind open doors, and what their windows look out on. */
+/** The room itself, everything behind open doors and passages, and what their windows look out on. */
 export function visibleRooms(house, roomId, isOpen) {
   const seen = new Set([roomId]);
   for (const id of seen) { // a Set visits what is added during the loop
-    for (const door of house.doors) if (door.rooms.includes(id) && isOpen(door.id)) door.rooms.forEach((next) => seen.add(next));
+    const ways = [...house.passages, ...house.doors.filter((d) => isOpen(d.id)).map((d) => d.rooms)];
+    for (const way of ways) if (way.includes(id)) way.forEach((next) => seen.add(next));
   }
   for (const id of [...seen]) house.rooms.find((room) => room.id === id)?.sees?.forEach((next) => seen.add(next));
   return seen;

@@ -1,5 +1,6 @@
 // The whole saveable game state: how a new one looks, and the check every loaded or imported one must pass.
 import { isDate } from './calendar.js';
+import { checkRepairState } from '../repair/save.js';
 
 /** One named slot for every row in FUTURE_HOOKS.md. Never rename or remove one without telling Nate. */
 const newHooks = () => ({
@@ -24,6 +25,7 @@ export function newState(config) {
     money: 0, // game.newGame() pays the starting money in, so financial_history always adds up to the balance
     owns: { bike: true, house: true }, // the bike is used in the town stage, the house and garage from Stage 3
     world: {},  // where Joe is: { room, x, z, facing, view, doors, lights }. src/world/world.js repairs whatever does not fit the house
+    repair: {}, // the speakers, screws, tools and notes. Owned by src/repair/. Empty = an older save: game.js then rolls the first jobs
     hooks: newHooks(),
   };
 }
@@ -94,5 +96,6 @@ export function checkState(raw, config) {
   }
   // The waking hours are START VALUES: a save from before a change to them is moved into the new day, not refused.
   clock.minute = Math.min(Math.max(clock.minute, wakeHour * 60), (wakeHour + awakeHours) * 60);
+  try { state.repair = checkRepairState(state.repair); } catch (error) { throw damaged(error.message); }
   return state;
 }

@@ -304,4 +304,28 @@ assert.deepEqual(
   { saveVersion: 3, state: 'abc' },
 );
 assert.throws(() => migrate({ saveVersion: 4 }, {}, 3), /newer version/);
+// The table: a new game brings three speakers, what happens to them is saved at once, and a broken table is refused
+{
+  const page = make(), { game } = page;
+  game.newGame();
+  assert.deepEqual(Object.values(game.state.repair.devices).map((d) => d.role).sort(), ['customer', 'donor', 'own']);
+  await game.save.now();
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+  game.state.repair.tools.bit = 'PH0';
+  game.events.dispatchEvent(new CustomEvent('repair', { detail: { type: 'screw_moves' } }));
+  await settle();
+  assert.equal(page.storage.slots.current.state.repair.tools.bit, null, 'small things wait for the next save');
+  game.events.dispatchEvent(new CustomEvent('repair', { detail: { type: 'part_removed' } }));
+  await settle();
+  assert.equal(page.storage.slots.current.state.repair.tools.bit, 'PH0');
+
+  const saved = structuredClone(page.storage.slots.current), other = make();
+  assert.deepEqual(await other.game.save.importFile(file(saved)), { ok: true });
+  assert.deepEqual(other.game.state.repair, saved.state.repair, 'the same speakers with the same hidden faults');
+  Object.values(saved.state.repair.units)[0].health = 7;
+  assert.equal((await make().game.save.importFile(file(saved))).ok, false);
+  delete saved.state.repair; // a save from Stage 2
+  assert.deepEqual(await other.game.save.importFile(file(saved)), { ok: true });
+  assert.equal(Object.keys(other.game.state.repair.devices).length, 3);
+}
 console.log('save: all checks passed');

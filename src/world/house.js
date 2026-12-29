@@ -1,53 +1,92 @@
-// Puts the modellers' rooms together into one house the game can walk through. Their shapes and points stay in their own data files.
+// Puts the modellers' garage and house together into one place the game can walk through.
+// Their shapes, points and measures stay in their own data files: src/models/garage/garage.parts.js and src/models/house/house.parts.js.
 import { buildGarage } from '../models/garage/garage.js';
+import { buildHouse as buildRooms } from '../models/house/house.js';
 import * as garage from '../models/garage/garage.parts.js';
+import * as home from '../models/house/house.parts.js';
 
 const COOL = [0.95, 0.98, 1], WARM = [1, 0.86, 0.68];
-const flat = ({ at }) => [at[0], at[2]];
+// START VALUES: brightness in candela, judged by eye
+const DOWN = { kind: 'spot', angle: 1.25, penumbra: 0.6, castShadow: true, intensity: 9 }, AROUND = { kind: 'point', intensity: 1.6 }, LAMP = { kind: 'point', intensity: 1.8 };
+const flat = ([x, , z]) => [x, z];
+const middle = (polygon) => [0, 1].map((k) => polygon.reduce((sum, p) => sum + p[k], 0) / polygon.length);
 
-/** Every room: { id, parts, floors, blocks, ceilingY, sees, lights }. Doors, targets and points are for the whole house. */
+/** A ceiling light: light and shadow downwards, and a weaker part that reaches walls and ceiling. */
+const ceiling = (at, color, switchId) => [
+  { ...DOWN, position: at, color, switchId, on: true },
+  { ...AROUND, position: [at[0], at[1] - 0.12, at[2]], color, switchId, on: true },
+];
+
+/**
+ * rooms: { id, parts, floors, blocks, ceilingY, sees, lights }. doors: leaves that swing. passages: rooms that are open to each other.
+ * frames: door frames and thresholds, seen from the rooms on both sides. targets: what Joe can use.
+ */
 export function buildHouse() {
-  const model = buildGarage(), { POINTS, LIGHTS, DOORS, ROOM } = garage;
-  const tubes = LIGHTS.ceiling_light.at, bulb = LIGHTS.opener_light.at, lever = POINTS.light_switch;
-  const rooms = [{
-    id: 'garage', ceilingY: ROOM.height, sees: ['street'],
-    parts: model.parts.filter((p) => p.room !== 'doors'),
-    floors: garage.FLOORS.filter((f) => f.name !== 'doorway'),
-    blocks: garage.BLOCKS.map((b) => b.polygon),
-    lights: [ // START VALUES: brightness in candela, judged by eye
-      { kind: 'spot', position: tubes, target: [tubes[0], 0, tubes[2] + 0.4], angle: 1.25, penumbra: 0.6, color: COOL, intensity: 9, switchId: 'garage_lights', on: true, castShadow: true },
-      { kind: 'point', position: [tubes[0], tubes[1] - 0.12, tubes[2]], color: COOL, intensity: 1.6, switchId: 'garage_lights', on: true }, // the part of the light that reaches walls and ceiling
-      { kind: 'point', position: [bulb[0], bulb[1] - 0.1, bulb[2]], color: WARM, intensity: 1.4, switchId: 'garage_lights', on: true },
-    ],
-  }];
+  const DOORS = { ...garage.DOORS, ...home.DOORS }, G = garage.POINTS, H = home.POINTS;
+  const parts = [...buildGarage().parts, ...buildRooms().parts], inRoom = (id) => parts.filter((p) => p.room === id);
+  const strips = [
+    ...garage.FLOORS.filter((f) => f.name === 'doorway').map((f) => ({ ...f, door: 'garage_to_house' })),
+    ...home.FLOORS.filter((f) => !home.ROOMS[f.name]),
+  ];
 
-  const doors = [], built = (id) => rooms.some((room) => room.id === id);
-  for (const [id, d] of Object.entries(DOORS)) {
-    const leaf = (p) => d.parts.includes(p.name), all = model.parts.filter((p) => p.room === 'doors');
-    if (!d.between.every(built)) { rooms[0].parts.push(...all); continue; } // the room behind it is not finished: a shut door
-    doors.push({
-      id, rooms: d.between, hinge: d.hinge, openAngle: d.open, frame: all.filter((p) => !leaf(p)),
-      parts: all.filter(leaf).map((p) => ({ ...p, position: p.position.map((v, i) => v - d.hinge[i]) })),
-      floor: garage.FLOORS.find((f) => f.name === 'doorway'),
-      stand: d.stand,
-    });
+  const switches = Object.entries(H).filter(([, p]) => p.lights);
+  const homeLights = (room) => Object.entries(home.LIGHTS).filter(([, l]) => l.room === room).flatMap(([id, l]) => {
+    if (l.switchedAt) return [{ ...LAMP, position: l.at, color: WARM, switchId: id, on: false }];
+    const switchId = switches.find(([, p]) => p.lights.includes(id))[0];
+    return id === 'bathroom_mirror' ? [{ ...LAMP, position: l.at, color: WARM, switchId, on: true }] : ceiling(l.at, WARM, switchId);
+  });
+  const bulb = garage.LIGHTS.opener_light.at;
+  const rooms = [
+    {
+      id: 'garage', ceilingY: garage.ROOM.height, sees: ['street'], parts: inRoom('garage'),
+      floors: garage.FLOORS.filter((f) => f.name !== 'doorway'), blocks: garage.BLOCKS.map((b) => b.polygon),
+      lights: [
+        ...ceiling(garage.LIGHTS.ceiling_light.at, COOL, 'light_switch'),
+        { ...AROUND, position: [bulb[0], bulb[1] - 0.1, bulb[2]], color: WARM, switchId: 'light_switch', on: true },
+      ],
+    },
+    ...Object.entries(home.ROOMS).map(([id, r]) => ({
+      id, ceilingY: r.y + r.height, sees: home.WINDOWS.filter((w) => w.room === id).map((w) => w.view), parts: inRoom(id),
+      floors: home.FLOORS.filter((f) => f.name === id), blocks: home.BLOCKS.filter((b) => b.room === id).map((b) => b.polygon),
+      lights: homeLights(id),
+    })),
+  ];
+
+  // A door to a place that does not exist yet stays shut. FUTURE HOOK: town (the front door)
+  const exists = (id) => rooms.some((room) => room.id === id);
+  const opens = Object.entries(DOORS).filter(([, d]) => !d.locked && d.between.every(exists)), leaves = new Set(opens.flatMap(([, d]) => d.parts));
+  const doors = opens.map(([id, d]) => ({
+    id, rooms: d.between, hinge: d.hinge, openAngle: d.open, floor: strips.find((f) => f.door === id),
+    parts: parts.filter((p) => d.parts.includes(p.name)).map((p) => ({ ...p, position: p.position.map((v, i) => v - d.hinge[i]) })),
+  }));
+  const FRAMES = [['house_door', ['garage', 'hallway']], ['bedroom_door', ['hallway', 'bedroom']], ['bathroom_door', ['hallway', 'bathroom']],
+    ['front_door', ['living']], ['living_opening', ['hallway', 'living']], ['kitchen_opening', ['hallway', 'kitchen']], ['', Object.keys(home.ROOMS)]];
+  const frames = FRAMES.map(([, seenFrom]) => ({ rooms: seenFrom, parts: [] }));
+  for (const p of parts) {
+    if ((p.room === 'doors' && !leaves.has(p.name)) || p.room === 'shell') frames[FRAMES.findIndex(([start]) => p.name.startsWith(start))].parts.push(p);
   }
 
+  const ahead = ({ at, turn }, d) => [at[0] + Math.sin(turn) * d, at[2] + Math.cos(turn) * d];
   const targets = [
-    { id: 'table_chair', kind: 'sit', room: 'garage', position: POINTS.chair_seat.at, stand: flat(POINTS.table), facing: POINTS.table.turn },
-    { id: 'garage_lights', kind: 'switch', room: 'garage', position: lever.at, stand: [lever.at[0] - 0.45, lever.at[2]], facing: -lever.turn, ref: 'garage_lights' },
+    { id: 'table_chair', kind: 'sit', room: 'garage', position: G.chair_seat.at, stand: flat(G.table.at), facing: G.table.turn },
+    { id: 'bed', kind: 'bed', room: 'bedroom', position: H.bed_lie.at, stand: flat(H.bed_sleep.at), facing: H.bed_sleep.turn },
+    { id: 'light_switch', kind: 'switch', room: 'garage', ref: 'light_switch', position: G.light_switch.at, stand: ahead(G.light_switch, 0.45) },
+    ...switches.map(([id, p]) => ({ id, kind: 'switch', room: home.LIGHTS[p.lights[0]].room, ref: id, position: p.at, stand: ahead(p, 0.45) })),
+    ...Object.entries(home.LIGHTS).filter(([, l]) => l.switchedAt).map(([id, l]) => ({ id, kind: 'switch', room: l.room, ref: id, position: l.at, stand: flat(l.at) })),
     // A door can be used from both sides
-    ...doors.flatMap((d) => d.rooms.map((room) => ({
-      id: `${d.id}_${room}`, kind: 'door', room, ref: d.id, stand: flat({ at: d.stand[room] }),
-      position: [d.hinge[0], d.hinge[1] + 1, (d.hinge[2] + d.stand[room][2]) / 2],
-    }))),
+    ...doors.flatMap((d) => d.rooms.map((room) => {
+      const [x, z] = middle(d.floor.polygon);
+      return { id: `${d.id}_${room}`, kind: 'door', room, ref: d.id, position: [x, d.hinge[1] + 1, z], stand: flat(DOORS[d.id].stand[room]) };
+    })),
   ];
   return {
-    rooms, doors, targets,
-    spawn: { room: 'garage', stand: flat(POINTS.spawn), facing: POINTS.spawn.turn },
-    bench: { eye: POINTS.bench_eye.at, look: POINTS.bench_eye.look },
-    // Parts that move: [part name, what drives it]
-    levers: [{ part: lever.part, switchId: 'garage_lights', on: lever.on, off: lever.off }],
-    clocks: [{ hour: POINTS.wall_clock.hour, minute: POINTS.wall_clock.minute }],
+    rooms, doors, frames, targets,
+    passages: home.PORTALS.filter((p) => !p.door).map((p) => p.rooms),
+    strips: strips.filter((f) => !f.door),
+    spawn: { room: 'garage', stand: flat(G.spawn.at), facing: G.spawn.turn },
+    bench: { eye: G.bench_eye.at, look: G.bench_eye.look },
+    // Parts that move
+    levers: [['light_switch', G.light_switch], ...switches].map(([switchId, p]) => ({ part: p.part, switchId, on: p.on, off: p.off })),
+    clocks: [G.wall_clock, H.kitchen_clock].map(({ hour, minute }) => ({ hour, minute })),
   };
 }
