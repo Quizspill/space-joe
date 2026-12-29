@@ -20,6 +20,43 @@ export const names = {
       },
     },
     zapnada: { name: 'ZAPNADA' }, // anti-static bench mats
+
+    // ---- Devices: Bluetooth speakers (data: src/data/devices/bluetooth-speakers.js) ----
+    jabble: { // big-name party speakers
+      name: 'Jabble',
+      devices: {
+        nibble2: { name: 'Jabble Nibble 2', short: 'Nibble 2', modelNumber: 'JB-N2' },
+        dangle3: { name: 'Jabble Dangle 3', short: 'Dangle 3', modelNumber: 'JB-D3' },
+      },
+    },
+    hanker: { // charger company that also makes good-value speakers
+      name: 'Hanker',
+      devices: {
+        loudbar2: { name: 'Hanker Loudbar 2', short: 'Loudbar 2', modelNumber: 'HK-LB2' },
+        loudbarPint: { name: 'Hanker Loudbar Pint', short: 'Loudbar Pint', modelNumber: 'HK-LP1' },
+      },
+    },
+    phony: { // old electronics giant
+      name: 'Phony',
+      devices: {
+        thudling10: { name: 'Phony Thudling 10', short: 'Thudling 10', modelNumber: 'PH-T10' },
+      },
+    },
+    kathumpo: { // online-only bargain brand
+      name: 'Kathumpo',
+      devices: {
+        rumbleLoaf: { name: 'Kathumpo Rumble Loaf', short: 'Rumble Loaf', modelNumber: 'KT-RL1' },
+        wedge3: { name: 'Kathumpo Wedge 3', short: 'Wedge 3', modelNumber: 'KT-W3' },
+        bruiser2: { name: 'Kathumpo Bruiser II', short: 'Bruiser II', modelNumber: 'KT-B2' },
+      },
+    },
+    mehday: { // a big store's own cheap brand
+      name: 'MehDay',
+      devices: {
+        squareLoop: { name: 'MehDay Square Loop', short: 'Square Loop', modelNumber: 'MD-SL1' },
+        bigPuck: { name: 'MehDay Big Puck', short: 'Big Puck', modelNumber: 'MD-BP1' },
+      },
+    },
   },
 
   // Apps, sites and services
