@@ -53,7 +53,7 @@ function drywall() {
     }
   }
   return look('drywall_garage', {
-    baseColorMap: grey(S, (i) => { const t = 236 + cloud[i] * 7 + mud[i] * 7 + screws[i] * 8 - smooth(0.15, 0.8, dirt[i]) * 14 - scuff[i] * 30; return [t, t, t - 1]; }),
+    baseColorMap: grey(S, (i) => { const t = 236 + cloud[i] * 7 + mud[i] * 7 + screws[i] * 8 - smooth(0.15, 0.8, dirt[i]) * 5 - scuff[i] * 30; return [t, t, t - 1]; }),
     ormMap: half(S, (i) => [1, ROUGH + stip[i] * 0.03 - mud[i] * 0.09 - screws[i] * 0.08 + scuff[i] * 0.06]),
     normalMap: normalTex(stip.map((v, i) => v * 0.6 * (1 - mud[i] * 0.7) + mud[i] * 1.4 - screws[i] * 0.9 - scuff[i] * 0.5), S, S, 0.4), normalScale: FINE * 1.6,
   }, 1220);
@@ -65,7 +65,7 @@ const brushMaps = once(() => {
   const line = (x, y) => n[((y * 8) & (S - 1)) * S + x]; // long along U, fine across
   const h = new Float32Array(S * S).map((_, i) => line(i % S, (i / S) | 0) - chip[i] * 4);
   return {
-    baseColorMap: grey(S, (i) => { const g = smooth(0.2, 0.85, dirt[i]) * 7 + chip[i] * 55; return [240 + cloud[i] * 3 - g * 0.8, 240 + cloud[i] * 3 - g, 239 + cloud[i] * 3 - g * 1.35]; }),
+    baseColorMap: grey(S, (i) => { const g = smooth(0.2, 0.85, dirt[i]) * 2.5 + chip[i] * 30; return [240 + cloud[i] * 3 - g * 0.8, 240 + cloud[i] * 3 - g, 239 + cloud[i] * 3 - g * 1.35]; }),
     ormMap: half(S, (i) => [1, ROUGH + h[i] * 0.04 + cloud[i] * 0.08 + chip[i] * 0.3]),
     normalMap: normalTex(h, S, S, 0.3), normalScale: FINE * 1.4,
   };
@@ -77,8 +77,8 @@ function concrete(seed, S, rough) { // trowelled slab, or rough formed concrete
   const h = grit.map((v, i) => (v * 0.25 + sand[i] * (rough ? 1.3 : 0.25) + (rough ? cloud[i] * 4 : 0)) - pore[i] * (rough ? 4 : 2) - hair[i] * 1.2);
   const bloom = (i) => smooth(0.42, 0.75, salt[i] + grit[i] * 0.15);
   return {
-    baseColorMap: grey(S, (i) => { const t = 232 + cloud[i] * 11 + sand[i] * 5 + grit[i] * 6 - smooth(0.1, 0.7, patch[i]) * 12 - pore[i] * 34 - hair[i] * 45 + bloom(i) * 16; return [t + 1, t, t - 2]; }),
-    ormMap: half(S, (i) => [1 - pore[i] * 0.4, ROUGH + grit[i] * 0.05 + cloud[i] * 0.08 - (rough ? 0 : smooth(0, 0.6, patch[i]) * 0.2) + bloom(i) * 0.1]),
+    baseColorMap: grey(S, (i) => { const t = 232 + cloud[i] * 6 + sand[i] * (rough ? 3 : 5) + grit[i] * 6 - smooth(0.1, 0.7, patch[i]) * 5 - pore[i] * 34 - hair[i] * 45 + bloom(i) * 16; return [t + 1, t, t - 2]; }),
+    ormMap: half(S, (i) => [1 - pore[i] * 0.4, ROUGH + grit[i] * 0.05 + cloud[i] * 0.08 - (rough ? 0 : smooth(0, 0.6, patch[i]) * 0.1) + bloom(i) * 0.1]),
     normalMap: normalTex(h, S, S, rough ? 0.55 : 0.35), normalScale: rough ? 1 : FINE * 2,
   };
 }
@@ -110,10 +110,11 @@ function stains() {
  * Flat-sawn boards, grain along U. boards = how many across the map (their seams tile); knots = how many;
  * gloss extras are the look's job. Returns maps plus the fields (line = dark late wood, gap, knot) for painted wood.
  */
-function woodGrain(S, seed, { boards = 1, rings = 34, knots = 0, gap = 0, dirt = 0.5, scars = 40, pore = 1, wave = 0.16, dark = 36 } = {}) {
+function woodGrain(S, seed, { boards = 1, rings = 34, knots = 0, gap = 0, dirt = 0.5, scars = 40, pore = 1, wave = 0.12, dark = 30 } = {}) {
   const r = rng(seed), warp = noise(S, 5, seed + 1), warp2 = noise(S, 24, seed + 2), fibre = noise(S, S >> 1, seed + 3), cloud = fbm(S, 3, 5, seed + 4), cut = scratches(S, scars, S / 9, seed + 5);
   const bh = S / boards, look = Array.from({ length: boards }, () => ({ off: r() * S | 0, tone: (r() - 0.5) * 22, joint: r() * S, ph: r() }));
   const kn = Array.from({ length: knots }, () => ({ x: r() * S, y: r() * S, q: (5 + 9 * r()) * S / 512 }));
+  const ring = Array.from({ length: rings }, () => 0.25 + 0.75 * r()); // no two year rings look alike
   const line = new Float32Array(S * S), seam = new Float32Array(S * S), knot = new Float32Array(S * S), tone = new Float32Array(S * S), streak = new Float32Array(S * S);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const i = y * S + x, b = look[(y / bh) | 0], sx = (x + b.off) % S, j = y * S + sx;
@@ -123,8 +124,8 @@ function woodGrain(S, seed, { boards = 1, rings = 34, knots = 0, gap = 0, dirt =
       bend += Math.sign(dy) * k.q * 1.6 * Math.exp(-((dx / (k.q * 5)) ** 2) - ((dy / (k.q * 3)) ** 2));
       if (d < k.q) kk = Math.max(kk, smooth(k.q, k.q * 0.55, d + warp2[j] * 2) * (0.75 + 0.25 * Math.sin(d * 1.6)));
     }
-    const t = (y + bend) / S * rings + warp[j] * 2.2 + warp2[j] * wave + b.ph * 7, f = t - Math.floor(t);
-    line[i] = smooth(0.35, 0.93, f) * smooth(1, 0.93, f);
+    const t = (y + bend) / S * rings + warp[j] * 0.9 + warp[y * S] * 2.4 + warp2[y * S + 7] * 0.5 + warp2[j] * wave + b.ph * 7, f = t - Math.floor(t);
+    line[i] = smooth(0.2, 0.9, f) * smooth(1, 0.9, f) * ring[((Math.floor(t) % rings) + rings) % rings];
     knot[i] = kk; tone[i] = b.tone;
     streak[i] = fibre[((y * 6) % S) * S + ((sx >> 2))] * 0.7 + fibre[((y * 3) % S) * S + sx] * 0.3;
     const edge = boards > 1 ? Math.min(y % bh, bh - (y % bh)) : 99, end = gap ? Math.abs(x - b.joint) : 99;
@@ -172,8 +173,8 @@ function galvanised() {
   }
   const white = (i) => smooth(0.2, 0.75, bloom[i]), dark = (i) => smooth(0.3, 0.65, grease[i]);
   return look('steel_galv', {
-    baseColorMap: grey(S, (i) => { const t = 236 + tone[i] * 14 + rot[i] * 4 + white(i) * 9 - dark(i) * 30; return [t - dark(i) * 2, t, t + 2 - dark(i) * 6]; }),
-    ormMap: half(S, (i) => [1, ROUGH + tone[i] * 0.2 + rot[i] * 0.05 + white(i) * 0.3 - dark(i) * 0.25 - hair[i] * 0.2, 1 - white(i) * 0.5]),
+    baseColorMap: grey(S, (i) => { const t = 236 + tone[i] * 14 + rot[i] * 4 + white(i) * 4 - dark(i) * 9; return [t - dark(i), t, t + 2 - dark(i) * 3]; }),
+    ormMap: half(S, (i) => [1, ROUGH + tone[i] * 0.2 + rot[i] * 0.05 + white(i) * 0.1 - dark(i) * 0.05 - hair[i] * 0.2, 1 - white(i) * 0.12]),
     normalMap: normalTex(tone.map((t, i) => t * 0.3 + rot[i] * 0.15 - hair[i] * 0.6 + white(i) * 0.4), S, S, 0.4), normalScale: FINE,
   }, 256);
 }
@@ -228,9 +229,9 @@ function doorSteel() {
 function cardboard() {
   const S = 512, fibre = scratches(S, 2600, 22, 721), fine = noise(S, S, 722), cloud = fbm(S, 4, 5, 723), damp = fbm(S, 3, 6, 724), crease = scratches(S, 14, 190, 725), speck = dots(S, 500, 0.5, 1.5, 726);
   const flute = (i) => Math.sin((i % S) * Math.PI * 2 / 16); // 8 mm corrugation showing through
-  const wet = (i) => smooth(0.48, 0.56, damp[i]);
+  const wet = (i) => smooth(0.1, 0.8, damp[i]);
   return look('cardboard', {
-    baseColorMap: grey(S, (i) => { const t = 234 + fibre[i] * 16 + fine[i] * 6 + cloud[i] * 10 - speck[i] * 45 + flute(i) * 2 - wet(i) * 22 - smooth(0.035, 0, Math.abs(damp[i] - 0.52)) * 12 - crease[i] * 14; return [t, t - wet(i) * 4, t - cloud[i] * 4 - wet(i) * 8]; }),
+    baseColorMap: grey(S, (i) => { const t = 234 + fibre[i] * 16 + fine[i] * 6 + cloud[i] * 10 - speck[i] * 45 + flute(i) * 2 - wet(i) * 6 - crease[i] * 14; return [t, t - wet(i), t - cloud[i] * 4 - wet(i) * 3]; }),
     ormMap: half(S, (i) => [1, ROUGH + fine[i] * 0.04 + cloud[i] * 0.05 - wet(i) * 0.06]),
     normalMap: normalTex(fine.map((v, i) => v * 0.25 + fibre[i] * 0.4 + flute(i) * 0.35 - crease[i] * 2), S, S, 0.5), normalScale: 0.6,
   }, 256);

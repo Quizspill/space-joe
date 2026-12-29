@@ -12,7 +12,7 @@ const wall = (id, more) => () => look(id, wallMaps(), 512, more);
 
 // 57 mm red-oak strips along U. 1024 px = 912 mm (16 strips).
 function oakFloor() {
-  const S = 1024, w = woodGrain(S, 801, { boards: 16, rings: 80, knots: 1, gap: 1.2, scars: 90, dirt: 0.6 }), dent = dots(S, 260, 0.8, 3, 802), dull = fbm(S, 3, 5, 803);
+  const S = 1024, w = woodGrain(S, 801, { boards: 16, rings: 80, knots: 0, gap: 1.2, scars: 90, dirt: 0.6 }), dent = dots(S, 260, 0.8, 3, 802), dull = fbm(S, 3, 5, 803);
   return look('oak_floor', {
     baseColorMap: w.baseColorMap,
     ormMap: half(S, (i) => [1 - w.seam[i] * 0.6, ROUGH - w.line[i] * 0.05 + smooth(0, 0.6, dull[i]) * 0.35 + w.cut[i] * 0.15 + w.seam[i] * 0.3 + dent[i] * 0.2]),
@@ -268,7 +268,7 @@ export const HOUSE = {
   wood_walnut: () => woodLook('wood_walnut', 384, 512, 992, { rings: 30, knots: 2, scars: 90, dirt: 0.5 }, { clearcoat: 0.35, clearcoatRoughness: 0.2 }),
   counter_laminate: laminate,
   porcelain: () => glaze('porcelain', 1001, 0, { clearcoat: 0.6, clearcoatRoughness: 0.05 }),
-  enamel_white: () => glaze('enamel_white', 1011, 1),
+  enamel_white: () => glaze('enamel_white', 1011, 0),
   fabric_sofa: sofa, fabric_bedding: bedding,
   fabric_sheet: () => ({ ...plainCloth(), doubleSided: true }),
   fabric_curtain: () => ({ ...plainCloth(), baseColor: [...lin('fabric_curtain').map((v) => v / 0.86), 1], doubleSided: true }),
