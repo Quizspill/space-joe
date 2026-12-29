@@ -29,12 +29,12 @@ for (const id of ids) {
   }
   const half = [sheet.sizeMm.w, sheet.sizeMm.h, sheet.sizeMm.d].map((s) => s / 2), all = boxOf(healthy);
   if (all.hi.some((h, k) => h > half[k] + 0.01) || all.lo.some((l, k) => l < -half[k] - 0.01)) bad.push(`sticks out of the speaker: ${all.lo.map((n) => n.toFixed(1))} .. ${all.hi.map((n) => n.toFixed(1))}, half size ${half}`);
-  for (const b of spec.boards) {
+  for (const b of Object.values(model.specs ?? { spec }).flatMap((s) => s.boards)) {
     const { design, layout } = b, o = outlineOf(design), size = [0, 1].map((k) => { const l = o.map((p) => (k ? p.y : p.x)); return Math.max(...l) - Math.min(...l); });
     size.forEach((s, k) => { if (Math.abs(s - design.size[k]) > 1) bad.push(`${b.unit}: ${s.toFixed(1)} mm instead of ${design.size[k]}`); });
     const pads = layout.items.flatMap((it) => itemPads(it).map((p, i) => ({ ...p, n: it.nets[i] ?? 'GND', ref: it.ref })));
     for (const p of pads) if (!inside(o, p.x, p.y)) bad.push(`${b.unit} ${p.ref}: pad outside the board`);
-    for (const it of layout.items) if (KINDS[it.kind].own && !healthy.some((p) => p.unit === b.unit && p.name.startsWith(`${b.unit}_${it.ref.toLowerCase()}`)) && !KINDS[it.kind].bare && !b.skip?.includes(it.ref)) bad.push(`${b.unit}: ${it.ref} is not in the model`);
+    for (const it of layout.items) if (spec.boards.includes(b) && KINDS[it.kind].own && !healthy.some((p) => p.unit === b.unit && p.name.startsWith(`${b.unit}_${it.ref.toLowerCase()}`)) && !KINDS[it.kind].bare && !b.skip?.includes(it.ref)) bad.push(`${b.unit}: ${it.ref} is not in the model`);
     // copper: tracks of different nets never touch each other or a foreign pad
     const segs = layout.tracks.flatMap((t) => Array.from({ length: t.p.length / 2 - 1 }, (_, i) => ({ n: t.n, s: t.s, w: t.w, a: t.p.slice(2 * i, 2 * i + 2), b: t.p.slice(2 * i + 2, 2 * i + 4) })));
     for (let i = 0; i < segs.length; i++) for (let j = 0; j < i; j++) { const p = segs[i], q = segs[j]; if (p.n !== q.n && p.s === q.s && (cross(p.a, p.b, q.a, q.b) || Math.min(gap(p.a, q.a, q.b), gap(p.b, q.a, q.b), gap(q.a, p.a, p.b), gap(q.b, p.a, p.b)) < 0.19)) bad.push(`${b.unit}: ${p.n} touches ${q.n} near ${p.a}`); }

@@ -6,7 +6,7 @@ export const GAUGE = { 28: 0.6, 26: 0.65, 24: 0.75, 30: 0.42 }; // outside radiu
 // One wire through points. colour: red, black, white, yellow, blue, green. bare: [start, end] mm of stripped copper.
 // torn: 0..1 along the wire where it snapped; the two halves bend away from each other and show their strands.
 export function wire(k, points, { colour = 'red', r = 0.6, bare = [0, 0], torn = null, step = 0.9, seg = 10 } = {}) {
-  const p = curve(points, step), L = [0];
+  const p = relax(curve(points, step), r * 2.2), L = [0];
   for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(...sub(p[i], p[i - 1])));
   const all = L.at(-1), cut = (a, b) => { const out = [pt(a)]; p.forEach((q, i) => { if (L[i] > a + 0.05 && L[i] < b - 0.05) out.push(q); }); return [...out, pt(b)]; };
   const pt = (s) => { let i = 1; while (i < p.length - 1 && L[i] < s) i++; const t = (s - L[i - 1]) / (L[i] - L[i - 1] || 1); return p[i - 1].map((v, c) => v + (p[i][c] - v) * Math.min(1, Math.max(0, t))); };
@@ -19,6 +19,15 @@ export function wire(k, points, { colour = 'red', r = 0.6, bare = [0, 0], torn =
   skin(bare[0], c - g); skin(c + g, all - bare[1]);
   for (const [s, end, back] of [[1, c - g, c - g - 1], [-1, c + g, c + g + 1]]) fray(k, pt(end), unit(sub(pt(end), pt(back))), r, s > 0 ? 3 : 8);
   return all;
+}
+// A cable has a stiffness: smooth the line until no bend is tighter than radius R. The ends stay where they are.
+function relax(p, R) {
+  for (let round = 0; round < 600; round++) {
+    const tight = p.some((q, i) => { if (!i || i === p.length - 1) return false; const a = sub(q, p[i - 1]), b = sub(p[i + 1], q), l = Math.hypot(...a), m = Math.hypot(...b), t = Math.hypot(...sub(unit(b), unit(a))); return t * R > (l + m) / 2; });
+    if (!tight) break;
+    p = p.map((q, i) => (i && i < p.length - 1 ? q.map((v, k) => (p[i - 1][k] + 2 * v + p[i + 1][k]) / 4) : q));
+  }
+  return p;
 }
 // Broken strands fanning out of the insulation
 export function fray(k, p, d, r, seed) {
