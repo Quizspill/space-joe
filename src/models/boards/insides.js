@@ -46,15 +46,20 @@ const LOOSE = frame([0.25, 0, 2.1], { rx: 4, ry: -5 }); // a plug that a drop sh
 export function routes(spec, c, loose = false) {
   const n = c.colours.length, r = c.r ?? 0.6, mid = c.via?.length ? (c.via.length > 1 ? lanes(c.via, n, c.gap ?? 2.1 * r, c.side ?? [1, 0, 0], c.twist ?? 0.25) : Array.from({ length: n }, (_, i) => [add(c.via[0], (c.side ?? [1, 0, 0]).map((v) => v * (i - (n - 1) / 2) * (c.gap ?? 2.1 * r)))])) : Array(n).fill([]);
   return c.colours.map((colour, i) => {
-    const a = endOf(spec, c.from, i, n), b = endOf(spec, c.to, i, n, loose), k = c.cross ? n - 1 - i : i;
-    return { colour, r, points: [a.p, add(a.p, a.d.map((v) => v * a.lead)), ...mid[k], add(b.p, b.d.map((v) => v * b.lead)), b.p], a, b };
+    const a = endOf(spec, c.from, i, n), b = endOf(spec, c.to, i, n, loose), k = c.cross ? n - 1 - i : i, m = mid[k];
+    // when an end has moved (raised board, loose plug) the middle of the cable gives way with it
+    const off = [[c.from, a], [c.to, b]].map(([e, q]) => endOf(spec.home ?? spec, e, i, n).p.map((v, x) => q.p[x] - v));
+    const bent = m.map((p, j) => { const f = (j + 1) / (m.length + 1); return p.map((v, x) => v + off[0][x] * (1 - f) + off[1][x] * f); });
+    return { colour, r, points: [a.p, add(a.p, a.d.map((v) => v * a.lead)), ...bent, add(b.p, b.d.map((v) => v * b.lead)), b.p], a, b };
   });
 }
 
 export function build(spec, { faults = [], skip = [] } = {}) {
   const bad = faults.find((f) => !FAULTS.includes(f));
   if (bad) throw new Error(`${spec.id}: unknown fault ${bad}`);
-  const on = (f) => faults.includes(f), parts = [], fitted = (u) => !skip.includes(u);
+  const on = (f) => faults.includes(f), push = (b) => (on('swollen_battery') && b.swollenLift ? { ...b, at: add(b.at, b.swollenLift) } : b); // a swollen cell pushes the board up
+  spec = { ...spec, home: spec, boards: spec.boards.map(push) };
+  const parts = [], fitted = (u) => !skip.includes(u);
   const own = [0, 0, 0], home = { position: own, rotation: own };
 
   for (const b of spec.boards) if (fitted(b.unit)) {
@@ -166,6 +171,7 @@ export function describe(spec) {
   const cables = spec.cables.map((c) => {
     for (const [side, e] of [['plug', c.to], ['far_plug', c.from]]) if (e.ref) {
       const it = itemOf(boardOf(spec, e.board), e.ref), { fam, n } = KINDS[it.kind].plug, F = plugFrame(spec, e);
+      for (let i = 0; i < n; i++) testPoints.push({ name: `${c.unit}_${side}_pin_${i + 1}`, unit: `${c.unit}_${side}`, net: it.nets[i], position: r3(apply(F, [(i - (n - 1) / 2) * FAMILY[fam].pitch, 0.1, 0.3])), normal: r3(applyDir(F, [0, 0, -1])), size: FAMILY[fam].pin * 1.7, needs: 'plug pulled out' });
       plugs.push({ joint: c.joint, unit: `${c.unit}_${side}`, socket: `${e.board}.${e.ref}`, family: fam, pins: n, pitch: FAMILY[fam].pitch, position: r3(F.o), rotation: eulers(F).map((v) => +v.toFixed(5)), out: r3(applyDir(F, [0, 0, 1])), free: FAMILY[fam].h, latch: 'friction only', nets: it.nets.slice(0, n), rest: r3(add(F.o, applyDir(F, [0, 0, FAMILY[fam].h + 6]))) });
     }
     const R = routes(spec, c);
