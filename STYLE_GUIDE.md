@@ -25,3 +25,47 @@ Written by the lead; the PBR texture agents own and extend the "Materials" secti
 - PBR metal-roughness workflow; ORM packing R = AO, G = roughness, B = metal.
 - Colour maps in sRGB; normal, ORM in linear; normal maps OpenGL convention (+Y green up).
 - One shared material library (`src/materials/`). A screw looks the same in every device that uses that screw.
+
+### Shared library rules
+- All materials live in `src/materials/library.js` and are made by code with the tools in `src/materials/tex.js`. Reuse a material (or its maps with a new colour or roughness factor) before making a new one.
+- No material is a single flat colour: each one has at least one texture. The strongest variation belongs in ROUGHNESS, then in the normal, then (least) in colour. New objects: colour varies about 2 to 4 percent.
+- Text, logos and drawings use the browser's canvas (browser only). Everything else is plain maths. Noise is always seeded, so every build gives the same picture on the same computer; letter shapes follow the computer's own system font.
+- Texture row 0 is the bottom (v = 0). `paint()` already flips canvas drawings.
+- Very shallow relief (grain, hairlines) is stored 4 times too steep and used with `normalScale` 0.25 (`FINE`). Stored at true depth it rounds away to nothing in 8 bits.
+- Invented brands and text only. They sit in `NAMES` at the top of `library.js` until the central names file exists.
+- After any change run `node src/materials/library.check.mjs` and look at the pictures.
+
+### UV layouts and texel density
+| Surface | UVs | Texels per mm |
+|---|---|---|
+| Tiling metals and plastics | real size: 1 UV unit = 64 mm (uv = mm / 64) | 8 (256 px map, `uvScale` 2) |
+| Bead-blasted aluminium | real size, `uvScale` 2 | 16 (beads are too fine to show at 8) |
+| Phone back glass | 0..1 over the whole back panel, seen from behind | about 14 (sharp enough for the 1.5 mm fine print) |
+| Screen picture | 0..1 over the active area | about 15 |
+| Finger-mark map on clean glass | 0..1 over the part; use `uvScale` below 1 on parts smaller than a phone face, so prints keep their real size | about 7 |
+| Small dark sensor windows | 0..1, `uvScale` 0.06, 0.03 (a small piece of the finger-mark map) | about 7 |
+| Turned rings | u 0..1 once around, v across the profile, `uvScale` 3, 0.5 (keep the first number whole, or a seam shows) | about 15 on a 16 mm ring, finer on small ones |
+| Lens and flash | flat 0..1, centre at 0.5, 0.5 | 20 or more |
+| Speaker mesh | real size, `uvScale` 32: one tile = 2 mm = 8 wires (0.25 mm apart) | 64 (tiny shared map) |
+| Bench mat | 0..1 over 1 m, one map, never repeated | 2 |
+
+### Reference values (base colours are LINEAR, final roughness = factor x map, measured over the middle 98 percent of the texture)
+| Material | Base colour | Metal | Final roughness |
+|---|---|---|---|
+| Anodised graphite aluminium, bead-blasted | 0.235, 0.24, 0.255 | 1 | 0.34 to 0.41 |
+| Same alloy, smoother (SIM tray) | 0.25, 0.255, 0.27 | 1 | 0.29 to 0.35 |
+| Polished stainless steel | 0.56, 0.555, 0.545 | 1 | 0.13 to 0.17 |
+| Lathe-turned steel ring | 0.56, 0.565, 0.58 | 1 | 0.15 to 0.25 |
+| Screw steel | 0.50, 0.495, 0.485 | 1 | 0.22 to 0.30 |
+| Stamped port steel | 0.42, 0.415, 0.405 | 1 | 0.29 to 0.39 |
+| Gold-plated contacts | 0.94, 0.66, 0.29 | 1 | 0.21 to 0.28 |
+| Clean gloss glass (over black or a colour) | the layer behind it | 0 | 0.05 clean, up to 0.14 in finger marks |
+| Frosted tinted glass (slate blue) | sRGB 86, 104, 127 | 0 | 0.46 to 0.52, polished logo 0.09 |
+| Black ink, display off | 0.004 | 0 | as gloss glass |
+| Coated camera glass, see-through (opacity 0.3, clearcoat 1) | sRGB 78, 44, 112 centre to 36, 68, 84 rim | 0.95 | 0.05 to 0.07 |
+| Matte moulded plastic, frame colour | 0.115, 0.118, 0.127 | 0 | 0.48 to 0.57 |
+| Matte black plastic | 0.012 | 0 | 0.50 to 0.59 |
+| ESD rubber mat, grey-green | sRGB 85, 105, 94 | 0 | 0.75 to 0.89, a little lower in tool scuffs |
+
+Never use pure black or white as a base colour (keep solid surfaces between 0.004 and 0.9 linear). Index of refraction is 1.5 for glass.
+A lit screen uses emissive 1.3 times its picture, so white on the screen is a little brighter than white paper in studio light.
