@@ -1,41 +1,50 @@
-# Stage 3 report: core systems agent (first milestone: walking)
+# Stage 3 report: core systems agent (the garage, the house and the work table are playable)
 
 Branch: `claude/stage-2-core` (the only branch this session may push to; the lead asked for `claude/stage-3-core`).
 
 ## Files
 | File | What it does |
 |---|---|
-| `src/world/floor.js` + `floor.test.mjs` | Where Joe can stand, sliding along walls and furniture, steps, keeping the camera inside the walls |
-| `src/world/house.js` | Turns the room modeller's data (`garage.parts.js`) into rooms, doors, lights and things to use |
-| `src/world/house-view.js` | Draws the rooms. Fixed parts of one material become one draw call. Rooms that cannot be seen are not drawn. Each room is lit only by its own lamps |
-| `src/world/joe.js` | Joe's skeleton, skin and movements in three.js |
-| `src/world/controls.js` | Keys and mouse while walking |
-| `src/world/world.js` | Joe, the cameras, sitting down, using things, drawing |
-| `src/core/state.js`, `game.js`, `settings.js` | `state.world` (place, view, doors, lights), `save.canExport`, setting `warningTint` |
-| `src/config/start-values.js` | `walking` and `camera` START VALUES |
-| `src/render/three-scene.js` | `export` on three functions, and part tints, both with the lead's yes |
+| `src/main.js` | Shows the garage and house instead of the Stage 2 backdrop. Textures are made only for what is used |
+| `src/world/floor.js` + test | Where Joe can stand, sliding along walls and furniture, keeping the camera inside the walls |
+| `src/world/house.js` | Garage, house, street and desk lamp as one list of rooms, doors, lights and things to use |
+| `src/world/house-view.js` | Draws the rooms. Rooms that cannot be seen are not drawn; each room is lit only by its own lamps |
+| `src/world/joe.js`, `hands.js` | Joe's skeleton and movements; his hands at the table with a grip per tool |
+| `src/world/world.js`, `controls.js` | Walking, cameras, doors, switches, bed, carrying, sitting down |
+| `src/world/table.js` | The table: speakers, tools, mouse actions, meter, shadows of the desk lamp |
+| `src/world/speaker.js`, `bend.js` + test | A speaker in all its loose pieces, placed from the repair state; wires bend with the parts |
+| `src/world/speaker-models.js` + test | `readySpeakers` and which model part is which part, screw or plug of the repair rules |
+| `src/world/touch.js` + test | Mouse movement to the numbers `repair.update()` wants |
+| `src/core/*`, `src/config/start-values.js` | `state.world`, `state.repair`, saving after each important repair moment, START VALUES |
 
-## Finished
-- Walking in the real garage: WASD or arrows, Shift = faster, mouse look, V = third or first person, E = use.
-- Light switch (the lever moves), wall clock shows game time, sitting down and standing up, saving and loading of place, view, doors and lights.
-- Doors and the bed rule (from 20:00) work in a test house; the real house rooms are not built yet, so in the garage the door to the house stays shut.
+## How to use it
+- Walking: WASD or arrows, Shift faster, mouse look, V first or third person, E use.
+- Table: click a tool or bit to pick it up, Esc puts it down, Esc again stands up. Left button: hold and move. Right button: turn the speaker. Wheel: lean in. Move the mouse to the edge: he leans back so that all tools can be reached. Shift: press harder. Click the meter while holding the probes: turn the dial.
+- Click another speaker on the table to swap it with the one being worked on.
 
-- Part tints (`tint: '#rrggbb'`): one material per material and tint, textures shared.
-- Lighter far-away models: a model may carry `far: { parts, beyond }` (`beyond` in metres). `standingModel()` in `house-view.js` switches by distance. Ready, but no model offers one yet.
+## Seen working in the browser (software graphics, mouse moved by a script)
+Taking a speaker from the shelf, carrying it, the door refusing with full hands, sitting down with it; prying a clip with the red warning tint; lifting off the caps; taking a bit, turning a screw out; lifting the back plate, which stays on its wires; turning the speaker; the meter reading 2.5 ohm on the driver; saving and reloading in the middle of a repair with every value the same. No console errors.
+All four Stage 3 speakers were shown closed and fully apart, and a test compares each with the repair rules, also with every fault.
+
+## Built, but not seen working yet
+Putting parts and screws back, plugs and the ribbon latch, cleaning, glue, the charging cable, buttons, finding faults by looking, the second main board of the Nibble 2 in the picture.
 
 ## Missing
-- **`src/main.js` is not switched over yet.** The page still shows the phone backdrop. The switch is ready and tested here (`reports/stage-3-core/main-switch.patch`); it goes in when Joe's body and the garage textures exist, so that nobody sees placeholders.
-- The table: speakers, tools, hands, mouse actions, `game.repair`, carrying the three speakers, saving after each repair moment. Waits for `repair.js`, the speaker models and the tools.
-- House rooms, bed and street: wait for the models.
-- Daylight is only a general brightness by time of day. No sun beams through the window yet.
+- The hole names on the tape of the screw tray (the tape is blank).
+- Joe lying down in bed: the bed works, but without his movement and socks.
+- Sunbeams through the windows. The view outside, sky and sun follow the clock; indoors only the general brightness does.
+- Wires stretch a little when a part is laid beside the speaker.
 
-## Checked
-Node tests: clock, game, save, floor. In Chromium with a software graphics driver: walking to every place above, walls and closed doors hold, a door never shuts on Joe, pausing stops him, reload keeps his place, no console errors. The speed check page still draws the phone with 88 draw calls and 255,385 triangles, as in Stage 1. The garage drew with 66 to 75 draw calls and about 0.5 million triangles, shadow pass included.
+## Numbers
+| View | Draw calls | Triangles |
+|---|---|---|
+| Walking in the garage | 437 to 507 (was 1,170 before the light versions) | 2.6 to 2.9 million |
+| At the table | about 380 | 1.6 million |
 
-Those browser runs used flat colours from the texture brief and a box figure for Joe, both only in the test. The door, bed and reload runs used a test house in the same data format.
+Loading took 30 s here on a slow software machine. **The frame rate and loading time on the Dell are not measured.**
 
 ## Not checked
-Nate's Dell and any real frame rate, the real Joe, a real mouse, HawkScan (no key).
+The Dell, a real person with a real mouse, HawkScan (no key).
 
 ## Decided by me
-Lamps at zero brightness instead of hidden (no stutter at a light switch); a saved place that no longer fits the house becomes the starting place instead of a damaged save.
+Leaning back is a switch at the edge of the picture, not a slope (with a slope the tools ran away from the mouse). A plate with parts on it is laid down inside up. Speakers can only be carried inside the garage. At the table only the desk lamp's shadow is redrawn every frame.

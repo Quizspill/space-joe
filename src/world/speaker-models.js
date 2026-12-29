@@ -30,6 +30,7 @@ function fitted({ shell, inner, build, insides, FAULTS, slotOf, up, out }) {
   }
   return {
     faults: [...new Set([...Object.keys(shell.faults), ...FAULTS])],
+    far: ({ colour }) => build({ colour, far: true }).parts,
     build: ({ faults, colour, revision }) => [
       ...build({ colour, faults: faults.filter((f) => shell.faults[f]), ...(revision && { variant: revision }) }).parts,
       ...insides({ faults: faults.filter((f) => FAULTS.includes(f)), ...(revision && { variant: revision }) }).parts,
@@ -104,6 +105,7 @@ export const speakerModels = {
       const terminals = solder('driver').slice(-2);
       return {
         faults: [...new Set([...Object.keys(shell.faults), ...FAULTS])],
+        far: ({ colour }) => buildSquareLoop({ colour, far: true }).parts, // closed, seen from across the room
         build({ faults, colour }) {
           const outer = buildSquareLoop({ colour, faults: faults.filter((f) => shell.faults[f]) });
           const inside = buildSquareLoopInsides({ faults: faults.filter((f) => FAULTS.includes(f)), skip: ['battery_foam'] }); // the shell has the foam pad

@@ -87,6 +87,26 @@ export function standingModel(model, kit, lamps) {
   return new THREE.LOD().addLevel(near, 0).addLevel(fixedParts(model.far.parts, kit, lamps), model.far.beyond, 0.1);
 }
 
+/** Everything in `objects` as it stands now, in its lightest version, with one draw call per material: for a table full of things seen from across the room. */
+export function flattened(objects, frame) {
+  const group = new THREE.Group(), sorts = new Map(), back = frame.matrixWorld.clone().invert();
+  for (const object of objects) {
+    object.updateWorldMatrix(true, true);
+    (object.isLOD ? object.levels.at(-1).object : object).traverse((mesh) => {
+      if (!mesh.isMesh) return;
+      const key = `${mesh.material.uuid} ${mesh.renderOrder}`;
+      if (!sorts.has(key)) sorts.set(key, { mesh, pieces: [] });
+      sorts.get(key).pieces.push(mesh.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(back, mesh.matrixWorld)));
+    });
+  }
+  for (const { mesh, pieces } of sorts.values()) {
+    const joined = new THREE.Mesh(join(pieces), mesh.material);
+    Object.assign(joined, { castShadow: mesh.castShadow, receiveShadow: mesh.receiveShadow, renderOrder: mesh.renderOrder });
+    group.add(joined);
+  }
+  return group;
+}
+
 function makeLamp({ kind, position, target, color, intensity, distance = 0, shadowReach = distance || 8, angle = 1, penumbra = 0.5, castShadow }) {
   const lamp = kind === 'spot'
     ? new THREE.SpotLight(new THREE.Color(...color), intensity, distance, angle, penumbra)

@@ -14,7 +14,7 @@ import { CHARGER, PLUG_FOR, USB } from '../models/tools/charger.parts.js';
 import { light, lightFrom } from '../models/tools/light.js';
 import { createMeterDisplay } from '../ui/meter-display.js';
 import { planFor } from '../repair/device.js';
-import { fixedParts, movingPart, standingModel } from './house-view.js';
+import { fixedParts, flattened, movingPart, standingModel } from './house-view.js';
 import { createHands } from './hands.js';
 import { createSpeaker } from './speaker.js';
 import { inputFor } from './touch.js';
@@ -26,6 +26,7 @@ const BIT_OF = Object.fromEntries(BITS.filter((b) => !NO_RULE.includes(b.id)).ma
 const DIAL = { off: 'off', volts: 'dcv_20', ohms: 'ohm_200', beep: 'beep' }, MODES = ['volts', 'ohms', 'beep'];
 const FREE = ['table_drop_1', 'table_drop_2', 'shelf_drop_1', 'shelf_drop_2', 'old_speaker_box'];
 const FIRST_PLACE = { customer: 'table_drop_1', own: 'old_speaker_box', donor: 'shelf_drop_1' };
+const FAR = 0.9; // START VALUE: metres from which a closed speaker is drawn as its light model
 const NEAR_PX = 16, SPOT_MM = 6; // START VALUES: how close the cursor must be to a screw, a button or a metal point
 // Everything that lies on the table, in the table's space. START VALUES: chosen so that nothing overlaps and small things are close by.
 const LAYOUT = { towel: [0, 0.75, 0.12], tray: [0.39, 0.75, -0.09], parts: [0.39, 0.75, -0.25], case: [0.6, 0.75, -0.19], meter: [0.6, 0.75, 0.0], alcohol: [-0.42, 0.75, -0.04], sticks: 0.05, glue: 0.47 };
@@ -74,6 +75,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   lid.add(fixedParts(closed.parts.filter(isLid).map((p) => ({ ...p, position: p.position.map((v, i) => v - CASE.lid.point[i]) })), kit, lamps));
   frame.add(lid);
 
+  let afar = null, things = null; // see acrossTheRoom
   const bits = {};
   for (const slot of CASE.slots) bits[slot.bit] = { slot, wear: null, group: null };
   const wearOf = (id) => { const w = R().tools?.bits?.[ruleBit[id] ?? id.toUpperCase()] ?? 1; return w > 0.66 ? 'new' : w > 0.33 ? 'worn' : 'rounded'; };
@@ -81,8 +83,9 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     for (const [id, bit] of Object.entries(bits)) {
       const wear = wearOf(id);
       if (bit.wear === wear) continue;
-      if (bit.group) frame.remove(bit.group);
+      if (bit.group) { frame.remove(bit.group); if (things) things = things.filter((o) => o !== bit.group); }
       Object.assign(bit, { wear, group: tag(put(() => buildBit(id, wear), [0, 0, 0]), { bit: id }) });
+      if (things) { things.push(bit.group); bit.group.visible = !afar.visible; }
     }
   }
   shapeBits();
@@ -393,6 +396,18 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   addEventListener('contextmenu', (e) => { if (active() && !onUI(e)) e.preventDefault(); });
   addEventListener('wheel', (e) => { if (active() && !onUI(e)) zoom = Math.min(1, Math.max(0, zoom - Math.sign(e.deltaY) * 0.12)); }, { passive: true });
 
+  // ---------- from across the room ----------
+  function acrossTheRoom(on) {
+    if (on && !afar) { // the first time everything lies in its place
+      const own = new Set([hands.group, slab, cable.group, cable.mesh, ...Object.values(probes).map((p) => p.lead), ...Object.values(speakers).map((s) => s.root)]);
+      things = frame.children.filter((o) => !own.has(o));
+      frame.add(afar = flattened(things, frame));
+    }
+    if (!afar || afar.visible === on && things[0].visible === !on) return;
+    afar.visible = on;
+    for (const o of things) o.visible = !on;
+  }
+
   // ---------- shadows ----------
   // While he works the desk lamp's shadow is drawn every frame, but only of what lies on the table (layer 1), not of the whole garage.
   // A plain box that only the shadow sees stands in for the table top, so the floor below stays dark.
@@ -426,7 +441,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   const turnBy = new THREE.Quaternion(), axis = V(), carry = { pos: V(), turn: new THREE.Quaternion() };
 
   /** handAt: world matrix of Joe's right hand, for a speaker he carries. */
-  function placeSpeakers(dt, handAt) {
+  function placeSpeakers(dt, handAt, sitting) {
     used = 0;
     const w = world();
     for (const [id, s] of Object.entries(speakers)) {
@@ -444,6 +459,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       }
       const held = session && current() === s && ['lift', 'unplug', 'plugin'].includes(session.action) ? { ...session.target, mm: session.mm ?? 0 } : null;
       s.place(base, spots, held, at === 'hands' ? 0 : dt);
+      s.distant(!sitting && frame.localToWorld(base.pos).distanceTo(camera.position) > FAR);
       used += Object.entries(dev.slots).filter(([slot, x]) => slot !== 'case' && x.state !== 'attached' && x.unit !== null).length;
     }
   }
@@ -621,8 +637,9 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       }
       if (f?.events.length) settle = 1;
       if (settle > 0 && (settle -= dt) <= 0) onMoved();
-      placeSpeakers(dt, handAt);
+      placeSpeakers(dt, handAt, sitting);
       placeTools(dt, f);
+      acrossTheRoom(!sitting);
       shadows(sitting);
     },
   };

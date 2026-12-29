@@ -1,4 +1,5 @@
-// node src/world/speaker-models.test.mjs : every finished speaker model says the same as the repair rules, part by part
+// node src/world/speaker-models.test.mjs : every finished speaker model says the same as the repair rules, part by part.
+// With --all every fault is built on its own (some minutes); else all faults together.
 import assert from 'node:assert/strict';
 import { readySpeakers, speakerModels } from './speaker-models.js';
 import { planOf, sheets } from '../repair/mechanics.js';
@@ -9,7 +10,7 @@ for (const id of readySpeakers) {
   for (const revision of [null, ...Object.keys(base.revisions ?? {})]) {
     const model = base.revisions?.[revision] ?? base, plan = planOf(id, revision), at = `${id} ${revision ?? ''}`, seen = { slot: new Set(), hole: new Set(), joint: new Set() };
     assert.ok(speakerModels[id].label, `${at}: label`);
-    for (const faults of [[], ...model.faults.map((f) => [f])]) for (const part of model.build({ faults, colour: sheets[id].variants.find((v) => v.kind === 'colour').id, revision })) {
+    for (const faults of [[], ...(process.argv.includes('--all') ? model.faults.map((f) => [f]) : [model.faults])]) for (const part of model.build({ faults, colour: sheets[id].variants.find((v) => v.kind === 'colour').id, revision })) {
       const home = model.belongs(part), [kind] = Object.keys(home), known = { slot: plan.parts, hole: plan.holes, joint: plan.joints }[kind];
       assert.ok(Object.hasOwn(known, home[kind]), `${at} ${faults}: ${part.unit ?? ''} ${part.name} belongs to unknown ${kind} ${home[kind]}`);
       seen[kind].add(home[kind]);

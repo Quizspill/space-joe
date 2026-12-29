@@ -132,7 +132,16 @@ export function createSpeaker(id, model, kit, lamps, state) {
   }
 
   build();
+  let far = null;
   return {
+    /** Across the room a closed speaker is one light model. One that is open always shows all its pieces. */
+    distant(on) {
+      const d = dev(), closed = Object.values(d.slots).every((s) => s.state === 'attached' && s.unit !== null);
+      if (on && closed && !far) root.add(far = fixedParts(model.far({ colour: d.colour }), kit, lamps));
+      const show = on && closed;
+      if (far) { far.visible = show; far.position.copy(slots.case.pos); far.quaternion.copy(slots.case.turn); }
+      if (show) for (const piece of pieces()) piece.group.visible = false;
+    },
     id, root, model, slots, screws, plugs, build, place,
     /** How far the screw in this hole has come out, in mm. */
     out(hole) { const h = dev().holes[hole], screw = state().screws[h.screw]; return screw ? h.turned / turnsOf(screw, repairTuning) * model.holes[hole].mm : 0; },
