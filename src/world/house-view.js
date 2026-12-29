@@ -143,6 +143,19 @@ export function createHouseView(house, kit, scene) {
   }
   const frames = house.frames.map((f) => ({ rooms: f.rooms, group: fixedParts(f.parts, kit, f.rooms.flatMap((id) => rooms[id].lamps)) }));
   root.add(...frames.map((f) => f.group));
+  // The sun lights only what is outside. Its shadow is one picture of the whole street, drawn again when the sun has moved on.
+  const sun = new THREE.DirectionalLight(0xffffff, 1);
+  sun.castShadow = true;
+  sun.shadow.autoUpdate = false;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.0005;
+  sun.shadow.normalBias = 0.05;
+  Object.assign(sun.shadow.camera, { left: -65, right: 65, top: 55, bottom: -55, near: 1, far: 220 });
+  sun.target.position.set(7, 0, 5);
+  root.add(sun, sun.target);
+  const views = Object.fromEntries([...house.outside].map(([id, parts]) => [id, fixedParts(parts, kit, [sun])]));
+  root.add(...Object.values(views));
+  let sunMinute = -Infinity;
   root.updateMatrixWorld(true);
 
   // What a door or passage leaves open, as a box: only when the camera sees that box can it see the next room.
@@ -150,6 +163,7 @@ export function createHouseView(house, kit, scene) {
     door: id, rooms: beside,
     box: new THREE.Box3().setFromPoints(polygon.flatMap(([x, z]) => [new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 2.6, z)])).expandByScalar(0.05),
   }));
+  const windows = house.windows.map(({ rooms: between, min, max }) => ({ rooms: between, oneWay: true, box: new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(...max)) }));
   const frustum = new THREE.Frustum(), clip = new THREE.Matrix4();
 
   const view = {
@@ -165,8 +179,17 @@ export function createHouseView(house, kit, scene) {
       for (const id of Object.keys(rooms)) view.moved(id);
       for (const l of house.levers) moving[l.part].rotation.x = (on[l.switchId] ?? true) ? l.on : l.off;
     },
-    /** The clocks on the walls show the game's time. */
+    /** The clocks on the walls show the game's time, and the sun goes from the left end of the street to the right. */
     setTime(minute) {
+      if (Math.abs(minute - sunMinute) >= 5) {
+        sunMinute = minute;
+        const arc = Math.min(Math.PI - 0.06, Math.max(0.06, ((minute / 60 - 5.5) / 15.5) * Math.PI)), low = 1 - Math.sin(arc); // START VALUE: up from 5:30 to 21:00
+        const day = Math.min(1, Math.max(0, Math.min(minute / 60 - 5.25, 21.25 - minute / 60)));
+        sun.position.set(Math.cos(arc), Math.sin(arc) * 1.1, 0.55).multiplyScalar(100).add(sun.target.position);
+        sun.color.setRGB(1, 0.95 - 0.35 * low ** 3, 0.88 - 0.6 * low ** 2);
+        sun.intensity = 3.2 * day; // START VALUE
+        sun.shadow.needsUpdate = true;
+      }
       for (const c of house.clocks) {
         moving[c.hour].rotation.z = -(minute / 720) * 2 * Math.PI;
         moving[c.minute].rotation.z = -(minute / 60) * 2 * Math.PI;
@@ -183,8 +206,9 @@ export function createHouseView(house, kit, scene) {
       }
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
-      const open = ways.filter((w) => (!w.door || doors[w.door].angle > 0) && frustum.intersectsBox(w.box)).map((w) => w.rooms);
-      const seen = visibleRooms(house, from, open);
+      const open = [...ways, ...windows].filter((w) => (!w.door || doors[w.door].angle > 0) && frustum.intersectsBox(w.box));
+      const seen = visibleRooms(from, open), out = Object.keys(views).some((id) => seen.has(id));
+      for (const [id, group] of Object.entries(views)) group.visible = seen.has(id) || (out && sun.shadow.needsUpdate); // the shadow needs all of it once
       for (const [id, { group }] of Object.entries(rooms)) group.visible = seen.has(id);
       for (const { door, group } of Object.values(doors)) group.visible = door.rooms.some((id) => seen.has(id));
       for (const { rooms: beside, group } of frames) group.visible = beside.some((id) => seen.has(id));
@@ -193,12 +217,11 @@ export function createHouseView(house, kit, scene) {
   return view;
 }
 
-/** The rooms themselves, everything behind the open ways, and what their windows look out on. */
-export function visibleRooms(house, from, open) {
+/** The rooms themselves and everything behind the open ways. A window (oneWay) shows the street, but the street shows no rooms. */
+export function visibleRooms(from, open) {
   const seen = new Set(from);
   for (const id of seen) { // a Set visits what is added during the loop
-    for (const way of open) if (way.includes(id)) way.forEach((next) => seen.add(next));
+    for (const { rooms, oneWay } of open) if (oneWay ? rooms[0] === id : rooms.includes(id)) rooms.forEach((next) => seen.add(next));
   }
-  for (const id of [...seen]) house.rooms.find((room) => room.id === id)?.sees?.forEach((next) => seen.add(next));
   return seen;
 }

@@ -1,5 +1,6 @@
 // The garage and the house: Joe walking about, the cameras, the things he can use, and drawing it all.
 import * as THREE from 'three';
+import { color, mix, positionWorldDirection, uniform } from 'three/tsl';
 import { HDRLoader } from '../../vendor/three/addons/HDRLoader.js';
 import { LOOK } from '../render/shared.js';
 import { createKit, createHouseView } from './house-view.js';
@@ -29,6 +30,11 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
   const hdr = await new HDRLoader().loadAsync(hdrUrl);
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   scene.environment = hdr;
+
+  // The sky behind the windows: blue by day, orange low down at sunrise and sunset, dark at night.
+  const dayAmount = uniform(1), glow = uniform(0), up = positionWorldDirection.y.max(0).pow(0.6);
+  const sky = mix(color('#bcd3e6'), color('#3f78bd'), up).mul(dayAmount).add(mix(color('#e8854a'), color('#40304a'), up).mul(glow)).add(mix(color('#0b1220'), color('#03060c'), up));
+  scene.backgroundNode = sky;
 
   const kit = createKit(materials), view = createHouseView(house, kit, scene);
   const roomOf = (id) => view.rooms[id]?.room;
@@ -243,6 +249,8 @@ export async function createWorld(canvas, { game, house, joe, materials, hdrUrl 
     const day = Math.min(1, Math.max(0, Math.min((h - 5) / 3, (21.5 - h) / 3)));
     view.setTime(clock.minute);
     scene.environmentIntensity = 0.06 + 0.4 * day;
+    dayAmount.value = day;
+    glow.value = Math.max(0, 1 - Math.min(Math.abs(h - 5.8), Math.abs(h - 20.8)) / 1.3) * 0.7;
   }
 
   let scale = game.settings.renderScale;

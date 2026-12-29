@@ -2,6 +2,7 @@
 // Their shapes, points and measures stay in their own data files: src/models/garage/garage.parts.js and src/models/house/house.parts.js.
 import { buildGarage } from '../models/garage/garage.js';
 import { buildHouse as buildRooms } from '../models/house/house.js';
+import { buildStreet } from '../models/house/street.js';
 import * as garage from '../models/garage/garage.parts.js';
 import * as home from '../models/house/house.parts.js';
 import { inPolygon } from './floor.js';
@@ -19,7 +20,8 @@ const ceiling = (at, color, switchId) => [
 ];
 
 /**
- * rooms: { id, parts, floors, blocks, ceilingY, sees, lights }. doors: leaves that swing. passages: rooms that are open to each other.
+ * outside: Map view name -> parts. windows: { rooms: [room, view], min, max }.
+ * rooms: { id, parts, floors, blocks, ceilingY, lights }. doors: leaves that swing. passages: rooms that are open to each other.
  * frames: door frames and thresholds, seen from the rooms on both sides. targets: what Joe can use.
  */
 export function buildHouse() {
@@ -39,7 +41,7 @@ export function buildHouse() {
   const bulb = garage.LIGHTS.opener_light.at;
   const rooms = [
     {
-      id: 'garage', ceilingY: garage.ROOM.height, sees: ['street'], parts: inRoom('garage'),
+      id: 'garage', ceilingY: garage.ROOM.height, parts: inRoom('garage'),
       floors: garage.FLOORS.filter((f) => f.name !== 'doorway'), blocks: garage.BLOCKS.map((b) => b.polygon),
       lights: [
         ...ceiling(garage.LIGHTS.ceiling_light.at, COOL, 'light_switch'),
@@ -47,10 +49,19 @@ export function buildHouse() {
       ],
     },
     ...Object.entries(home.ROOMS).map(([id, r]) => ({
-      id, ceilingY: r.y + r.height, sees: home.WINDOWS.filter((w) => w.room === id).map((w) => w.view), parts: inRoom(id),
+      id, ceilingY: r.y + r.height, parts: inRoom(id),
       floors: home.FLOORS.filter((f) => f.name === id), blocks: home.BLOCKS.filter((b) => b.room === id).map((b) => b.polygon),
       lights: homeLights(id),
     })),
+  ];
+
+  // What can be seen through a window. Outside is only looked at, never walked in, and lit by the sun.
+  const outside = Map.groupBy(buildStreet().parts, (p) => p.room), GLASS = 0.9; // metres around the middle of a window that count as the window
+  const window = (room, view, [x, y, z], w = GLASS, h = GLASS) => ({ rooms: [room, view], min: [x - w, y - h, z - w], max: [x + w, y + h, z + w] });
+  const [doorX, doorY] = [garage.GARAGE_DOOR.opening.x, garage.GARAGE_DOOR.opening.y].map(([a, b]) => (a + b) / 2);
+  const windows = [
+    window('garage', 'side', G.window.at), window('garage', 'street', [doorX, doorY, garage.ROOM.z[1]], doorX, doorY),
+    ...home.WINDOWS.map((w) => window(w.room, outside.has(w.view) ? w.view : home.ROOMS[w.room].sees[0], w.at)),
   ];
 
   // A door to a place that does not exist yet stays shut. FUTURE HOOK: town (the front door)
@@ -81,7 +92,7 @@ export function buildHouse() {
     })),
   ];
   return {
-    rooms, doors, frames, targets,
+    rooms, doors, frames, targets, windows, outside,
     passages: home.PORTALS.filter((p) => !p.door).map((p) => ({ rooms: p.rooms, polygon: strips.find((f) => !f.door && inPolygon(f.polygon, ...p.at)).polygon })),
     strips: strips.filter((f) => !f.door),
     spawn: { room: 'garage', stand: flat(G.spawn.at), facing: G.spawn.turn },
