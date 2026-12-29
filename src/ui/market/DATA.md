@@ -20,8 +20,8 @@ Saved in `game.state.market`:
 | `rep` | `{ marketplace: { reviews }, ebuy: { reviews } }`, two separate reputations; a review is `{ stars, text, from, at, reply }` |
 
 Bought items go to `game.state.hooks.inventory`: `{ id, kind, sheet?, colour?, key?, name, title, category, condition, paid, from, day, value, listed }`.
-Pictures are not saved: `photos.js` renders them from the item's 3D model (`takePhoto(key, { item, condition }, n)`), 2 to 5
-per listing, the same every time, and keeps them in memory. Screens put `photo(x)` or `gallery(market, listing)` (parts.js); the
+Pictures are not part of the game save: `photos.js` renders them from the item's 3D model (`takePhoto(key, { item, condition }, n)`), 2 to 5
+per listing, the same every time, in the places of `photo-sets.js`, and keeps them in their own IndexedDB store. Screens put `photo(x)` or `gallery(market, listing)` (parts.js); the
 phone fills them in. A new kind of item (phones) needs its model added to `itemModel` in `photos.js`.
 
 FUTURE HOOKS in `data.js`: the local pick-up meeting, delivery days on e-Buy, packing and the FedUp Express depot.

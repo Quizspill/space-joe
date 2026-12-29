@@ -37,7 +37,11 @@
 .phone form { display: grid; gap: var(--s3); }
 
 .photo { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-panel); }
-.photo.slot { display: grid; place-content: center; background: var(--ink-700); color: var(--dim); }
+.photo.slot { position: relative; display: grid; place-content: center; overflow: hidden; color: #fff9; background: #8d857b; }
+/* A soft blurred stand-in until the picture is ready. */
+.photo.slot::before { content: ''; position: absolute; inset: -20%; filter: blur(14px); background: radial-gradient(circle at 40% 55%, #c9c0b2 0 14%, transparent 38%), radial-gradient(circle at 70% 30%, #a89d8f 0 18%, transparent 45%), linear-gradient(160deg, #9b9287, #6f675f); animation: develop 1.4s ease-in-out infinite alternate; }
+.photo.slot > * { position: relative; }
+@keyframes develop { to { transform: translate(4%, -3%) scale(1.06); opacity: .75; } }
 .photo.tiny { width: 3.5rem; flex: none; }
 img.photo { height: auto; }
 .gallery { display: flex; gap: 2px; overflow-x: auto; scroll-snap-type: x mandatory; margin: calc(var(--s3) * -1) calc(var(--s3) * -1) 0; }

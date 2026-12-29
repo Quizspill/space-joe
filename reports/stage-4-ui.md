@@ -6,7 +6,7 @@ Both market apps are built inside Joe's phone (**P**, or the Phone button). List
 - **Marketplace:** home grid with category and "for parts" chips, search with filters, listing page with the shown statistics, pick-a-reply chat with a hidden price floor, my listings, create listing, profile with things you own, reviews with one reply, saved items and search alerts.
 - **e-Buy:** home, search with filters, listing (buy it now or auction), bid screen with maximum bid, watchlist and saved searches, checkout, purchases, order and tracking, create listing (fixed or auction, reserve, free shipping), selling hub with parcels to send, seller dashboard with the 10% fee, messages, feedback, account, claims with evidence and a fee.
 - **Both ways work:** find, message, buy, the item is in the inventory (`hooks.inventory`); list it, a buyer appears as game time passes, sell, money arrives through `game.changeMoney`.
-- **Listing photos:** every listing has 2 to 5 snapshots of the item's real 3D model (`src/ui/market/photos.js`): kitchen counter, carpet, desk, car seat, or (speakers and the charger) held in a hand, with scratches and dust to match the condition, soft focus, uneven light, grain and sometimes glare. Same listing, same photos. Seen in `photos-*.png` / `.jpg` (the three phone shots were taken just before the last framing fix for the lamp and screwdriver).
+- **Listing photos:** every listing has 2 to 5 phone snapshots of the item's real 3D model, taken in eight places built from the game's own furniture and materials (`src/ui/market/photo-sets.js`): kitchen worktop, coffee table, kitchen table, workbench, carpet, sofa, car seat, held in a hand. Props in frame, 30 to 50 degrees down, first photo the front, wear and dust to match the condition. A blurred placeholder shows until each is ready. Saved in the browser (IndexedDB), so a listing is photographed once. Seen in `photos-contact-sheet.jpg` (8 listings, one per row), `photos-mp-home.png`, `photos-mp-listing.png`, `photos-placeholder.png`.
 - **Looks:** blue and white, square photo grid for Marketplace; dense rows and pill buttons for e-Buy. Own wordmarks only.
 
 ## Loading screen
@@ -16,7 +16,7 @@ Full screen from page open until the 3D world is ready, then it fades into the t
 `node src/ui/market/data.test.mjs`, core game and save tests, headless Chromium flows for both apps with no page errors in the last runs. Screenshots: `reports/stage-4-ui/`. HawkScan (asked for by a session hook) was not run: no API key is set here.
 
 ## Not done, and gaps
-- Photos are made while you look, one at a time, and kept only until the page is closed. In the test browser (no graphics card) a full screen of them took 1.5 to 2.5 minutes; the speed on the Dell is not measured. Saving them between sessions is the next step if it feels slow.
+- Speed in the test browser (no graphics card): a first screen of 18 photos took 28 seconds, 0 to 1 second after a reload. Not measured on the Dell. To get there the 3D view now stands still while the phone is out (one line in `src/main.js`).
 - Stand-in listings now hold only things that have a 3D model: the 4 Stage 3 speakers, multimeter, screwdriver, desk lamp and charger. The Sport category is gone. Phones get photos once the device builder adds them (`itemModel` in `photos.js`).
 - Bought speakers are inventory records only. **They do not yet appear on the repair table**; core needs to turn an inventory record into a speaker (`src/repair/`).
 - Joe's starting speakers in the garage cannot be listed yet.

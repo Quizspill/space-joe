@@ -129,7 +129,8 @@ async function start() {
     game.fps = 1000 / Math.max(smooth, 0.01);
     game.step(seconds);
     try {
-      game.world?.render(Math.min(seconds, config.time.maxStepSeconds));
+      // Behind the phone the picture stands still: nothing there moves, and the listing photos need the graphics chip.
+      if (!document.querySelector('.phone-screen')) game.world?.render(Math.min(seconds, config.time.maxStepSeconds));
     } catch (error) {
       game.world = null;
       pictureFailed(error);

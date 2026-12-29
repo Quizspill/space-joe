@@ -11,20 +11,11 @@ import { buildLamp } from '../../models/tools/desk-lamp.js';
 import { buildMultimeter } from '../../models/tools/multimeter.js';
 import { buildDriver } from '../../models/tools/screwdriver.js';
 import { buildCharger } from '../../models/tools/charger.js';
-import { buildGlue } from '../../models/tools/household.js';
 import { rng } from '../../materials/tex.js';
+import { SETTINGS, buildSetting } from './photo-sets.js';
 
-const SIZE = 480;
+const SIZE = 512, VERSION = 'v2'; // change VERSION when the pictures would come out differently
 const PROPS = { deskLamp: buildLamp, multimeter: () => buildMultimeter('off'), screwdriverSet: () => buildDriver(), charger: buildCharger };
-/** Plane under the item, what stands behind it, and the colour of the room's light. */
-const SCENES = {
-  counter: { floor: 'counter_laminate', wall: 'wall_paint_kitchen', light: '#fff1d8' },
-  carpet: { floor: 'carpet_beige', wall: 'wall_paint_bedroom', light: '#ffe4bd' },
-  desk: { floor: 'wood_oak', wall: 'wall_paint_living', light: '#e8efff', clutter: true },
-  carseat: { floor: 'fabric_sofa', wall: 'fabric_sofa', tint: '#a3a7b3', light: '#dbe8ff' },
-  hand: { floor: 'carpet_beige', wall: 'wall_paint_living', light: '#fff0dc' },
-};
-const NAMES = Object.keys(SCENES);
 
 const hash = (text) => [...String(text)].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
 export const photoCount = (key) => 2 + (hash(key) % 4);
@@ -42,24 +33,19 @@ async function createStudio() {
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   const scene = new THREE.Scene();
   scene.environment = hdr;
+  scene.environmentIntensity = 0.55; // low enough that the lamp throws a real shadow
   scene.background = new THREE.Color('#2b2824');
-  const key = new THREE.SpotLight('#ffffff', 1, 0, 0.6, 0.8), fill = new THREE.PointLight('#ffffff', 0.15);
+  const key = new THREE.SpotLight('#ffffff', 1, 0, 0.85, 1), fill = new THREE.PointLight('#ffffff', 0.25);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   key.shadow.bias = -0.0005;
   key.shadow.normalBias = 0.002;
-  Object.assign(key.shadow.camera, { near: 0.1, far: 4 });
-  fill.position.set(-0.7, 0.4, 0.5);
+  key.shadow.radius = 5;
+  Object.assign(key.shadow.camera, { near: 0.1, far: 5 });
   scene.add(key, key.target, fill);
   const materials = new Proxy({}, { get: (_, id) => buildMaterials([id])[id] });
   const kit = createKit(materials), lamps = [key, fill];
-  return { renderer, scene, kit, lamps, key, camera: new THREE.PerspectiveCamera(48, 1, 0.01, 20), models: new Map(), hands: createHands(await loadHands(), kit, lamps) };
-}
-
-/** A flat rectangle as a model part, so it gets the same materials and texture scale as everything else (1 UV = 64 mm). */
-function sheet(material, width, depth, tint) {
-  const x = width / 2, z = depth / 2, u = width / 0.064, v = depth / 0.064;
-  return { material, tint, positions: new Float32Array([-x, 0, -z, x, 0, -z, x, 0, z, -x, 0, z]), normals: new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), uvs: new Float32Array([0, 0, u, 0, u, v, 0, v]), indices: new Uint32Array([0, 2, 1, 0, 3, 2]) };
+  return { renderer, scene, kit, lamps, key, camera: new THREE.PerspectiveCamera(48, 1, 0.01, 20), models: new Map(), fill, sets: new Map(), items: new Map(), hands: createHands(await loadHands(), kit, lamps) };
 }
 
 /** What the listing's condition looks like on the outside. */
@@ -69,6 +55,9 @@ function wearOf(condition, faults, random) {
   const chosen = possible.filter(() => random() < (level === 4 ? 0.45 : level === 3 ? 0.2 : 0));
   return { faults: chosen.sort(), scratches: [0, 2, 10, 30, 50][level] ?? 8, dust: [0, 5, 25, 80, 140][level] ?? 25 };
 }
+
+const sliver = new THREE.PlaneGeometry(1, 1), markMaterials = {};
+const markMaterial = (color, opacity) => (markMaterials[color] ??= new THREE.MeshStandardMaterial({ color, roughness: 0.7, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }));
 
 /** Scratches and dust lying on the item's own surface: short slivers at random places on its triangles. */
 function marks(group, random, { scratches, dust }) {
@@ -82,7 +71,7 @@ function marks(group, random, { scratches, dust }) {
   const layer = new THREE.Group();
   const add = (count, colour, opacity, long, wide) => {
     if (!count || !triangles.length) return;
-    const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ color: colour, roughness: 0.7, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }), count);
+    const mesh = new THREE.InstancedMesh(sliver, markMaterial(colour, opacity), count);
     const dummy = new THREE.Object3D(), normal = new THREE.Vector3(), tri = new THREE.Triangle(a, b, c);
     for (let i = 0; i < count; i++) {
       const [p, x, y, z, m] = triangles[Math.floor(random() * triangles.length)];
@@ -132,120 +121,177 @@ function holdOnPalm(hands, spot) {
   group.position.copy(spot).sub(centre.applyQuaternion(group.quaternion));
 }
 
+/** The item with its wear, its middle at zero. Kept for the listing's other photos, so it is only built once. */
+async function wornItem(s, key, item, condition) {
+  const id = `${key}:${item.sheet ?? item.key}:${item.colour}:${condition}`;
+  if (!s.items.has(id)) {
+    const { group, wear } = await itemModel(s, item, condition, rng(hash(`${key}:wear`)));
+    const layer = marks(group, rng(hash(`${key}:marks`)), wear), box = new THREE.Box3().setFromObject(group), mid = box.getCenter(new THREE.Vector3());
+    group.position.sub(mid);
+    layer.position.sub(mid);
+    if (s.items.size > 20) s.items.clear();
+    s.items.set(id, { thing: new THREE.Group().add(group, layer), size: box.getSize(new THREE.Vector3()) });
+  }
+  return s.items.get(id);
+}
+
+/** A room corner to photograph in, built once. `spot` is where the item goes, on top of whatever is there. */
+function setting(s, name) {
+  if (!s.sets.has(name)) {
+    const look = SETTINGS[name], group = buildSetting(name, s.kit, s.lamps);
+    group.updateMatrixWorld(true);
+    const [x, z] = look.spot, down = new THREE.Raycaster(new THREE.Vector3(x, 1.4, z), new THREE.Vector3(0, -1, 0));
+    const hit = down.intersectObject(group)[0];
+    s.sets.set(name, { group, spot: new THREE.Vector3(x, hit?.point.y ?? 0, z), light: look.light });
+  }
+  return s.sets.get(name);
+}
+
+/** How much of the frame the item's box takes up: 1 = edge to edge. */
+function framed(camera, box) {
+  camera.updateMatrixWorld();
+  const lo = new THREE.Vector2(9, 9), hi = new THREE.Vector2(-9, -9), corner = new THREE.Vector3();
+  for (let i = 0; i < 8; i++) {
+    corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(camera);
+    lo.min(corner);
+    hi.max(corner);
+  }
+  return Math.max(hi.x - lo.x, hi.y - lo.y) / 2;
+}
+
 /** The raw 3D picture number n of this listing. */
 async function shoot(s, key, { item, condition }, n) {
   const random = rng(hash(`${key}:${n}`)), home = rng(hash(key));
   // one seller's photos are taken in one or two places
-  const held = item.kind === 'speaker' || item.key === 'charger', places = NAMES.filter((x) => (held || x !== 'hand') && (item.key !== 'deskLamp' || x !== 'carseat'));
-  const first = Math.floor(home() * places.length), name = places[(first + (n >= 2 && home() < 0.6 ? 1 : 0)) % places.length], look = SCENES[name];
-  const stage = new THREE.Group(), { group, wear } = await itemModel(s, item, condition, rng(hash(`${key}:wear`)));
-  const thing = new THREE.Group();
-  thing.add(group, marks(group, rng(hash(`${key}:marks`)), wear));
-  const box = new THREE.Box3().setFromObject(group), mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
-  group.position.sub(mid);
-  thing.children[1].position.sub(mid);
-  const lying = item.kind === 'speaker' ? n === 2 && random() < 0.6 : item.key !== 'deskLamp' && item.key !== 'charger';
-  thing.rotation.order = 'YXZ'; // tipped over first, then turned on the spot
-  if (lying) thing.rotation.x = -Math.PI / 2;
-  thing.rotation.y = (random() - 0.5) * 0.9 + (n === 3 ? Math.PI : 0); // the fourth picture shows the back
-  if (item.key === 'screwdriverSet') thing.rotation.y += Math.PI / 2; // across the picture, not end-on
+  const small = item.kind === 'speaker' || item.key === 'charger';
+  const places = Object.keys(SETTINGS).filter((x) => (small || x !== 'hand') && (item.key !== 'deskLamp' || ['coffee', 'table', 'carpet', 'bench'].includes(x)));
+  const first = Math.floor(home() * places.length), name = places[(first + (n >= 2 && home() < 0.6 ? 1 : 0)) % places.length];
+  const set = setting(s, name), { thing, size } = await wornItem(s, key, item, condition);
+  const inHand = name === 'hand', lying = item.kind === 'speaker' ? n === 3 && random() < 0.5 : item.key === 'multimeter' || item.key === 'screwdriverSet';
+  const long = item.key === 'deskLamp' || item.key === 'screwdriverSet'; // shown side-on, long way across the picture
+  thing.rotation.set(lying ? -Math.PI / 2 : 0, 0, 0, 'YXZ'); // tipped over first, then turned on the spot
+  thing.rotation.y = (long && !lying && size.z > size.x ? Math.PI / 2 : 0) + (long && lying ? Math.PI / 2 : 0) + (random() - 0.5) * 0.3 + [0, 0.6, -0.8, Math.PI, 1.5][n % 5]; // 0 = the front
+  thing.position.set(0, 0, 0);
   thing.updateMatrixWorld(true);
-  const placed = new THREE.Box3().setFromObject(thing);
-  const radius = Math.max(0.03, size.length() / 2);
-  const lift = name === 'hand' ? 0.16 : 0;
-  thing.position.y = -placed.min.y + lift;
-  stage.add(thing);
+  const at = set.spot.clone().add(new THREE.Vector3((random() - 0.5) * 0.03, inHand ? 0.16 : 0, (random() - 0.5) * 0.03));
+  thing.position.set(at.x, at.y - new THREE.Box3().setFromObject(thing).min.y, at.z);
+  thing.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(thing), aim = box.getCenter(new THREE.Vector3());
 
-  const floor = fixedParts([sheet(look.floor, 7, 7, look.tint)], s.kit, s.lamps);
-  floor.rotation.y = random() * 0.6 - 0.3;
-  stage.add(floor);
-  if (look.wall) {
-    const wall = fixedParts([sheet(look.wall, 7, 2.4, look.tint)], s.kit, s.lamps);
-    wall.rotation.x = name === 'carseat' ? Math.PI / 2 - 0.3 : Math.PI / 2; // a seat back leans
-    wall.position.set(0, name === 'carseat' ? 1.1 : 1.2, -radius - (name === 'carseat' ? 0.45 : 0.22)); // a leaning wall's foot comes 0.35 forward
-    stage.add(wall);
+  const stage = new THREE.Group().add(set.group, thing);
+  if (inHand) {
+    holdOnPalm(s.hands, at);
+    stage.add(s.hands.group);
   }
-  if (look.clutter) {
-    for (const [build, x, z] of [[buildCharger, -radius - 0.07, -0.05], [buildGlue, radius + 0.06, -0.09]]) {
-      const extra = fixedParts(build().parts, s.kit, s.lamps), b = new THREE.Box3().setFromObject(extra);
-      extra.position.set(x, -b.min.y, z);
-      extra.rotation.y = random() * 6;
-      stage.add(extra);
-    }
-  }
-  if (name === 'hand') holdOnPalm(s.hands, new THREE.Vector3(0, lift, 0));
-  if (name === 'hand') stage.add(s.hands.group);
-
   s.scene.add(stage);
-  const side = (random() - 0.5) * 1.6, up = name === 'hand' ? 0.25 + random() * 0.3 : item.key === 'deskLamp' ? 0.15 + random() * 0.3 : 0.45 + random() * 0.6;
-  const away = (radius / Math.sin((s.camera.fov * Math.PI) / 360)) * (1.05 + random() * 0.55);
-  const aim = new THREE.Vector3((random() - 0.5) * radius * 0.5, lift + size.y * (lying ? 0.15 : 0.45), 0);
-  s.camera.position.set(Math.sin(side) * Math.cos(up), Math.sin(up), Math.cos(side) * Math.cos(up)).multiplyScalar(away).add(aim);
-  s.camera.lookAt(aim);
-  s.camera.rotateZ((random() - 0.5) * 0.14); // nobody holds a phone level
-  s.key.color.set(look.light);
-  s.key.position.set((random() - 0.5) * 1.6, 0.7 + random() * 0.5, 0.2 + random() * 0.8);
-  s.key.target.position.set(0, lift, 0);
-  s.key.intensity = 0.8 + random() * 1.4;
+  // a phone held by someone standing or sitting: 30 to 50 degrees down, nearly straight on for the first picture
+  const up = 0.55 + random() * 0.3, side = (random() - 0.5) * (n ? 0.9 : 0.35);
+  const towards = new THREE.Vector3(Math.sin(side) * Math.cos(up), Math.sin(up), Math.cos(side) * Math.cos(up));
+  const fill = 0.48 + random() * 0.18;
+  let away = 0.6;
+  for (let i = 0; i < 4; i++) {
+    s.camera.position.copy(aim).addScaledVector(towards, away);
+    s.camera.lookAt(aim);
+    away = Math.max(0.12, away * (framed(s.camera, box) / fill));
+  }
+  s.camera.rotateZ((random() - 0.5) * 0.1); // nobody holds a phone level
+  s.camera.rotateX((random() - 0.5) * 0.06); // or quite centres the thing
+  s.camera.rotateY((random() - 0.5) * 0.08);
+  s.key.color.set(set.light);
+  s.key.position.set((random() < 0.5 ? -1 : 1) * (0.35 + random() * 0.5), 0.75 + random() * 0.45, 0.25 + random() * 0.5).add(aim);
+  s.key.target.position.copy(aim);
   s.key.target.updateMatrixWorld(true);
-  s.renderer.toneMappingExposure = 0.75 + random() * 0.45;
+  s.key.intensity = 1.8 + random() * 1.4;
+  s.fill.position.set(-s.key.position.x, aim.y + 0.5, aim.z + 0.6);
+  s.fill.color.set(set.light);
+  s.renderer.toneMappingExposure = 0.85 + random() * 0.3;
   s.renderer.render(s.scene, s.camera);
   const picture = develop(s.renderer.domElement, random); // in the same task: a WebGPU canvas is wiped afterwards
-  stage.remove(s.hands.group);
+  stage.clear(); // the setting, item and hands are kept for the next picture
   s.scene.remove(stage);
-  stage.traverse((o) => o.geometry?.dispose());
   return picture;
 }
 
 /** Makes a clean render look like a phone snapshot: a bit soft, uneven, grainy, sometimes with glare. */
 function develop(source, random) {
   const canvas = Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE }), g = canvas.getContext('2d', { willReadFrequently: true });
-  g.filter = `blur(${(0.3 + random() * random() * 1.6).toFixed(2)}px) saturate(${0.85 + random() * 0.3}) contrast(${0.9 + random() * 0.2})`;
+  g.filter = `blur(${(0.2 + random() * random() * 0.7).toFixed(2)}px) saturate(${0.85 + random() * 0.3}) contrast(${0.9 + random() * 0.2})`;
   g.drawImage(source, 0, 0, SIZE, SIZE);
   g.filter = 'none';
   const paint = (fill, blend) => { g.globalCompositeOperation = blend; g.fillStyle = fill; g.fillRect(0, 0, SIZE, SIZE); g.globalCompositeOperation = 'source-over'; };
-  const angle = random() * Math.PI * 2, shade = g.createLinearGradient(240 - Math.cos(angle) * 300, 240 - Math.sin(angle) * 300, 240 + Math.cos(angle) * 300, 240 + Math.sin(angle) * 300);
-  shade.addColorStop(0, `rgba(0,0,0,${random() * 0.35})`);
+  const angle = random() * Math.PI * 2, shade = g.createLinearGradient(256 - Math.cos(angle) * 320, 256 - Math.sin(angle) * 320, 256 + Math.cos(angle) * 320, 256 + Math.sin(angle) * 320);
+  shade.addColorStop(0, `rgba(0,0,0,${random() * 0.22})`);
   shade.addColorStop(0.6, 'rgba(0,0,0,0)');
   paint(shade, 'source-over');
-  const vignette = g.createRadialGradient(240, 240, 150, 240, 240, 360);
+  const vignette = g.createRadialGradient(256, 256, 170, 256, 256, 390);
   vignette.addColorStop(0, 'rgba(0,0,0,0)');
   vignette.addColorStop(1, 'rgba(0,0,0,0.3)');
   paint(vignette, 'source-over');
-  if (random() < 0.35) {
+  if (random() < 0.25) {
     const x = random() * SIZE, y = random() * SIZE * 0.6, glare = g.createRadialGradient(x, y, 0, x, y, 90 + random() * 120);
-    glare.addColorStop(0, 'rgba(255,248,230,0.55)');
+    glare.addColorStop(0, 'rgba(255,248,230,0.35)');
     glare.addColorStop(1, 'rgba(255,248,230,0)');
     paint(glare, 'screen');
   }
-  const image = g.getImageData(0, 0, SIZE, SIZE), d = image.data, grain = 8 + random() * 14;
+  const image = g.getImageData(0, 0, SIZE, SIZE), d = image.data, grain = 3 + random() * 5;
   for (let i = 0; i < d.length; i += 4) {
     const noise = (random() - 0.5) * grain;
     d[i] += noise; d[i + 1] += noise; d[i + 2] += noise;
   }
   g.putImageData(image, 0, 0);
-  return new Promise((resolve) => canvas.toBlob((blob) => resolve(URL.createObjectURL(blob)), 'image/jpeg', 0.82));
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
 }
 
-const done = new Map(), wanted = new Map();
-let busy = false;
-
-/** The photo's address if it is made already. */
-export const readyPhoto = (key, n) => done.get(`${key}:${n}`);
-
-/** Resolves to the address of photo n of the thing { item, condition }. Pictures are made one at a time, newest request first. */
-export function takePhoto(key, subject, n) {
-  const id = `${key}:${n}`;
-  if (done.has(id)) return Promise.resolve(done.get(id));
-  let job = wanted.get(id);
-  if (!job) {
-    job = { key, subject, n };
-    job.promise = new Promise((resolve) => { job.resolve = resolve; });
+// Finished pictures are saved in the browser, so a listing is only ever photographed once. Without storage they live until the page closes.
+const request = (r) => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+let database;
+async function store(mode) {
+  database ??= new Promise((resolve, reject) => {
+    const open = indexedDB.open('space-joe-photos', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('photos');
+    open.onsuccess = () => resolve(open.result);
+    open.onerror = () => reject(open.error);
+  });
+  return (await database).transaction('photos', mode).objectStore('photos');
+}
+const kept = async (id) => request((await store('readonly')).get(id)).catch(() => null);
+async function keep(id, blob) {
+  try {
+    const photos = await store('readwrite');
+    // shortcut: old listings are never removed one by one; past 600 pictures (about 30 MB) the lot is cleared
+    if (await request(photos.count()) > 600) await request((await store('readwrite')).clear());
+    await request((await store('readwrite')).put(blob, id));
+  } catch (error) {
+    console.warn('Listing photo not saved', error);
   }
-  wanted.delete(id);
-  wanted.set(id, job); // to the back of the line, which is served first
-  work();
-  return job.promise;
+}
+
+const done = new Map(), wanted = new Map(), asked = new Map();
+let busy = false;
+const idOf = (key, { item, condition }, n) => [VERSION, key, item.sheet ?? item.key, item.colour ?? '', condition, n].join(':');
+
+/** The photo's address if it is at hand already. */
+export const readyPhoto = (key, subject, n) => done.get(idOf(key, subject, n));
+
+/** Resolves to the address of photo n of the thing { item, condition }: saved before, or made now (one at a time, newest first). */
+export function takePhoto(key, subject, n) {
+  const id = idOf(key, subject, n);
+  if (done.has(id)) return Promise.resolve(done.get(id));
+  if (!asked.has(id)) asked.set(id, kept(id).then((blob) => (blob ? remember(id, blob) : queue(id, key, subject, n))));
+  else if (wanted.has(id)) { const job = wanted.get(id); wanted.delete(id); wanted.set(id, job); } // asked again: to the front
+  return asked.get(id);
+}
+
+function remember(id, blob) {
+  done.set(id, URL.createObjectURL(blob));
+  return done.get(id);
+}
+
+function queue(id, key, subject, n) {
+  return new Promise((resolve) => {
+    wanted.set(id, { key, subject, n, resolve });
+    work();
+  });
 }
 
 async function work() {
@@ -255,12 +301,13 @@ async function work() {
     const [id, job] = [...wanted].at(-1);
     try {
       studio ??= createStudio();
-      const url = await shoot(await studio, job.key, job.subject, job.n);
-      done.set(id, url);
-      job.resolve(url);
+      const blob = await shoot(await studio, job.key, job.subject, job.n);
+      keep(id, blob);
+      job.resolve(remember(id, blob));
     } catch (error) {
       console.warn('Listing photo failed', error);
-      job.resolve(null); // the slot stays
+      asked.delete(id);
+      job.resolve(null); // the placeholder stays
     }
     wanted.delete(id);
     await new Promise((resolve) => setTimeout(resolve, 0)); // the game gets a frame in between

@@ -67,8 +67,9 @@ export function openPhone(ui, market) {
         if (!url || !slot.isConnected) return;
         slot.replaceWith(Object.assign(document.createElement('img'), { src: url, className: slot.className.replace('slot', ''), alt: slot.getAttribute('aria-label') }));
       };
-      if (readyPhoto(key, n)) show(readyPhoto(key, n));
-      else takePhoto(key, { item, condition: x.was ?? x.condition }, n).then(show);
+      const subject = { item, condition: x.was ?? x.condition };
+      if (readyPhoto(key, subject, n)) show(readyPhoto(key, subject, n));
+      else takePhoto(key, subject, n).then(show);
     }
   }
 
