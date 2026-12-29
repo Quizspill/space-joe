@@ -40,7 +40,7 @@ export function buildDevice(r, id, sheetId, revision, colour) {
     id, role: 'own', sheet: sheetId, revision, colour,
     looks: { scratches: 0, dents: 0, dust: 0, stains: 0, yellowed: 0, sticker: false, seed: 0 },
     slots, holes, joints, port: { cable: false, side: 0 }, on: false, wetUntil: 0, played: 0, soak: 0,
-    truth: [], complaint: '', missingAtStart: [], damage: [], minutes: 0, injury: null, done: null,
+    truth: [], complaint: '', missingAtStart: [], spotted: [], damage: [], minutes: 0, injury: null, done: null,
   };
 }
 

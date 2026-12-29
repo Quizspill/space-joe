@@ -11,6 +11,8 @@ const repair = createRepair({ game });   // reads game.state, game.clock, game.s
 repair.newGame(seed);                    // on a new game, AFTER game.newGame(): makes the three speakers. seed: any whole number, random per game
 ```
 - All state lives in `game.state.repair` (plain JSON). Core adds `repair: {}` to `newState()`; an empty object means "no jobs yet".
+- Works before a game exists (`state.repair` is `{}`) and reads `game.state` fresh. After another save is loaded, the hand holds nothing. `newGame(seed)` may also be called after loading an old save whose `repair` is `{}`.
+- Where a speaker stands in the room is not kept here: core keeps that. `benchDevice` and `devices[id].done` say what matters to the repair.
 - **Loading (trust boundary):** `checkState` calls `checkRepairState(raw)` from `./repair/save.js`. It returns a clean copy or throws an `Error` with the reason; wrap that in `damaged(...)`.
 - Every number is in `src/repair/tuning.js`, marked START VALUE. Core: please add `repair: repairTuning` to `src/config/start-values.js` by importing it, so there is still one config object.
 - Optional setting: `game.settings.warningTint`, 0.3 to 1 (default 1). Values under 0.3 count as 0.3: the tint is never off.
@@ -72,7 +74,7 @@ Extra input for every action: `terminalMm` = distance from a METAL tool tip to t
 **A part from the donor:** take it out of the donor, put the other speaker back on the table (`toBench`), then `swapIn(slot, unitId)`. The old part of that slot has to be out. The two units change places, with the parts fixed to them. The new part still lies on the mat: put its plugs on first if they will be hidden, then `place`. `place` with option `unit` does both at once. Reasons for a refusal: `full`, `does_not_fit`, `not_out`, `nothing`.
 
 ### What is left on screen
-`repair.look(deviceId)` lists what can be seen right now: `[{ id, where, say }]`. Things under a cover are not in the list. `repair.testPoints(deviceId)` lists the points the probes can reach right now.
+`repair.look(deviceId)` lists what is in plain sight right now: `[{ id, where, say, spotted }]`. `spotted` is false until `repair.spot(deviceId, lookId)` was called: do that when the place faces the camera up close. It is saved. Show the player only spotted things, or the list finds the fault for them. Things under a cover are not in the list. `repair.testPoints(deviceId)` lists the points the probes can reach right now.
 
 ## 4. State the 3D view reads (never write it)
 
@@ -102,12 +104,13 @@ A `loose` part is lifted aside and still hangs on a cable. A `removed` part lies
 `repair.behaviour(deviceId)` = what the player can see and hear now: `{ on, light, sound, charging, smell, buttons }`.
 - `light`: `off`, `charging`, `charging_flicker`, `full`, `low`, `on`.
 - `sound`: `none`, `clean`, `quiet`, `scratchy`, `crackle`, `rattle`, `hiss`. Stage 3 has no audio: show it as moving cone and a caption.
+- `smell`: null, `sweet` (a badly swollen battery) or `burnt` (a pierced one).
 - `buttons`: per button `ok`, `sticky` (needs a hard press), `flaky` (works now and then) or `dead`.
 - Soak test: leave it playing. `update` moves it on with the game clock; weak batteries and half-loose plugs show up after a while. Nothing tells the player how long to wait.
 
 ## 7. Repair notes
 `repair.notes.get(deviceId)` = `{ seen: [], readings: [], tests: [], diagnosis: [], text }`. The player fills it in:
-`addSeen(deviceId, lookId)` (only what `look` shows now), `addReading(deviceId)` (writes down what the meter shows now), `addTest(deviceId)` (what the speaker does now), `setDiagnosis(deviceId, faultTypeIds)`, `setText(deviceId, text)`.
+`addSeen(deviceId, lookId)` (only spotted things in plain sight), `addReading(deviceId)` (writes down what the meter shows now), `addTest(deviceId)` (what the speaker does now), `setDiagnosis(deviceId, faultTypeIds)`, `setText(deviceId, text)`, `remove(deviceId, 'seen' | 'readings' | 'tests', index)`.
 `notes.advice(deviceId)` gives plain words about the player's OWN diagnosis, for example that it needs a soldering iron and should be kept. It never says whether the diagnosis is right.
 
 ## 8. Finishing
