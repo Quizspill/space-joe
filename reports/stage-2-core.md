@@ -104,3 +104,16 @@ Browser (headless Chromium, served under `/space-joe/`, with a throwaway stand-i
 By hand, once the UI is merged: open the page, start a new game, press F3, click "Jump to 22:55" and wait 5 seconds.
 
 Pictures: `reports/stage-2-core/`.
+
+## Fixes after the Stage 2 review (reports/stage-2-review.md)
+This section replaces anything above that disagrees with it.
+- **#1:** a failed look at the storage is forgotten, so the next write looks again. If that finds a save the player was not shown, nothing is written: `saveerror` explains it, and quitting to the title shows the older save. The title must call `save.peek()` again right before New game (UI agent, `src/ui/menus.js`).
+- **#2:** every save must pass the loading check before it is written. If it fails, the good save stays and `saveerror` says so.
+- **#3:** the game also saves right after New game and when the window loses focus (`saved` reasons `new` and `blur`). A save that starts while the page closes can still be lost. I could not reproduce the loss: 42 of 42 reloads kept everything, the same for `strict` (21) and `relaxed` (21), so `strict` stays.
+- **#4:** a save from a newer version stops the game with a "Reload" card. Nothing is opened or written, not even the backup.
+- **#5:** `save.exportDamaged()` downloads the damaged save that was set aside: Promise `true`, or `false` if there is none.
+- **#7:** Loading and all full-screen messages use the UI style, with a "Reload this page" button.
+- **#8:** damaged files get plain words. The detail goes to the console.
+- **#11:** the import limit is 50 MB, about 290,000 money changes. `src/CONTRACT-STAGE2.md` still says 5 MB.
+- **#12:** start dates from 2000 to 2100 and at most 36,525 days (100 years) are accepted.
+- The browser now asks before closing whenever the last save failed, not only when storage is off.

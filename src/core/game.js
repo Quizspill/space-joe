@@ -33,8 +33,8 @@ export function createGame({ config, names, storage = browserStorage(), download
   async function withFile(file, use) {
     let save;
     try { save = await readSaveFile(file, config); } catch (error) {
+      console.warn('File refused:', error, error.cause ?? '');
       if (error instanceof SaveProblem) return { ok: false, reason: error.message };
-      console.error(error);
       return { ok: false, reason: 'This file could not be read as a save file.' };
     }
     return use(save);
@@ -49,7 +49,8 @@ export function createGame({ config, names, storage = browserStorage(), download
     fps: 0,
     ...createSettings(emit),
 
-    newGame() { start(newState(config), 'new'); },
+    /** Starts and saves at once. Call save.peek() right before it and ask first if there is a save. */
+    newGame() { start(newState(config), 'new'); saveGame('new'); },
     /** Loads the saved game and starts it. */
     continueGame: () => game.save.loadLatest(),
     /** Saves, then goes back to the title: true. If saving fails the game stays open: false, unless { force: true }. */
@@ -119,6 +120,15 @@ export function createGame({ config, names, storage = browserStorage(), download
       async peek() {
         const found = await slot.load();
         return found && describeSave(found.save);
+      },
+      /** True if the stored game needs a newer version of this page (known after peek()). main.js then stops the game. */
+      get isNewer() { return slot.isNewer; },
+      /** Downloads the damaged save that was set aside. Resolves to false if there is none. */
+      async exportDamaged() {
+        const raw = await slot.getUnreadable();
+        if (raw === undefined) return false;
+        download('space-joe-damaged-save.json', JSON.stringify(raw, null, 2));
+        return true;
       },
       hasSave: async () => await game.save.peek() !== null,
       /** Loads and starts the saved game. usedBackup is true if the newest save was damaged and the one before it was used. */
