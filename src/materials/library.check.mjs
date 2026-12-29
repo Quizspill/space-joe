@@ -5,11 +5,13 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TOOL_MATERIALS } from '../models/tools/materials.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), outDir = process.argv[2];
 const contract = await readFile(join(root, 'src/CONTRACT.md'), 'utf8');
 const ids = [...contract.matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]);
 if (ids.length < 18) throw new Error(`Only found ${ids.length} material ids in CONTRACT.md`);
+const groups = { phone: ids, tools: Object.keys(TOOL_MATERIALS) };
 
 const server = createServer(async (q, s) => {
   const path = new URL(q.url, 'http://x').pathname;
@@ -23,15 +25,25 @@ await new Promise((ok) => server.once('listening', ok));
 const browser = await createRequire(import.meta.url)('playwright').chromium.launch();
 try {
   const page = await browser.newPage();
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  const result = await page.evaluate(async ([ids, png]) => {
+  const fresh = () => page.goto(`http://127.0.0.1:${server.address().port}/`);
+  const hashes = () => page.evaluate(async (ids) => { // every texture's bytes, hashed
+    const { buildMaterials } = await import('/src/materials/library.js'), out = {};
+    for (const [id, m] of Object.entries(buildMaterials(ids))) for (const [k, t] of Object.entries(m)) if (k.endsWith('Map')) out[`${id}.${k}`] = [...new Uint32Array(await crypto.subtle.digest('SHA-256', t.data))].join();
+    return out;
+  }, Object.values(groups).flat());
+  await fresh(); const first = await hashes(); await fresh(); // a new page builds everything again
+  const result = await page.evaluate(async ([groups, png]) => {
     const { buildMaterials } = await import('/src/materials/library.js');
-    const times = []; let mats, first;
-    for (let i = 0; i < 3; i++) { const t = performance.now(); mats = await buildMaterials(); times.push(Math.round(performance.now() - t)); first ??= mats; }
+    const mats = {}, sizes = [], counted = new Set();
+    for (const [name, ids] of Object.entries(groups)) {
+      const t = performance.now(), got = buildMaterials(ids), ms = Math.round(performance.now() - t); let bytes = 0;
+      for (const m of Object.values(got)) for (const t of Object.values(m)) if (t?.data && !counted.has(t)) { counted.add(t); bytes += t.data.length; }
+      sizes.push(`${name}: ${Object.keys(got).length} materials, ${(bytes / 1e6).toFixed(1)} MB, ${ms} ms`); Object.assign(mats, got);
+    }
     const bad = [], seen = new Map(), images = {};
     const ok = (test, text) => { if (!test) bad.push(text); };
     const unit = (n) => typeof n === 'number' && n >= 0 && n <= 1, pow2 = (n) => n > 0 && (n & (n - 1)) === 0;
-    for (const id of ids) ok(mats[id], `${id}: missing`);
+    for (const id of Object.values(groups).flat()) ok(mats[id], `${id}: missing`);
     for (const [id, m] of Object.entries(mats)) {
       ok(m.baseColor?.length === 4 && m.baseColor.every(unit), `${id}: baseColor`);
       ok(unit(m.metallic) && unit(m.roughness), `${id}: metallic/roughness`);
@@ -47,7 +59,6 @@ try {
         ok(pow2(t.width) && pow2(t.height) && t.width <= 2048 && t.height <= 2048, `${name}: size ${t.width}x${t.height}`);
         ok(t.colorSpace === (k === 'baseColorMap' || k === 'emissiveMap' ? 'srgb' : 'linear'), `${name}: colorSpace`);
         ok(t.wrap === 'repeat' || t.wrap === 'clamp', `${name}: wrap`);
-        ok(t.data.every((v, i) => v === first[id][k].data[i]), `${name}: differs between two builds`);
         if (k === 'normalMap') {
           let z = 255, sum = 0;
           for (let i = 0; i < t.data.length; i += 4) { z = Math.min(z, t.data[i + 2]); sum += (t.data[i] - 127.5) ** 2 + (t.data[i + 1] - 127.5) ** 2; }
@@ -71,12 +82,13 @@ try {
       for (let i = 0; i < b.length; i += 32768) str += String.fromCharCode(...b.subarray(i, i + 32768));
       images[name] = btoa(str);
     }
-    return { bad, times, bytes, list, images, count: Object.keys(mats).length };
-  }, [ids, !!outDir]);
+    return { bad, sizes, bytes, list, images, count: Object.keys(mats).length };
+  }, [groups, !!outDir]);
+  for (const [name, hash] of Object.entries(await hashes())) if (hash !== first[name]) result.bad.push(`${name}: differs between two builds`);
   if (outDir) { await mkdir(outDir, { recursive: true }); for (const [n, b] of Object.entries(result.images)) await writeFile(join(outDir, `${n}.png`), Buffer.from(b, 'base64')); }
   console.log(`${result.count} materials, ${result.list.length} textures, ${(result.bytes / 1e6).toFixed(1)} MB (without mipmaps)`);
   console.log(result.list.join('\n'));
-  console.log(`buildMaterials(): first ${result.times[0]} ms, then ${result.times.slice(1).join(', ')} ms`);
+  console.log(result.sizes.join('\n'));
   console.log(result.bad.length ? `FAILED:\n${result.bad.join('\n')}` : 'ALL CHECKS PASSED');
   process.exitCode = result.bad.length ? 1 : 0;
 } finally { await browser.close(); server.close(); }
