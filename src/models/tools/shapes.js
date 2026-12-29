@@ -32,7 +32,7 @@ export function rounded(points, { closed = false, seg = 5 } = {}) {
   });
   return out;
 }
-const asPath = (pts, shift = 0) => ({ pts: pts.map((p) => ({ d: p.x - shift, z: p.y, nd: p.nx, nz: p.ny })) });
+export const asPath = (pts, shift = 0) => ({ pts: pts.map((p) => ({ d: p.x - shift, z: p.y, nd: p.nx, nz: p.ny })) });
 
 // Turned shape around local z. closed: the profile is a ring (tube, washer); otherwise it starts and ends on the axis.
 export function lathe(m, points, { seg = 64, closed = false, round = 5, uv } = {}) {
