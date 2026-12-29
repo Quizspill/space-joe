@@ -29,8 +29,8 @@ export function createSpeaker(id, model, kit, lamps, state) {
     built = key;
     for (const piece of pieces()) { root.remove(piece.group); piece.group.traverse((o) => o.geometry?.dispose()); }
     const lists = new Map();
-    for (const part of model.build({ faults, colour: dev().colour })) {
-      const home = model.belongs(part), at = home.slot ? `slot ${home.slot}` : home.hole ? `hole ${home.hole}` : `joint ${home.joint} ${home.plug ?? ''}`;
+    for (const part of model.build({ faults, colour: dev().colour, revision: dev().revision })) {
+      const home = model.belongs(part), at = home.slot ? `slot ${home.slot}` : home.hole ? `hole ${home.hole}` : `joint ${home.joint} ${home.plug ? 'plug' : home.latch ? 'latch' : ''}`;
       if (!lists.has(at)) lists.set(at, { home, parts: [] });
       lists.get(at).parts.push(part);
     }
@@ -39,10 +39,10 @@ export function createSpeaker(id, model, kit, lamps, state) {
       piece.box.setFromObject(piece.group);
       piece.group.traverse((o) => { o.userData.piece = piece; });
       root.add(piece.group);
-      if (home.joint && !home.plug) piece.bend = bendable(piece.group.children, model.wires[home.joint].line.map((p) => p.map((v) => v * M)));
+      if (home.joint && !home.plug && !home.latch) piece.bend = bendable(piece.group.children, model.wires[home.joint].line.map((p) => p.map((v) => v * M)));
       if (home.slot) slots[home.slot] = piece;
       else if (home.hole) screws[home.hole] = piece;
-      else plugs[`${home.joint}${home.plug ? '' : ' wires'}`] = piece;
+      else plugs[`${home.joint}${home.plug ? '' : home.latch ? ' latch' : ' wires'}`] = piece;
     }
   }
   const pieces = () => [...Object.values(slots), ...Object.values(screws), ...Object.values(plugs)];
@@ -113,9 +113,17 @@ export function createSpeaker(id, model, kit, lamps, state) {
       goal.turn.copy(end.turn);
       goal.pos.copy(end.pos);
       if (piece.plug) goal.pos.add(shift.set(...model.joints[joint].out).multiplyScalar(out * M).applyQuaternion(end.turn));
+      if (piece.latch) { // the flip bar on the board that locks the ribbon
+        const { pivot, axis, openDegrees } = piece.latch;
+        own.setFromAxisAngle(shift.set(...axis), j.latch === 'open' ? openDegrees * Math.PI / 180 : 0);
+        goal.turn.copy(to.turn).multiply(own);
+        goal.pos.copy(vec(pivot)).sub(vec(pivot).applyQuaternion(own)).applyQuaternion(to.turn).add(to.pos);
+        settle(piece, r.units[d.slots[model.plan(d).joints[joint].to].unit] !== undefined);
+        continue;
+      }
       const there = r.units[d.slots[model.plan(d).joints[joint].from].unit] !== undefined;
       if (piece.plug) { settle(piece, there); continue; }
-      const poseAt = (slot) => (slot === 'plug' ? plugs[`${joint}`] : slots[slot]), [first, last] = model.wires[joint].ends.map(poseAt);
+      const poseAt = (slot) => (slot === 'plug' ? plugs[`${joint}`] : slots[slot]), [first, end2] = model.wires[joint].ends.map(poseAt), last = j.seat > 0 || model.wires[joint].ends[1] === 'plug' ? end2 : first; // a ribbon that is out goes along with its own part
       piece.group.visible = there;
       piece.bend(first, last);
       piece.pos.copy(last.pos); // for point(): the joint is at the far end

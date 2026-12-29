@@ -3,11 +3,93 @@
 import { names } from '../data/names.js';
 
 /** Sheet ids whose shell AND insides are finished and fit together. Only these can turn up in a new game. */
-export const readySpeakers = [];
+export const readySpeakers = ['spk_square_loop', 'spk_nibble2', 'spk_loudbar_pint', 'spk_big_puck'];
 
 const between = (p, axis, mm) => [1, -1].map((s) => p.map((v, k) => v + axis[k] * s * mm));
 
+const UP = [0, 1, 0], DOWN = [0, -1, 0], FRONT = [0, 0, 1];
+const BUTTONS = { power: 'switch_power', Bluetooth: 'switch_bluetooth', 'volume down': 'switch_volume_down', 'volume up': 'switch_volume_up', 'play/pause': 'switch_play', 'power (slide switch)': 'switch_cap' };
+const isPiece = (name, of) => name === of || name.startsWith(`${of}_`); // cone and basket belong to `driver`
+
+/**
+ * What the shell and the electronics modellers' parts files say, in the words of the repair rules.
+ * shell, inner: their parts files. build: the two model functions. slotOf(name): the slot of a shell part. up, out: see spk_square_loop.
+ */
+function fitted({ shell, inner, build, insides, FAULTS, slotOf, up, out }) {
+  const count = {}, screws = shell.screws.map((s) => { const kind = s.sheetId ?? s.sheet; return { ...s, kind, n: (count[kind] = (count[kind] ?? 0) + 1) }; });
+  const holeOf = (s) => (count[s.kind] > 1 ? `${s.kind}_${s.n}` : s.kind), test = (name) => inner.testPoints.find((t) => t.name === name).position;
+  const pins = ['battery_lead_plug_pin_1', 'battery_lead_plug_pin_2'].map(test), points = {};
+  for (const c of shell.clips) (points[c.holds ?? c.on] ??= []).push(c.pry?.at ?? c.at ?? c.position);
+  const joints = Object.fromEntries(inner.plugs.map((p) => [p.joint, { at: p.position, out: p.out, free: p.free }]));
+  const wires = Object.fromEntries(inner.cables.map((c) => [c.joint, { ends: [c.joint, 'plug'], line: c.wires[0].points }])), latches = {};
+  for (const r of inner.ribbons ?? []) {
+    const end = r.ends.find((e) => e.latch);
+    joints[r.joint] = { at: end.position, out: end.out, free: 4 };
+    wires[r.joint] = { ends: [r.joint, 'board'], line: r.points };
+    latches[end.latch.part] = { joint: r.joint, latch: end.latch };
+  }
+  return {
+    faults: [...new Set([...Object.keys(shell.faults), ...FAULTS])],
+    build: ({ faults, colour, revision }) => [
+      ...build({ colour, faults: faults.filter((f) => shell.faults[f]), ...(revision && { variant: revision }) }).parts,
+      ...insides({ faults: faults.filter((f) => FAULTS.includes(f)), ...(revision && { variant: revision }) }).parts,
+    ],
+    belongs({ name, unit }) {
+      if (latches[name]) return latches[name];
+      const lead = /^(.+)_(?:lead|ribbon)(_plug)?$/.exec(unit ?? '');
+      if (lead) return { joint: lead[1] === 'button' ? 'button_strip' : lead[1], ...(lead[2] && { plug: true }) };
+      if (unit) return { slot: { main_board: 'board', bt_module: 'board', battery_foam: 'battery' }[unit] ?? unit };
+      const screw = screws.find((s) => isPiece(name, s.name));
+      return screw ? { hole: holeOf(screw) } : { slot: slotOf(name) };
+    },
+    up, out, points, joints, wires,
+    holes: Object.fromEntries(screws.map((s) => [holeOf(s), { at: s.at ?? s.position, out: s.out, mm: s.mm ?? s.length }])),
+    port: { at: shell.mounts.charge_port.at, out: shell.mounts.charge_port.normal },
+    buttons: Object.fromEntries(Object.entries(BUTTONS).filter(([, m]) => shell.mounts[m]).map(([id, m]) => [id, { at: shell.mounts[m].at, out: shell.mounts[m].normal }])),
+    testOn: { 'battery+': 'battery', 'battery-': 'battery' }, contacts: pins,
+    test: {
+      'battery+': pins[0], 'battery-': pins[1], 'board.battery+': test('main_board_cn1_pin_1'), 'board.battery-': test('main_board_cn1_pin_2'),
+      'driver:a': test('driver_lead_joint_a1'), 'driver:b': test('driver_lead_joint_a2'), 'port+': test('charge_plus'), 'port-': test('charge_minus'),
+    },
+  };
+}
+/** The slot of a shell part, from the modeller's own list of parts. */
+const slotFrom = (list) => (name) => list.find((p) => isPiece(name, p.name))?.sheetId ?? 'case';
+
 export const speakerModels = {
+  spk_nibble2: {
+    label: names.companies.jabble.devices.nibble2.short,
+    async load() {
+      const [{ buildNibble2 }, { parts: shell }, { buildNibble2Insides }, { FAULTS }, inner] = await Promise.all([
+        import('../models/speakers/nibble2.js'), import('../models/speakers/nibble2.parts.js'), import('../models/boards/nibble2.js'), import('../models/boards/insides.js'), import('../models/boards/nibble2.parts.js'),
+      ]);
+      const make = (parts, screwBoard) => fitted({
+        shell: { ...shell, screws: shell.screws.map((s) => (s.name === 'screw_board' && screwBoard ? { ...s, at: screwBoard } : s)) }, inner: parts,
+        build: buildNibble2, insides: buildNibble2Insides, FAULTS, slotOf: slotFrom(shell.parts), up: FRONT,
+        out: { driver: [0, 0, -1], foam_2: UP, case: FRONT },
+      });
+      return { ...make(inner), revisions: { board_b: make(inner.revisions.board_b, shell.variants.board_b.screw_board) } };
+    },
+  },
+  spk_loudbar_pint: {
+    label: names.companies.hanker.devices.loudbarPint.short,
+    async load() {
+      const [{ buildLoudbarPint }, { parts: shell }, { buildLoudbarPintInsides }, { FAULTS }, inner] = await Promise.all([
+        import('../models/speakers/loudbarPint.js'), import('../models/speakers/loudbarPint.parts.js'), import('../models/boards/loudbarPint.js'), import('../models/boards/insides.js'), import('../models/boards/loudbarPint.parts.js'),
+      ]);
+      return fitted({ shell, inner, build: buildLoudbarPint, insides: buildLoudbarPintInsides, FAULTS, slotOf: slotFrom(shell.parts), up: DOWN, out: { board: UP, switch_cap: UP, button_strip: [0, 0, -1], button_rubber: FRONT } });
+    },
+  },
+  spk_big_puck: {
+    label: names.companies.mehday.devices.bigPuck.short,
+    async load() {
+      const [{ buildBigPuck }, shell, { buildBigPuckInsides }, { FAULTS }, inner] = await Promise.all([
+        import('../models/speakers/bigPuck.js'), import('../models/speakers/bigPuck.parts.js'), import('../models/boards/bigPuck.js'), import('../models/boards/insides.js'), import('../models/boards/bigPuck.parts.js'),
+      ]);
+      const slotOf = (name) => name.replace(/^screw_plug_(\d).*/, 'screw_cap_$1').replace(/^driver_.*/, 'driver');
+      return fitted({ shell, inner, build: buildBigPuck, insides: buildBigPuckInsides, FAULTS, slotOf: (name) => (/^(screw_cap_\d|driver|grille|gasket|battery_bracket)$/.test(slotOf(name)) ? slotOf(name) : 'case'), up: UP, out: {} });
+    },
+  },
   spk_square_loop: {
     label: names.companies.mehday.devices.squareLoop.short,
     async load() {

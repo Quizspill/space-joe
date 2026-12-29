@@ -36,7 +36,10 @@ const short = (text) => text.replace(/[(,;].*$/, '').trim();
 
 /** Loads the models the game's speakers need. A speaker without a finished model is left out (readySpeakers keeps those out of new games). */
 export async function loadSpeakerModels(ids = Object.keys(speakerModels)) {
-  return Object.fromEntries(await Promise.all(ids.filter((id) => speakerModels[id]).map(async (id) => [id, { ...await speakerModels[id].load(), label: speakerModels[id].label, plan: planFor }])));
+  return Object.fromEntries(await Promise.all(ids.filter((id) => speakerModels[id]).map(async (id) => {
+    const model = await speakerModels[id].load(), more = { label: speakerModels[id].label, plan: planFor };
+    return [id, { ...model, ...more, revisions: Object.fromEntries(Object.entries(model.revisions ?? {}).map(([k, m]) => [k, { ...m, ...more }])) }];
+  })));
 }
 
 export function createTable({ game, kit, lamps, scene, camera, canvas, bench, hands: handData, models, lampOn, deskLight, onChange, onMoved }) {
@@ -171,7 +174,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     for (const [id, dev] of Object.entries(R().devices ?? {})) {
       if (dev.done === 'return') continue; // the neighbour has it back
       if (!models[dev.sheet]) { console.warn(`No 3D model yet for ${dev.sheet}`); continue; }
-      speakers[id] = createSpeaker(id, models[dev.sheet], kit, lamps, R);
+      speakers[id] = createSpeaker(id, models[dev.sheet].revisions[dev.revision] ?? models[dev.sheet], kit, lamps, R);
       frame.add(speakers[id].root);
       const wanted = R().benchDevice === id ? 'work' : w.places[id];
       const ok = (p) => ['work', 'hands', ...FREE].includes(p) && !taken.has(p);
@@ -288,7 +291,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     if (tool === 'pry' || tool === 'glue') {
       const { slot } = piece;
       if (!slot || !plan.parts[slot].bond) return { why: tool === 'pry' ? 'Nothing to pry here' : 'No glue goes here' };
-      const list = dev.slots[slot].points.map((_, i) => model.points[slot]?.[i] ?? middleOf(piece)), near = list.map((mm, i) => ({ i, mm, far: c.point(piece, mm).distanceTo(hit.at) })).sort((a, b) => a.far - b.far)[0];
+      const near = nearestPoint(c, piece, slot);
       if (tool === 'glue') return { action: 'press', target: { slot, point: near.i }, options: { glue: true }, verb: 'Glue and press', name: partLabel(c, slot), how: 'Hold and drag to press harder. Then let it dry', piece, at: near.mm, out: model.out[slot] ?? model.up };
       return { action: 'pry', target: { slot, point: near.i }, options: { tool: 'pry_tool' }, verb: 'Pry', name: partLabel(c, slot), how: 'Hold and lever along the seam, a little outwards. Gently', piece, at: near.mm, out: model.out[slot] ?? model.up };
     }
@@ -296,7 +299,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       const j = plan.joints[piece.joint], state = dev.joints[piece.joint], m = model.joints[piece.joint], from = c.slots[j.from];
       const common = { piece, at: m.at, out: m.out };
       if (j.kind === 'solder') return { why: 'These wires are soldered on' };
-      if (j.kind === 'ribbon' && (state.latch === 'shut' || state.seat >= 1 || state.seat <= 0) && shift) return { action: 'latch', target: { joint: piece.joint }, verb: 'Flip', name: 'the latch', how: 'Hold and drag', ...common };
+      if (piece.latch) return { action: 'latch', target: { joint: piece.joint }, verb: 'Flip', name: 'the latch', how: 'Hold and drag', piece, at: piece.latch.pivot, out: m.out };
       if (state.seat > 0) return { action: 'unplug', target: { joint: piece.joint }, options: { grip: piece.plug ? 'plug' : 'wires' }, verb: 'Pull', name: piece.plug ? 'the plug' : 'the wires', how: 'Hold and pull straight out', ...common };
       if (from) return { action: 'plugin', target: { joint: piece.joint }, verb: 'Push in', name: 'the plug', how: 'Hold and push straight in', ...common };
     }
@@ -307,13 +310,24 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     const common = { piece, at: middleOf(piece), out: model.out[slot] ?? model.up }, name = partLabel(c, slot);
     if (dev.slots[slot].state === 'removed' || dev.slots[slot].state === 'loose') return { action: 'place', target: { slot }, verb: 'Put back', name, how: 'Hold and move it to its place', ...common };
     if (shift && plan.parts[slot].bond) { // pressing a clip or a glued edge back down
-      const list = dev.slots[slot].points.map((_, i) => model.points[slot]?.[i] ?? middleOf(piece)), near = list.map((mm, i) => ({ i, mm, far: c.point(piece, mm).distanceTo(hit.at) })).sort((a, b) => a.far - b.far)[0];
+      const near = nearestPoint(c, piece, slot);
       return { action: 'press', target: { slot, point: near.i }, verb: 'Press down', name, how: 'Hold and drag to press harder', piece, at: near.mm, out: common.out };
     }
     if (shift) return { action: 'rub', target: { slot }, verb: 'Press on', name, how: 'Hold and drag to press harder', ...common };
     if (slot === 'case') return null;
     return { action: 'lift', target: { slot }, verb: 'Lift out', name, how: 'Hold and pull it straight out. Watch for wires', ...common };
   }
+  /** Where a clip or a glued spot is. Without a list from the modeller they lie evenly around the edge of the part. */
+  function pointsOf(c, slot) {
+    const n = R().devices[c.id].slots[slot].points.length, known = c.model.points[slot], piece = c.slots[slot];
+    if (known?.length === n) return known;
+    if (n === 1) return [middleOf(piece)];
+    if (piece.ring?.length === n) return piece.ring;
+    const middle = V(...middleOf(piece)), half = piece.box.getSize(V()).multiplyScalar(500), out = V(...(c.model.out[slot] ?? c.model.up)).normalize();
+    const a = V(Math.abs(out.x) > 0.6 ? 0 : 1, 0, Math.abs(out.x) > 0.6 ? 1 : 0), b = out.clone().cross(a), reach = (d) => Math.abs(d.x) * half.x + Math.abs(d.y) * half.y + Math.abs(d.z) * half.z;
+    return (piece.ring = Array.from({ length: n }, (_, i) => { const t = (i + 0.5) / n * 2 * PI; return middle.clone().addScaledVector(a, Math.cos(t) * reach(a)).addScaledVector(b, Math.sin(t) * reach(b)).addScaledVector(out, reach(out)).toArray(); }));
+  }
+  const nearestPoint = (c, piece, slot) => pointsOf(c, slot).map((mm, i) => ({ i, mm, far: c.point(piece, mm).distanceTo(hit.at) })).sort((a, b) => a.far - b.far)[0];
   const middleOf = (piece) => piece.middle ??= piece.box.getCenter(V()).multiplyScalar(1000).toArray();
 
   function setTarget(next) {
@@ -484,7 +498,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     } else if (tool === 'meter') {
       probes.red.group.quaternion.copy(hands.hold('r', 'probe', eased.at, eased.axis, ARM, dt));
       probes.red.group.position.copy(eased.at);
-      const at = hands3D.black ? c.point(hands3D.black.piece, hands3D.black.mm) : eased.at.clone().add(V(-0.05, 0.03, 0.02)), lean = V(-0.35, 0.8, 0.45).normalize();
+      const at = hands3D.black ? c.point(hands3D.black.piece, hands3D.black.mm) : eased.at.clone().add(V(-0.05, 0.03, 0.02)), lean = V(-0.8, 0.6, -0.1).normalize(); // hand and lead stay left of what he measures
       probes.black.group.quaternion.copy(hands.hold('l', 'probe', at, lean, ARM_LEFT, dt));
       probes.black.group.position.copy(at);
       left = true;
@@ -536,7 +550,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   }
 
   const eye = V(), look = V(), home = { eye: V(...bench.eye), look: V(...bench.look) }, view = { x: 0, z: 0 };
-  let leaning = 0;
+  let leaning = 0, away = false;
   return {
     enter, drop, toWork, freePlace, inPieces, label: (id) => speakers[id]?.model.label, ids: () => Object.keys(speakers), missing,
     get target() { return target; },
@@ -549,9 +563,12 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     lean(dt) {
       const s = size(), k = 1 - Math.exp(-5 * dt), still = session || turning, part = (v) => Math.min(0.5, Math.max(-0.5, v - 0.5));
       if (!still) { view.x += (part((mouse.x - s.left) / s.width) * 0.62 - view.x) * k; view.z += (part((mouse.y - s.top) / s.height) * 0.24 - view.z) * k; }
-      // Leaning in to see small things; when the mouse goes to the edge he leans back, so every tool can be reached
-      const x = (mouse.x - s.left) / s.width, y = (mouse.y - s.top) / s.height, edge = still ? 0 : THREE.MathUtils.smoothstep(Math.max(Math.abs(x - 0.5), y < 0.5 ? 0.5 - y : 0), 0.2, 0.46);
-      leaning += (zoom * (1 - edge) - leaning) * k;
+      // Leaning in to see small things. When the mouse goes to the edge he leans back so every tool can be reached, and in again once it is back over the work.
+      // On purpose a switch, not a slope: with a slope the tools run away from the mouse.
+      const x = (mouse.x - s.left) / s.width, y = (mouse.y - s.top) / s.height;
+      if (!still && (Math.abs(x - 0.5) > 0.36 || y < 0.14)) away = true;
+      else if (still || (hit && Math.abs(hit.at.x - work.x) < 0.17 && Math.abs(hit.at.z - work.z) < 0.12)) away = false;
+      leaning += ((away ? 0 : zoom) - leaning) * k;
       const near = leaning;
       look.copy(home.look).add(V(0, 0, 0)).lerp(frame.localToWorld(work.clone().add(V(0, 0.02, 0))), near);
       const side = V(1, 0, 0).applyQuaternion(frame.quaternion), front = V(0, 0, 1).applyQuaternion(frame.quaternion), turn = 1 - 0.75 * near;
