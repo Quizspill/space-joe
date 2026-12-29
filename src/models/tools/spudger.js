@@ -51,7 +51,7 @@ export function buildSpudger(wear = 'new') {
     const line = []; for (let s = 44; s <= 103; s += 2.95) line.push(s);
     skin(mesh, line.map((s, i) => { const h = 0.09 * Math.min(1, i, line.length - 1 - i), x = side * 4.2; const q = [[x - side * 0.3, -0.12], [x + side * h, -0.03], [x + side * h, 0.03], [x - side * 0.3, 0.12]]; return (side > 0 ? q : q.toReversed()).map(([a, b]) => [a, b, s]); }), { crease: 30 });
   }
-  return { name: 'Plastic pry tool', parts: [mesh.setBasis().part('spudger', 'nylon_black')] };
+  return { name: 'Plastic pry tool', wear, parts: [mesh.setBasis().part('spudger', 'nylon_black')] };
 }
 
 // Live bending. rest = the part from buildSpudger. tipMm = how far the blade edge is pushed along +Z.

@@ -3,9 +3,12 @@
 ## Files changed (all new)
 - `src/models/tools/`: `screwdriver`, `spudger`, `multimeter`, `desk-lamp`, each as `.parts.js` (data), `.js` (model) and `.check.mjs` (self-check).
 - `src/models/tools/shapes.js` (shared shape helpers), `materials.js` (material list), `check-model.mjs` (shared check).
-- `reports/stage-3-tools/` (22 pictures) and this file.
+- `reports/stage-3-tools/` (25 pictures) and this file.
 
-No file of another agent was changed. `src/models/geometry.js` is only imported.
+- `light.js`, `light-data.js` (made by a script), `thin.mjs`, `light.models.mjs`, `light.bake.mjs`, `light.check.mjs` (lighter versions).
+- `src/data/names.js`: a `tools` section added, nothing else touched.
+
+No other agent's file was changed. `src/models/geometry.js` is only imported.
 
 ## Finished
 | Tool | Triangles | Size, mm | What moves or changes |
@@ -15,7 +18,22 @@ No file of another agent was changed. `src/models/geometry.js` is only imported.
 | Multimeter with 2 probes, plugs, leads | 138,276 (meter 62,644) | 70 x 126 x 25 | 20-click selector, leads follow the hands, battery cover, battery |
 | Desk lamp, adapter, cable | 116,096 (lamp 86,068) | base 150, arms 280 each, head 124 | 4 joints: swivel, shoulder, elbow, tilt |
 
-**All four together: 420,958 triangles.** This is a lot for the Dell. The performance agent should measure it. Easy savings that lose no visible detail: do not draw bits while the case lid is away or off screen, and merge the bits in the case into one draw.
+**All four together: 420,958 triangles in full, 146,558 in the lighter version.**
+
+| Tool | Full | Lighter |
+|---|---|---|
+| Screwdriver set (driver, case, 14 bits) | 149,718 | 47,582 |
+| Pry tool | 16,868 | 2,268 |
+| Multimeter, 2 probes, 2 plugs, 2 leads | 138,276 | 55,988 |
+| Desk lamp, adapter, cable | 116,096 | 40,720 |
+
+### The lighter version
+- **What it keeps:** every part, name, pivot, texture layout and corner. Only the triangle list is shorter, so the game keeps one vertex buffer per part and swaps the index buffer.
+- **How close it is:** no corner is more than 0.2 mm from the original surface (largest measured: 0.14 mm, on about 100 corners per part), and shading was limited to turning 12 degrees.
+- **How to get it:** `light(model)` from `src/models/tools/light.js`. For cables: `buildLead(color, points, true)` and `buildLampCable(ends, { light: true })`.
+- **When to use it:** beyond `lightFrom(fovDeg, screenHeightPx)`, where the shape is off by less than half a pixel. On a 960 pixel high view that is 0.77 m at 28 degrees, 0.46 m at 45 and 0.33 m at 60. In my pictures I could not tell them apart at about 0.35 m either (`light-table.png`, `light-case.png`, `light-meter.png`: full left, light right).
+- **Cost:** decoding the lists for every tool, bit and wear state took 82 ms in Node. `light-data.js` is 1.5 MB (about 0.76 MB zipped).
+- **After changing a tool model**, run `node src/models/tools/light.bake.mjs` (about 20 seconds). `light.check.mjs` fails if a corner count changed and the lists are out of date, but it cannot notice every change of shape.
 
 - **Bits:** PH000, PH00, PH0, PH1, PH2, flat 1.5 / 2.0 / 3.0, T5, T6, T8, tri-wing Y0 and Y1, pentalobe P2 (**P2 is included**). That covers every bit the device research asks for.
 - **Bit wear:** `new`, `worn`, `rounded`. The shape really changes and the tip gets shorter (`tipPoint` in the data follows it).
@@ -46,7 +64,10 @@ Reused: `screw_steel`, `steel_polished`. The 23 new ids are in `src/models/tools
 ## Missing
 - Meter circuit board and fuse. LED board behind the lamp's diffuser.
 - No separate opening pick, suction cup or tweezers: not in the brief.
-- Final textures (PBR agents) and names. Needed in `src/data/names.js`: the screwdriver set (idea: "TwistBuddy"), meter ("Ohmly"), lamp ("Glowmo"), and a 9 V battery brand. I did not check these ideas against real brands.
+- Final textures (PBR agents).
+
+## Names added
+In `src/data/names.js`, section `tools`: Stripwell (screwdriver set, pry stick), Ohmly (multimeter), Glowmo (lamp), Fizzlecell (9 V battery). A web search for each brand name found no brand with that name. That is not a trademark check. "TwistBuddy" was dropped because "Best Buddy Tools" is real.
 
 ## Unsure
 - **Sizes confirmed from a source:** bits 28 mm long with a 4 mm hex ([Wiha micro bit](https://digicat.wiha.com/gb/en/tools/bits/wiha-micro-bit/1834/micro-bit-28-mm)), pry tool 139.7 mm long with an 8.38 mm tip ([RS](https://uk.rs-online.com/web/p/esd-tools/7199835)).
@@ -58,6 +79,6 @@ Reused: `screw_steel`, `steel_polished`. The 23 new ids are in `src/models/tools
 
 ## How to test
 ```
-for t in screwdriver spudger multimeter desk-lamp; do node src/models/tools/$t.check.mjs; done
+for t in screwdriver spudger multimeter desk-lamp light; do node src/models/tools/$t.check.mjs; done
 ```
-Each prints its parts, triangles and sizes and ends with `OK`. All four passed on the committed files. They check fields, number ranges, face direction and sizes (within 1 mm). Then look at the pictures in `reports/stage-3-tools/`; each bit picture shows new, worn, rounded from left to right.
+Each prints its parts, triangles and sizes and ends with `OK`. All five passed on the committed files. They check fields, number ranges, face direction and sizes (within 1 mm). Then look at the pictures in `reports/stage-3-tools/`; each bit picture shows new, worn, rounded from left to right.

@@ -59,6 +59,15 @@ export const names = {
     },
   },
 
+  // Tools and bench gear (models: src/models/tools/)
+  tools: {
+    screwdriverSet: { brand: 'Stripwell', name: 'Stripwell 14-Bit Screwdriver Set', short: 'Screwdriver set', modelNumber: 'SW-14' }, // cheap, soft bits
+    pryTool: { brand: 'Stripwell', name: 'Stripwell Pry Stick', short: 'Pry stick', modelNumber: 'SW-PS1' },
+    multimeter: { brand: 'Ohmly', name: 'Ohmly OK-20 Multimeter', short: 'Multimeter', modelNumber: 'OK-20' }, // 20 selector positions
+    deskLamp: { brand: 'Glowmo', name: 'Glowmo Bendy Desk Lamp', short: 'Desk lamp', modelNumber: 'GM-L2' },
+    battery9V: { brand: 'Fizzlecell', name: 'Fizzlecell 9V Battery', short: '9V battery', modelNumber: 'FC-9V' }, // in the multimeter
+  },
+
   // Apps, sites and services
   apps: {
     localMarket: 'Marketplace', // the local market [DECIDED, Nate]
