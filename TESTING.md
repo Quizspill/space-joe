@@ -17,7 +17,7 @@ You only need Chrome. Nothing to install.
 
 ## C. Run the speed test
 1. Click **"Run the full speed test"**.
-2. Do not touch the mouse or keyboard. The page reloads itself a few times. That is normal. It takes about 3 minutes.
+2. Do not touch the mouse or keyboard. The page reloads itself 16 times (a line at the top counts "Test 1 of 16", "Test 2 of 16" and so on). That is normal. It takes 3 minutes or a little more.
    - **You should now see** phones on a grey-green mat, the camera slowly turning, and a small readout in a corner showing numbers.
 3. When it finishes, **you should see** a results table.
 4. Click the big **"Copy results"** button. **You should see** "Copied!".
