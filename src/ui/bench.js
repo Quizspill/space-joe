@@ -9,8 +9,8 @@ import { LIGHTS, SMELLS, SOUNDS } from './words.js';
 const RISKS = {
   slip: 'The bit is slipping', grind: 'Pressing hard on the screw', snap: 'The screw is giving', crack: 'The plastic is bending',
   overtighten: 'The screw is getting very tight', long_screw: 'This screw goes in too deep', tear: 'A wire is pulling tight',
-  bend: 'The plug is going in crooked', puncture: 'The battery is bending', short: 'Metal is close to the battery contacts',
-  wet: 'It is still wet', scratch: 'The tool is scraping',
+  bend: 'The plug is going in crooked', puncture: 'The battery is under strain', short: 'Metal is close to the battery contacts',
+  wet: 'It is still wet', scratch: 'The tool is scraping', static: 'The air is dry and crackly',
 };
 
 export function createBench(root, ui) {
