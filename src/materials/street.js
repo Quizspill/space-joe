@@ -12,7 +12,7 @@ function clapboard() {
   const S = 512, n = noise(S, 200, 1101), cloud = fbm(S, 3, 5, 1102), run = noise(S, 70, 1103), flake = fbm(S, 11, 5, 1104);
   const t = (i) => (((i / S) | 0) % 128) / 128; // 0 at the bottom edge of a board
   const under = (i) => smooth(0.86, 0.99, t(i)); // shade and dirt just below the next board's lip
-  const peel = (i) => smooth(0.5, 0.6, flake[i] + n[i] * 0.1);
+  const peel = (i) => smooth(0.5, 0.9, flake[i] + n[i] * 0.1) * 0.3;
   const height = new Float32Array(S * S).map((_, i) => (1 - t(i)) * 26 * smooth(0, 0.04, t(i)) + n[i] * 0.4 - peel(i) * 0.8);
   return (lapMaps = {
     baseColorMap: grey(S, (i) => { const v = 240 + cloud[i] * 7 + n[i] * 3 - under(i) * 38 - smooth(0.3, 0.9, run[((i / S | 0) >> 3) * S + (i % S)]) * 9 - peel(i) * 36; return [v, v - peel(i) * 8, v - 2 - peel(i) * 18]; }),
@@ -63,7 +63,7 @@ function brick() {
 
 // Weathered cedar, grain along U. 512 px = 512 mm.
 function fence() {
-  const w = woodGrain(512, 1131, { rings: 30, knots: 6, scars: 50, dirt: 1, wave: 0.3 });
+  const w = woodGrain(512, 1131, { rings: 30, knots: 2, scars: 50, dirt: 1, wave: 0.3 });
   const green = fbm(512, 4, 5, 1132);
   return look('fence_wood', { baseColorMap: grey(512, (i) => { const at = i * 4, v = w.baseColorMap.data[at + 1], g = smooth(0.2, 0.7, green[i]) * 14; return [v - g, v + 1, v + 2 - g * 1.5]; }), ormMap: w.ormMap, normalMap: w.normalMap, normalScale: 0.6 }, 512);
 }
