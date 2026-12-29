@@ -8,7 +8,7 @@
 //   batteries: [{ unit, sheet, kind: 'pouch' | 'round' | 'custom', at, turn, out, pads, draw?, foam?, ... }],
 //   cables:  [{ unit, joint, fam, colours, r, from, to, via, tears?, housing?, sleeve? }],   from/to: { board, ref } plug, { board, pads } or { tags } soldered, { pack }
 //   ribbons: [{ unit, joint, n, pts, up, from, to }], extras: [{ unit, sheet, at, turn, draw(k, on), out }],
-//   buttons: { ref: name }, expect: { net: text }
+//   buttons: { ref or 'unit.ref': name }, expect: { net: text }
 // }
 import { Kit, frame, joinFrames, apply, applyDir, unit as norm, add, circle, curve } from '../components/kit.js';
 import { KINDS, itemPads } from '../components/footprints.js';
@@ -107,7 +107,7 @@ export function build(spec, { faults = [], skip = [] } = {}) {
       parts.push(...p.parts(`${c.unit}_${side}`, pose(loose && side === 'plug' ? joinFrames(F, LOOSE) : F)));
     }
   }
-  for (const c of spec.ribbons ?? []) if (fitted(c.unit)) { const k = new Kit(); k.as('tape', () => ribbon(k, curve(c.pts, 0.8), { n: c.n, pitch: c.pitch ?? 1, up: c.up })); c.more?.(k, on); parts.push(...k.parts(c.unit, home)); }
+  for (const c of spec.ribbons ?? []) if (fitted(c.unit)) { const k = new Kit(); k.as('tape', () => ribbon(k, curve(c.pts, 0.8), { n: c.n, pitch: c.pitch ?? 1, up: c.up, ends: c.ends.map((e) => !e.soldered) })); c.more?.(k, on); parts.push(...k.parts(c.unit, home)); }
   for (const e of spec.extras ?? []) if (fitted(e.unit)) { const k = new Kit(e.t); e.draw(k, on); parts.push(...k.parts(e.unit, pose(poseOf(e)))); }
   // "unit_plug_plug_housing" -> "unit_plug_housing"
   return { name: `${spec.id}_insides`, parts: parts.map((p) => ({ ...p, name: p.name.replace('_plug_plug_', '_plug_') })) };
@@ -145,7 +145,7 @@ export const packPads = (L, W, T, n) => Array.from({ length: n }, (_, i) => { co
 const r3 = (p) => p.map((v) => +v.toFixed(3) + 0);
 export function describe(spec) {
   const units = [], plugs = [], testPoints = [], solder = [], ports = [], switches = [], lights = [], screws = [], components = {};
-  const unitData = (u) => ({ unit: u.unit, sheet: u.sheet, position: r3(u.at), rotation: r3((u.turn ?? [0, 0, 0]).map((v) => v * RAD)), out: u.out, ...(u.heldBy && { heldBy: u.heldBy }), ...(u.variant && { variant: u.variant }) });
+  const unitData = (u) => ({ unit: u.unit, sheet: u.sheet, position: r3(u.at), rotation: r3((u.turn ?? [0, 0, 0]).map((v) => v * RAD)), out: u.out, ...(u.heldBy && { heldBy: u.heldBy }), ...(u.fixedTo && { fixedTo: u.fixedTo }) });
   for (const b of spec.boards) {
     const F = poseOf(b), at = (p) => r3(apply(F, p)), N = (s) => r3(applyDir(F, [0, 0, s]));
     units.push({ ...unitData(b), size: b.design.size, thickness: b.design.t });
@@ -162,7 +162,8 @@ export function describe(spec) {
       }
       if (it.kind === 'jack') ports.push({ name: 'aux_jack', unit: b.unit, ref: it.ref, kind: '3.5 mm jack', mouth: pt([0, -7.55, 2.5]), out: dir([0, -1, 0]), opening: [3.6, 3.6] });
       if (it.kind === 'card') ports.push({ name: 'card_slot', unit: b.unit, ref: it.ref, kind: 'memory card', mouth: pt([0, -7.3, 0.95]), out: dir([0, -1, 0]), opening: [11.2, 1] });
-      if (spec.buttons?.[it.ref]) { const side = it.kind === 'tactside' || it.kind === 'slide'; switches.push({ name: spec.buttons[it.ref], unit: b.unit, ref: it.ref, position: pt(side ? [0, it.kind === 'slide' ? -4.25 : -2.9, 1.75] : [0, 0, { tact6: 4.3, tact45: 3.5, tactlow: it.opts?.H ?? 2.5 }[it.kind]]), push: dir(side ? [0, 1, 0] : [0, 0, -1]), travel: it.kind === 'slide' ? 2 : 0.3 }); }
+      const button = spec.buttons?.[`${b.unit}.${it.ref}`] ?? spec.buttons?.[it.ref];
+      if (button) { const side = it.kind === 'tactside' || it.kind === 'slide'; switches.push({ name: button, unit: b.unit, ref: it.ref, position: pt(side ? [0, it.kind === 'slide' ? -4.25 : -2.9, 1.75] : [0, 0, { tact6: 4.3, tact45: 3.5, tactlow: it.opts?.H ?? 2.5 }[it.kind]]), push: dir(side ? [0, 1, 0] : [0, 0, -1]), travel: it.kind === 'slide' ? 2 : 0.3 }); }
       if (it.ref.startsWith('LED')) lights.push({ name: it.ref.toLowerCase(), unit: b.unit, position: pt(it.kind === 'led3' ? [0, -5.8, 2.1] : [0, 0, it.kind === 'led3up' ? 8.8 : 0.7]), out: dir(it.kind === 'led3' ? [0, -1, 0] : [0, 0, 1]) });
     }
   }
@@ -179,13 +180,13 @@ export function describe(spec) {
     return { unit: c.unit, joint: c.joint, sheet: c.sheet, wires: R.map((w) => ({ colour: w.colour, r: w.r, points: w.points.map(r3) })), tears: c.tears ?? null };
   });
   const ribbons = (spec.ribbons ?? []).map((c) => ({ unit: c.unit, joint: c.joint, sheet: c.sheet, ways: c.n, points: c.pts.map(r3), ends: c.ends }));
-  for (const c of ribbons) for (const e of c.ends ?? []) if (e.ref) { const b = boardOf(spec, e.board), G = itemFrame(b, itemOf(b, e.ref)); e.socket = `${e.board}.${e.ref}`; e.position = r3(apply(G, [0, -2, 1])); e.out = r3(applyDir(G, [0, -1, 0])); e.latch = { part: `${e.board}_${e.ref.toLowerCase()}_latch`, pivot: r3(apply(G, [0, 0.1, 1.45])), axis: r3(applyDir(G, [1, 0, 0])), openDegrees: -100, kind: 'flip bar' }; }
+  for (const c of ribbons) for (const e of c.ends ?? []) if (e.ref && !e.soldered) { const b = boardOf(spec, e.board), G = itemFrame(b, itemOf(b, e.ref)); e.socket = `${e.board}.${e.ref}`; e.position = r3(apply(G, [0, -2, 1])); e.out = r3(applyDir(G, [0, -1, 0])); e.latch = { part: `${e.board}_${e.ref.toLowerCase()}_latch`, pivot: r3(apply(G, [0, 0.1, 1.45])), axis: r3(applyDir(G, [1, 0, 0])), openDegrees: -100, kind: 'flip bar' }; }
   for (const t of testPoints) t.expect = spec.expect?.[t.net] ?? EXPECT[t.net] ?? null;
   return { device: spec.id, units, plugs, cables, ribbons, screws, ports, switches, lights, testPoints, solder, components };
 }
 // What a multimeter shows against GND on a healthy speaker
 const EXPECT = {
   GND: 'zero point: hold the black probe here', VBAT: '3.7 to 4.2 V with a charged battery plugged in', VBUS: 'about 5 V with a charging cable in, else 0 V', VDDIO: 'about 3.1 V while switched on',
-  SPKP: 'driver plus: about 4 ohms to driver minus with the board side open', SPKN: 'driver minus', PVDD: 'battery voltage, or about 5 V on boards with a booster', MICP: 'about 2 V while switched on',
+  BATP: '3.7 to 4.2 V with a charged battery plugged in, also while switched off', SPKP: 'driver plus: about 4 ohms to driver minus with the board side open', SPKN: 'driver minus', PVDD: 'battery voltage, or about 5 V on boards with a booster', MICP: 'about 2 V while switched on',
 };
 export { circle };

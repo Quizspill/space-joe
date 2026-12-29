@@ -64,6 +64,14 @@ K.tactside = { pads: [pad(-1.7, 2.35, 0.9, 1.3), pad(1.7, 2.35, 0.9, 1.3), ...si
 K.slide = { pads: [...[-2, 0, 2].map((x) => pad(x, 2.2, 0.9, 1.4)), ...sides(4.6, 0, 1.4, 2)], court: [11, 5.6, 0, 0.6], prefix: 'SW', own: true, draw: slideSwitch };
 K.led3 = { pads: two(1.27, 1.7, 1.7).map((p) => ({ ...p, y: 3, hole: 0.7 })), court: [4.6, 5.6, 0, 1.4], prefix: 'LED', own: true, draw: (k) => led3(k) };
 K.led3up = { pads: two(1.27, 1.7, 1.7).map((p) => ({ ...p, hole: 0.7 })), court: [4.6, 4], prefix: 'LED', own: true, draw: (k) => led3(k, { up: true }) };
+// Bluetooth module on a board: half holes along both long edges. cast = on the module, land = on the board under it.
+export const CAST = { n: 14, pitch: 1.6, y: 5.7, edge: 6.5, r: 0.35 };
+const castX = (i) => (i % CAST.n - (CAST.n - 1) / 2) * CAST.pitch, rows = (h, y) => Array.from({ length: 2 * CAST.n }, (_, i) => pad(castX(i), i < CAST.n ? -y : y, 0.9, h));
+K.cast = { pads: rows(1.3, CAST.y).map((p) => ({ ...p, hole: 0.7 })), court: [0, 0], open: true, prefix: 'J', own: true, draw: (k) => { for (let i = 0; i < 2 * CAST.n; i++) k.in([castX(i), i < CAST.n ? -CAST.edge : CAST.edge, -k.t - 0.02], { rz: i < CAST.n ? 0 : 180 }, () => k.turn('solder', [[0, 0], [0.62, 0], [0.52, 0.12], [0.4, 0.45], [0.34, 0.8], [0.2, 0.92], [0, 0.95]], 14)); } };
+K.land = { pads: rows(2, 6.3), court: [24.4, 15], prefix: 'M', bare: true, draw() {} };
+// ribbon soldered flat on a board, start of a printed antenna
+K.tail6 = { pads: Array.from({ length: 6 }, (_, i) => pad(i - 2.5, 0, 0.6, 2)), court: [7, 3], prefix: 'J', own: true, draw: (k) => { for (let i = 0; i < 6; i++) k.in([i - 2.5, -0.9, 0], { rz: 90 }, () => k.box('solder', 1.7, 0.52, 0, 0.42, { cx: 0.9, e: 0.18, r: 0.2 })); } };
+K.feed = { pads: [pad(0, 0, 0.7, 0.7)], court: [1.1, 1.1], prefix: 'ANT', bare: true, draw() {} };
 // nothing on them: test point, wire pads
 K.tp = { pads: [pad(0, 0, 1.2, 1.2)], court: [1.8, 1.8], prefix: 'TP', bare: true, draw() {} };
 K.wire = { pads: [pad(0, 0, 1.7, 2.4)], court: [2.2, 2.9], prefix: 'W', bare: true, draw() {} };

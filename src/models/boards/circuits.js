@@ -5,7 +5,10 @@ export const SOC48 = `${SOC40} CDET CCLK CCMD CDAT - - - GND`;
 export const AMP20 = 'SPKP SPKP PVDD PVDD AMPEN BYP GND AINP AINN GND - GND GND AGC GND PVDD PVDD SPKN SPKN GND';
 export const AMP8 = 'AMPEN BYP AINP AINN SPKP PVDD GND SPKN';
 
-export function around({ soc = 'U1', amp = 'U2', flash, charger, boost, keys = 0, usb = 'USB1', aux = false, extra = [] }) {
+// Sound helper chip on Bluetooth modules (line input, microphone)
+export const CODEC24 = 'VDDIO GND SDA SCL VREF AVDD AGND AUXL AUXR - - - GND - - VDDIO - - MICP MICB - - GND -';
+
+export function around({ soc = 'U1', amp = 'U2', flash, charger, boost, keys = 0, light = true, usb = 'USB1', aux = false, extra = [] }) {
   const out = [], R = (at, nets, mark = '103', kind = 'r0402') => out.push([kind, at, nets, kind === 'r0402' ? {} : { mark }]), C = (at, nets, kind = 'c0402', o) => out.push([kind, at, nets, o]);
   if (soc) {
     for (const p of ['VDDIO', 'AVDD', 'DVDD', 'VREF', 'VBAT']) C(`${soc}.${p}`, `${p} GND`);
@@ -17,7 +20,7 @@ export function around({ soc = 'U1', amp = 'U2', flash, charger, boost, keys = 0
     R(`${soc}.RST`, 'RST VDDIO'); C(`${soc}.RST`, 'RST GND'); R(`${soc}.EN`, 'EN VBAT'); R(`${soc}.ADC`, 'ADC VBAT', '104'); R(`${soc}.ADC`, 'ADC GND', '104');
     R(`${soc}.MICB`, 'MICB MICP', '222'); C(`${soc}.MICP`, 'MICP GND');
     for (let i = 1; i <= keys; i++) R(`${soc}.K${i}`, `K${i} VDDIO`);
-    R('LED1', 'LEDA LEDK', '102', 'r0603');
+    if (light) R('LED1', 'LEDA LEDK', '102', 'r0603');
   }
   if (amp) {
     C(`${amp}.AINP`, 'DACP AINQ', 'c0603'); R(`${amp}.AINP`, 'AINQ AINP', '203', 'r0603'); C(`${amp}.AINN`, 'DACN AINM', 'c0603'); R(`${amp}.AINN`, 'AINM AINN', '203', 'r0603');

@@ -74,7 +74,7 @@ test('wire', (k) => W.wire(k, path, { bare: [2, 2] })); test('wire torn', (k) =>
 for (const [id, kind] of Object.entries(KINDS)) { // footprints: every kind draws, and its pads lie inside its room
   if (!kind.bare) test(`kind ${id}`, (k) => kind.draw(k, {}));
   const [w, h, cx = 0, cy = 0] = kind.court;
-  for (const p of itemPads({ kind: id, x: 0, y: 0, rot: 0, side: 1 })) if (Math.abs(p.x - cx) - 0.01 > w / 2 || Math.abs(p.y - cy) - 0.01 > h / 2) bad.push(`kind ${id}: a pad lies outside its room`);
+  for (const p of itemPads({ kind: id, x: 0, y: 0, rot: 0, side: 1 })) if (!kind.open && (Math.abs(p.x - cx) - 0.01 > w / 2 || Math.abs(p.y - cy) - 0.01 > h / 2)) bad.push(`kind ${id}: a pad lies outside its room`);
 }
 assert.equal(bad.length, 0, `${bad.length} problems:\n${bad.join('\n')}`);
 console.log(`component library: ${done} component states checked, all closed, right way out and the right size`);

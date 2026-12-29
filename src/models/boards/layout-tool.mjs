@@ -13,18 +13,23 @@ const edgeDist = (o, x, y) => { let d = Infinity; for (let i = 0, j = o.length -
 export function layout(design) {
   const o = outlineOf(design), [x0, y0, x1, y1] = bounds(o), items = [], count = {};
   const nets = (s) => s.trim().split(/\s+/);
-  const court = (it) => { const [w, h, cx = 0, cy = 0] = KINDS[it.kind].court, a = (it.rot ?? 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), W = Math.abs(w * c) + Math.abs(h * s), H = Math.abs(w * s) + Math.abs(h * c), S = it.side; return [it.x + S * (cx * c - cy * s) - W / 2, it.y + cx * s + cy * c - H / 2, it.x + S * (cx * c - cy * s) + W / 2, it.y + cx * s + cy * c + H / 2]; };
-  const boxes = { 1: [], [-1]: [] }, hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-  const keep = [...design.holes.map((h) => { const r = (h.keep ?? (h.r ?? 1) + 1.1), w = h.slot ? h.slot[0] / 2 + 0.6 : r, v = h.slot ? h.slot[1] / 2 + 0.6 : r; return [h.x - w, h.y - v, h.x + w, h.y + v]; }), ...(design.keepout ?? [])];
+  // rooms are turned rectangles (4 corners), compared by separating axes
+  const quad = (x, y, w, h, a = 0) => { const c = Math.cos(a * Math.PI / 180), q = Math.sin(a * Math.PI / 180); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [x + u * w / 2 * c - v * h / 2 * q, y + u * w / 2 * q + v * h / 2 * c]); };
+  const padRooms = (it, m) => itemPads(it).map((p) => quad(p.x, p.y, p.w + m, p.h + m, p.a));
+  // a kind with `open` middle (castellated edge) only needs room at its pads
+  const court = (it) => { const K = KINDS[it.kind], [w, h, cx = 0, cy = 0] = K.court, a = (it.rot ?? 0) * Math.PI / 180, c = Math.cos(a), q = Math.sin(a); return K.open ? padRooms(it, 0.2) : [quad(it.x + it.side * (cx * c - cy * q), it.y + cx * q + cy * c, w, h, it.side * (it.rot ?? 0))]; };
+  const apart = (a, b) => [0, 1].some((i) => { const n = [a[i + 1][0] - a[i][0], a[i + 1][1] - a[i][1]], on = (l) => l.map((p) => p[0] * n[0] + p[1] * n[1]), A = on(a), B = on(b); return Math.max(...A) <= Math.min(...B) + 1e-6 || Math.max(...B) <= Math.min(...A) + 1e-6; });
+  const boxes = { 1: [], [-1]: [] }, hit = (a, b) => !apart(a, b) && !apart(b, a);
+  const keep = [...design.holes.map((h) => { const r = (h.keep ?? (h.r ?? 1) + 1.1), w = h.slot ? h.slot[0] / 2 + 0.6 : r, v = h.slot ? h.slot[1] / 2 + 0.6 : r; return quad(h.x, h.y, 2 * w, 2 * v); }), ...(design.keepout ?? []).map(([a, b, c, d]) => quad((a + c) / 2, (b + d) / 2, c - a, d - b))];
   const put = (it) => {
     it.side ??= 1; it.rot ??= 0;
     if (!it.ref) { const p = KINDS[it.kind].prefix; count[p] = (count[p] ?? 0) + 1; while (items.some((q) => q.ref === p + count[p])) count[p]++; it.ref = p + count[p]; }
-    boxes[it.side].push(court(it));
-    if (KINDS[it.kind].pads.some((p) => p.hole)) boxes[-it.side].push(...itemPads(it).map((p) => [p.x - p.w / 2 - 0.2, p.y - p.h / 2 - 0.2, p.x + p.w / 2 + 0.2, p.y + p.h / 2 + 0.2]));
+    boxes[it.side].push(...court(it));
+    if (KINDS[it.kind].pads.some((p) => p.hole)) boxes[-it.side].push(...padRooms(it, 0.4));
     items.push(it);
   };
   for (const [ref, kind, x, y, rot, n, more = {}] of design.parts) put({ ref, kind, x, y, rot, nets: nets(n), ...more });
-  const holesHit = items.flatMap((a, i) => items.slice(i + 1).filter((b) => a.side === b.side && hit(court(a), court(b))).map((b) => `${a.ref}/${b.ref}`));
+  const holesHit = items.flatMap((a, i) => items.slice(i + 1).filter((b) => a.side === b.side && court(a).some((p) => court(b).some((q) => hit(p, q)))).map((b) => `${a.ref}/${b.ref}`));
   if (holesHit.length) console.log(`  ${design.id}: overlapping rooms: ${holesHit.join(' ')}`);
 
   // small parts go to the free spot closest to the pin they serve
@@ -37,9 +42,9 @@ export function layout(design) {
     for (let r = 0.5; r < 26 && !best; r += 0.5) for (let a = 0; a < 48; a++) {
       const x = Math.round((t.x + r * Math.cos(a / 48 * 6.2832)) / G) * G, y = Math.round((t.y + r * Math.sin(a / 48 * 6.2832)) / G) * G;
       for (const rot of [0, 90, 180, 270]) {
-        const it = { kind, x, y, rot, side, nets: P }, b = court(it);
+        const it = { kind, x, y, rot, side, nets: P }, [b] = court(it);
         if (boxes[side].some((q) => hit(b, q)) || keep.some((q) => hit(b, q))) continue;
-        if ([[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].some(([u, v]) => !inside(o, u, v) || edgeDist(o, u, v) < 0.3)) continue;
+        if (b.some(([u, v]) => !inside(o, u, v) || edgeDist(o, u, v) < 0.3)) continue;
         const pads = itemPads(it), own = P.indexOf(host.nets[idx]), d = own < 0 ? r : Math.hypot(pads[own].x - t.x, pads[own].y - t.y);
         if (!best || d < best.d) best = { ...it, d };
       }
@@ -55,7 +60,7 @@ export function layout(design) {
   const xy = (c) => [+(x0 + (c % nx) * G).toFixed(3), +(y0 + ((c / nx) | 0) * G).toFixed(3)];
   const hard = [new Int16Array(N), new Int16Array(N)]; // pads and edges: 0 free, n = only net n may pass, -1 = nobody
   const cells = (bx, f) => { for (let j = Math.max(0, Math.ceil((bx[1] - y0) / G)); j <= Math.min(ny - 1, (bx[3] - y0) / G); j++) for (let i = Math.max(0, Math.ceil((bx[0] - x0) / G)); i <= Math.min(nx - 1, (bx[2] - x0) / G); i++) f(j * nx + i); };
-  const area = (l, bx, n) => cells(bx, (i) => { hard[l][i] = hard[l][i] === 0 || hard[l][i] === n ? n : -1; });
+  const area = (l, bx, n, only = () => true) => cells(bx, (i) => { if (!only(...xy(i))) return; hard[l][i] = hard[l][i] === 0 || hard[l][i] === n ? n : -1; });
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = x0 + i * G, y = y0 + j * G; if (!inside(o, x, y) || edgeDist(o, x, y) < 0.35 || design.holes.some((h) => h.r && Math.hypot(h.x - x, h.y - y) < h.r + 0.4)) hard[0][j * nx + i] = hard[1][j * nx + i] = -1; }
   for (const q of design.keepout ?? []) for (const l of [0, 1]) area(l, q, -1);
   const pins = new Map();
@@ -63,8 +68,8 @@ export function layout(design) {
   for (const it of items) itemPads(it).forEach((p, i) => {
     let n = it.nets[i] ?? 'GND';
     if (n === '-' || n === '') n = `nc${unknown++}`;
-    const m = 0.14, bx = [p.x - p.w / 2 - m, p.y - p.h / 2 - m, p.x + p.w / 2 + m, p.y + p.h / 2 + m], ls = p.side === 0 ? [0, 1] : [p.side > 0 ? 0 : 1];
-    for (const l of ls) area(l, bx, num(n));
+    const m = 0.14, A = (p.a || 0) * Math.PI / 180, c = Math.cos(A), q = Math.sin(A), Q = quad(p.x, p.y, p.w + 2 * m, p.h + 2 * m, p.a), bx = [0, 1].map((k) => Math.min(...Q.map((v) => v[k]))).concat([0, 1].map((k) => Math.max(...Q.map((v) => v[k])))), ls = p.side === 0 ? [0, 1] : [p.side > 0 ? 0 : 1];
+    for (const l of ls) area(l, bx, num(n), p.a ? (x, y) => Math.abs((x - p.x) * c + (y - p.y) * q) <= p.w / 2 + m && Math.abs((y - p.y) * c - (x - p.x) * q) <= p.h / 2 + m : undefined);
     if (!n.startsWith('nc') && n !== 'GND') { if (!pins.has(n)) pins.set(n, []); pins.get(n).push({ x: p.x, y: p.y, ls }); }
   });
   const cell = (p) => Math.round((p.y - y0) / G) * nx + Math.round((p.x - x0) / G), D = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
