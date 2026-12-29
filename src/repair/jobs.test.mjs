@@ -20,7 +20,7 @@ for (let seed = FROM; seed < TO; seed++) for (const id of ['neighbour', 'own']) 
   const faults = t.dev().truth, needsSolder = faults.some((f) => f.way === 'solder');
   for (const f of faults) if (f.way !== 'solder') robot.fix(f, 'donor');
 
-  for (const x of repair.look(id)) repair.spot(id, x.id);
+  for (const place of repair.placesToInspect(id)) repair.inspect(id, place, { facing: 1, light: 1, mm: 100 });
   const saved = checkRepairState(copy(t.r()));
   assert.deepEqual(saved, t.r(), `${name}: a save changes nothing`);
   game.state.repair = saved;
