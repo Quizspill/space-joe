@@ -127,4 +127,5 @@ Reused: `steel_polished`, `screw_steel`.
 ## Not checked, or worth knowing
 - Not run on Nate's Dell. Not run inside the game: no bench scene exists yet.
 - With 4x anti-aliasing this software renderer shows tiny white specks where the grille holes sit behind the cloth. With anti-aliasing off they are gone. The performance agent should look at this on the Dell.
+- Rows of tiny light dots along straight edges of Nibble 2 (rubber body) and Square Loop (body), seen in the project's own scene. I found no fault in the models: every edge of both bodies is shared exactly by its two faces, and there are no needle-thin faces. The dots stay the same with the shadow off or the relief texture off. The likely cause is the software graphics of our test machines dropping pixels; that is not proven. **Look for them on the Dell.** If they show there, it needs a new look. I changed nothing for this.
 - The names in `label_*` ids need text from `src/data/names.js`.
