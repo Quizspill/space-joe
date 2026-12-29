@@ -3,6 +3,7 @@
 // Sheet: src/data/devices/bluetooth-speakers.js (spk_nibble2). Screw heads are not in the sheet and are set here.
 const X = 35.6, Y = 28.2; // corner screws
 const DX = -17, EAR = 15.8; // driver centre, its four ears
+const BOARD_SCREW = { board_a: [21, 26, -5.8], board_b: [7, 26.6, -5.8] }; // the later board has its screw elsewhere
 const t6 = { drive: 'T6', headR: 1.9, headH: 1.35, threadR: 0.85, mm: 9 };
 const corners = [['tl', -1, 1], ['tr', 1, 1], ['bl', -1, -1], ['br', 1, -1]];
 const flat = { kind: 'snap_hook', release: [0, 0, 1], holds: 'grille', into: 'case_shell' };
@@ -17,8 +18,10 @@ export const parts = {
   screws: [
     ...corners.map(([k, x, y], i) => ({ ...t6, name: `screw_front_${k}`, at: [x * X, y * Y, 11.4], out: [0, 0, 1], holds: 'baffle', into: 'case_shell', hiddenUnder: 'grille', sheetId: 'front', turn: [0.2, 0.8, 0.5, 1.0][i] })),
     ...corners.map(([k, x, y], i) => ({ ...t6, name: `screw_driver_${k}`, at: [DX + x * EAR, y * EAR, 3.3], out: [0, 0, -1], holds: 'driver', into: 'baffle', hiddenUnder: 'baffle', sheetId: 'driver', turn: [0.6, 0.1, 0.9, 0.4][i] })),
-    { ...t6, name: 'screw_board', at: [21, 26, -2.8], out: [0, 0, 1], holds: 'mount:main_board', into: 'case_shell', hiddenUnder: 'baffle', sheetId: 'board', turn: 0.7 },
+    { ...t6, name: 'screw_board', at: BOARD_SCREW.board_a, out: [0, 0, 1], holds: 'mount:main_board', into: 'case_shell', hiddenUnder: 'baffle', sheetId: 'board', turn: 0.7 },
   ],
+
+  variants: { board_b: { screw_board: BOARD_SCREW.board_b } },
 
   clips: [
     clip('top_left', [0, 1, 0], -18), clip('top_right', [0, 1, 0], 18),
@@ -36,7 +39,6 @@ export const parts = {
     { name: 'passive', sheetId: 'baffle', group: 'baffle', kind: 'passive_radiator', heldBy: 'glued behind the oval opening of the frame', lift: [0, 0, 1], pieces: ['surround', 'plate', 'weight'] },
     { name: 'driver', sheetId: 'driver', group: 'driver', kind: 'driver', heldBy: '4 screws from behind; plug on the board', lift: [0, 0, -1],
       pieces: ['basket', 'gasket', 'surround', 'cone', 'dust_cap', 'voice_coil', 'coil_winding', 'spider', 'motor_plates', 'magnet', 'terminal_board', 'terminals', 'leads', 'label'] },
-    { name: 'foam_bottom', sheetId: 'foam', kind: 'foam', heldBy: 'own glue on the bottom wall', lift: [0, 0, 1] },
     { name: 'battery_tape', sheetId: 'battery', kind: 'tape', heldBy: 'sticks the pouch to the case floor', lift: [0, 0, 1] },
     { name: 'port_flap', sheetId: 'case', group: 'case', kind: 'port_cover', heldBy: 'rubber anchor pulled through a slot in the shell; opens around its own origin (z axis)', lift: [1, 0, 0] },
     { name: 'case_shell', sheetId: 'case', group: 'case', kind: 'shell', heldBy: 'everything else mounts to it', lift: [0, 0, -1] },
@@ -47,13 +49,14 @@ export const parts = {
   // Places for the boards and components modeller. at = middle of the named face, normal = the way that face looks.
   mounts: {
     // Agreed with the boards modeller, who builds everything that sits here.
-    main_board: { at: [2, 24.5, -2.8], normal: [0, 0, 1], thick: 1.2, note: 'L shape, component side to the grille: strip x -31.8..38, y 19..30, wide part x 3..38, y -23..30. Round cut-out r 3.6 at the top right screw tower, notch r 2.6 at 7, 30 for the locating post' },
-    charge_port: { at: [39.5, -3, -1.5], normal: [1, 0, 0], opening: [8.8, 3.8], note: 'micro-USB mouth' },
-    audio_jack: { at: [39.5, -14, -0.3], normal: [1, 0, 0], opening: [6, 6], note: '3.5 mm jack' },
-    status_led: { at: [0, 22, -2.2], normal: [0, 0, 1], note: 'white and blue, under the light pipe' },
-    ...Object.fromEntries([['power', -28], ['bluetooth', -14], ['volume_down', 0], ['volume_up', 14], ['play', 28]].map(([k, x]) => [`switch_${k}`, { at: [x, 31.6, -1.3], normal: [0, 1, 0], note: 'side-push click switch on the top edge; the rubber pin ends 0.1 mm above it' }])),
-    battery: { at: [20.5, -5, -13.3], normal: [0, 0, 1], size: [34, 40, 5], note: 'pouch on tape on the case floor' },
-    battery_foam: { at: [20.5, -5, -8.3], normal: [0, 0, 1], note: 'fills the 4.3 mm up to the board' },
+    // The finished insides are in src/models/boards/nibble2.js; the shell is built around them.
+    main_board: { at: [2, 24.5, -5.8], normal: [0, 0, 1], thick: 1.2, note: 'L shape, component side to the grille: strip x -34..38, y 19..30, wide part x 3..38, y -23..30. The screw towers of the frame end above it' },
+    charge_port: { at: [39.1, -3, -4.5], normal: [1, 0, 0], opening: [8.8, 3.8], note: 'micro-USB mouth' },
+    audio_jack: { at: [39.5, -14, -3.3], normal: [1, 0, 0], opening: [6, 6], note: '3.5 mm jack' },
+    status_led: { at: [0, 22, -5], normal: [0, 0, 1], note: 'white and blue, under the light pipe' },
+    ...Object.fromEntries([['power', -28], ['bluetooth', -14], ['volume_down', 0], ['volume_up', 14], ['play', 28]].map(([k, x]) => [`switch_${k}`, { at: [x, 31.6, -4.05], normal: [0, 1, 0], note: 'side-push click switch on the top edge; the rubber pin ends 0.1 mm above it' }])),
+    battery: { at: [20.5, -8, -13.3], normal: [0, 0, 1], size: [34, 40, 5], note: 'pouch on tape on the case floor' },
+    foam: { at: [18, -32, -4], normal: [0, 1, 0], note: 'both pads: on the battery, and along the bottom wall' },
     battery_wires: { note: '2 wires, white plug' },
     driver_wires: { at: [[-14.4, 19, 3.8], [-19.6, 19, 3.8]], normal: [0, 1, 0], slackMm: 45, note: 'solder holes of the driver tags; 2 short wires, white plug on the board' },
   },
@@ -65,7 +68,7 @@ export const parts = {
     { remove: ['baffle'], tool: 'hands', note: 'folds open like a book; the driver comes with it on short wires' },
     { remove: ['mount:driver_wires', ...corners.map(([k]) => `screw_driver_${k}`), 'driver'], tool: 'T6' },
     { remove: ['mount:battery_wires'], tool: 'tweezers' },
-    { remove: ['screw_board', 'mount:main_board', 'mount:battery_foam', 'foam_bottom'], tool: 'T6', note: 'tilt the board out, port side last' },
+    { remove: ['screw_board', 'mount:main_board', 'mount:foam'], tool: 'T6', note: 'tilt the board out, port side last' },
     { remove: ['mount:battery', 'battery_tape'], tool: 'pry' },
     { remove: ['port_flap'], tool: 'hands', optional: true },
   ],
