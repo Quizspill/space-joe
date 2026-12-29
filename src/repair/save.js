@@ -65,7 +65,7 @@ export function checkRepairState(raw) {
       ...like(model, rest, path), revision,
       bent: Object.fromEntries((isObject(bent) ? Object.entries(bent) : bad(`${path}.bent`)).map(([k, x]) => [joints.includes(k) ? k : bad(`${path}.bent`), share(x, `${path}.bent`)])),
       buttons: Object.fromEntries((isObject(buttons) ? Object.entries(buttons) : bad(`${path}.buttons`))
-        .map(([k, x]) => [sheets[u.sheet].buttons.includes(k) ? k : bad(`${path}.buttons`), ['ok', 'sticky', 'dead'].includes(x) ? x : bad(`${path}.buttons`)])),
+        .map(([k, x]) => [sheets[u.sheet].buttons.includes(k) ? k : bad(`${path}.buttons`), ['ok', 'sticky', 'flaky', 'dead'].includes(x) ? x : bad(`${path}.buttons`)])),
     };
     if (!['device', 'mat', 'bin'].includes(r.units[id].place)) bad(`${path}.place`);
     for (const k of ['health', 'charge', 'crust', 'dirt', 'swollen', 'cone', 'grit']) share(r.units[id][k], `${path}.${k}`);

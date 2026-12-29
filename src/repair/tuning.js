@@ -28,6 +28,7 @@ export const repairTuning = {
     rustGrip: 1,              // extra force needed by a fully rusted or glued screw
     speedDrag: 0.025,         // extra force per radian per second
     rockLoosens: 0.12,        // how much rust lets go each time the player rocks the screw the other way
+    rockWedged: 0.08,         // how much a stripped screw gives each time a wedged flat bit is rocked
     pressBest: 0.55, pressGrind: 0.9, // good pressure, and the pressure that grinds the head away
     slipWear: 0.22,           // head damage per slip, more with a wrong bit
     bitWearSlip: 0.03, bitWearTurn: 0.0006, // the starter bits are soft metal
@@ -79,6 +80,7 @@ export const repairTuning = {
     needsSolder: 0.15,          // chance that Joe's own speaker also has a fault that has to wait for a soldering iron
     wrongStory: 0.2,            // chance that the neighbour describes it wrongly
     openedBefore: 0.3,          // chance that someone already tried to repair it
+    sleepingBattery: 0.25,      // chance that a good spare battery reads 0 V until it was charged once
     soakGood: 30,               // game minutes of play that count as a soak test
   },
 };
