@@ -45,7 +45,7 @@ export const TOOL_MATERIALS = {
   pp_white: { uv: 'tile', what: 'White polypropylene (bottle cap, glue nozzle)', wear: 'Grime between the ribs, a yellow glue crust at the nozzle tip.' },
   glue_tube_print: { uv: '0..1', what: 'Printed soft plastic-laminate glue tube: u = 0.5 is the front, v = 0 at the shoulder, 1 at the crimped end. Name from names.tools.glue, "clear flexible glue"', wear: 'Print cracked along the fold lines, fingerprints in dried glue.' },
   cap_red: { uv: 'tile', what: 'Red ribbed polypropylene glue cap', wear: 'Dried glue threads at the rim, tooth marks at the end.' },
-  enamel_white: { uv: 'tile', what: 'White glassy enamel on steel (parts tray), slightly wavy, glossy', wear: 'Fine grey knife marks on the floor, two or three dark chips with a rust ring, faint tea stain.' },
+  enamel_tray: { uv: 'tile', what: 'White glassy enamel on steel (parts tray), slightly wavy, glossy', wear: 'Fine grey knife marks on the floor, two or three dark chips with a rust ring, faint tea stain.' },
   enamel_blue: { uv: 'tile', what: 'Dark blue glassy enamel rim of the parts tray', wear: 'Chipped to dark steel at the corners.' },
   tea_towel_check: { uv: 'tile', what: 'Cotton tea towel, white with a blue window-pane check (lines every 32 mm, so it repeats on the 64 mm tile), plain weave, matt', wear: 'Washed-out blue, a few pulled threads, pale old stains; solder and coffee marks can come later.' },
   // charger and cable

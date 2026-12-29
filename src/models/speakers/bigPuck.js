@@ -42,7 +42,7 @@ const BUTTONS = [
   { name: 'power', deg: 90 - 11.5, icon: 'power' }, { name: 'bluetooth', deg: 90 + 11.5, icon: 'pair' },
 ].map((b) => ({ ...b, u: uAt(b.deg) }));
 const LIGHTS = [{ name: 'charge', deg: -90 - 8.3 }, { name: 'bluetooth', deg: -90 + 8.3 }].map((l) => ({ ...l, u: uAt(l.deg) }));
-const MIC_DEG = 218, MIC_Z = 14.5;
+const MIC_DEG = 210, MIC_Z = 14.5;
 // The band's loose end: hinge at +TAB.hinge along the side, rounded tip on the other side of the port.
 const TAB = { tip: -14.5, hinge: 14, half: 9.4, deep: 1.55, gap: 0.22 };
 const tabOutline = (grow) => { // rounded tip, straight sides, small corners at the hinge
@@ -101,7 +101,7 @@ function buildBand(put, faults, portOpen, shelf) {
     turn(m, [[0, -1.85 - sink], [1.5, -1.85 - sink], [1.9, -1.2 - sink], [1.9, 1.2], [0, 1.2]], 32, { e: 0.25, uv: planar });
     m.setBasis();
   }
-  put(m, 'rubber_band', 'silicone_band', { tint: true });
+  put(m, 'rubber_band', 'soft_rubber', { tint: true });
 
   // the tab itself; portOpen bends it back around its hinge
   const tab = new Mesh(), outline = tabOutline(0), cuts = lines(TAB.tip, TAB.hinge, 1.6);
@@ -122,7 +122,7 @@ function buildBand(put, faults, portOpen, shelf) {
     const f = p[0] + n[0] * H, g = p[1] + n[1] * H;
     return [base[0] + T[0] * f + N[0] * g, base[1] + T[1] * f + N[1] * g, base[2]];
   });
-  put(tab, 'port_tab', 'silicone_band', { tint: true, origin: [R * Math.cos(TAB.hinge / R), R * Math.sin(TAB.hinge / R), PORT_Z] });
+  put(tab, 'port_tab', 'soft_rubber', { tint: true, origin: [R * Math.cos(TAB.hinge / R), R * Math.sin(TAB.hinge / R), PORT_Z] });
 }
 const wrapU = (u) => ((u % U) + U) % U;
 const unshift = ([u, v, h]) => [u - U / 2, v, h];
@@ -137,7 +137,7 @@ function sheetWithRecess(m, { us, vs, t, through, recess, port, deep, e }) {
 }
 
 // ---------- case ----------
-const TOP_DEG = [62, 118, 242, 298], BOARD_DEG = [45, 135, 225, 315];
+const TOP_DEG = [58, 122, 238, 302], BOARD_DEG = [45, 135, 225, 315];
 const at = (r, deg) => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg))];
 
 // Screw post: tube with a pilot hole and a rounded top, plus a rib to the wall when `rib` is given.
@@ -191,7 +191,7 @@ function buildCase(put, faults) {
   m.setBasis([mc * WALL_IN, ms * WALL_IN, MIC_Z], [ms, -mc, 0], [0, 0, 1], [-mc, -ms, 0]);
   turn(m, [[3.05, -0.6], [4, -0.6], [3.9, 2.2], [3.05, 2.2]], 40, { closed: true, e: 0.2 });
   m.setBasis();
-  put(m, 'case_shell', 'abs_shell', { colour: '#26272a' });
+  put(m, 'case_shell', 'matte_abs', { colour: '#26272a' });
 
   // rubber cord in the groove; worn: squeezed out and torn where it was pinched
   const gasket = new Mesh(), n = 96, bad = faults.worn_seal;
@@ -216,7 +216,7 @@ function buildLights(put, out = 0) {
 function buildLabel(put, seg = 96) {
   const label = new Mesh().setBasis([0, 0, 1.1], [1, 0, 0], [0, -1, 0], [0, 0, -1]);
   label.slab(circle(22, seg), -0.02, 0.14, 0.05, { uv: (x, y) => [x / 44 + 0.5, y / 44 + 0.5] });
-  put(label.setBasis(), 'base_label', 'speaker_label', { origin: [0, 0, 1.1] });
+  put(label.setBasis(), 'base_label', 'label_mehday_bp1', { origin: [0, 0, 1.1] });
 }
 
 // ---------- top: driver plate, plugs, mesh ----------
@@ -242,7 +242,7 @@ function buildTop(put, faults) {
     let g = 0; for (const [d, w] of [[201, 0.045], [208, 0.03], [335, 0.035]]) { let q = Math.atan2(p[1], p[0]) - rad(d); q -= TAU * Math.round(q / TAU); g += Math.exp(-((q / w) ** 2)); }
     const k = 1 - g * 0.028 * smooth01((r - 40.5) / 1.4); return [p[0] * k, p[1] * k, p[2] + g * 0.5 * smooth01((r - 40.5) / 1.4)];
   });
-  put(m, 'driver_plate', 'abs_shell', { colour: '#1b1c1e', origin: [0, 0, 43.45] });
+  put(m, 'driver_plate', 'matte_abs', { colour: '#1b1c1e', origin: [0, 0, 43.45] });
 
   const spk = { torn: faults.torn_surround, rattle: faults.rattling_surround, blown: faults.blown_driver };
   for (const q of driver({ R: 25.3, cone: 20.4, cap: 8, depth: 25, magnet: 16, faults: spk })) {
@@ -279,7 +279,7 @@ const dent = (p) => { const d = (x, y, w) => Math.exp(-((Math.hypot(p[0] - x, p[
 // ---------- lighter version: what shows from outside, holes of the mesh in the texture ----------
 function buildShelfRest(put, faults) {
   const o = caseOut(8);
-  put(turn(new Mesh(), [[0, 1.1], [36.6, 1.1], [39.6, 1.6], [41.6, 3.2], [o, 6.2], [o, 9], [0, 9]], SEG, { uv: planar }), 'case_shell', 'abs_shell', { colour: '#26272a' });
+  put(turn(new Mesh(), [[0, 1.1], [36.6, 1.1], [39.6, 1.6], [41.6, 3.2], [o, 6.2], [o, 9], [0, 9]], SEG, { uv: planar }), 'case_shell', 'matte_abs', { colour: '#26272a' });
   buildLights(put, 0.1); buildLabel(put, 32);
   const roll = [0, 22.5, 45, 67.5, 90].map((d) => [40.3 + 3.2 * Math.cos(rad(d)), -3.2 + 3.2 * Math.sin(rad(d))]);
   const g = turn(new Mesh(), [[0, -3.5], [42.5, -3.5], [42.5, -5.9], [43.5, -5.9], ...roll, ...[34, 28, 22, 16, 10, 5, 0].map((r) => [r, -1.4])], SEG, { uv: plainSteel });
@@ -304,48 +304,49 @@ function buildInside(put, faults) {
   b.slab(cross, z0, z1, 0.35, { holes });
   for (const s of [1, -1]) b.slab(move(roundRect(6, 6.6, 0.8, 6), s * 35.4, 0), z0 + 0.1, z1 - 0.2, 0.25); // tongues for the wall hooks
   for (const [x, y, l, h] of [[0, 3.4, 60, 0.9], [0, -3.4, 60, 0.9]]) b.slab(move(roundRect(l, h, 0.4, 4), x, y), z1 - 0.2, z1 + 1.0, 0.2); // stiffening ribs
-  put(b, 'battery_bracket', 'abs_shell', { colour: '#1b1c1e', origin: [0, 0, z0] });
+  put(b, 'battery_bracket', 'matte_abs', { colour: '#1b1c1e', origin: [0, 0, z0] });
 
   screws.forEach((s, i) => {
     if (faults.missing_screw && s.name === 'screw_top_4') return;
     const [x, y, z] = s.position, rusty = faults.corrosion && /top_2|board_2|board_3/.test(s.name);
     put(crossScrew({ bit: s.drive, len: s.length, head: s.head, shank: s.thread, turn: i * 1.37, stripped: faults.botched_repair && s.name === 'screw_top_1' }),
-      s.name, rusty ? 'screw_rusted' : 'screw_black', { origin: [0, 0, 0], shift: [x, -z, y + LIFT] });
+      s.name, rusty ? 'screw_steel_rusted' : 'screw_black', { origin: [0, 0, 0], shift: [x, -z, y + LIFT] });
   });
 
-  if (faults.port_dirt) put(lint(8.5, 5.6, 4.5, 5), 'port_lint', 'lint_dirt', { origin: [0, 0, 0], shift: [42.4, 0, PORT_Z], rotation: [0, Math.PI / 2, 0] });
+  if (faults.port_dirt) put(lint(8.5, 5.6, 4.5, 5), 'port_lint', 'lint', { origin: [0, 0, 0], shift: [42.4, 0, PORT_Z], rotation: [0, Math.PI / 2, 0] });
   if (faults.worn_buttons) buildGrime(put, faults);
   if (faults.corrosion) {
     const m = new Mesh();
     for (const n of ['screw_top_2', 'screw_board_2', 'screw_board_3']) { const { position: [x, y, z] } = screws.find((s) => s.name === n); crust(m, 2.3, 0.55, 60 + m.p.length % 97, [x, -z, y + LIFT]); }
     for (const s of [1, -1]) { m.setBasis([s * 3.4, -23.75, 40.2], [1, 0, 0], [0, 0, 1], [0, -1, 0]); crust(m, 1.6, 0.8, 80 + s); m.setBasis(); }
-    put(m, 'corrosion_deposits', 'corrosion_crust', { origin: [0, 0, PLATE_TOP] });
+    put(m, 'corrosion_deposits', 'corroded_contact', { origin: [0, 0, PLATE_TOP] });
   }
   if (faults.botched_repair) { // someone sealed it with a glue gun
     const m = new Mesh();
     tube(m, Array.from({ length: 13 }, (_, i) => { const a = rad(196 + i * 2.6); return [(40.6 + 0.5 * wob(i, 1, 2)) * Math.cos(a), (40.6 + 0.5 * wob(i, 1, 2)) * Math.sin(a), PLATE_TOP + 0.1 + 0.2 * wob(i, 3, 1)]; }), (t, a) => 1.15 * (1 + 0.3 * wob(t * 14, Math.cos(a), 7)), { seg: 16, steps: 80 });
     tube(m, [[-37, -16, 46.4], [-31, -13, 46.8], [-24, -14.5, 47.4], [-17, -11, 48.2]], 0.13, { seg: 6, steps: 30 }); // the string every glue gun leaves
-    put(m, 'botched_glue', 'glue_hot', { origin: at(40.6, 212).concat(PLATE_TOP) });
+    put(m, 'botched_glue', 'clear_glue', { origin: at(40.6, 212).concat(PLATE_TOP) });
   }
 }
 
 /**
  * @param {object} [o]
  * @param {string} [o.colour] id of a colour version in the device sheet; default = the first one
- * @param {Record<string, boolean>} [o.faults] switches listed in bigPuck.parts.js
+ * @param {string[]} [o.faults] any of the names listed in bigPuck.parts.js
  * @param {boolean} [o.portOpen] rubber tab bent back
- * @param {'full'|'shelf'} [o.detail] 'shelf' = lighter version without insides, for further away than about 0.6 m
+ * @param {boolean} [o.far] true = lighter version without insides, for further away than about 0.6 m
  */
-export function buildBigPuck({ colour, faults = {}, portOpen = false, detail = 'full' } = {}) {
+export function buildBigPuck({ colour, faults = [], portOpen = false, far = false } = {}) {
   const sheetData = bluetoothSpeakers.find((s) => s.model === 'bigPuck'), version = colour ? sheetData.variants.find((v) => v.id === colour) : sheetData.variants[0];
   if (!version) throw new Error(`bigPuck: no colour "${colour}"`);
-  for (const f of Object.keys(faults)) if (!FAULTS[f]) throw new Error(`bigPuck: no fault "${f}"`);
+  for (const f of faults) if (!FAULTS[f]) throw new Error(`bigPuck: no fault "${f}"`);
+  faults = Object.fromEntries(faults.map((f) => [f, true])); // switches for the code above
   const parts = [], put = (mesh, name, material, { tint = false, colour: fixed, origin = [0, 0, 0], shift = origin, rotation = FACE_UP } = {}) => {
     const part = mesh.part(name, material, { origin, position: [shift[0], shift[2] - LIFT, -shift[1]], rotation });
     if (tint || fixed) part.tint = fixed ?? version.hex;
     parts.push(part);
   };
-  if (detail === 'shelf') atDetail(2.5, () => { buildBand(put, faults, portOpen, true); buildShelfRest(put, faults); });
+  if (far) atDetail(2.5, () => { buildBand(put, faults, portOpen, true); buildShelfRest(put, faults); });
   else { buildBand(put, faults, portOpen); buildCase(put, faults); buildTop(put, faults); buildInside(put, faults); }
   return { name: names.companies.mehday.devices.bigPuck.name, parts };
 }

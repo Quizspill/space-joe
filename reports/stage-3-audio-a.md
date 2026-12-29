@@ -1,6 +1,6 @@
 # Stage 3: audio gear modeller A
 
-Speakers done so far: **Square Loop**, **Nibble 2**. Next: Loudbar Pint, Dangle 3, Loudbar 2.
+Speakers done so far: **Square Loop**, **Nibble 2**, **Loudbar Pint**, **Big Puck** (built by modeller B, brought onto the same conventions). Big Puck also has its insides now. The other six speakers belong to stage 4.
 The pictures in `stage-3-audio-a/` use plain preview colours. The final look comes from the PBR agents.
 
 ## How to use a speaker model (boards modeller, mechanics, rendering)
@@ -42,6 +42,59 @@ Option `variant: 'board_b'` moves the board screw and its post for the later mai
 
 Looked at together with the real first board from `claude/stage-3-boards` (dde2363): ports, switches, battery and wires line up (picture `nibble-2-opened`). Not looked at with the second board.
 
+## Loudbar Pint
+| | |
+|---|---|
+| Parts | 42, each its own model (17 are real screws) |
+| Triangles | 279,370 healthy, 4,653 in the light version. The can with its grille (396 real holes) is a quarter of it |
+| Size | 67 x 67 x 67 mm (sheet: the same) |
+
+A round can with a soft top curve and a spiral grille, a coloured ring in the seam, a base with real openings for the slide switch, card, audio jack, charging port and two lights, a rubber foot that hides the base screws, a divider plate with a round passive radiator, a 45 mm driver and a rubber button pill that follows the curve.
+
+Fault states: port dirt, bad port, corrosion, worn buttons, blown driver, cracked base, missing foot, missing screw, botched repair. `torn_wire` is listed but shows nothing here: the wire belongs to the insides.
+
+My calls: all screw lengths and heads (the sheet has none); the divider has a slot on each side for the wires and one in front for the button ribbon; the ring colour per colour version.
+
+Looked at together with its real boards, battery and cables: ports, switches, screws and plugs line up (picture `loudbar-pint-opened`). I moved the driver wires in `src/models/boards/loudbarPint.js` to the real lugs of the driver and led both cables through the divider slots.
+
+## Big Puck: one convention for all speakers
+`buildBigPuck({ faults: [...], colour, far, portOpen })` now works like the others, and its `mounts` use the same names and the fields `at` and `normal`. Its light version has 15,356 triangles, more than the others: with fewer, the round edge looked angular.
+
+Renamed material ids (old = new), for the PBR agents:
+
+| old | new |
+|---|---|
+| `speaker_cone_paper` | `paper_cone` |
+| `speaker_surround_rubber` | `rubber_black` |
+| `speaker_basket_steel` | `zinc_steel` |
+| `magnet_ferrite` | `ferrite` |
+| `spider_fabric` | `spider_cloth` |
+| `coil_copper` | `copper_winding` |
+| `abs_shell` | `matte_abs` |
+| `silicone_band` | `soft_rubber` |
+| `lint_dirt` | `lint` |
+| `corrosion_crust` | `corroded_contact` |
+| `screw_rusted` | `screw_steel_rusted` |
+| `glue_hot` | `clear_glue` |
+| `speaker_label` | `label_mehday_bp1` |
+
+Kept, because my speakers have nothing that looks the same: `speaker_grille_steel`, `speaker_grille_steel_far`, `speaker_cone_scorched`, `gasket_paper` (black, mine is brown), `solder_joint`, `screw_black`, `sticky_grime`. They are described in `MATERIALS` in `kit-b.js`.
+
+## Big Puck insides (`src/models/boards/bigPuck*.js`)
+Built with the library of the boards modeller: 142 parts, 71,368 triangles, 24 test points, 6 hand-soldered joints, 3 plugs.
+- A blue ring board around the magnet, with four open slots for the tall screw posts. The driver plug is on top; the battery and microphone plugs hang underneath and look the same, as the sheet warns.
+- A flat 56 x 38 x 8.5 mm pouch battery under the cross bracket with a foam pad, and a microphone capsule in its seat in the wall.
+- All fault states of the library work.
+
+Changes to the shell so that it fits: the four driver plate posts moved 4 degrees away from the buttons (their old place left no room for the side switches), the microphone hole moved 8 degrees away from a board post, and the listed switch and light places now match the real rubber pins and windows. Modeller B's older pictures show the posts at the old place.
+
+My calls: battery size, chips and the voltage booster; the sheet does not give them. New material ids: `pcb_big_puck_top`, `pcb_big_puck_bottom` (printed blue board, UVs 0..1).
+
+Pictures: `big-puck-insides`, `big-puck-board`.
+
+## Shared fit check
+`node src/models/speakers/fit.check.mjs` (5 seconds) checks all four speakers: ports, switches, lights, board screws and driver wires of the insides against the `mounts` of the shell. It also shoots a line out of every switch and port at the real shape, so a wrong number in a list cannot hide an error. It found that the button pins of Loudbar Pint poked 0.4 mm into the switches; that is fixed. It does not test whether other parts, such as wires and posts, touch each other: I only looked at that in pictures.
+
 ## New materials for the PBR agents
 UVs are real size (1 UV = 64 mm) unless "0..1" is noted. "Tinted" = make it neutral and near white; the colour comes from the part's `tint`.
 | id | what it is | wear story |
@@ -49,6 +102,7 @@ UVs are real size (1 UV = 64 mm) unless "0..1" is noted. "Tinted" = make it neut
 | `matte_abs` (tinted) | cheap matte moulded plastic, fine spark texture | shiny on corners and buttons, grime in the seam, slight yellowing |
 | `soft_rubber` (tinted) | soft wrist loop rubber | dust and lint stick to it, shiny at the stud |
 | `metal_look_abs` (tinted) | plastic painted to look like metal, slight sparkle | paint rubbed off hole edges and rim |
+| `accent_abs` (tinted) | smooth coloured plastic ring in the seam | grime in the groove |
 | `rubber_black` | black butyl rubber: driver rolls, seals | dust, greyish bloom |
 | `adhesive_tape` | white double-sided foam tape | dirt at the edges |
 | `label_jabble_badge` | name badge, 17 x 6 mm, UVs 0..1 | rubbed high spots |
@@ -64,6 +118,7 @@ UVs are real size (1 UV = 64 mm) unless "0..1" is noted. "Tinted" = make it neut
 | `phenolic_board`, `tinned_terminal`, `corroded_contact`, `tinsel_lead` | brown board; tinned lug with solder; green-white crust; braided copper lead | flux stains |
 | `screw_steel_rusted` | rusted version of `screw_steel` | orange-brown, pitted |
 | `light_pipe`, `clear_glue`, `old_glue`, `lint` | milky clear plastic; hot glue; yellowed dried glue; grey-blue pocket fluff | none |
+| `label_mehday_bp1` | round rating label of Big Puck, 44 mm, UVs 0..1 | rubbed edges |
 | `label_mehday_sl1` | rating sticker, 34 x 15 mm, UVs 0..1 | rubbed edges |
 | `label_driver_4r3w` | round print on the magnet, 18 mm, UVs 0..1, "4 ohm 3 W" | none |
 
@@ -72,4 +127,5 @@ Reused: `steel_polished`, `screw_steel`.
 ## Not checked, or worth knowing
 - Not run on Nate's Dell. Not run inside the game: no bench scene exists yet.
 - With 4x anti-aliasing this software renderer shows tiny white specks where the grille holes sit behind the cloth. With anti-aliasing off they are gone. The performance agent should look at this on the Dell.
+- Rows of tiny light dots along straight edges of Nibble 2 (rubber body) and Square Loop (body), seen in the project's own scene. I found no fault in the models: every edge of both bodies is shared exactly by its two faces, and there are no needle-thin faces. The dots stay the same with the shadow off or the relief texture off. The likely cause is the software graphics of our test machines dropping pixels; that is not proven. **Look for them on the Dell.** If they show there, it needs a new look. I changed nothing for this.
 - The names in `label_*` ids need text from `src/data/names.js`.

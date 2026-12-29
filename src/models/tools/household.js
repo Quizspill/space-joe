@@ -167,7 +167,7 @@ export function buildPartsTray() {
   const [W, , D] = PARTS_TRAY.size, o = roundRect(W, D, 24, 24), y = PARTS_TRAY.floor[1] * 1000, m = new Mesh().setBasis(...up);
   m.loft(o, asPath(rounded([[-16, 0], [-13, 0, 6], [-3.2, 22.6], [-2, 23, 0.4], [-4.2, 22.8, 0.4], [-14.2, y, 7], [-16, y]], { seg: 7 }))).cap(offset(o, -16), [], 0, false).cap(offset(o, -16), [], y, true);
   const rim = Array.from({ length: 21 }, (_, i) => { const a = (i % 20) / 20 * TAU, c = Math.cos(a), s = Math.sin(a); return { x: -2 + 2 * c, y: 22.4 + 2 * s, nx: c, ny: s }; });
-  return { name: 'Parts tray', parts: [m.part('parts_tray', 'enamel_white'), new Mesh().setBasis(...up).loft(o, asPath(rim)).part('parts_tray_rim', 'enamel_blue')] };
+  return { name: 'Parts tray', parts: [m.part('parts_tray', 'enamel_tray'), new Mesh().setBasis(...up).loft(o, asPath(rim)).part('parts_tray_rim', 'enamel_blue')] };
 }
 
 // ---------- tea towel ----------

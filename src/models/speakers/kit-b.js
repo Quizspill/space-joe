@@ -2,7 +2,7 @@
 // Everything returns closed surfaces with real thickness. Materials used by these speakers: MATERIALS below.
 import { UV_TILE_MM, Mesh, Path, circle, polar, offset } from '../geometry.js';
 
-/** New material ids: what each one is and how it wears. The PBR agents texture them. */
+/** Material ids that only these speakers use, and how they wear. SHARED = ids described with modeller A's speakers in reports/stage-3-audio-a.md. */
 export const MATERIALS = {
   speaker_grille_fabric: 'Rough woven polyester cloth, about 0.6 mm threads, over and under weave in the normal map, takes the part tint. Wear: fluff and pulled threads on corners, dust in the weave, stains.',
   webbing: 'Tight nylon strap weave, black. Wear: fuzzy edges, shiny where it was gripped.',
@@ -10,32 +10,18 @@ export const MATERIALS = {
   glue_residue: 'Yellowed film of old double-sided tape or contact glue, torn and dusty at the edges.',
   speaker_grille_steel_far: 'The punched steel mesh as a plain skin, for the lighter shelf version only: dark holes 1.4 mm wide, centred at (0, 0) and (2, 1) mm of a cell of 4 x 2 mm, in the colour, normal and occlusion maps; plain metal in between. Must match speaker_grille_steel in colour and wear.',
   speaker_grille_steel: 'Punched steel sheet, powder-coated, takes the part tint. Wear: bright steel at chipped hole edges and on the rolled rim where bags and pry tools rub; grey dust in the holes.',
-  silicone_band: 'Soft matte silicone rubber skin, takes the part tint. Wear: shiny patches where fingers hold it, lint and dust stuck to it, greyish scuffs on the lower edge.',
-  abs_shell: 'Moulded ABS case plastic, fine spark-eroded grain, takes the part tint. Wear: hairline scratches, white stress marks beside screw posts and clips.',
-  rubber_black: 'Black moulded rubber (feet, plugs, gaskets, port doors). Wear: dusty, slightly polished where it touches the table.',
-  speaker_cone_paper: 'Pressed black paper cone, faint fibres and concentric press marks. Wear: grey dust, a lighter ring from handling.',
   speaker_cone_scorched: 'The same paper after the voice coil burnt: brown to black scorch spreading from the middle, curled fibres.',
-  speaker_surround_rubber: 'Thin satin rubber roll around the cone. Wear: dust in the valley, dry fine cracks on old ones.',
-  speaker_basket_steel: 'Stamped, zinc-plated steel frame behind the cone, slightly yellow-blue sheen. Wear: dull white zinc bloom, finger marks.',
-  magnet_ferrite: 'Dark grey ceramic magnet, matte, with small chipped edges and iron dust stuck to it.',
-  spider_fabric: 'Tan resin-soaked cotton disc with ring-shaped folds that centres the voice coil. Wear: darkens with heat.',
-  coil_copper: 'Lacquered copper wire winding, fine side-by-side turns. Burnt: brown-black lacquer.',
   solder_joint: 'Shiny tin solder with a flux halo. Wear: dull grey when old.',
-  phenolic_board: 'Brown resin-paper terminal strip.',
   gasket_paper: 'Black pressed card ring glued over the edge of a driver.',
   screw_black: 'Black-zinc cross-head screw. Wear: silver at the edges of the cross where a driver slipped.',
-  screw_rusted: 'The same screw after water: orange-brown rust, pitted, dark in the cross.',
-  corrosion_crust: 'White to blue-green crystals that grow on wet contacts, powdery and lumpy.',
-  lint_dirt: 'Grey-brown packed pocket lint with single fibres and sand grains.',
   sticky_grime: 'Dried sweet drink and skin dirt: dark amber film, glossy in the middle, dusty at the edge.',
-  glue_hot: 'Hot-melt glue from an amateur repair: milky, half see-through, stringy.',
-  foam_black: 'Open-cell black foam pad. Wear: flattened and crumbling.',
-  light_pipe: 'Milky clear plastic light window; glows when its light is on.',
-  speaker_label: 'Rating label with small print, UVs 0..1 over the label, v = 0 at the bottom. Text from names.js.',
+  label_mehday_bp1: 'Rating label with small print, UVs 0..1 over the label, v = 0 at the bottom. Text from names.js.',
 };
 
+export const SHARED = ['matte_abs', 'soft_rubber', 'rubber_black', 'paper_cone', 'zinc_steel', 'ferrite', 'spider_cloth', 'copper_winding', 'phenolic_board', 'corroded_contact', 'screw_steel_rusted', 'lint', 'clear_glue', 'foam_black', 'light_pipe'];
+
 /** Colour versions: a part's `tint` (sRGB hex) multiplies the base colour of its (neutral, near-white) material. */
-export const TINTED = new Set(['speaker_grille_steel', 'speaker_grille_steel_far', 'silicone_band', 'abs_shell', 'speaker_grille_fabric']);
+export const TINTED = new Set(['speaker_grille_steel', 'speaker_grille_steel_far', 'soft_rubber', 'matte_abs', 'speaker_grille_fabric']);
 
 let coarse = 1;
 /** Runs a build with every step k times longer: the lighter 'shelf' version comes from the same code as the full one. */
@@ -500,8 +486,8 @@ export function radiator({ line, w, inner, weight, faults = {} }) {
   const back = new Mesh(), o = weight.outline(Math.round(weight.len / 1.8));
   back.slab(o, -3.4, -0.85, 0.4);
   return [
-    { name: 'surround', material: 'speaker_surround_rubber', mesh: rubberRoll(line, w, { steps: n, tearAt: faults.torn ? 0.12 : null, looseAt: faults.rattle ? 0.3 : null }) },
-    { name: 'plate', material: 'abs_shell', mesh: plateMesh }, { name: 'weight', material: 'speaker_basket_steel', mesh: back },
+    { name: 'surround', material: 'rubber_black', mesh: rubberRoll(line, w, { steps: n, tearAt: faults.torn ? 0.12 : null, looseAt: faults.rattle ? 0.3 : null }) },
+    { name: 'plate', material: 'matte_abs', mesh: plateMesh }, { name: 'weight', material: 'zinc_steel', mesh: back },
   ];
 }
 
@@ -519,30 +505,30 @@ export function driver({ R, cone, cap, depth, magnet, windows = 6, seg = 96, ear
   const len = rollWidth(w), line = { len: TAU * R, at: (u) => { const c = Math.cos(u / R), q = Math.sin(u / R); return [R * c, R * q, c, q]; } };
   const roll = rubberRoll(line, w, { steps: seg, tearAt: faults.torn ? 0.16 : null, looseAt: faults.rattle ? 0.334 : null });
   if (lean) warp(roll, (p) => [p[0], p[1], p[2] + (lean(p)[2] - p[2]) * smooth01((R - Math.hypot(p[0], p[1])) / w)]);
-  put('surround', 'speaker_surround_rubber', roll);
+  put('surround', 'rubber_black', roll);
 
   // cone: slightly bowed paper with a turned edge under the roll, and two pressed rings
   const N = 14, prof = (k, d) => Array.from({ length: N + 1 }, (_, i) => { const q = i / N, r = cone + 0.7 + (cap * 0.86 - cone - 0.7) * q, z = -0.02 + neck * q ** 0.86 + 0.16 * Math.exp(-(((q - 0.34) / 0.05) ** 2)) + 0.16 * Math.exp(-(((q - 0.62) / 0.05) ** 2)); return [r, z + d]; }).slice(k);
   const paper = turn(new Mesh(), [...prof(0, 0), ...prof(0, -0.38).reverse()], seg, { closed: true, e: 0.08, uv: planar });
   if (lean) warp(paper, lean);
-  put('cone', faults.blown ? 'speaker_cone_scorched' : 'speaker_cone_paper', paper);
+  put('cone', faults.blown ? 'speaker_cone_scorched' : 'paper_cone', paper);
   const capAt = (() => { const q = (cone + 0.7 - cap) / (cone + 0.7 - cap * 0.86); return neck * q ** 0.86; })();
   const domePts = (d, s) => Array.from({ length: 11 }, (_, i) => { const q = i / 10; return [cap * s * q, capAt + d + cap * 0.34 * (1 - q * q)]; });
   const dust = turn(new Mesh(), [...domePts(-0.28, 0.985), ...domePts(0.05, 1).reverse()], 72, { e: 0.08, uv: planar });
   if (lean) warp(dust, faults.blown ? (p) => { const q = lean(p); return [q[0], q[1], q[2] - 1.1 * Math.exp(-((p[0] - 1) ** 2 + (p[1] + 1.5) ** 2) / 7)]; } : lean);
-  put('dust_cap', faults.blown ? 'speaker_cone_scorched' : 'speaker_cone_paper', dust);
+  put('dust_cap', faults.blown ? 'speaker_cone_scorched' : 'paper_cone', dust);
 
   // voice coil: tube glued into the cone, copper winding at its lower end
   const cr = cap * 0.84, cz0 = backZ - 2.2;
   const former = turn(new Mesh(), [[cr - 0.12, cz0], [cr, cz0], [cr, neck + 0.1], [cr - 0.12, neck + 0.1]], 56, { closed: true, e: 0.03 });
   const winding = turn(new Mesh(), [[cr, cz0 + 0.1], ...Array.from({ length: 12 }, (_, i) => [[cr + 0.28, cz0 + 0.2 + i * 0.28], [cr + 0.36, cz0 + 0.34 + i * 0.28]]).flat(), [cr, cz0 + 3.7]], 48, { closed: true, e: 0.03, seg: 1 });
   if (lean) { warp(former, lean); warp(winding, lean); }
-  put('coil_former', faults.blown ? 'speaker_cone_scorched' : 'spider_fabric', former);
-  put('voice_coil', 'coil_copper', winding);
+  put('coil_former', faults.blown ? 'speaker_cone_scorched' : 'spider_cloth', former);
+  put('voice_coil', 'copper_winding', winding);
 
   // spider: folded cloth disc
   const sr = R * 0.74, sz = backZ + 2.6, fold = (d) => Array.from({ length: 31 }, (_, i) => { const q = i / 30; return [cr + 0.05 + (sr - cr) * q, sz + d + 0.55 * Math.sin(q * 4 * TAU) * smooth01(q * 8) * smooth01((1 - q) * 8)]; });
-  put('spider', 'spider_fabric', turn(new Mesh(), [...fold(-0.12), ...fold(0.12).reverse()], 72, { closed: true, e: 0.04, seg: 1, uv: planar }));
+  put('spider', 'spider_cloth', turn(new Mesh(), [...fold(-0.12), ...fold(0.12).reverse()], 72, { closed: true, e: 0.04, seg: 1, uv: planar }));
 
   // stamped steel frame: flange, sloping wall with windows, floor
   const plate = magnet * 0.94, floorR = Math.max(plate, sr) + 0.6, pts = [[R + 0.05, 0], [R - 1.3, -0.05], [R - 2.3, -1.4], [floorR + 0.6, sz], [floorR - 1.3, sz - 0.5], [floorR - 2.2, sz - 1.5], [plate - 0.5, backZ + 0.35], [cr + 2.2, backZ]].map(([r, z]) => ({ r, z }));
@@ -565,13 +551,13 @@ export function driver({ R, cone, cap, depth, magnet, windows = 6, seg = 96, ear
     const base = R + 0.9, far = Math.SQRT2 * ears.at + ears.r, rim = polar((a) => { const b = ((a % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2) - Math.PI / 4; return base + (far - base) * Math.exp(-((b / 0.2) ** 4) * 0.7 - (b / 0.26) ** 2 * 0.25); }, 144);
     basket.slab(rim, -0.85, 0.02, 0.15, { holes: [circle(R - 1, 96), ...[[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([x, y]) => circle(ears.hole / 2, 24).map((p) => ({ ...p, x: p.x + x * ears.at, y: p.y + y * ears.at })))] });
   }
-  put('basket', 'speaker_basket_steel', basket);
+  put('basket', 'zinc_steel', basket);
 
   // magnet system: front plate, ferrite ring, back plate with centre pole and its stamped mark
   const m0 = backZ - 0.6, h1 = (depth + m0) * 0.2, h2 = (depth + m0) * 0.6, pole = cr - 0.55;
-  put('front_plate', 'speaker_basket_steel', turn(new Mesh(), [[cr + 0.75, m0 - h1], [plate, m0 - h1], [plate, m0], [cr + 0.75, m0]], seg, { closed: true, e: 0.2, uv: planar }));
-  put('magnet', 'magnet_ferrite', turn(new Mesh(), [[cr + 2.6, m0 - h1 - h2], [magnet, m0 - h1 - h2], [magnet, m0 - h1], [cr + 2.6, m0 - h1]], seg, { closed: true, e: 0.35, uv: planar }));
-  put('back_plate', 'speaker_basket_steel', turn(new Mesh(), [[0, -depth], [3.1, -depth], [3.5, -depth + 0.35], [plate - 0.9, -depth + 0.35], [plate, -depth + 0.9], [plate, m0 - h1 - h2], [pole, m0 - h1 - h2], [pole, m0 - 0.1], [0, m0 - 0.1]], seg, { e: 0.25, uv: planar }));
+  put('front_plate', 'zinc_steel', turn(new Mesh(), [[cr + 0.75, m0 - h1], [plate, m0 - h1], [plate, m0], [cr + 0.75, m0]], seg, { closed: true, e: 0.2, uv: planar }));
+  put('magnet', 'ferrite', turn(new Mesh(), [[cr + 2.6, m0 - h1 - h2], [magnet, m0 - h1 - h2], [magnet, m0 - h1], [cr + 2.6, m0 - h1]], seg, { closed: true, e: 0.35, uv: planar }));
+  put('back_plate', 'zinc_steel', turn(new Mesh(), [[0, -depth], [3.1, -depth], [3.5, -depth + 0.35], [plate - 0.9, -depth + 0.35], [plate, -depth + 0.9], [plate, m0 - h1 - h2], [pole, m0 - h1 - h2], [pole, m0 - 0.1], [0, m0 - 0.1]], seg, { e: 0.25, uv: planar }));
 
   // terminals: brown strip riveted to the frame, two tags, two braided leads to the cone
   const ta = -Math.PI / 2, tr = R - 2.2, tz = -2.6, strip = new Mesh().setBasis([tr * Math.cos(ta), tr * Math.sin(ta), tz], [-Math.sin(ta), Math.cos(ta), 0], [0, 0, 1], [Math.cos(ta), Math.sin(ta), 0]);
@@ -585,7 +571,7 @@ export function driver({ R, cone, cap, depth, magnet, windows = 6, seg = 96, ear
     tube(leads, [[X, -tr - 0.7, tz - 1.2], [X * 1.02, -tr + 1.3, tz - 3.4], [X, -(tr + cap) / 2 - 1, neck - 3.6], at.map((v, i) => (i === 2 ? v - 0.7 : v))], 0.28, { seg: 8, ref: [1, 0, 0], steps: 20 });
     joints.setBasis([X, -tr - 0.85, tz - 1.4], [1, 0, 0], [0, 0, 1], [0, -1, 0]); blob(joints, 1.05, 0.75, 3 + s, { rough: 0.05, seg: 20 });
   }
-  put('terminals', 'contact_gold', tags.setBasis()); put('leads', 'coil_copper', leads); put('terminal_solder', 'solder_joint', joints.setBasis());
+  put('terminals', 'contact_gold', tags.setBasis()); put('leads', 'copper_winding', leads); put('terminal_solder', 'solder_joint', joints.setBasis());
   return out;
 }
 

@@ -79,7 +79,7 @@ export function faultOptions(dev, type) {
       option('kit', 'grille', (r, d, random) => { unit(r, 'grille').grit = between(random, 0.5, 1); }),
     ];
     case 'worn_buttons': {
-      const { host } = plan.buttons, set = (value) => (r, d, random) => { const all = plan.sheet.buttons; unit(r, host).buttons[all[Math.floor(random() * all.length)]] = value; };
+      const { host } = plan.buttons, set = (value) => (r, d, random) => { const all = plan.sheet.buttons.filter((b) => !plan.buttons.onBoard.includes(b)); unit(r, host).buttons[all[Math.floor(random() * all.length)]] = value; };
       return [option('kit', host, set('sticky')), option(swap(host), host, set('dead'))];
     }
     case 'corrosion': return [option('kit', plan.port, (r, d, random) => {

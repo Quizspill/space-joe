@@ -13,7 +13,7 @@ export const DIM = {
   portY: 3.3, switchY: 3.7,
 };
 
-const TOP_ANGLES = [62, 118, 242, 298], BOARD_ANGLES = [45, 135, 225, 315];
+const TOP_ANGLES = [58, 122, 238, 302], BOARD_ANGLES = [45, 135, 225, 315];
 const screw = (id, i, position, length, head, thread, holds, into, hiddenUnder) => ({
   name: `screw_${id}_${i + 1}`, sheet: id, drive: 'PH1', type: 'pan head, self-tapping', head, thread, length,
   position: round(position), out: [0, 1, 0], turnsToLoosen: Math.round((length - 1.5) / 0.85), holds, into, hiddenUnder,
@@ -40,23 +40,22 @@ export const buttons = [
   return { ...b, position: round([b.x, DIM.switchY, z]), press: round([-b.x / 45, 0, -z / 45]), travel: 0.6, part: 'rubber_band' };
 });
 
+const radial = (r, deg) => ({ at: round(polarXZ(r, deg, DIM.switchY)), normal: round(polarXZ(1, deg, 0)) });
+
 /** Named places where the board, battery, microphone and cables (boards modeller) meet the shell. */
 export const mounts = {
-  board_boss_1: { position: round(polarXZ(34, 45, 0.8)), axis: [0, 1, 0] }, board_boss_2: { position: round(polarXZ(34, 135, 0.8)), axis: [0, 1, 0] },
-  board_boss_3: { position: round(polarXZ(34, 225, 0.8)), axis: [0, 1, 0] }, board_boss_4: { position: round(polarXZ(34, 315, 0.8)), axis: [0, 1, 0] },
-  board_centre: { position: [0, 0.8, 0], axis: [0, 1, 0], outerDiameter: 77, holeDiameter: 40, thickness: 1.2 },
-  battery_floor: { position: [0, DIM.floor, 0], axis: [0, 1, 0], space: [60, 11, 40] },
-  port_centre: { position: [38.8, DIM.portY, 0], axis: [1, 0, 0], opening: [12, 8.4] },
-  mic_seat: { position: round(polarXZ(38.2, 218, -11)), axis: round(polarXZ(1, 218, 0)), diameter: 6 },
-  light_charge: { position: round([-6.5, DIM.switchY, 38.4]), axis: [0, 0, 1] },
-  light_bluetooth: { position: round([6.5, DIM.switchY, 38.4]), axis: [0, 0, 1] },
-  switch_volume_down: { position: round([-13, DIM.switchY, Math.sqrt(38.9 ** 2 - 169)]), axis: [0, 0, 1] },
-  switch_play: { position: [0, DIM.switchY, 38.9], axis: [0, 0, 1] },
-  switch_volume_up: { position: round([13, DIM.switchY, Math.sqrt(38.9 ** 2 - 169)]), axis: [0, 0, 1] },
-  switch_power: { position: round([9, DIM.switchY, -Math.sqrt(38.9 ** 2 - 81)]), axis: [0, 0, -1] },
-  switch_bluetooth: { position: round([-9, DIM.switchY, -Math.sqrt(38.9 ** 2 - 81)]), axis: [0, 0, -1] },
-  driver_terminal_plus: { position: [3.4, 13.7, 23.3], axis: [0, 0, 1] },
-  driver_terminal_minus: { position: [-3.4, 13.7, 23.3], axis: [0, 0, 1] },
+  board_boss_1: { at: round(polarXZ(34, 45, 0.8)), normal: [0, 1, 0] }, board_boss_2: { at: round(polarXZ(34, 135, 0.8)), normal: [0, 1, 0] },
+  board_boss_3: { at: round(polarXZ(34, 225, 0.8)), normal: [0, 1, 0] }, board_boss_4: { at: round(polarXZ(34, 315, 0.8)), normal: [0, 1, 0] },
+  main_board: { at: [0, 0.8, 0], normal: [0, 1, 0], outerDiameter: 77, holeDiameter: 40, thickness: 1.2 },
+  battery: { at: [0, DIM.floor, 0], normal: [0, 1, 0], space: [60, 11, 40] },
+  charge_port: { at: [38.8, DIM.portY, 0], normal: [1, 0, 0], opening: [12, 8.4] },
+  mic: { at: round(polarXZ(38.2, 210, -11)), normal: round(polarXZ(1, 210, 0)), diameter: 6 },
+  status_led_charge: radial(38.9, 270 - 8.3), status_led_bluetooth: radial(38.9, 270 + 8.3), // inner end of the light windows
+  // where the switch tips stand; the rubber pins end 0.25 mm in front of them
+  switch_volume_down: radial(38.9, 270 - 16.8), switch_play: radial(38.9, 270), switch_volume_up: radial(38.9, 270 + 16.8),
+  switch_power: radial(38.9, 90 - 11.5), switch_bluetooth: radial(38.9, 90 + 11.5),
+  driver_wires_plus: { at: [3.4, 13.7, 23.3], normal: [0, 0, 1] },
+  driver_wires_minus: { at: [-3.4, 13.7, 23.3], normal: [0, 0, 1] },
 };
 
 /** sheet = the part of the device sheet this belongs to (scrapping and stock use that id). */
@@ -97,7 +96,7 @@ export const order = [
   { undo: ['screw_bracket_1', 'screw_bracket_2'], frees: ['battery_bracket', 'battery'] },
 ];
 
-/** Fault switches of buildBigPuck({ faults }). shows = what changes in the shell model. */
+/** Fault switches of buildBigPuck({ faults: [...] }). shows = what changes in the shell model. */
 export const faults = {
   dead_battery: { shows: [], owner: 'boards modeller (battery)' },
   port_dirt: { shows: ['port_lint'] },
