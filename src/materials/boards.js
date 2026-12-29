@@ -9,6 +9,10 @@ import { layout as squareLoopLayout } from '../models/boards/squareLoop.layout.j
 import { design as nibble2 } from '../models/boards/nibble2.design.js';
 import { layout as nibble2Layout } from '../models/boards/nibble2.layout.js';
 import { layout as nibble2bLayout } from '../models/boards/nibble2b.layout.js';
+import { design as pint } from '../models/boards/loudbarPint.design.js';
+import { layout as pintLayout } from '../models/boards/loudbarPint.layout.js';
+import { layout as pintModuleLayout } from '../models/boards/loudbarPintModule.layout.js';
+import { layout as pintStripLayout } from '../models/boards/loudbarPintStrip.layout.js';
 
 const MASK = { green: [[17, 66, 36], [34, 104, 54]], blue: [[13, 38, 88], [24, 62, 132]], black: [[17, 18, 20], [33, 34, 36]] }; // over bare board, over copper
 
@@ -19,7 +23,7 @@ const courts = (items) => items.map((it) => {
 });
 
 function boardFace(design, layout, side) {
-  const [x0, y0, x1, y1] = bounds(outlineOf(design)), w = x1 - x0, h = y1 - y0, W = side > 0 ? 2048 : 1024, H = h / w > 0.5 ? W / 2 : W / 4;
+  const [x0, y0, x1, y1] = bounds(outlineOf(design)), w = x1 - x0, h = y1 - y0, dense = side > 0 ? 24 : 12, near = (mm) => 2 ** Math.round(Math.log2(mm * dense)), W = near(w), H = near(h);
   // The bottom is seen from behind, so its x runs the other way; words are still drawn the right way round.
   const px = (x) => (side > 0 ? x - x0 : x1 - x), py = (y) => y1 - y, items = layout.items;
   const trace = (c, p, width) => { c.lineWidth = width; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(px(p[i]), py(p[i + 1])); c.stroke(); };
@@ -44,6 +48,7 @@ function boardFace(design, layout, side) {
     const mine = items.filter((it) => (it.side ?? 1) === side), places = courts(mine), taken = places.map(({ x, y, w: a, h: b }) => [px(x) - a / 2, py(y) - b / 2, px(x) + a / 2, py(y) + b / 2]);
     for (const q of design.holes) taken.push([px(q.x) - q.r - 0.5, py(q.y) - q.r - 0.5, px(q.x) + q.r + 0.5, py(q.y) + q.r + 0.5]);
     for (const q of design.keepout ?? []) if (design.antenna?.side === side) taken.push([Math.min(px(q[0]), px(q[2])), py(q[3]), Math.max(px(q[0]), px(q[2])), py(q[1])]);
+    for (const p of pads) { const a = (p.w + p.h) / 4 + Math.abs(p.w - p.h) / 4; taken.push([px(p.x) - a, py(p.y) - a, px(p.x) + a, py(p.y) + a]); }
     // Words go only where no part, hole or other word is; a name with no room is left off, as on real crowded boards.
     const write = (t, size, spots) => { const a = size * 0.42 * t.length, b = size * 0.55, at = spots.find(([x, y]) => onBoard(x0 + (side > 0 ? x - a : w - x - a), y1 - y - b, x0 + (side > 0 ? x + a : w - x + a), y1 - y + b) && !taken.some((q) => x - a < q[2] && x + a > q[0] && y - b < q[3] && y + b > q[1])); if (!at) return false; taken.push([at[0] - a, at[1] - b, at[0] + a, at[1] + b]); c.font = `600 ${size / 0.72}px ${FONT}`; c.fillText(t, ...at, a * 2); return true; };
     const outline = outlineOf(design), inside = (x, y) => outline.reduce((k, p, i) => { const q = outline[(i + 1) % outline.length]; return (p.y > y) !== (q.y > y) && x < (q.x - p.x) * (y - p.y) / (q.y - p.y) + p.x ? !k : k; }, false), onBoard = (a, b, d, e) => [[a, b], [d, b], [d, e], [a, e]].every((p) => inside(...p));
@@ -115,6 +120,7 @@ export const crusts = { white: once(() => white(381)), green: once(() => green(3
 
 export const BOARDS = {
   ...board('pcb_square_loop', squareLoop, squareLoopLayout), ...board('pcb_nibble2', nibble2[0], nibble2Layout), ...board('pcb_nibble2b', nibble2[1], nibble2bLayout),
+  ...board('pcb_loudbar_pint', pint[0], pintLayout), ...board('pcb_loudbar_pint_module', pint[1], pintModuleLayout), ...board('pcb_loudbar_pint_strip', pint[2], pintStripLayout),
   pcb_fr4: fr4, mask_green: () => paleplastic([0.012, 0.09, 0.03], 0.42, 0.3),
   ic_epoxy: () => marks('ic_epoxy', 1024, [33, 33, 35], [150, 150, 148], lines(0.12, 0.19)),
   resistor_glaze: () => marks('resistor_glaze', 512, [24, 24, 27], [226, 226, 220], lines(0.27, 0.3), { roughness: 0.42 }),

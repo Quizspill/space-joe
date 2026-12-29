@@ -35,6 +35,27 @@ Written by the lead; the PBR texture agents own and extend the "Materials" secti
 - Invented brands and text only. Names come from `src/data/names.js` (the one central names file).
 - After any change run `node src/materials/library.check.mjs` and look at the pictures.
 
+### How to match these textures (for the next texture agent)
+- **Where things go:** one module per group (`tools.js`, `household.js`, `boards.js`, `speakers.js`, `joe.js`), each exporting `{ id: () => material }`. Add yours to `ALL` in `library.js` and its ids to `groups` in `library.check.mjs`, taken from the built models where you can, so a missing id fails the check.
+- **Start from `src/materials/surfaces.js`.** Colours are LINEAR, `roughness` is the factor on a map of about 0.8 to 1. These share their maps, so a new colour costs almost no memory:
+
+| Helper | For |
+|---|---|
+| `paleplastic(rgb, roughness, grain)` | plastic, paint, glazed or enamelled things in pale or bright colours; dirt goes darker |
+| `deepplastic(rgb, roughness, grain)` | the same for black and dark colours; dust goes paler |
+| `rubber(rgb, roughness)` | rubber and soft skins |
+| `metal(rgb, roughness, relief)`, `rusted()`, `platedMetal(plate, core, seed)` | plain metal, rusty metal, plating worn through |
+| `cloth(rgb, threads per mm)`, `paper(rgb, roughness)`, `foam(rgb)` | woven cloth, paper and card, foam |
+| `hazy(rgb, roughness, opacity)`, `lumps(low, high, seed, fibres)` | clear plastic and glue, dirt, lint and crust |
+| `label(...)`, `text(...)` in `speakers.js` | printed labels in millimetres, with wear |
+
+- **Detail:** hand-held things 8 texels per mm, circuit boards about 24 on the top and 12 on the bottom, labels 25 to 40, cloth 8. Rooms are seen from 0.5 m or more: 1 to 2 per mm is enough, 4 on the table top. Use 512 px for tiling maps and 1024 only for one-off pictures; ORM maps can be half the size of the colour map.
+- **Repeats show.** No single stain, chip or cloud in a tile that repeats many times over one surface. Large soft marks need a large tile (`uvScale` below 1; 0.25 = 256 mm).
+- **Colour is strong here:** the light and tone mapping make mid colours brighter and more vivid than the number suggests. Pick them a little darker and greyer, then look at the real model.
+- **Tinted parts:** keep the material near 0.9 grey; the part's `tint` gives the colour.
+- **Wear:** faint enough that every printed name stays readable.
+- **Roughness:** glossy plastic 0.24, satin plastic 0.4 to 0.5, matte plastic 0.6 to 0.7, rubber 0.9, cloth and paper 0.9 to 1, brushed or plated metal 0.4 to 0.55, solder 0.3, wet enamel 0.16. Skin 0.56.
+
 ### UV layouts and texel density
 | Surface | UVs | Texels per mm |
 |---|---|---|

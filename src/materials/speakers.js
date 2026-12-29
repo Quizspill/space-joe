@@ -47,7 +47,7 @@ function scorched() {
 }
 
 // Printed labels, UV 0..1. draw(c) works in mm on `paperCol`; rub 0..1 = how faded the rubbed patches are.
-function label(W, H, w, h, paperCol, rub, draw, roughness = 0.55) {
+export function label(W, H, w, h, paperCol, rub, draw, roughness = 0.55) {
   const px = paint(W, H, w, h, (c) => { c.fillStyle = paperCol; c.fillRect(0, 0, w, h); draw(c); });
   const blank = paint(4, 4, 1, 1, (c) => { c.fillStyle = paperCol; c.fillRect(0, 0, 1, 1); }), S = 256, wear = fbm(S, 7, 5, 431), hair = scratches(S, 60, 80, 434), fine = noise(S, S, 435), dirt = fbm(S, 3, 3, 436);
   const at = (x, y) => ((y / H * S) | 0) * S + ((x / W * S) | 0), gone = (i) => Math.min(1, rub * smooth(0.1, 0.5, wear[i]) + hair[i] * 0.4);
@@ -57,7 +57,7 @@ function label(W, H, w, h, paperCol, rub, draw, roughness = 0.55) {
     ormMap: orm(S, S, 'clamp', (i, x, y, c) => { c[0] = 1; c[1] = 0.78 + fine[i] * 0.04 + smooth(0, 0.8, dirt[i]) * 0.14 + hair[i] * 0.1; c[2] = 0; }),
   };
 }
-const text = (c, t, x, y, cap, weight = 600, max) => { c.font = `${weight} ${cap / 0.72}px ${FONT}`; c.fillText(t, x, y, max); };
+export const text = (c, t, x, y, cap, weight = 600, max) => { c.font = `${weight} ${cap / 0.72}px ${FONT}`; c.fillText(t, x, y, max); };
 const bin = (c, x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); c.lineWidth = 0.1; c.strokeRect(-0.3, -0.35, 0.6, 0.75); c.strokeRect(-0.4, -0.48, 0.8, 0.12); c.beginPath(); c.moveTo(-0.55, -0.6); c.lineTo(0.55, 0.6); c.moveTo(0.55, -0.6); c.lineTo(-0.55, 0.6); c.stroke(); c.restore(); }; // do not put in the bin
 
 const jbn2 = jabble.devices.nibble2, sl1 = mehday.devices.squareLoop, bp1 = mehday.devices.bigPuck;
@@ -82,24 +82,24 @@ const soft = (relief) => ({ ...rubber([0.45, 0.45, 0.45], 0.92, relief), baseCol
 
 export const SPEAKERS = {
   // shells
-  matte_abs: () => paleplastic([0.9, 0.9, 0.9], 0.68, 1.3), abs_shell: () => paleplastic([0.9, 0.9, 0.9], 0.62), black_abs: () => deepplastic([0.016, 0.016, 0.017], 0.62),
+  matte_abs: () => paleplastic([0.9, 0.9, 0.9], 0.68), accent_abs: () => paleplastic([0.9, 0.9, 0.9], 0.45, 0.8), black_abs: () => deepplastic([0.016, 0.016, 0.017], 0.62),
   metal_look_abs: () => ({ ...paleplastic([0.95, 0.95, 0.95], 0.5, 0.7), metallic: 1, ormMap: orm(256, 256, 'repeat', ((n, m) => (i, x, y, c) => { c[0] = 1; c[1] = 0.82 + n[i] * 0.12; c[2] = 0.45 + 0.5 * smooth(0.5, 0.95, m[i]); })(noise(256, 256, 461), noise(256, 256, 462))) }), // metal flakes in the paint
-  soft_rubber: () => soft(1), silicone_band: () => soft(0.7), rubber_black: () => rubber([0.016, 0.016, 0.017], 0.95),
+  soft_rubber: () => soft(1), rubber_black: () => rubber([0.016, 0.016, 0.017], 0.95),
   speaker_grille_steel: coated, speaker_grille_steel_far: punched, speaker_grille_fabric: () => cloth([0.9, 0.9, 0.9], 1.7),
   webbing: () => cloth([0.022, 0.022, 0.024], 2.5, 0.85), thread_nylon: () => paleplastic([0.5, 0.5, 0.5], 0.5), speaker_cloth: () => cloth([0.016, 0.016, 0.017], 4, 1, 0.8),
   crack_dark: () => paper([0.006, 0.006, 0.006], 1),
   // drivers
-  paper_cone: cone, speaker_cone_paper: cone, speaker_cone_scorched: scorched, paper_gasket: () => paper([0.2, 0.12, 0.06]), gasket_paper: () => paper([0.022, 0.022, 0.023]),
-  foam_surround: () => foam([0.035, 0.035, 0.037]), foam_black: () => foam([0.026, 0.026, 0.028]), speaker_surround_rubber: () => rubber([0.017, 0.017, 0.018], 0.7),
-  basket_steel: () => metal([0.5, 0.5, 0.5], 0.62), speaker_basket_steel: zinc, zinc_steel: zinc, corroded_steel: rusted, ferrite: magnet, magnet_ferrite: magnet,
-  kapton_former: () => ({ ...paleplastic([0.55, 0.2, 0.025], 0.34, 0.3) }), copper_winding: winding, coil_copper: winding, spider_cloth: () => cloth([0.62, 0.38, 0.12], 2.5, 0.85), spider_fabric: () => cloth([0.5, 0.33, 0.16], 2.5, 0.85),
+  paper_cone: cone, speaker_cone_scorched: scorched, paper_gasket: () => paper([0.2, 0.12, 0.06]), gasket_paper: () => paper([0.022, 0.022, 0.023]),
+  foam_surround: () => foam([0.035, 0.035, 0.037]), foam_black: () => foam([0.026, 0.026, 0.028]), 
+  basket_steel: () => metal([0.5, 0.5, 0.5], 0.62), zinc_steel: zinc, corroded_steel: rusted, ferrite: magnet,
+  kapton_former: () => ({ ...paleplastic([0.55, 0.2, 0.025], 0.34, 0.3) }), copper_winding: winding, spider_cloth: () => cloth([0.62, 0.38, 0.12], 2.5, 0.85),
   phenolic_board: () => paper([0.24, 0.1, 0.035], 0.6, 0.5), tinned_terminal: () => metal([0.66, 0.65, 0.62], 0.45), solder_joint: () => metal([0.66, 0.655, 0.63], 0.32, 0.5),
   tinsel_lead: () => ({ ...weave(), baseColor: [0.86, 0.42, 0.24, 1], metallic: 1, roughness: 0.5, ormMap: metal([1, 1, 1], 1).ormMap, normalScale: 1, uvScale: [32, 32] }),
   // screws, glue, dirt, damage
-  screw_black: () => ({ ...metal([0.035, 0.035, 0.037], 0.55) }), screw_rusted: rusted, screw_steel_rusted: rusted,
-  adhesive_tape: () => paleplastic([0.74, 0.73, 0.68], 0.75, 0.6), light_pipe: () => hazy([0.7, 0.72, 0.72], 0.5, 0.85), clear_glue: () => hazy([0.62, 0.63, 0.6], 0.35, 0.55), glue_hot: () => hazy([0.68, 0.67, 0.6], 0.45, 0.75),
+  screw_black: () => ({ ...metal([0.035, 0.035, 0.037], 0.55) }), screw_steel_rusted: rusted,
+  adhesive_tape: () => paleplastic([0.74, 0.73, 0.68], 0.75, 0.6), light_pipe: () => hazy([0.7, 0.72, 0.72], 0.5, 0.85), clear_glue: () => hazy([0.62, 0.63, 0.6], 0.35, 0.55), 
   old_glue: () => hazy([0.5, 0.3, 0.07], 0.6, 0.8), glue_residue: () => hazy([0.45, 0.32, 0.12], 0.9, 0.6), sticky_grime: () => hazy([0.09, 0.035, 0.01], 0.35, 0.8),
-  lint, lint_dirt: () => lumps([84, 72, 58], [142, 128, 110], 455, 200), corroded_contact: () => crusts.green(), corrosion_crust: () => crusts.green(),
+  lint, corroded_contact: () => crusts.green(),
   // print
-  label_jabble_badge: badge, label_jabble_jbn2: ratingNibble, label_mehday_sl1: ratingLoop, label_driver_4r3w: driverLabel, speaker_label: ratingPuck,
+  label_jabble_badge: badge, label_jabble_jbn2: ratingNibble, label_mehday_sl1: ratingLoop, label_driver_4r3w: driverLabel, label_mehday_bp1: ratingPuck,
 };

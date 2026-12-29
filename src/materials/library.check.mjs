@@ -14,6 +14,9 @@ import { buildNibble2Insides } from '../models/boards/nibble2.js';
 import * as SL from '../models/speakers/squareLoop.parts.js';
 import * as N2 from '../models/speakers/nibble2.parts.js';
 import * as BP from '../models/speakers/bigPuck.parts.js';
+import * as LP from '../models/speakers/loudbarPint.parts.js';
+import { buildLoudbarPint } from '../models/speakers/loudbarPint.js';
+import { buildLoudbarPintInsides } from '../models/boards/loudbarPint.js';
 import { FAULTS } from '../models/boards/insides.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), outDir = process.argv[2];
@@ -27,7 +30,8 @@ const groups = {
   phone: ids, tools: Object.keys(TOOL_MATERIALS),
   squareLoop: speaker(buildSquareLoop, Object.keys(SL.parts.faults), buildSquareLoopInsides), nibble2: speaker(buildNibble2, Object.keys(N2.parts.faults), buildNibble2Insides),
   nibble2_board_b: usedBy(buildNibble2Insides({ variant: 'board_b' })),
-  bigPuck: usedBy(buildBigPuck(), buildBigPuck({ detail: 'shelf' }), ...Object.keys(BP.faults).map((f) => buildBigPuck({ faults: { [f]: true } }))),
+  bigPuck: usedBy(buildBigPuck(), buildBigPuck({ far: true }), ...Object.keys(BP.faults).map((f) => buildBigPuck({ faults: [f] }))),
+  loudbarPint: speaker(buildLoudbarPint, Object.keys(LP.parts.faults), buildLoudbarPintInsides),
   joe: joeIds,
 };
 
@@ -70,7 +74,7 @@ try {
       ok(!m.uvScale || (m.uvScale.length === 2 && m.uvScale.every((n) => n > 0)), `${id}: uvScale`);
       ok(m.ior === undefined || (m.ior >= 1 && m.ior <= 2.5), `${id}: ior`);
       const maps = Object.entries(m).filter(([k]) => k.endsWith('Map'));
-      ok(maps.length > 0 || ['eye_cornea', 'lash'].includes(id), `${id}: flat, no texture at all`); // Joe's report asks for these two without one
+      ok(maps.length > 0 || ['eye_cornea', 'lash', 'alcohol_clear'].includes(id), `${id}: flat, no texture at all`); // clear or hair-thin: nothing to see
       for (const [k, t] of maps) {
         const name = `${id}.${k}`;
         ok(t.data instanceof Uint8Array && t.data.length === t.width * t.height * 4, `${name}: data length`);

@@ -5,6 +5,7 @@ import { FINE, FONT, once, aluminium, steel, plastic } from './surfaces.js';
 import { TOOLS } from './tools.js';
 import { BOARDS } from './boards.js';
 import { SPEAKERS } from './speakers.js';
+import { HOUSEHOLD } from './household.js';
 import { JOE } from './joe.js';
 import { names } from '../data/names.js';
 
@@ -277,7 +278,7 @@ const PHONE = {
   antistatic_mat: () => benchMat(),
 };
 
-const ALL = { ...PHONE, ...TOOLS, ...BOARDS, ...SPEAKERS, ...JOE }, made = new Map();
+const ALL = { ...PHONE, ...TOOLS, ...BOARDS, ...SPEAKERS, ...JOE, ...HOUSEHOLD }, made = new Map();
 export const MATERIAL_IDS = Object.keys(ALL);
 
 // ids: only the materials you need, for example model.parts.map((p) => p.material); left out = the Stage 1 phone and mat.
