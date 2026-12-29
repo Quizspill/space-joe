@@ -2,20 +2,22 @@
 // x = 3.6 is the garage's house wall, the street is towards +z, the house floor lies at y = 0.3. Turns are radians about +Y.
 const P = Math.PI, Y = 0.3;
 
-/** Rooms, inside faces of the walls. The ceiling is 2.44 m above the floor everywhere. */
+/** Rooms, inside faces of the walls. The ceiling is 2.44 m above the floor everywhere.
+ * sees = parts of street.js the windows look at; what shows through open passages: PORTALS. */
 export const ROOMS = {
-  hallway: { x: [3.75, 8.35], z: [1.6, 2.7], y: Y, height: 2.44 },
-  living: { x: [3.75, 8.35], z: [2.82, 6.5], y: Y, height: 2.44 },
-  kitchen: { x: [8.47, 11.37], z: [1.6, 6.5], y: Y, height: 2.44 },
-  bedroom: { x: [3.75, 7.25], z: [-1.9, 1.48], y: Y, height: 2.44 },
-  bathroom: { x: [7.37, 9.07], z: [-0.9, 1.48], y: Y, height: 2.44 },
+  hallway: { x: [3.75, 8.35], z: [1.6, 2.7], y: Y, height: 2.44, sees: [] },
+  living: { x: [3.75, 8.35], z: [2.82, 6.5], y: Y, height: 2.44, sees: ['street'] },
+  kitchen: { x: [8.47, 11.37], z: [1.6, 6.5], y: Y, height: 2.44, sees: ['street'] },
+  bedroom: { x: [3.75, 7.25], z: [-1.9, 1.48], y: Y, height: 2.44, sees: ['backyard'] },
+  bathroom: { x: [7.37, 9.07], z: [-0.9, 1.48], y: Y, height: 2.44, sees: ['backyard'] },
 };
 
-/** Doors: every listed part has its zero on the hinge line; add `open` (radians) to rotation[1]. stand = where Joe stands on either side. */
+/** Doors: every listed part has its zero on the hinge line; add `open` (radians) to rotation[1]. stand = where Joe stands on either side.
+ * floor = the strip of FLOORS that can only be walked while the door is open; prefix = names of the fixed frame and the leaf together. */
 export const DOORS = {
-  bedroom: { parts: ['bedroom_door_leaf', 'bedroom_door_knob'], hinge: [6.278, Y, 1.48], open: -P / 2, between: ['hallway', 'bedroom'], stand: { hallway: [5.9, Y, 1.98], bedroom: [5.75, Y, 0.45] }, width: 0.762 },
-  bathroom: { parts: ['bathroom_door_leaf', 'bathroom_door_knob'], hinge: [7.533, Y, 1.48], open: P / 2, between: ['hallway', 'bathroom'], stand: { hallway: [7.86, Y, 1.98], bathroom: [8.05, Y, 0.55] }, width: 0.66 },
-  front: { parts: ['front_door_leaf', 'front_door_knob'], hinge: [3.921, Y, 6.5], open: P / 2, between: ['living', 'street'], stand: { living: [4.45, Y, 5.95] }, width: 0.864, locked: 'FUTURE HOOK: stays shut until the town stage' },
+  bedroom: { floor: 'doorway_bedroom', prefix: 'bedroom_door_', parts: ['bedroom_door_leaf', 'bedroom_door_knob'], hinge: [6.278, Y, 1.48], open: -P / 2, between: ['hallway', 'bedroom'], stand: { hallway: [5.9, Y, 1.98], bedroom: [5.75, Y, 0.45] }, width: 0.762 },
+  bathroom: { floor: 'doorway_bathroom', prefix: 'bathroom_door_', parts: ['bathroom_door_leaf', 'bathroom_door_knob'], hinge: [7.533, Y, 1.48], open: P / 2, between: ['hallway', 'bathroom'], stand: { hallway: [7.86, Y, 1.98], bathroom: [8.05, Y, 0.55] }, width: 0.66 },
+  front: { prefix: 'front_door_', parts: ['front_door_leaf', 'front_door_knob'], hinge: [3.921, Y, 6.5], open: P / 2, between: ['living', 'street'], stand: { living: [4.45, Y, 5.95] }, width: 0.864, locked: 'FUTURE HOOK: stays shut until the town stage' },
 };
 /** Openings between rooms, for drawing only what can be seen: a door counts as open as soon as it moves. [centre x, z], width. */
 export const PORTALS = [
@@ -94,7 +96,7 @@ const rect = (x, z) => [[x[0], z[0]], [x[1], z[0]], [x[1], z[1]], [x[0], z[1]]];
 export const FLOORS = [
   ...Object.entries(ROOMS).map(([name, r]) => ({ name, y: Y, polygon: rect(r.x, r.z) })),
   { name: 'hall_living', y: Y, polygon: rect([5.25, 6.75], [2.69, 2.83]) }, { name: 'hall_kitchen', y: Y, polygon: rect([8.34, 8.48], [1.75, 2.55]) },
-  { name: 'bedroom_door', y: Y, polygon: rect([5.519, 6.281], [1.47, 1.61]), door: 'bedroom' }, { name: 'bathroom_door', y: Y, polygon: rect([7.53, 8.19], [1.47, 1.61]), door: 'bathroom' },
+  { name: 'doorway_bedroom', y: Y, polygon: rect([5.519, 6.281], [1.47, 1.61]), door: 'bedroom' }, { name: 'doorway_bathroom', y: Y, polygon: rect([7.53, 8.19], [1.47, 1.61]), door: 'bathroom' },
 ];
 export const BLOCKS = Object.entries(PLACES).map(([name, { room, size: [w, h, d], wall }]) => {
   const z = wall ? [0, d] : [-d / 2, d / 2];
