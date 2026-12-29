@@ -19,16 +19,17 @@ export function bed() {
   const p = cushion('pillow_1', 'fabric_sheet', [640, 130, 420], { swell: [-14, 42, -14], wrinkle: 9, step: 42, pipe: false });
   parts.push({ ...p, position: [-0.33, 0.655, 0.32], rotation: [0.16, 0, 0] }, { ...p, name: 'pillow_2', position: [0.34, 0.66, 0.31], rotation: [0.2, 0.09, 0] });
   // duvet: lies over the mattress, hangs down the sides and the foot in soft folds; its head edge is turned back
-  const W = w + 520, z1 = z0 + l + 14, len = 1560;
-  parts.push(solid('duvet', 'fabric_bedding', (m) => sheet(m, (u, v) => {
-    const a = (u - 0.5) * W, edge = h + 6, over = Math.max(0, Math.abs(a) - edge), s = Math.sign(a), d = v * len, z = z1 - d; // v = 0 at the foot
-    const bump = 14 * Math.sin(a * 0.0061 + z * 0.004) * Math.sin(z * 0.0052 + 1) + 7 * Math.sin(a * 0.017 - z * 0.009) + 5 * Math.sin(z * 0.023 + a * 0.004), round = Math.min(1, over / 60);
-    const fold = over ? Math.min(1, over / 150) * (13 * Math.sin(z * 0.021 + s) + 8 * Math.sin(z * 0.043)) : 0;
-    const head = Math.max(0, (d - (len - 300)) / 300), foot = Math.max(0, 1 - d / 90);
-    const y = top + 32 + bump * (1 - round) - (over < 60 ? 60 * (1 - Math.sqrt(1 - (over / 60) ** 2)) : 60 + (over - 60)) + 26 * Math.sin(Math.min(1, head * 1.2) * Math.PI) - 34 * foot * foot;
-    return [s * Math.min(Math.abs(a), edge) + s * 40 * Math.sin(round * Math.PI / 2) + s * fold, Math.max(y, 262 + 18 * Math.sin(z * 0.011)), z + 10 * Math.sin(a * 0.01) * v];
-  }, 72, 60, 24, { size: [W, len] })));
-  parts.push(solid('duvet_fold', 'fabric_sheet', (m) => sheet(m, (u, v) => { const a = (u - 0.5) * (w + 60), t = v * Math.PI, z = z1 - len + 40 + 190 * (1 - v) + 10 * Math.sin(a * 0.01); return [a, top + 52 + 22 * Math.sin(Math.min(1, v * 1.1) * Math.PI / 2 + 0.4) + 9 * Math.sin(a * 0.0075 + 2) + 5 * Math.sin(a * 0.02 + z * 0.02) - 26 * v * v * Math.abs(Math.cos(t * 0.2)) - Math.max(0, Math.abs(a) - h + 40) ** 2 * 0.008, z]; }, 48, 12, 12, { size: [w, 230] })));
+  const W = w + 520, z1 = z0 + l + 14, len = 1560, edge = h + 6;
+  const cover = (a, z) => { // [side, up, along]: the duvet's top, shared by the turned-back edge so the two never cross
+    const over = Math.max(0, Math.abs(a) - edge), s = Math.sign(a), round = Math.min(1, over / 60), foot = Math.max(0, 1 - (z1 - z) / 90);
+    const bump = 14 * Math.sin(a * 0.0061 + z * 0.004) * Math.sin(z * 0.0052 + 1) + 7 * Math.sin(a * 0.017 - z * 0.009) + 5 * Math.sin(z * 0.023 + a * 0.004);
+    const fold = Math.min(1, over / 150) * (13 * Math.sin(z * 0.021 + s) + 8 * Math.sin(z * 0.043));
+    const y = top + 32 + bump * (1 - round) - (over < 60 ? 60 * (1 - Math.sqrt(1 - (over / 60) ** 2)) : over) - 34 * foot * foot;
+    return [s * (Math.min(Math.abs(a), edge) + 40 * Math.sin(round * Math.PI / 2) + fold), Math.max(y, 262 + 18 * Math.sin(z * 0.011)), z];
+  };
+  parts.push(solid('duvet', 'fabric_bedding', (m) => sheet(m, (u, v) => cover((u - 0.5) * W, z1 - v * len), 72, 60, 24, { size: [W, len] })));
+  parts.push(solid('duvet_fold', 'fabric_sheet', (m) => sheet(m, (u, v) => { // sheet turned back over the duvet's head edge
+    const p = cover((u - 0.5) * (W - 90), z1 - len + 250 - v * 275 + 8 * Math.sin(u * 17)), out = Math.min(1, Math.max(0, Math.abs((u - 0.5) * W) - edge) / 60), lift = v > 0.9 ? 21 - 360 * (v - 0.9) : 21, q = out * Math.PI / 2; return [p[0] + Math.sign(u - 0.5) * 24 * Math.sin(q), p[1] + lift * Math.cos(q), p[2]]; }, 72, 14, 6, { size: [W, 275] })));
   return parts;
 }
 /** Nightstand with one drawer and an open shelf, 450 x 380 x 560. */

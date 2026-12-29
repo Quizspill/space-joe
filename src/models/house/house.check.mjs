@@ -21,6 +21,7 @@ for (const p of parts.filter((q) => data.ROOMS[q.room])) { const b = boxOf([p], 
 
 const names = new Set(parts.map((p) => p.name)), P = data.POINTS;
 for (const n of [...Object.values(data.DOORS).flatMap((d) => d.parts), ...Object.values(P).flatMap((p) => [p.part, p.hour, p.minute, p.display, p.screen].filter(Boolean))]) assert(names.has(n), `no part ${n}`);
+for (const d of Object.values(data.DOORS)) { assert(d.locked || data.FLOORS.some((f) => f.name === d.floor)); assert(parts.some((p) => p.name === `${d.prefix}jamb`)); }
 for (const p of Object.values(P)) for (const l of p.lights ?? []) assert(data.LIGHTS[l], `no light ${l}`);
 for (const [k, d] of Object.entries(data.DOORS)) for (const n of d.parts) { // hinge in the right place, and it swings into the right room
   const part = parts.find((p) => p.name === n); near(part.position, d.hinge, 0.012, `hinge ${n}`);
