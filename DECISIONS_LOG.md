@@ -15,3 +15,16 @@ Every choice Claude made that the spec files did not settle. Format: date, what,
 - 2026-12-29: Known limit of the Stage 1 phone (modeller report): the inside wall of the frame was removed (hidden faces that caused stray lines). Stage 3 must rebuild it with the real chassis and insides; until then the phone is never shown opened. This is a Stage 3 task, not a future hook (both are Part 1), so it is logged here and not in FUTURE_HOOKS.md. Claude's call, change on request.
 - 2026-12-29: The fine print on the phone's back says "Designed by Mango in Owlsburg" and the mat print uses the invented brand "ZAPNADA". These are invented names; they are not the town's name (still to be chosen in the town stage). When the central names file exists (Stage 2), both go into it, and if the town gets a different name the print is updated to match. Claude's call, change on request.
 - 2026-12-29: "Least code" on the results screen counts each library's own scene file (three.js 153 lines, Babylon.js 184). The shared helper `src/render/shared.js` (108 lines) is used by both equally, so it is left out of the comparison. Claude's call, change on request.
+
+### LIBRARY DECISION (Stage 1 result, measured on Nate's Dell, 2026-12-29)
+**three.js (r188, WebGPU) is the game's rendering library.** Measured on Nate's Dell Inspiron 16 (Intel Gen-12LP, Chrome 159, drawing size 1920 x 1032), 16 runs, each 2 s warm-up + 8 s measured:
+| Test | three.js | Babylon.js |
+|---|---|---|
+| 1 phone, no AA | 60.0 fps (1% low 59.2) | 60.0 fps (1% low 58.8) |
+| 1 phone, 4x MSAA | 60.0 (59.2) | 60.0 (59.2) |
+| 16 phones (4.1 M triangles) | 60.0 (59.2) | 60.0 (59.2) |
+| 49 phones (12.5 M triangles, 4,216 draw calls) | **43.0 (29.9)** | 29.2 (20.0) |
+| Load time, 49 phones | 1.67 s | 3.02 s |
+| Scene code | **153 lines** | 184 lines |
+| Download (compressed) | **0.84 MB** | 2.02 MB |
+Both hold the screen's 60 fps cap up to 16 phones; under heavy load three.js is about 47% faster, and it also needs the least code and the smallest download, so it wins on both of Nate's rules (best frame rate, least code). The Dell meets the 30 fps target with a large margin for the bench scene. Babylon.js and its shader tools are removed from the repo at the start of Stage 2 (switching back later would be hard to undo, so tell Nate first). Decided by measurement, per CLAUDE.md section 4.
