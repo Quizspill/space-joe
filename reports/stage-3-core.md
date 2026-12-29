@@ -32,8 +32,18 @@ Putting parts and screws back, plugs and the ribbon latch, cleaning, glue, the c
 ## Missing
 - The hole names on the tape of the screw tray (the tape is blank).
 - Joe lying down in bed: the bed works, but without his movement and socks.
-- Sunbeams through the windows. The view outside, sky and sun follow the clock; indoors only the general brightness does.
 - Wires stretch a little when a part is laid beside the speaker.
+
+## Light (`src/world/house-view.js`, picture: `stage-3-core/light.png`)
+- The sun shines through the windows of the garage (early afternoon, until the neighbour's house hides it), living room and kitchen, with sharp window patches that move with the clock. The bedroom and bathroom face away from the sun, so they only get sky light.
+- Every window also gives soft light from the sky: bluish by day, orange at the end, none at night.
+- Bounce: a small panorama from the middle of each room is its soft light and what its mirrors show. It is made again after a light switch and every 20 game minutes, for rooms in view only.
+- START VALUES at the top of the file: `REST_LIGHT`, `SKY_LIGHT`, `SUN_LIGHT`.
+- Smooth edges (4x MSAA) are on. **All of this makes a frame dearer: on this software renderer about 1.5 times without smooth edges and about 4 times with them. A real graphics chip handles smooth edges far better, but only a test on the Dell can tell.** If it is too slow: first `antialias: true` in `world.js`, then the picture size in the settings.
+- A material may use 16 textures and every lamp with a shadow takes one. The most now is 11.
+
+## Memory
+384 MB of textures and shadow maps before the light work, about 430 MB (at a larger window) after it, for the whole house, the tools and three speakers. No second copy stays in normal memory.
 
 ## Numbers
 | View | Draw calls | Triangles |

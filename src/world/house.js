@@ -59,6 +59,17 @@ export function buildHouse() {
     return id === 'bathroom_mirror' ? [{ ...BULB, position: l.at, color: WARM, switchId, on: true }] : ceiling(l.at, WARM, switchId);
   });
   const bulb = garage.LIGHTS.opener_light.at;
+  // Daylight: soft light from the sky at every window, and the sun itself in rooms that face it.
+  // out: the way the window faces. size: the room as seen from that window, across, up and deep. slope: how high the sun must stand to come over what is outside.
+  const facing = (room, [x, , z]) => { const r = home.ROOMS[room]; return [[-1, 0, 0], [1, 0, 0], [0, 0, -1], [0, 0, 1]][[x - r.x[0], r.x[1] - x, z - r.z[0], r.z[1] - z].reduce((best, d, i, all) => (d < all[best] ? i : best), 0)]; };
+  const daylight = (spots, middle, size, slope = 0) => [
+    ...spots.map(({ at, out }) => ({ kind: 'sky', position: at, out })),
+    ...(spots[0].out[2] < 0 ? [] : [{ kind: 'sun', out: spots[0].out, middle, size, slope, holes: spots }]), // the back of the house never gets the sun
+  ];
+  const lookout = (id, r) => {
+    const spots = home.WINDOWS.filter((w) => w.room === id).map((w) => ({ at: w.at, out: facing(id, w.at), opening: id === 'kitchen' ? [1.08, 0.92] : [1.02, 1.38] })), half = (a, b) => (a + b) / 2;
+    return spots.length ? daylight(spots, [half(...r.x), r.y + r.height / 2, half(...r.z)], [r.x[1] - r.x[0], r.height, r.z[1] - r.z[0]]) : [];
+  };
   const rooms = [
     {
       id: 'garage', ceilingY: garage.ROOM.height, parts: inRoom('garage'),
@@ -68,12 +79,13 @@ export function buildHouse() {
         { ...AROUND, position: [bulb[0], bulb[1] - 0.1, bulb[2]], color: WARM, switchId: 'light_switch', on: true },
         // START VALUE: a 420 lumen lamp, seen from close by
         { kind: 'spot', angle: 1.05, penumbra: 0.7, castShadow: true, shadowReach: 2, intensity: 2.2, color: [1, 0.95, 0.88], position: lamp.point, target: lamp.point.map((v, i) => v + lamp.dir[i]), switchId: 'desk_lamp', on: true },
+        ...daylight([{ at: G.window.at, out: [-1, 0, 0], opening: [0.9, 0.88] }], [1.8, garage.ROOM.height / 2, garage.ROOM.z[1] / 2], [garage.ROOM.z[1], garage.ROOM.height, 3.6], 0.9), // the neighbour's house hides the low sun
       ],
     },
     ...Object.entries(home.ROOMS).map(([id, r]) => ({
       id, ceilingY: r.y + r.height, parts: inRoom(id),
       floors: home.FLOORS.filter((f) => f.name === id), blocks: home.BLOCKS.filter((b) => b.room === id).map((b) => b.polygon),
-      lights: homeLights(id),
+      lights: [...homeLights(id), ...lookout(id, r)],
     })),
   ];
 

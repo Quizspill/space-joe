@@ -108,8 +108,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   for (const part of body.parts.filter((p) => SELECTOR.parts.includes(p.name))) dial.add(tag(movingPart({ ...part, position: [0, 0, 0] }, kit, lamps), { tool: 'meter' }));
   dial.position.set(...SELECTOR.center);
   const readout = movingPart(body.parts.find((p) => p.name === 'lcd_readout'), kit, lamps);
-  readout.material = readout.material.clone();
-  Object.assign(readout.material, { map: lcd, lightsNode: readout.material.lightsNode });
+  readout.material = Object.assign(readout.material.clone(), { map: lcd, lightsNode: readout.material.lightsNode }); // clone() forgets which lamps light it
   meter.add(readout);
   frame.add(meter);
   meter.updateMatrixWorld(true);
