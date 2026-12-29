@@ -353,7 +353,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
       renderer.updateFrame();
       renderer.render(scene, camera);
     },
-    stats: () => ({ drawCalls: renderer.info.render.drawCalls, triangles: renderer.info.render.triangles }),
+    stats: () => ({ drawCalls: renderer.info.render.drawCalls, triangles: renderer.info.render.triangles, textureMB: Math.round(renderer.info.memory.texturesSize / 1e6) }),
   };
 
   plan();
