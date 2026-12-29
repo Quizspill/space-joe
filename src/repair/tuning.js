@@ -55,6 +55,7 @@ export const repairTuning = {
     metalTool: 1.5,           // extra strain with a screwdriver used as a pry tool
     fingers: 0.7,             // fingers are gentler and weaker
     batteryTough: 0.62,       // a soft pouch takes less bending than plastic
+    batteryGlue: 0.8,         // battery glue is made to let go more easily
     swollenTough: 0.75,       // a swollen one less again
     oldGlueHolds: 0.35, wetGlueHolds: 0.55, glueDryMinutes: 480, // game minutes
     pressTooHard: 0.85,
