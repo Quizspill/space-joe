@@ -33,12 +33,15 @@ From the project folder:
 - A save with a worn button that works now and then would have been refused.
 
 ## Added after agreeing with the core and UI agents
-- `repair.spot(deviceId, lookId)`: a fault counts as seen only after the player had it up close. Notes accept only spotted things.
+- **Hidden faults are found only by looking (lead's decision):** `look()` and the notes know a fault only after `repair.inspect(...)` found it: facing the camera, lit, close enough (closer for the port) and not covered.
+- `newGame(seed, { sheets })` rolls only speakers that have a 3D model. One model is enough, order does not matter, and a list with nothing usable counts as no list.
+- Three more bits, to match the modelled bit case: 1.5 mm flat, Y0 and P2. No Stage 3 speaker needs them.
+- Every seed up to 4294967295 can now be saved; before, large ones could not.
 - `notes.remove(...)`: crossing out a line.
 - The repair code is safe on the title screen, with old saves, and when another save is loaded in the middle of an action.
 
 ## Missing
-- **Re-gluing a foam ring** (named in the contract, item 5). The sheets have no such fault: a torn driver is swapped for the donor's. Needs a decision by the lead.
+- **Re-gluing a foam ring** (named in the contract, item 5). The sheets have no such fault: a torn driver is swapped for the donor's. The lead decided to leave it out.
 - Broken microphones are not modelled, and look-alike plugs cannot go into the wrong socket.
 - Sound: Stage 3 has none, so the API gives words (`scratchy`, `rattle`) to show.
 - FUTURE HOOKs only: parts bin (Stage 4 stock), and speakers that come back from the customer.
@@ -46,7 +49,9 @@ From the project folder:
 ## Requests to others
 - **Core:** add `repair: {}` to `newState()`, call `repair.newGame(seed)` after `game.newGame()`, call `checkRepairState` when loading, call `update` every frame, and add `repair: repairTuning` to `src/config/start-values.js`.
 - **UI:** use `tint`, not `danger`. Add a tint setting from 0.3 to 1. Never show `static_zap`.
-- **Modellers:** only the Big Puck model was ready to compare. Its part, screw and clip counts match. The name rule is in `API.md` section 2.
+- **Modellers:** compared so far: shells of the Big Puck, Square Loop and Bruiser II, boards of the Square Loop and Nibble 2. Still to compare: the other speakers. The name rule is in `API.md` section 2.
+  - Changed on my side: Square Loop back plate has 4 press-fit edges (was 3) and screws of 8 and 3 mm, Big Puck bracket screws are 6.6 mm (the sheets give no length).
+  - Bruiser II: I had left out one of the five cables and had the drivers soldered to the board. The sheet and the model say all five unplug at the board. So a driver can now be swapped together with its cable, without an iron, although the sheet lists "solder in a new driver" as Tier 2.
 
 ## Claude's calls, change on request (for the decisions log)
 - The Wedge 3 is left out of the starting jobs, because its battery is soldered. It can still be taken apart.

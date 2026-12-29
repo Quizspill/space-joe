@@ -98,7 +98,7 @@ function careful(t, type, action, target, options, input, seconds = 8) {
   mistake(t, 'head_stripped', 'turn', { hole: 'front_2' }, {}, { turn: 0.12, press: 0.55, tilt: 0 }, 60);
   assert.equal(t.r.screws['own.front_2'].head, 1);
   assert.ok(t.r.tools.bits.PH0 < 0.9, 'the soft bit suffers too');
-  assert.ok(t.repair.look('own').some((x) => x.id === 'stripped:front_2'));
+  assert.ok(look(t.r, t.dev, T).some((x) => x.id === 'stripped:front_2'));
   t.robot.unscrew('front_2'); // with the flat bit
 
   // right bit, far too much pressure
@@ -460,6 +460,21 @@ for (const [id, sheet] of Object.entries(sheets)) {
     }
   }
 }
+{ // five cables join the top of the Bruiser II to its body. All unplug, and the port needs both of its own
+  const t = table('spk_bruiser2');
+  t.robot.open('top');
+  t.dev.joints.battery.seat = 1;
+  assert.deepEqual(tethers(t.r, t.dev, 'top').sort(), ['battery', 'driver_1', 'driver_2', 'port_power', 'ribbon_board']);
+  for (const joint of ['port_power', 'ribbon_board', 'ribbon_port']) {
+    const u = table('spk_bruiser2');
+    u.dev.joints[joint].seat = 0;
+    assert.ok(!works(u.r, u.dev, T), joint);
+  }
+}
+{ // the Square Loop has two lengths of screw: a back screw is too long for the battery bracket
+  const { holes } = planOf('spk_square_loop');
+  assert.ok(holes.back_1.mm - holes.battery_1.mm > T.screw.tooLongMm);
+}
 assert.ok(fits('spk_nibble2', 'battery', null, 'board_b') && !fits('spk_nibble2', 'board', null, 'board_b'));
 
 // ---- The three speakers of a new game ----
@@ -505,14 +520,25 @@ assert.ok(fits('spk_nibble2', 'battery', null, 'board_b') && !fits('spk_nibble2'
   const t = table('spk_nibble2');
   t.dev.joints.battery.crust = 0.8;
   t.unit('battery').swollen = 0.7;
-  assert.deepEqual(t.repair.look('own').map((x) => x.id), ['bulge:battery']);
-  assert.equal(t.repair.spot('own', 'crust:battery').ok, false, 'still covered');
+  const close = { facing: 1, light: 1, mm: 100 }, all = () => look(t.r, t.dev, T).map((x) => x.id);
+  t.unit('board').dirt = 0.8;
+  assert.deepEqual(all().sort(), ['bulge:battery', 'dirt:port']);
+  assert.deepEqual(t.repair.look('own'), [], 'look() gives nothing away before the player has looked');
+  assert.deepEqual(t.repair.placesToInspect('own').sort(), ['battery', 'port']);
+  // each thing that keeps an eye from seeing it: wrong side, no light, too far, no view at all
+  for (const view of [{ ...close, facing: 0.2 }, { ...close, facing: -1 }, { ...close, light: 0.1 }, { ...close, mm: 200 }, { ...close, mm: NaN }, {}, undefined]) assert.deepEqual(t.repair.inspect('own', 'port', view), []);
+  assert.deepEqual(t.repair.look('own'), []);
+  assert.deepEqual(t.repair.inspect('own', 'port', close).map((x) => x.id), ['dirt:port']);
+  assert.deepEqual(t.repair.inspect('own', 'port', close), [], 'found once');
+  assert.deepEqual(t.repair.look('own').map((x) => x.id), ['dirt:port'], 'only the port was looked at');
+  assert.equal(t.repair.notes.addSeen('own', 'bulge:battery').ok, false, 'the notes give nothing away either');
+  t.unit('battery').swollen = 0;
+  assert.ok(!all().includes('crust:battery'));
   t.robot.open('baffle');
-  assert.ok(t.repair.look('own').some((x) => x.id === 'crust:battery'));
-  assert.ok(t.repair.look('own').every((x) => x.spotted === false));
-  assert.equal(t.repair.notes.addSeen('own', 'crust:battery').ok, false, 'in reach, but nobody has looked there yet');
-  t.repair.spot('own', 'crust:battery'); t.repair.spot('own', 'crust:battery');
-  assert.deepEqual(t.dev.spotted, ['crust:battery']);
+  assert.ok(all().includes('crust:battery'), 'in reach now');
+  assert.equal(t.repair.notes.addSeen('own', 'crust:battery').ok, false, 'but nobody has looked there yet');
+  t.repair.inspect('own', 'battery', { facing: 0.8, light: 0.6, mm: 200 });
+  assert.ok(t.dev.spotted.includes('crust:battery'));
   t.repair.notes.addSeen('own', 'crust:battery'); t.repair.notes.addSeen('own', 'crust:battery');
   assert.equal(t.repair.notes.get('own').seen.length, 1);
   assert.equal(t.repair.notes.remove('own', 'seen', 1).ok, false);
@@ -539,6 +565,34 @@ assert.ok(fits('spk_nibble2', 'battery', null, 'board_b') && !fits('spk_nibble2'
   }
   assert.throws(() => t.repair.hold('constructor', {}));
   assert.doesNotThrow(() => checkRepairState(JSON.parse(JSON.stringify(t.r))));
+}
+
+{ // a covered place is not found, however closely the player looks
+  const t = table('spk_nibble2');
+  t.dev.joints.battery.crust = 0.8;
+  assert.deepEqual(t.repair.inspect('own', 'battery', { facing: 1, light: 1, mm: 50 }), []);
+}
+{ // only the speakers that have a model yet, and every whole seed can be saved
+  for (const sheets of [['spk_big_puck'], ['spk_big_puck', 'spk_nibble2']]) for (let seed = 0; seed < 100; seed++) {
+    const r = newRepairState(seed);
+    startingJobs(r, T, sheets);
+    assert.ok(Object.values(r.devices).every((d) => sheets.includes(d.sheet)));
+    assert.ok(['neighbour', 'own'].every((id) => !works(r, r.devices[id], T)));
+  }
+  const { repair, game } = setup(1), before = game.state.repair;
+  for (const sheets of [[], ['spk_wedge3'], ['x']]) { repair.newGame(1, { sheets }); assert.deepEqual(game.state.repair, before, 'nothing usable in the list: as if there was none'); }
+  const roll = (sheets) => { repair.newGame(9, { sheets }); return game.state.repair; };
+  assert.deepEqual(roll(['spk_big_puck', 'spk_nibble2']), roll(['spk_nibble2', 'spk_big_puck']), 'the order of the list does not matter');
+  for (const sheet of Object.keys(sheets).filter((x) => x !== 'spk_wedge3')) { // any single finished model is enough
+    for (let seed = 0; seed < 20; seed++) {
+      repair.newGame(seed, { sheets: [sheet] });
+      const { neighbour, own, donor } = game.state.repair.devices;
+      assert.deepEqual([neighbour.sheet, own.sheet, donor.sheet], [sheet, sheet, sheet]);
+      if (sheets[sheet].variants.filter((v) => v.kind === 'colour').length > 1) assert.notEqual(neighbour.colour, own.colour);
+    }
+  }
+  for (const seed of [0, 1e9 + 1, 2 ** 32 - 1]) { repair.newGame(seed); assert.equal(checkRepairState(JSON.parse(JSON.stringify(game.state.repair))).seed, seed); }
+  for (const seed of [-1, 2 ** 32, 1.5, null]) assert.throws(() => checkRepairState({ ...game.state.repair, seed }));
 }
 
 // ---- The title screen (no job yet), an old save without repair jobs, and loading another save in the middle of an action ----

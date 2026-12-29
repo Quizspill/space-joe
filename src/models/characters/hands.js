@@ -4,6 +4,7 @@ import { FOREARM, skeleton, byIndex, JOINTS } from './rig.js';
 import { buildHand, weighHand, tintHand, handField } from './hand.js';
 import { GRIPS, gripFor } from './poses.js';
 import { sleeveEnd } from './clothes.js';
+import { makeHandClips } from './clips.js';
 
 export const APART = 120; // rest pose: wrists this far left and right of the middle, arms pointing down
 
@@ -22,5 +23,5 @@ export function sculptHands() {
   }
   const grips = {};
   for (const g of Object.keys(GRIPS)) grips[g] = { l: gripFor(g, 'l'), r: gripFor(g, 'r') };
-  return { name: 'Joe Hartley: hands', parts, bones, grips };
+  return { name: 'Joe Hartley: hands', parts, bones, grips, clips: makeHandClips() };
 }

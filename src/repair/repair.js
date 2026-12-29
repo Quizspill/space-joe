@@ -144,10 +144,12 @@ export function createRepair({ game, tuning: T = repairTuning }) {
     tuning: T,
 
     /** Makes the three speakers of a new game. Call it after game.newGame(). */
-    newGame(seed = 1) {
-      const r = game.state.repair = newRepairState(seed);
+    /** sheets: only roll these models (for as long as not every speaker has a 3D model). */
+    newGame(seed = 1, { sheets } = {}) {
+      const r = newRepairState(seed);
       r.now = gameMinutes();
-      startingJobs(r, T);
+      startingJobs(r, T, sheets);
+      game.state.repair = r;
       session = null; strain = {}; lastReading = null;
       return Object.keys(r.devices);
     },
@@ -266,13 +268,20 @@ export function createRepair({ game, tuning: T = repairTuning }) {
     },
 
     // ---- looking and testing ----
-    look: (id) => look(R(), device(id), T),
-    /** The player had this place up close in front of the eyes. Until then look() says spotted: false. */
-    spot(id, lookId) {
-      const found = repair.look(id).find((x) => x.id === lookId);
-      if (!found) return no('not_seen', 'That cannot be seen right now.');
-      if (!found.spotted) device(id).spotted.push(lookId);
-      return { ok: true };
+    /** What the player has found and can see now. */
+    look: (id) => look(R(), device(id), T).filter((x) => x.spotted).map(({ spotted, ...x }) => x),
+    /** For the 3D view only, never for the screen: the places worth checking with inspect() now. It does not say what is there. */
+    placesToInspect: (id) => [...new Set(look(R(), device(id), T).filter((x) => !x.spotted).map((x) => x.where))],
+    /**
+     * The player looks at a place. facing: 1 = it points straight at the camera, 0 = edge on. light: 0 to 1. mm: distance to the eye.
+     * Returns what was found just now. Covered things are never found.
+     */
+    inspect(id, where, { facing = 0, light = 0, mm = Infinity } = {}) {
+      const I = T.inspect, dev = device(id);
+      if (!(facing >= I.facing && light >= I.light && mm <= (where === 'port' ? I.portMm : I.mm))) return [];
+      const found = look(R(), dev, T).filter((x) => x.where === where && !x.spotted);
+      dev.spotted.push(...found.map((x) => x.id));
+      return found.map(({ spotted, ...x }) => x);
     },
     behaviour: (id) => behaviour(R(), device(id), T),
     testPoints: (id) => testPoints(R(), device(id)),
@@ -283,8 +292,8 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       get: (id) => { device(id); return R().notes[id]; },
       addSeen(id, lookId) {
         const found = repair.look(id).find((x) => x.id === lookId), { seen } = repair.notes.get(id);
-        if (!found?.spotted) return no('not_seen', 'Joe has not seen that.');
-        if (!seen.some((x) => x.id === lookId)) seen.push({ id: found.id, where: found.where, say: found.say });
+        if (!found) return no('not_seen', 'Joe has not seen that.');
+        if (!seen.some((x) => x.id === lookId)) seen.push(found);
         return { ok: true };
       },
       addReading(id) {

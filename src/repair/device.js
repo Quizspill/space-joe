@@ -61,9 +61,8 @@ function wayToBoard(plan, slot) {
   if (slot === 'board') return [];
   const ids = Object.keys(plan.joints), touches = (id, s) => plan.joints[id].from === s || plan.joints[id].to === s;
   const direct = ids.filter((id) => touches(id, slot) && touches(id, 'board'));
-  if (direct.length) return direct;
-  const mine = ids.filter((id) => touches(id, slot)); // through one cable part, like a loose ribbon
-  return mine.flatMap((id) => { const mid = plan.joints[id].from; return [id, ...ids.filter((x) => x !== id && touches(x, mid) && touches(x, 'board'))]; });
+  const mine = ids.filter((id) => touches(id, slot) && !direct.includes(id) && plan.joints[id].from !== slot); // through one cable part, like a loose ribbon
+  return direct.concat(mine.flatMap((id) => { const mid = plan.joints[id].from; return [id, ...ids.filter((x) => x !== id && touches(x, mid) && touches(x, 'board'))]; }));
 }
 
 /** Volts of a battery unit at rest, and what is left of them while it has to work. */

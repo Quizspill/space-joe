@@ -54,7 +54,7 @@ export function openNotes(ui, id) {
   function seen() {
     const mine = notes.get(id).seen, has = new Set(mine.map((s) => s.id));
     // Only what Joe has really looked at is offered: the sheet must not find things for the player.
-    const open = look.call(ui.game.repair, id).filter((s) => s.spotted !== false && !has.has(s.id));
+    const open = look.call(ui.game.repair, id).filter((s) => !has.has(s.id));
     at('seen').innerHTML = mine.length || open.length
       ? `<div class="ticks">${mine.map((s) => tick('seen', s.id, true, esc(s.say))).join('')}${open.map((s) => tick('seen', s.id, false, esc(s.say))).join('')}</div>`
       : '<p class="empty">Nothing yet. Turn it around under the lamp and look closely.</p>';

@@ -74,7 +74,7 @@ export function headField() {
   const E = ear(); both((x, y, z) => EAR.f(x, y, z), 5); H.ops.at(-1).ear = true;
   EAR.f = turned(EAR.at, EAR.turn, (x, y, z) => E.at(x, y, z));
   // neck
-  H.add(trunk([[-185, 0, -34, 66, 58, 58, 2.1], [-150, 0, -30, 60, 57, 55, 2.1], [-115, 0, -20, 56, 56, 56, 2.1], [-80, 0, -10, 54, 54, 60, 2.1], [-40, 0, -4, 53, 45, 66, 2], [0, 0, 0, 50, 40, 66, 2]], 8), 16);
+  H.add(trunk([[-220, 0, -40, 74, 66, 66, 2.1], [-185, 0, -34, 66, 58, 58, 2.1], [-150, 0, -30, 60, 57, 55, 2.1], [-115, 0, -20, 56, 56, 56, 2.1], [-80, 0, -10, 54, 54, 60, 2.1], [-40, 0, -4, 53, 45, 66, 2], [0, 0, 0, 50, 40, 66, 2]], 8), 16);
   both(limb([56, -28, -14], [16, -168, 22], 10, 8), 12); // long neck muscle
   H.add(egg([0, -112, 33], [9, 13, 9]), 9); // Adam's apple
   // nobody's face is the same on both sides, and skin is never perfectly even
@@ -218,7 +218,7 @@ const faceChart = { uv: (p) => [0.5 + p[0] / 200, 0.5 + (p[1] + 26) / 256] };
 const headChart = { angle: (p) => Math.atan2(p[0], -p[2]), uv: (p, a) => [2 + a * 80 / UV_TILE_MM, p[1] / UV_TILE_MM] };
 
 export function buildHead(keep) {
-  const F = headField(), g = thin(mesh(F, lines([-100, 3.2], [-60, 2.4], [-52, 1.45], [52, 1.45], [60, 2.4], [100, 3.2]), lines([-175, 5], [-100, 2.6], [-90, 1.45], [48, 1.45], [70, 4], [140, 5]), lines([-108, 5], [0, 3], [50, 2.4], [70, 1.4], [126, 1.4])), keep, tintHead);
+  const F = headField(), g = thin(mesh(F, lines([-100, 3.2], [-60, 2.4], [-52, 1.45], [52, 1.45], [60, 2.4], [100, 3.2]), lines([-208, 5], [-100, 2.6], [-90, 1.45], [48, 1.45], [70, 4], [140, 5]), lines([-108, 5], [0, 3], [50, 2.4], [70, 1.4], [126, 1.4])), keep, tintHead);
   const skin = unwrap(g, (p, n) => (n[2] > 0.25 && p[2] > 45 && p[1] > -100 ? faceChart : headChart));
   const mass = hairMass(F, 17000), strands = hair(mass.F), brow = brows(F), lash = lashes(F);
   return { field: F, skin, mass, hair: strands, brows: [...brow, ...brow.map((b) => ({ ...mirrorX(b), shade: b.shade }))], lash };

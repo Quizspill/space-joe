@@ -5,7 +5,7 @@ import { Q, JOINTS, skeleton } from './rig.js';
 import { GRIPS, fingerTurns } from './poses.js';
 
 const { bones, index } = skeleton(), NAMES = bones.map((b) => b.name), REST = Object.fromEntries(bones.map((b) => [b.name, b]));
-export const WALK_SPEED = 1.25, SEAT = 0.46, TABLE = 0.75, BED = 0.52; // metres; seat, table and mattress tops the clips are made for (START VALUES)
+export const WALK_SPEED = 1.25, SEAT = 0.45, TABLE = 0.75, BED = 0.58; // metres; seat, table and mattress tops the clips are made for (START VALUES)
 
 // ---------- solver ----------
 class Pose {
@@ -57,11 +57,11 @@ class Pose {
 function record(duration, loop, make, fps = 24) {
   const n = Math.max(2, Math.round(duration * fps)), times = Array.from({ length: n + 1 }, (_, i) => +(i / n * duration).toFixed(4)), poses = times.map((t, i) => make(loop && i === n ? 0 : t / duration, t));
   const tracks = [], round = (a) => a.map((v) => +v.toFixed(5));
-  tracks.push({ bone: 'hips', property: 'position', times, values: round(poses.flatMap((p) => V.mul(p.hips, 0.001))) });
+  tracks.push({ bone: 'hips', times, positions: round(poses.flatMap((p) => V.mul(p.hips, 0.001))) });
   for (const b of NAMES) {
     let last; const q = poses.map((p) => { let v = p.local(b); if (last && last.reduce((s, x, i) => s + x * v[i], 0) < 0) v = v.map((x) => -x); return (last = v); });
     const still = q.every((v) => v.every((x, i) => Math.abs(x - q[0][i]) < 1e-5));
-    tracks.push(still ? { bone: b, property: 'rotation', times: [0, times.at(-1)], values: round([...q[0], ...q[0]]) } : { bone: b, property: 'rotation', times, values: round(q.flat()) });
+    tracks.push(still ? { bone: b, times: [0, times.at(-1)], rotations: round([...q[0], ...q[0]]) } : { bone: b, times, rotations: round(q.flat()) });
   }
   return { duration, loop, tracks };
 }
@@ -155,7 +155,7 @@ const breathing = (key, t, more = {}) => { const b = wave(t, 2), k = { ...key, .
 
 const REACHED = { ...UP, hips: V.add(UP.hips, [-6, -1, 26]), back: [9, 14, 0], head: [8, 4, 0], wrist_r: [-130, 1130, 470], handTurn_r: hand('r', [0.1, 0.1, 1], [1, -0.1, 0]), elbow_r: V.norm([0.45, 0.85, 0.3]), grip_r: ['relaxed', 0] };
 
-// Bed: he sits down on its edge with his back to it, swings his legs up to his right and lies back, head to his left.
+// Bed: he sits down on its edge with his back to it, swings his legs up and lies back (made with his head to his left, mirrored below).
 const M = BED * 1000, LYING = Q.basis([0, 0, 1], [1, 0, 0], [0, 1, 0]), EDGE = seated(BED, 9);
 const PILLOW = { head: [15, 0, 0], back: [5, 0, 0] };
 const ASLEEP = { ...EDGE, hips: [120, M + 112, -560], turn: LYING, ...PILLOW, shut: 1,
@@ -166,7 +166,10 @@ const HALFWAY = { ...ASLEEP, shut: 0, hips: [40, M + 122, -480], turn: slerp(EDG
   foot_l: [-520, M + 160, -150], foot_r: [-560, M + 150, -330], footTurn_l: slerp(EDGE.footTurn_l, ASLEEP.footTurn_l, 0.62), footTurn_r: slerp(EDGE.footTurn_r, ASLEEP.footTurn_r, 0.7), knee_l: V.norm([-0.2, 1, 0.5]), knee_r: V.norm([-0.2, 1, 0.3]),
   wrist_l: [330, M + 50, -420], handTurn_l: hand('l', [0.8, -0.1, 0.5], [0, -1, 0]), elbow_l: V.norm([-0.6, 0.3, 0.6]), wrist_r: [150, M + 60, -800], handTurn_r: hand('r', [0.3, -0.1, -1], [0, -1, 0]), elbow_r: V.norm([-0.7, 0.4, 0.6]) };
 
-const reversed = (c) => ({ ...c, tracks: c.tracks.map((t) => { const w = t.property === 'rotation' ? 4 : 3, n = t.times.length; return { ...t, times: t.times.map((v) => +(c.duration - v).toFixed(4)).reverse(), values: Array.from({ length: n }, (_, i) => t.values.slice((n - 1 - i) * w, (n - i) * w)).flat() }; }) });
+const reversed = (c) => ({ ...c, tracks: c.tracks.map((t) => { const key = t.rotations ? 'rotations' : 'positions', w = t.rotations ? 4 : 3, n = t.times.length; return { ...t, times: t.times.map((v) => +(c.duration - v).toFixed(4)).reverse(), [key]: Array.from({ length: n }, (_, i) => t[key].slice((n - 1 - i) * w, (n - i) * w)).flat() }; }) });
+
+const swap = (b) => b.replace(/_([lr])$/, (_, s) => (s === 'l' ? '_r' : '_l'));
+const mirrored = (c) => ({ ...c, tracks: c.tracks.map((t) => (t.rotations ? { ...t, bone: swap(t.bone), rotations: t.rotations.map((v, i) => (i % 4 === 1 || i % 4 === 2 ? -v : v)) } : { ...t, positions: t.positions.map((v, i) => (i % 3 ? v : -v)) })) });
 
 export function makeClips() {
   const hipHeights = levelHips();
@@ -181,6 +184,18 @@ export function makeClips() {
     get_into_bed: record(4.2, false, play([[0, UP], [0.6, LEAN(BED)], [1.4, EDGE], [2.8, HALFWAY, { foot_l: [0, 60, 60], foot_r: [0, 60, 60] }], [4.0, { ...ASLEEP, shut: 0.4 }], [4.2, { ...ASLEEP, shut: 0.55 }]])),
     sleep: record(8, true, (t) => breathing(ASLEEP, t), 10),
   };
+  for (const n of ['get_into_bed', 'sleep']) C[n] = mirrored(C[n]); // the bed's head end is on his right
   C.stand_up = reversed(C.sit_down); C.leave_table = reversed(C.sit_to_table); C.get_out_of_bed = reversed(C.get_into_bed);
-  return C;
+  return named(C);
 }
+
+// One finger roll of the precision screwdriver, for the bench hands: thumb and middle finger roll the handle, open, go back.
+// While they hold it (0 to `turn.until` seconds) the handle turns by turn.degrees about its own +Y (right hand; the left hand turns the other way).
+export function makeHandClips() {
+  const a = GRIPS.screwdriver_turn_a.digits, b = GRIPS.screwdriver_turn_b.digits;
+  const open = (d) => d.map((v, i) => (i === 0 ? [v[0] - 7, ...v.slice(1)] : i === 2 ? [v[0] - 9, ...v.slice(1)] : v));
+  const keys = [[0, a], [0.45, b], [0.58, open(b)], [0.88, open(a)], [1, a]], times = keys.map((k) => k[0]);
+  const tracks = ['l', 'r'].flatMap((s) => { const poses = keys.map((k) => fingerTurns(k[1], s)); return Object.keys(poses[0]).map((bone) => ({ bone, times, rotations: poses.flatMap((p) => p[bone].map((v) => +v.toFixed(5))) })); });
+  return named({ screwdriver_turn: { duration: 1, loop: true, turn: { degrees: 48, until: 0.45 }, tracks } });
+}
+const named = (clips) => Object.entries(clips).map(([name, c]) => ({ name, ...c }));
