@@ -26,14 +26,14 @@ export const names = {
   apps: {
     localMarket: 'Marketplace', // the local market [DECIDED, Nate]
     nationalMarket: 'e-Buy',    // the national market [DECIDED, Nate]
-    paymentApp: null,           // TODO (Stage 5, markets): the app buyers use to pay at a meetup
+    paymentApp: null,           // TODO (Stage 4, markets): the app buyers use to pay at a meetup
   },
   carrier: 'FedUp Express',     // parcels and the depot [DECIDED, Nate]
 
   // Places
   places: {
     owlsburg: 'Owlsburg',       // where Mango designs its devices. NOT the player's town
-    town: null,                 // TODO (Stage 6, town): the town Joe lives in
+    town: null,                 // TODO (Stage 5, town): the town Joe lives in
     uptown: 'Uptown',           // the three areas of the town [DECIDED, Nate]
     downtown: 'Downtown',
     suburbs: 'Suburbs',
@@ -41,9 +41,9 @@ export const names = {
 
   // Businesses in the town
   shops: {
-    electronicsParts: null,     // TODO (Stage 7): the electronics parts shop
-    hardware: null,             // TODO (Stage 7): the hardware shop
-    auctionHouse: null,         // TODO (Stage 7): the auction house
-    scrapyard: null,            // TODO (Stage 6, town): the outdoor scrapyard
+    electronicsParts: null,     // TODO (Stage 6): the electronics parts shop
+    hardware: null,             // TODO (Stage 6): the hardware shop
+    auctionHouse: null,         // TODO (Stage 6): the auction house
+    scrapyard: null,            // TODO (Stage 5, town): the outdoor scrapyard
   },
 };
