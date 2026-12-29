@@ -112,6 +112,23 @@ export function cameraAt(timeSeconds, { distance, target }) {
   ];
 }
 
+/**
+ * Draw order for the see-through parts: innermost first, so a lens cover blends over the lens behind it.
+ * Parts can share one position, so sorting by distance to the camera is not enough. Returns part -> 1, 2, 3...
+ */
+export function glassOrder(parts, materials) {
+  const reach = (part) => {
+    const q = eulerToQuat(part.rotation);
+    let far = 0;
+    for (let i = 0; i < part.positions.length; i += 3) {
+      far = Math.max(far, Math.abs(rotate(q, part.positions.subarray(i, i + 3))[2] + part.position[2]));
+    }
+    return far;
+  };
+  const glass = parts.filter((part) => materials[part.material]?.transparent).map((part) => [reach(part), part]);
+  return new Map(glass.sort((a, b) => a[0] - b[0]).map(([, part], i) => [part, i + 1]));
+}
+
 /** Bakes the material's texture repeat into a part's UVs, so materials that share a texture share one GPU copy. */
 export function repeatUvs(uvs, [su, sv] = [1, 1]) {
   return su === 1 && sv === 1 ? uvs : uvs.map((v, i) => v * (i % 2 ? sv : su));
