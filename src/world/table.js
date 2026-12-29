@@ -315,10 +315,10 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     }
     const { slot } = piece;
     if (!slot) return null;
-    const buttons = best(Object.entries(model.buttons).map(([name, b]) => ({ name, at: c.point(c.slots.case, b.at), b })));
-    if (buttons && dev.slots.case && slot !== 'back') return { action: 'button', target: { name: buttons.name }, verb: 'Press', name: buttons.name, how: 'Hold and drag to press harder', piece: c.slots.case, at: buttons.b.at, out: buttons.b.out };
+    const buttons = best(Object.entries(model.buttons).map(([name, b]) => ({ name, at: c.point(c.slots.case, b.at), b })).filter((x) => c.direction(c.slots.case, x.b.out).dot(toEye(x.at)) > 0)); // only from outside; the bare strip or board behind them is lifted instead
+    if (buttons && dev.slots.case && slot !== 'back' && slot !== plan.buttons?.host) return { action: 'button', target: { name: buttons.name }, verb: 'Press', name: buttons.name, how: 'Hold and drag to press harder', piece: c.slots.case, at: buttons.b.at, out: buttons.b.out };
     const common = { piece, at: middleOf(piece), out: model.out[slot] ?? model.up }, name = partLabel(c, slot);
-    if (dev.slots[slot].state === 'removed' || dev.slots[slot].state === 'loose') return { action: 'place', target: { slot }, verb: 'Put back', name, how: 'Hold and move it to its place. Right click: turn it over', ...common };
+    if (dev.slots[slot].state === 'removed' || dev.slots[slot].state === 'loose') return { action: 'place', target: { slot }, verb: 'Put back', name, how: 'Hold and move it to its place. Right drag turns it, right click turns it over', ...common };
     if (shift && plan.parts[slot].bond) { // pressing a clip or a glued edge back down
       const near = nearestPoint(c, piece, slot);
       return { action: 'press', target: { slot, point: near.i }, verb: 'Press down', name, how: 'Hold and drag to press harder', piece, at: near.mm, out: common.out };
@@ -339,8 +339,8 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   }
   const nearestPoint = (c, piece, slot) => pointsOf(c, slot).map((mm, i) => ({ i, mm, far: c.point(piece, mm).distanceTo(hit.at) })).sort((a, b) => a.far - b.far)[0];
   const screwPiece = (id) => { const at = id.lastIndexOf('.'); return speakers[id.slice(0, at)]?.screws[id.slice(at + 1)]; };
-  /** The part under the mouse that lies on the table: 'speaker.slot'. */
-  const partUnder = () => { const { speaker, piece } = hit ?? {}; return piece?.slot && piece.slot !== 'case' && R().devices[speaker.id].slots[piece.slot].state !== 'attached' ? `${speaker.id}.${piece.slot}` : null; };
+  /** The part under the mouse that lies on the table, or the one it is fixed to: 'speaker.slot'. */
+  const partUnder = () => { const { speaker, piece } = hit ?? {}; const slot = piece?.slot && speaker.carrier(piece.slot); return slot && slot !== 'case' ? `${speaker.id}.${slot}` : null; };
   const middleOf = (piece) => piece.middle ??= piece.box.getCenter(V()).multiplyScalar(1000).toArray();
 
   function setTarget(next) {
@@ -374,10 +374,14 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     session = null;
     game.repair.release();
   }
+  /** How crooked he looks down on a screw, in radians. A part that lies on the table cannot be turned towards him, so there the hand goes straight to it. */
+  function leanOf(c, piece, at, out) {
+    return c.carrier(piece.slot) === 'case' ? out.angleTo(toEye(at)) : 0;
+  }
   function see(o) {
     const c = current(), at = c.point(o.piece, o.at), out = c.direction(o.piece, o.out), dev = R().devices[c.id];
     const j = o.target.joint && dev.joints[o.target.joint], home = o.action === 'place' && c.slots.case;
-    return { at: project(at), out: projectDir(at, out), mmPerPx: mmPerPx(at), lean: out.angleTo(toEye(at)), open: j?.latch === 'open', seat: home ? project(c.point(home, o.at)) : null };
+    return { at: project(at), out: projectDir(at, out), mmPerPx: mmPerPx(at), lean: leanOf(c, o.piece, at, out), open: j?.latch === 'open', seat: home ? project(c.point(home, o.at)) : null };
   }
 
   const active = () => bench.isActive();
@@ -401,7 +405,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   });
   addEventListener('pointerup', (e) => { if (e.button === 0) stopHold(); else if (turning) {
     const { from, part } = turning;
-    if (part && dist(from, mouse) < 5 && !over.delete(part)) over.add(part);
+    if (part && dist(from, mouse) < 5) turned.set(part, { ...spots.turned(part), over: !spots.turned(part).over });
     turning = null;
     settle = 1;
     onChange();
@@ -456,9 +460,9 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     return { x: AREAS[0].x, z: AREAS[0].z, w: size.x, d: size.z, y: AREAS[0].y }; // no room left: on top of the others in the tray
   }
   const SIDES = [[1, 0], [-1, 0], [0, 1]], beside = new Map(); // a part on its wires -> right, left or in front of the speaker
-  const over = new Set(); // parts the player turned over to see their other side
+  const turned = new Map(), AS_IT_CAME = { over: false, spin: 0 }; // parts the player turned to see their other side
   const spots = {
-    over: (key) => over.has(key),
+    turned: (key) => turned.get(key) ?? AS_IT_CAME,
     part(key, size) {
       asked.add(key);
       if (!laid.has(key)) laid.set(key, layDown(key, size));
@@ -479,15 +483,32 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   };
   const turnBy = new THREE.Quaternion(), axis = V(), carry = { pos: V(), turn: new THREE.Quaternion() };
 
+  /** What he carries, seen through his own eyes: low in front of him, a hand on each side, thumbs on top. */
+  const CARRY = V(0, -0.155, -0.42), toTable = new THREE.Matrix4(), rot = new THREE.Quaternion(); // START VALUE: metres right, up and back from his eyes
+  function carryInView(s, base, eyes, dt) {
+    toTable.copy(frame.matrixWorld).invert().multiply(eyes.matrixWorld).decompose(carry.pos, rot, axis);
+    const own = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), 0.35).multiply(new THREE.Quaternion(...facingUp(s.model))); // its top leans towards him
+    const box = new THREE.Box3().setFromPoints(Object.values(s.slots).flatMap((p) => [p.box.min, p.box.max])).applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...facingUp(s.model)))), size = box.getSize(V());
+    base.turn.copy(rot).multiply(own);
+    base.pos.copy(CARRY).sub(box.getCenter(V()).applyAxisAngle(V(1, 0, 0), 0.35)).applyMatrix4(toTable);
+    for (const [side, x] of [['r', 1], ['l', -1]]) {
+      const back = V(0.8 * x, -0.42, 0.42).normalize(), thumb = V(0, 1, 0.35).addScaledVector(back, -V(0, 1, 0.35).dot(back)).normalize(); // towards his elbow; the side the thumb is on
+      const grip = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(back.clone().cross(thumb), back, thumb));
+      const at = V(x * (size.x / 2 - 0.02), size.y / 2 - 0.03, 0).applyAxisAngle(V(1, 0, 0), 0.35).add(CARRY).applyMatrix4(toTable);
+      hands.place(side, 'hold_device', at, rot.clone().multiply(grip), dt);
+    }
+  }
+
   /** handAt: world matrix of Joe's right hand, for a speaker he carries. */
-  function placeSpeakers(dt, handAt, sitting) {
+  function placeSpeakers(dt, handAt, sitting, eyes) {
     asked.clear();
     const w = world();
     for (const [id, s] of Object.entries(speakers)) {
       const dev = R().devices[id], at = w.places[id];
       s.root.visible = dev.done !== 'return';
       const turn = new THREE.Quaternion(...(at === 'work' ? w.turns[id] : facingUp(s.model))), base = { pos: V(), turn };
-      if (at === 'hands' && handAt) {
+      if (at === 'hands' && eyes) carryInView(s, base, eyes, dt);
+      else if (at === 'hands' && handAt) {
         handAt.decompose(carry.pos, carry.turn, axis);
         base.pos.copy(frame.worldToLocal(carry.pos.add(V(0, -0.1, 0.03).applyQuaternion(carry.turn))));
         base.turn.copy(carry.turn).premultiply(frame.quaternion.clone().invert());
@@ -500,7 +521,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       s.place(base, spots, held, at === 'hands' ? 0 : dt, speakers);
       s.distant(!sitting && frame.localToWorld(base.pos).distanceTo(camera.position) > FAR);
     }
-    for (const list of [laid, beside, over]) for (const key of list.keys()) if (!asked.has(key)) list.delete(key);
+    for (const list of [laid, beside, turned]) for (const key of list.keys()) if (!asked.has(key)) list.delete(key);
   }
 
   const tipAt = V(), tipAxis = V(), eased = { at: V(0.1, 0.9, 0.2), axis: UP.clone() }, ARM = V(0.85, 0.2, 0.5).normalize(), ARM_LEFT = V(-0.85, 0.2, 0.5).normalize(), REST = V(0.35, 0.42, 0.84).normalize(), REST_LEFT = V(-0.45, 0.3, 0.84).normalize();
@@ -605,7 +626,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   }
 
   const eye = V(), look = V(), home = { eye: V(...bench.eye), look: V(...bench.look) }, view = { x: 0, z: 0 };
-  let leaning = 0, away = false;
+  let leaning = 0, away = false, toolsLie = false;
   return {
     enter, drop, toWork, freePlace, inPieces, label: (id) => speakers[id]?.model.label, ids: () => Object.keys(speakers), missing,
     get target() { return target; },
@@ -633,14 +654,18 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       eye.toArray(bench.eye);
       look.toArray(bench.look);
     },
-    update(dt, { sitting, handAt }) {
+    update(dt, { sitting, handAt, eyes }) {
       const playing = game.isPlaying && !!game.repair;
       if (!playing) { hands.group.visible = false; for (const s of Object.values(speakers)) s.root.visible = false; return; }
-      hands.group.visible = sitting;
+      hands.group.visible = sitting || !!eyes;
       let f = null;
       if (dt > 0) {
         if (sitting) {
-          if (turning && current()) { // the right button turns the speaker like a ball in the hand
+          if (turning?.part) { // a part that lies on the table turns where it lies
+            const { over, spin } = spots.turned(turning.part);
+            if (dist(turning.from, mouse) >= 5) turned.set(turning.part, { over, spin: spin + (mouse.x - turning.x) * 0.01 });
+            Object.assign(turning, { x: mouse.x, y: mouse.y });
+          } else if (turning && current()) { // the right button turns the speaker like a ball in the hand
             const w = world(), id = current().id, dx = mouse.x - turning.x, dy = mouse.y - turning.y, right = V(1, 0, 0).applyQuaternion(camera.quaternion).applyQuaternion(frame.quaternion.clone().invert());
             const q = new THREE.Quaternion(...w.turns[id]);
             q.premultiply(turnBy.setFromAxisAngle(right, dy * 0.008)).premultiply(turnBy.setFromAxisAngle(UP, dx * 0.008)).normalize();
@@ -676,8 +701,9 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       }
       if (f?.events.length) settle = 1;
       if (settle > 0 && (settle -= dt) <= 0) onMoved();
-      placeSpeakers(dt, handAt, sitting);
-      placeTools(dt, f);
+      placeSpeakers(dt, handAt, sitting, eyes);
+      if (!eyes || !toolsLie) placeTools(dt, f); // his hands are full: the tools stay where they lie
+      toolsLie = true;
       acrossTheRoom(!sitting);
       shadows(sitting);
     },
