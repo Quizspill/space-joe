@@ -16,7 +16,7 @@ Updated after tuning on the real phone model (`claude/stage-1-model`, commit 8aa
 - Repair mat with 50 mm grid, cm ruler, dust, lint, scuffs and an invented brand, "ZAPNADA".
 
 ## Numbers (measured in headless Chromium in the cloud container, NOT on Nate's Dell)
-- `buildMaterials()`: about 0.6 s (first run 0.63 to 0.74 s over several checks, repeats 0.55 to 0.67 s).
+- `buildMaterials()`: about 0.6 s (first run 0.61 to 0.74 s over several checks, repeats 0.55 to 0.67 s).
 - 28 different textures, 80.4 MB as RGBA8. Mipmaps add about a third, so about 107 MB on the graphics chip if each shared texture is uploaded once. The mat is 37.7 MB of the 80.4, the back glass 25.2, the lock screen 8.4.
 
 ## Checked
