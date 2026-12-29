@@ -62,30 +62,26 @@ function sideHoles() {
 }
 
 // ---------- frame and antenna bands ----------
-// Cross-section of the frame wall: d = 0 is the outer face. "rim" is everything except the two flat walls.
+// Cross-section of the frame wall: d = 0 is the outer face, "rim" is the edge, lip and glass ledge.
+// FUTURE HOOK (Stage 3): the wall's inward side is left out. A closed phone cannot show it, the real chassis goes there, and
+// a near edge-on wall right behind the screen edge showed through as bright dashes on GPUs with coarse triangle precision.
 const rimPath = (top) => {
-  const f = top ? 1 : -1, p = top ? new Path(0, FLAT) : new Path(-WALL, -SHELF + 0.1);
+  const f = top ? 1 : -1, p = top ? new Path(0, FLAT) : new Path(-WALL, -SHELF);
   if (top) {
     p.arc('z', -0.5, LIP, 10).line(-SEAT + 0.05, LIP).arc('d', -SEAT, LIP - 0.05, 3)
-      .line(-SEAT, SHELF).line(-WALL + 0.1, SHELF).arc('d', -WALL, SHELF - 0.1, 3);
+      .line(-SEAT, SHELF).line(-WALL, SHELF);
   } else {
-    p.arc('z', -WALL + 0.1, f * SHELF, 3).line(-SEAT, f * SHELF).line(-SEAT, f * (LIP - 0.05))
+    p.line(-SEAT, f * SHELF).line(-SEAT, f * (LIP - 0.05))
       .arc('z', -SEAT + 0.05, f * LIP, 3).line(-0.5, f * LIP).arc('d', 0, f * FLAT, 10);
   }
   return p;
 };
 const RIMS = [rimPath(true), rimPath(false)];
 const OUTER = new Path(0, -FLAT).line(0, FLAT);
-const INNER = new Path(-WALL, SHELF - 0.1).line(-WALL, -SHELF + 0.1);
-const SECTION = [OUTER, RIMS[0], INNER, RIMS[1]].flatMap((p) => p.pts.map(({ d, z }) => ({ x: d, y: z })));
 
 const onSide = (side, s) => ({
   x: side.o[0] + side.t[0] * s, y: side.o[1] + side.t[1] * s, nx: side.n[0], ny: side.n[1],
 });
-const cutFace = (m, side, s, end) => {
-  const p = onSide(side, s);
-  m.setBasis([p.x, p.y, 0], side.n, [0, 0, 1], side.t.map((v) => -v)).cap(SECTION, [], 0, !end).setBasis();
-};
 
 // Straight run of frame wall from s = a to b, with its openings.
 function straight(m, side, a, b, holes, s0) {
@@ -94,16 +90,18 @@ function straight(m, side, a, b, holes, s0) {
   m.setBasis(side.o, side.t, [0, 0, 1], side.n);
   m.cap(rect(FLAT), holes.map((h) => offset(h.outline, HOLE_E)), 0, true, (x, y) => [(s0 + x - a) / UV_TILE_MM, (y + FLAT) / UV_TILE_MM]);
   for (const h of holes) m.pocket(h.outline, HOLE_E, h.depth || WALL, !!h.depth);
-  m.cap(rect(SHELF - 0.1), holes.filter((h) => !h.depth).map((h) => h.outline), -WALL, false).setBasis();
+  m.setBasis();
 }
 
 function buildFrame() {
   const outline = body(), k = CORNER_SEG + 1, holes = sideHoles(), m = new Mesh(), parts = [];
   let s0 = 0;
   // Around the phone: corner, side, corner, side... Each antenna band cuts the metal right through, like the real thing.
+  // Bands are moulded in and never come out, so the buried faces where metal meets band are left out: frame plus bands
+  // together form one sealed surface. All of them share one origin, so the seams match exactly.
   SIDES.forEach((side, i) => {
     const corner = outline.slice(i * k, (i + 1) * k);
-    for (const p of [OUTER, RIMS[0], INNER, RIMS[1]]) m.loft(corner, p, { open: true, s0 });
+    for (const p of [OUTER, ...RIMS]) m.loft(corner, p, { open: true, s0 });
     for (let j = 1; j < corner.length; j++) s0 += Math.hypot(corner[j].x - corner[j - 1].x, corner[j].y - corner[j - 1].y);
     const last = corner.at(-1), end = (last.x - side.o[0]) * side.t[0] + (last.y - side.o[1]) * side.t[1];
     let a = end;
@@ -112,14 +110,11 @@ function buildFrame() {
       s0 += b - a;
     };
     BANDS[side.name].forEach((s, j) => {
-      run(s - BAND_W / 2); cutFace(m, side, s - BAND_W / 2, true);
+      run(s - BAND_W / 2);
       const band = new Mesh();
       straight(band, side, s - BAND_W / 2, s + BAND_W / 2, [], 0);
-      cutFace(band, side, s - BAND_W / 2, false); cutFace(band, side, s + BAND_W / 2, true);
-      const c = onSide(side, s);
-      parts.push(band.part(`antenna_band_${side.name}${BANDS[side.name].length > 1 ? (j ^ (side.name === 'left') ? '_upper' : '_lower') : ''}`,
-        'antenna_band', { origin: [c.x, c.y, 0] }));
-      a = s + BAND_W / 2; s0 += BAND_W; cutFace(m, side, a, false);
+      parts.push(band.part(`antenna_band_${side.name}${BANDS[side.name].length > 1 ? (j ^ (side.name === 'left') ? '_upper' : '_lower') : ''}`, 'antenna_band'));
+      a = s + BAND_W / 2; s0 += BAND_W;
     });
     run(-end);
   });
@@ -285,7 +280,7 @@ function buildSides() {
   for (const f of [1, -1]) for (let i = 0; i < 12; i++) {
     contacts.setBasis([(i - 5.5) * 0.5, f * 0.33, -3.4], [-f, 0, 0], [0, 0, 1], [0, f, 0]).slab(roundRect(0.28, 3.6, 0.06, 2), 0, 0.045, 0.015, { seg: 2 });
   }
-  parts.push(contacts.setBasis().part('port_contacts', 'port_metal', at(0)));
+  parts.push(contacts.setBasis().part('port_contacts', 'contact_gold', at(0)));
 
   parts.push(buildScrew(0.4).part('screw_bottom_left', 'screw_steel', at(-SCREW_X)));
   parts.push(buildScrew(1.05).part('screw_bottom_right', 'screw_steel', at(SCREW_X)));

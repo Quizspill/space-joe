@@ -257,11 +257,11 @@ export class Mesh {
     return this;
   }
 
-  // Plate from z0 to z1 with rounded edges (radius e; 0 = printed layer: no visible
-  // thickness, so its edge is shaded almost like its face) and optional through holes.
+  // Plate from z0 to z1 with rounded edges (radius e; 0 = printed layer: its buried
+  // edge is shaded like its face, otherwise seam pixels that land on the edge mirror the light and sparkle) and optional through holes.
   slab(outer, z0, z1, e, { holes = [], uv, seg = 3 } = {}) {
     const lo = uv && { uv: (x, y) => uv(x, y) };
-    const soft = (p) => { if (!e) for (const q of p.pts) { q.nd *= 0.4; q.nz = Math.sqrt(0.84); } return p; };
+    const soft = (p) => { if (!e) for (const q of p.pts) { q.nd = 0; q.nz = 1; } return p; };
     this.loft(outer, soft(new Path(-e, z0).arc('d', 0, z0 + e, seg).line(0, z1 - e).arc('z', -e, z1, seg)), lo);
     for (const h of holes) this.loft(h, soft(new Path(e, z1).arc('d', 0, z1 - e, seg).line(0, z0 + e).arc('z', e, z0, seg)), lo);
     const rim = offset(outer, -e), rims = holes.map((h) => offset(h, e));
