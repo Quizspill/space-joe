@@ -35,7 +35,7 @@ function checkMesh(part, seams) {
 }
 
 /** core = part names that make up the size in the sheet; budget = triangles for the healthy speaker. */
-export function checkSpeaker(build, P, { core, budget, sizeOffset = [0, 0, 0] }) {
+export function checkSpeaker(build, P, { core, budget }) {
   const sheet = bluetoothSpeakers.find((s) => s.id === P.id); assert(sheet, P.id);
   const t0 = performance.now(), model = build(), ms = performance.now() - t0, tris = (m) => m.parts.reduce((s, p) => s + p.indices.length / 3, 0);
   const names = (m) => m.parts.map((p) => p.name), listed = new Set();
@@ -52,12 +52,16 @@ export function checkSpeaker(build, P, { core, budget, sizeOffset = [0, 0, 0] })
     assert.equal(mine.length, s.count, `screws ${s.id}`); assert(mine.every((q) => q.drive === s.drive && (s.mm === null || q.mm === s.mm)), `screw type ${s.id}`);
   }
   assert.equal(P.screws.length, sheet.screws.reduce((n, s) => n + s.count, 0));
-  const mounted = JSON.stringify(P.mounts) + JSON.stringify(P.parts);
   for (const s of sheet.parts) assert(P.parts.some((p) => p.sheetId === s.id) || P.mounts[s.id === 'board' ? 'main_board' : s.id], `sheet part ${s.id} has no model and no mount`);
-  assert(mounted.length > 0);
   const colours = sheet.variants.filter((v) => v.kind === 'colour');
   assert.deepEqual(Object.keys(P.colours), colours.map((v) => v.id)); for (const v of colours) assert(Object.values(P.colours[v.id]).includes(v.hex), v.id);
   for (const k of Object.keys(faultTypes)) if (sheet.faults.some((q) => q.type === k)) assert(P.faults[k] || ['dead_battery', 'loose_plug', 'dead_board'].includes(k), `fault ${k} cannot be shown or explained`);
+  for (const c of Object.keys(P.colours)) for (const p of build({ colour: c, far: true }).parts) assert.equal(p.tint, P.colours[c][p.material], `${c}: tint of ${p.name}`);
+  // the light version: same outline, a small share of the triangles (its open faces are never seen from behind)
+  const light = build({ far: true }), all = box(light.parts), full = box(model.parts);
+  [...all.lo, ...all.hi].forEach((v, k) => assert(Math.abs(v - [...full.lo, ...full.hi][k]) < 0.6, `far version ends at ${v}, axis ${k}`));
+  assert(tris(light) < 12000, `far version has ${tris(light)} triangles`);
+  for (const p of light.parts) checkMesh(p, new Map());
   // taking apart: everything that is listed for removal exists, nothing is removed before what hides it
   const gone = [], groups = new Set(P.parts.flatMap((p) => [p.name, p.group]));
   for (const step of P.order) for (const r of step.remove) { assert(r.startsWith('mount:') ? P.mounts[r.slice(6)] : groups.has(r) || listed.has(r), `order: no part ${r}`); gone.push(r); }
@@ -81,5 +85,5 @@ export function checkSpeaker(build, P, { core, budget, sizeOffset = [0, 0, 0] })
   if (part === of) run('all faults', { faults: Object.keys(P.faults) });
   assert(tris(model) <= budget, `${tris(model)} triangles is over ${budget}`);
   console.log([...new Set(model.parts.map((p) => p.material))].sort().join(' '));
-  console.log(`\n${model.name}: ${model.parts.length} parts, ${tris(model)} triangles, built in ${ms.toFixed(0)} ms, size ${size.map((v) => v.toFixed(2)).join(' x ')} mm\nOK`);
+  console.log(`\n${model.name}: ${model.parts.length} parts, ${tris(model)} triangles (far ${tris(light)}), built in ${ms.toFixed(0)} ms, size ${size.map((v) => v.toFixed(2)).join(' x ')} mm\nOK`);
 }
