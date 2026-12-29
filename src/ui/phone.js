@@ -12,6 +12,7 @@ for (const href of ['phone.css', 'market/market.css', 'ebuy/ebuy.css']) {
 
 export function openPhone(ui, market) {
   market.update();
+  document.exitPointerLock?.(); // walking holds the mouse; the phone needs it
   const { game } = ui;
   let app = null; // null = the phone's home screen
   const trail = [{ view: 'home' }];

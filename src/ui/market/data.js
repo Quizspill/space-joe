@@ -71,7 +71,7 @@ export function createMarket(game) {
     const p = {
       id: newId('p'), market,
       name: market === 'ebuy' ? `${pickOf(r, people.handles)}_${pickOf(r, people.handleEnds)}${Math.floor(r() * 90)}` : `${first} ${last}`,
-      hue: Math.floor(r() * 360), rating: cents(3.4 + 1.6 * good), sales, feedback: cents(88 + 12 * good),
+      hue: Math.floor(r() * 360), rating: cents(3.4 + 1.6 * good), sales, feedback: Math.round((88 + 12 * good) * 10) / 10,
       since: 2018 + Math.floor(r() * 10), replyMins: pickOf(r, [10, 30, 60, 180, 1440]), trust: Math.round(55 + 45 * good), others: Math.floor(r() * 12),
       reviews: Array.from({ length: Math.min(sales, 4) }, () => { const [stars, text] = pickOf(r, good > 0.4 ? REVIEWS.slice(0, 4).concat(REVIEWS.slice(6, 8)) : REVIEWS); return { stars, text, daysAgo: 1 + Math.floor(r() * 200) }; }),
     };
