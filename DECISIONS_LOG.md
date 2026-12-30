@@ -97,3 +97,4 @@ Both hold the screen's 60 fps cap up to 16 phones; under heavy load three.js is 
 - 2026-12-30: on screws and plugs the one-button hand gives three times longer to let go after the red edge. Why: a player under one second late was snapping and stripping rusty screws. Claude's call, change on request.
 
 - 2026-12-30 (Nate): Mango line, Apple part = iPhone 12 to 18 only, every variant (mini, Plus, Pro, Pro Max, e, Air). Replaces "every Apple phone". Only the phone modeller runs for now.
+- 2026-12-30 (graphics agent): finishing pass added (src/world/post.js): screen-space contact shadows (GTAO, half size), lamp glow, tone and colour grade, dark corners, fine grain, FXAA in place of 4x MSAA, lower exposure at the table. Modules copied from the three.js 0.188 package we already use. "?fx=0" in the address switches it off. NOT measured on the Dell: it adds full-screen work, so compare the F3 frame rate with and without. Claude's call, change on request.

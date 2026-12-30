@@ -4,6 +4,7 @@ import { color, mix, positionWorldDirection, uniform } from 'three/tsl';
 import { HDRLoader } from '../../vendor/three/addons/HDRLoader.js';
 import { createKit, createHouseView } from './house-view.js';
 import { createFigure } from './joe.js';
+import { createPost } from './post.js';
 import { createControls } from './controls.js';
 import { createTable, loadSpeakerModels } from './table.js';
 import { fits, heightAt, onFloor, openShare, slide, turnTowards } from './floor.js';
@@ -11,11 +12,13 @@ import { fits, heightAt, onFloor, openShare, slide, turnTowards } from './floor.
 const VERBS = { sit: 'Sit down', bed: 'Go to bed', take: 'Pick up', put: 'Put down' };
 const SIT = 1.5, PULL_IN = 0.9, CHAIR_OUT = 0.4, EDGE = 0.95; // seconds and metres of Joe's clips (src/models/characters/FORMAT.md)
 const LOOK_UP = 1.2, LOOK_DOWN = -1.3; // radians
+const EXPOSURE = 1.05, BENCH_EXPOSURE = 0.5; // START VALUES
 const CAMERA_ROOM = 0.12; // metres the camera keeps from a wall
 
 export async function createWorld(canvas, { game, house, joe, hands, materials, hdrUrl }) {
   const { walking, camera: cam } = game.config;
-  const renderer = new THREE.WebGPURenderer({ canvas, antialias: true }); // smooth edges: 60 fps on the Dell in Stage 1
+  const fx = new URLSearchParams(location.search).get('fx') !== '0';
+  const renderer = new THREE.WebGPURenderer({ canvas, antialias: !fx }); // the finishing pass smooths edges itself
   await renderer.init();
   if (!renderer.backend.isWebGPUBackend) {
     renderer.dispose();
@@ -23,7 +26,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   }
   renderer.frameAutoUpdate = false; // render() starts each frame itself, or shadows and counters go stale
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1; // START VALUE: indoors, brighter than the Stage 1 studio's 0.75
+  renderer.toneMappingExposure = EXPOSURE;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -36,6 +39,8 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   const dayAmount = uniform(1), glow = uniform(0), up = positionWorldDirection.y.max(0).pow(0.6);
   const sky = mix(color('#bcd3e6'), color('#3f78bd'), up).mul(dayAmount).add(mix(color('#e8854a'), color('#40304a'), up).mul(glow)).add(mix(color('#0b1220'), color('#03060c'), up));
   scene.backgroundNode = sky;
+
+  const post = fx && createPost(renderer, scene, camera);
 
   const kit = createKit(materials), view = createHouseView(house, kit, scene, renderer);
   const roomOf = (id) => view.rooms[id]?.room;
@@ -290,6 +295,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
     camera.up.copy(UP);
     camera.lookAt(aim);
 
+    renderer.toneMappingExposure = EXPOSURE - (EXPOSURE - BENCH_EXPOSURE) * sit; // the eye adjusts to the bright table
     if (sit > 0) { // glide between standing and leaning over the table
       const t = sit * sit * (3 - 2 * sit);
       from.setFromRotationMatrix(look.lookAt(eye.fromArray(bench.eye), aim.fromArray(bench.look), UP));
@@ -359,7 +365,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
       }
       daylight();
       renderer.updateFrame();
-      renderer.render(scene, camera);
+      if (post) post.render(); else renderer.render(scene, camera);
     },
     stats: () => ({ drawCalls: renderer.info.render.drawCalls, triangles: renderer.info.render.triangles, textureMB: Math.round(renderer.info.memory.texturesSize / 1e6) }),
   };
@@ -370,7 +376,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   // Draw every room once now, so opening a door later does not stutter while its materials are prepared.
   const culled = [];
   scene.traverse((o) => { o.visible = true; if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
-  await renderer.compileAsync(scene, camera);
+  await (post ? post.compile() : renderer.compileAsync(scene, camera));
   for (const mesh of culled) mesh.frustumCulled = true;
   for (const id of Object.keys(view.rooms)) view.lookAround(id); // the second look comes when he sees the room
   if (game.isPlaying) enter(); // the player was quicker than the download

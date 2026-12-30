@@ -37,7 +37,7 @@ const patch = (file, from, to) => page.route(`**/${file}`, async (r) => {
   await r.fulfill({ response: res, body: body.replace(from, to) });
 });
 await patch('src/main.js', 'game.world = null;', 'globalThis.game = game; game.world = null;');
-await patch('src/world/world.js', 'renderer.render(scene, camera);', 'if (globalThis.__draw !== false) { renderer.render(scene, camera); globalThis.__drawn = (globalThis.__drawn ?? 0) + 1; }');
+await patch('src/world/world.js', 'if (post) post.render(); else renderer.render(scene, camera);', 'if (globalThis.__draw !== false) { if (post) post.render(); else renderer.render(scene, camera); globalThis.__drawn = (globalThis.__drawn ?? 0) + 1; }');
 await page.addInitScript(() => { globalThis.__draw = false; localStorage.setItem('space-joe-settings', '{"renderScale":0.5}'); });
 let shots = 0;
 async function shot(name, { seed, role }) {
