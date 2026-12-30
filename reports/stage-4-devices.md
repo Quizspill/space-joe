@@ -9,7 +9,10 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 3. Mango Pulse 15 | 2023 base model | `pulse15-*.jpg` | 348 | 500,436 / 279,416 / 18,056 |
 | 4. Mango Pulse 15 Jumbo | big 2023 base model | `pulse15jumbo-*.jpg` | 349 | 503,028 / 282,008 / 18,056 |
 | 5. Mango Pulse 14 | 2022 base model | `pulse14-*.jpg` | 348 | 502,224 / 279,924 / 18,696 |
-| 6. Mango Pulse 14 Jumbo | big 2022 base model | `pulse14jumbo-*.jpg` | 349 | 504,636 / 282,336 / 18,696 |
+| 6. Mango Pulse 14 Jumbo | big 2022 base model | `pulse14jumbo-*.jpg` | 349 | 504,660 / 282,360 / 18,696 |
+| 7. Mango Pulse 16 | 2024 base model | `pulse16-*.jpg` | 353 | 524,556 / 297,484 / 18,520 |
+| 8. Mango Pulse 16 Jumbo | big 2024 base model | `pulse16jumbo-*.jpg` | 353 | 525,612 / 298,540 / 18,520 |
+| 9. Mango Pulse 16 Slice | cheaper model of early 2025 | `pulse16slice-*.jpg` | 325 | 427,808 / 246,816 / 17,614 |
 
 **Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB). The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
 
@@ -37,6 +40,14 @@ All phones:
 
 - Own: crisp flat sides, shiny glass back, a notch in the picture, thicker black edges, six colours, older processor and memory chips, smaller battery, own screw lengths, and the old flat charging port ("Pip") with eight springs.
 - Shared with the Pulse 15 pair, because the real ones are built almost the same: main board layout, camera housing, covers.
+
+### Pulse 16 pair
+
+- Own: upright camera pill with the lamp beside it in the glass, touch key for the camera, small action button, five strong colours, a wide main board head with a big metal can, slim motor, one large glue sheet under the battery, 8 GB memory chips.
+
+### Pulse 16 Slice
+
+- Own: one big lens standing alone in the glass (no camera island), notch, narrow board along the right edge with its own modem chips, long battery, no ring of magnets, black and white only.
 
 ### For the repair table
 

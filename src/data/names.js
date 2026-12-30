@@ -21,6 +21,9 @@ export const names = {
         pulse14jumbo: { name: 'Mango Pulse 14 Jumbo', short: 'Pulse 14 Jumbo', modelNumber: 'MP14-J' },
         pulse15: { name: 'Mango Pulse 15', short: 'Pulse 15', modelNumber: 'MP15-A' },
         pulse15jumbo: { name: 'Mango Pulse 15 Jumbo', short: 'Pulse 15 Jumbo', modelNumber: 'MP15-J' },
+        pulse16: { name: 'Mango Pulse 16', short: 'Pulse 16', modelNumber: 'MP16-A' },
+        pulse16jumbo: { name: 'Mango Pulse 16 Jumbo', short: 'Pulse 16 Jumbo', modelNumber: 'MP16-J' },
+        pulse16slice: { name: 'Mango Pulse 16 Slice', short: 'Pulse 16 Slice', modelNumber: 'MP16-S' },
         // size and class words for the whole line: Nectar = the top class, Jumbo = the big size
         pulse15nectar: { name: 'Mango Pulse 15 Nectar', short: 'Pulse 15 Nectar', modelNumber: 'MP15-N' },
         pulse15nectarjumbo: { name: 'Mango Pulse 15 Nectar Jumbo', short: 'Pulse 15 Nectar Jumbo', modelNumber: 'MP15-NJ' },

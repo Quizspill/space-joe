@@ -76,7 +76,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
   if (IN.coil) unit({ slot: 'coil' }, (k) => {
     const { x, y, r } = IN.coil, z = BACK ? P.glassIn - 0.62 : Z.plate[0] + 0.08;
     k.in([x, y, z], {}, () => {
-      if (BACK) { magnets(k, { x: 0, y: 0 }, 0.02); k.m('sticker_black').slab(circle(IN.magnets.r + 1.8, 72), -0.05, 0.02, 0.02, { seg: 1 }); } // stuck to the back glass: magnets and coil under black film
+      if (BACK) { if (IN.magnets) magnets(k, { x: 0, y: 0 }, 0.02); k.m('sticker_black').slab(circle((IN.magnets?.r ?? r - 0.6) + 1.8, 72), -0.05, 0.02, 0.02, { seg: 1 }); } // stuck to the back glass: magnets and coil under black film
       k.m('flex_black').slab(circle(r, 72), 0, 0.1, 0.02, { seg: 1, uv: (u, v) => [0.5 + u / 200, v / UV_TILE_MM] });
       k.m('ferrite_bead').slab(circle(r - 1, 64), 0.1, 0.2, 0.02, { seg: 1, holes: [circle(r * 0.36, 40)] });
       const pts = [], turns = 9, a0 = r * 0.42, a1 = r - 2.2, N = turns * 40;
@@ -102,7 +102,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     k.as('edge_tape', () => { for (const [x, y, w, h] of bat.tape ?? []) k.box('tape_black', w, h, z1 - 0.01, z1 + 0.06, { cx: x, cy: y, e: 0.015, r: 0.3 }); });
     k.as('guard_board', () => { const [x, y, a, L] = bat.guard; k.in([x, y, 0], { rz: a }, () => { k.box('pcb_black', L, 2.6, z1 - 1.4, z1 - 0.95, { e: 0.03 }); for (let i = 0; i < 6; i++) k.in([0, 0, z1 - 0.95], {}, () => (i % 3 === 1 ? bga(k, { w: 1.9, h: 1.7, t: 0.5, balls: false }) : tiny(k, '0402', (i - 2.6) * L / 7, 0, 90))); k.box('tape_black', L + 0.4, 3, z1 - 0.4, z1 - 0.34, { e: 0.02 }); }); });
   });
-  (bat.strips ?? []).forEach(([x, y, w, h, tx, ty, a], i) => unit({ slot: `battery_strip_${i + 1}` }, (k) => { // stretch-release tape under the cell, black pull tab folded up over the edge
+  (bat.strips ?? []).forEach(([x, y, w, h, tx, ty, a], i) => unit({ slot: `battery_strip${bat.strips.length > 1 ? `_${i + 1}` : ''}` }, (k) => { // stretch-release tape under the cell, black pull tab folded up over the edge
     k.box('strip_white', w, h, bat.z[0] - 0.13, bat.z[0] - 0.01, { cx: x, cy: y, e: 0.02, r: 0.5 });
     k.in([tx, ty, 0], { rz: a }, () => { k.strip('tape_black', [[-4, bat.z[0] - 0.07], [0.25, bat.z[0] - 0.07], [0.32, bat.z[1] - 0.8], [0.3, bat.z[1] - 0.2]], 5, 0.09, { r: 0.3 }); });
   }));
@@ -125,7 +125,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
       const { outline, z, field: [x, y, w, h] } = IN.cameraPlate, m = k.m('camera_steel'), hollow = move(roundRect(w, h, 1.2, 8), x, y);
       m.slab(roundPoly(outline, 1.6, 6), z - 0.45, z, 0.12, { seg: 3, holes: [hollow, ...IN.cameras.map((c) => move(circle(c.lensR + 0.2, 56), c.x, c.y))] }).slab(offset(hollow, 0.1), z - 0.5, z - 0.3, 0.03, { seg: 1 });
     });
-    k.as('bracket', () => { for (const [x, y, w, h] of IN.cameraBars ?? []) k.box('stiffener_steel', w, h, 0.55, 0.8, { cx: x, cy: y, e: 0.05, r: 0.3 }); for (const s of IN.screws.filter((v) => v.part === 'rear_camera')) k.m('stiffener_steel').slab(move(circle(1.5, 20), s.x, s.y), s.z - 0.25, s.z, 0.04, { seg: 1, holes: [move(circle(0.75, 14), s.x, s.y)] }); });
+    k.as('bracket', () => { for (const [x, y, w, h] of IN.cameraBars ?? []) k.box('stiffener_steel', w, h, 0.55, 0.8, { cx: x, cy: y, e: 0.05, r: 0.3 }); for (const s of IN.screws.filter((v) => v.part === 'rear_camera')) k.m('stiffener_steel').slab(move(circle(1.5, 20), s.x, s.y), Math.min(0.55, s.z - 0.25), s.z, 0.04, { seg: 1, holes: [move(circle(0.75, 14), s.x, s.y)] }); });
   }, 'rear_camera_body');
   unit({ slot: 'front_camera' }, (k) => {
     const c = IN.frontCamera;

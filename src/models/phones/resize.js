@@ -1,8 +1,8 @@
 // Fits the insides of a phone that opens from the back into a sister body of another size: cameras stay in the top left corner, the board and its covers
 // on the right edge at the top, everything else at its nearest edge; cables stretch in between. Signs and views as in specs/pulse15.js. Millimetres.
 export function resize(small, W, H) {
-  const DX = (W - small.size.w) / 2, DY = (H - small.size.h) / 2, I = small.inside, B = small.board;
-  const X = (x, y) => (y > 62 && Math.abs(x) < 12 ? x : y > 30 ? x + (x < 1.8 ? -DX : x > 6 ? DX : DX * ((x - 1.8) / 2.1 - 1)) : x + DX * Math.max(-1, Math.min(1, x / 8)));
+  const DX = (W - small.size.w) / 2, DY = (H - small.size.h) / 2, I = small.inside, B = small.board, [S0, S1] = I.split ?? [1.8, 6]; // split: where the camera side ends and the board side starts
+  const X = (x, y) => (y > 62 && Math.abs(x) < 12 ? x : y > 30 ? x + (x < S0 ? -DX : x > S1 ? DX : DX * ((x - S0) / (S1 - S0) * 2 - 1)) : x + DX * Math.max(-1, Math.min(1, x / 8)));
   const xy = ([x, y, ...rest]) => [X(x, y), y + (y > -47.5 ? DY : -DY), ...rest], up = (o) => ({ ...o, y: o.y + DY }), edge = ([x, y, ...rest]) => [x + Math.sign(x) * DX, y + Math.sign(y) * DY, ...rest];
   const onBoard = (o) => ({ ...o, x: o.x + DX, y: o.y + DY }), boardXY = ([x, y, ...rest]) => [x + DX, y + DY, ...rest];
   const corner = (o) => ({ ...o, x: o.x - DX, y: o.y + DY }), cornerXY = ([x, y, ...rest]) => [x - DX, y + DY, ...rest], low = (y) => y - DY;
