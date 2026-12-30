@@ -20,19 +20,24 @@ export function bendable(meshes, line) {
     const { position, normal } = mesh.geometry.attributes, rest = position.array.slice(), up = normal.array.slice(), share = new Float32Array(position.count);
     for (let i = 0; i < position.count; i++) { const t = shareAlong(line, [rest[i * 3], rest[i * 3 + 1], rest[i * 3 + 2]]); share[i] = t * t * (3 - 2 * t); } // smooth, so the wire leaves both ends straight
     mesh.frustumCulled = false;
-    return { mesh, rest, up, share };
+    const along = share.map((v) => Math.sin(Math.PI * v));
+    return { mesh, rest, up, share, along };
   });
   const a = new THREE.Vector3(), b = new THREE.Vector3();
   let last = '';
-  return (from, to) => {
-    const key = [from, to].flatMap((e) => [...e.pos.toArray(), ...e.turn.toArray()]).map((v) => v.toFixed(5)).join();
+  /** rim = { top, floor }: once the ends move apart the wire is lifted over `top` in its middle, and never goes under `floor`. */
+  return (from, to, rim) => {
+    const key = [from, to].flatMap((e) => [...e.pos.toArray(), ...e.turn.toArray()]).concat(rim?.top ?? 0, rim?.floor ?? 0).map((v) => v.toFixed(5)).join();
     if (key === last) return;
     last = key;
-    for (const { mesh, rest, up, share } of kept) {
+    const apart = rim ? Math.min(1, (from.pos.distanceTo(to.pos) + 0.02 * from.turn.angleTo(to.turn)) / 0.02) : 0; // 0: both ends on one piece, the wire lies as built
+    for (const { mesh, rest, up, share, along } of kept) {
       const { position, normal } = mesh.geometry.attributes;
       for (let i = 0; i < share.length; i++) {
         a.fromArray(rest, i * 3).applyQuaternion(from.turn).add(from.pos);
-        a.lerp(b.fromArray(rest, i * 3).applyQuaternion(to.turn).add(to.pos), share[i]).toArray(position.array, i * 3);
+        a.lerp(b.fromArray(rest, i * 3).applyQuaternion(to.turn).add(to.pos), share[i]);
+        if (apart) a.y = Math.max(rim.floor, a.y + apart * along[i] ** 0.5 * Math.max(0, rim.top - a.y));
+        a.toArray(position.array, i * 3);
         a.fromArray(up, i * 3).applyQuaternion(from.turn);
         a.lerp(b.fromArray(up, i * 3).applyQuaternion(to.turn), share[i]).normalize().toArray(normal.array, i * 3);
       }

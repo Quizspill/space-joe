@@ -39,7 +39,10 @@ const patch = (file, from, to) => page.route(`**/${file}`, async (r) => {
 await patch('src/main.js', 'game.world = null;', 'globalThis.game = game; game.world = null;');
 await patch('src/world/world.js', 'renderer.render(scene, camera);', 'if (globalThis.__draw !== false) { renderer.render(scene, camera); globalThis.__drawn = (globalThis.__drawn ?? 0) + 1; }');
 await page.addInitScript(() => { globalThis.__draw = false; localStorage.setItem('space-joe-settings', '{"renderScale":0.5}'); });
-let shots = 0;
+// How high the lowest finger joint of Joe's hands is above the table top, in metres: under zero it is inside the table.
+const HANDS = 'const hands = createHands(handData, kit, lamps, top);';
+await patch('src/world/table.js', HANDS, `${HANDS} globalThis.__low = () => { let low = 1; const v = new THREE.Vector3(); hands.group.updateWorldMatrix(true, true); hands.group.traverse((b) => { if (b.isBone && !/arm/.test(b.name)) low = Math.min(low, frame.worldToLocal(b.getWorldPosition(v)).y - top); }); return low; };`);
+let shots = 0, lowest = 1;
 async function shot(name, { seed, role }) {
   if (!folder) return;
   const n = await page.evaluate(() => { globalThis.__draw = true; return globalThis.__drawn ?? 0; });
@@ -94,9 +97,21 @@ async function play({ seed, role }) {
       await page.mouse.move(spot.x, spot.y, { steps: 5 });
       await sleep(60);
       await page.mouse.down();
-      await sleep(120);
+      await sleep(tries === 0 && folder ? 500 : 120); // for a picture: the hand has arrived
       if (tries === 0) await shot('hold', { seed, role });
       let now = await read();
+      if (/^Drag /.test(s.say)) { // drag it into the box: the ring jumps to the box once the part is picked up
+        for (const from = Date.now(); Date.now() - from < 5000 && !(now.spot && Math.hypot(now.spot.x - spot.x, now.spot.y - spot.y) > 30); ) { await sleep(100); now = await read(); }
+        if (!now.spot) { await page.mouse.up(); continue; }
+        await page.mouse.move(now.spot.x, now.spot.y, { steps: 8 });
+        await sleep(900);
+        if (tries === 0) await shot('drag', { seed, role });
+        await page.mouse.up();
+        await sleep(900);
+        if (++tries > 12) stuck = `${s.say} | drag does not put it back`;
+        continue;
+      }
+      lowest = Math.min(lowest, await page.evaluate(() => globalThis.__low()));
       for (const from = Date.now(); now.holding && now.red < 0.25 && Date.now() - from < (/Press the power/.test(s.say) ? 2500 : 12000);) { await sleep(40); now = await read(); }
       await page.mouse.up();
       await sleep(now.red >= 0.25 ? 350 : 80);
@@ -104,7 +119,9 @@ async function play({ seed, role }) {
     if (++tries > 12) stuck = `${s.say} | at ${JSON.stringify(s.spot)} is ${await page.evaluate((p) => p && document.elementFromPoint(p.x, p.y)?.outerHTML.slice(0, 120), s.spot)} | under the mouse: ${s.prompt} | screen: ${(await page.evaluate(() => [...document.querySelectorAll('.screen')].map((x) => x.innerText).join(' + '))).slice(0, 300)}`;
     if (Date.now() - start > 600000) stuck = `Too slow at: ${s.say}`;
   }
-  if (done) {
+  note(`lowest finger joint: ${Math.round(lowest * 1000)} mm above the table`);
+  if (lowest < 0) stuck = 'A hand went into the table';
+  if (done && !stuck) {
     await sleep(300); await shot('card', { seed, role });
     const card = await page.innerText('.paper');
     note(card.replace(/\n+/g, ' / '));

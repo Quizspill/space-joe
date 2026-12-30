@@ -138,7 +138,11 @@ export function nextStep(r, T) {
   if (!bench) { const d = all.find((x) => x.role === 'customer') ?? all.find((x) => x.role === 'own' && !x.done); return d ? { bench: d.id, say: d.role === 'customer' ? 'Start with the neighbour’s speaker' : 'Now fix Joe’s own speaker' } : null; }
   // the donor is only opened for the part another speaker waits for
   const patient = bench.role === 'donor' ? all.find((d) => d.role !== 'donor' && !d.done && d.sheet === bench.sheet && needsPart(r, d)) ?? null : bench;
-  if (!patient) return { say: 'This one is only here for its parts' };
+  // never a dead end: with nothing left to do here, the next speaker goes on the table
+  if (!patient || bench.done) {
+    const next = all.find((d) => d.role !== 'donor' && !d.done);
+    return next ? { bench: next.id, say: 'Now the next speaker' } : { say: 'All speakers are done. Press Esc to stand up' };
+  }
   return stepsFor(r, T, patient, bench).next().value ?? null;
 }
 
@@ -188,9 +192,9 @@ function* open(r, T, dev, slot, why = '') {
   for (const hole of holes) {
     yield* reach(r, T, dev, plan.holes[hole].under, why);
     const { rust } = r.screws[dev.holes[hole].screw];
-    yield { thing: { hole }, flow: 'out', say: rust > 0.3 && dev.holes[hole].turned < 0.25 ? 'Rusty screw. Hold until the edge turns red, let go, then hold again' : `${why}${plural(holes.length, 'screw')} ${holes.length === 1 ? 'holds' : 'hold'} the ${name}. Unscrew ${holes.length === 1 ? 'it' : 'them'}` };
+    yield { thing: { hole }, flow: 'out', say: rust > 0.3 && dev.holes[hole].turned < 0.25 ? 'Rusty screw: let go when red, then hold again' : `Unscrew the ${name} (${holes.length} left)` };
   }
-  yield { thing: { slot }, flow: 'out', say: plan.parts[slot].bond && plan.parts[slot].bond.kind !== 'fit' ? `${why}Pry off the ${name}: just hold, it will not break` : `${why}Take out the ${name}` };
+  yield { thing: { slot }, flow: 'out', say: plan.parts[slot].bond && plan.parts[slot].bond.kind !== 'fit' ? `Pry off the ${name}` : `Take out the ${name}` };
 }
 
 /** Right out, off all its cables. */
@@ -255,7 +259,7 @@ function* closing(r, T, dev) {
   function* screwDown(hole) {
     const h = plan.holes[hole], s = dev.holes[hole];
     if (!inPlace(dev, h.part) || h.inside || s.snapped || h.under.some((x) => inPlace(dev, x))) return;
-    if (s.screw === null ? screwFor(r, dev, hole) : (s.turned > 0 || (s.tight < HALF && s.strip < 0.5))) yield { thing: { hole }, flow: 'in', say: `Screw the ${partName(plan, h.part)} down again` };
+    if (s.screw === null ? screwFor(r, dev, hole) : (s.turned > 0 || (s.tight < HALF && s.strip < 0.5))) yield { thing: { hole }, flow: 'in', say: `Screw the ${partName(plan, h.part)} back on` };
   }
   function* plugIn(joint) {
     const j = plan.joints[joint], s = dev.joints[joint];
@@ -272,7 +276,7 @@ function* closing(r, T, dev) {
     for (const [joint, j] of Object.entries(plan.joints)) if (j.under.includes(slot)) yield* plugIn(joint);
     for (const hole of Object.keys(plan.holes)) if (plan.holes[hole].under.includes(slot)) yield* screwDown(hole);
     yield* reach(r, T, dev, plan.parts[slot].under, 'Something was put back too early. ');
-    yield { thing: { slot }, flow: 'in', say: `Put the ${partName(plan, slot)} back` };
+    yield { thing: { slot }, flow: 'in', say: `Drag the ${partName(plan, slot)} back into the box` };
   }
   for (const slot of Object.keys(plan.parts)) if (inPlace(dev, slot)) for (const hole of Object.keys(plan.holes)) if (plan.holes[hole].part === slot) yield* screwDown(hole);
   for (const slot of Object.keys(plan.parts)) yield* close(slot);
