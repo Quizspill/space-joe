@@ -17,6 +17,7 @@ export const names = {
       madeIn: 'Designed by Mango in Owlsburg', // fine print on the back of its devices
       devices: {
         pulse15: { name: 'Mango Pulse 15', short: 'Pulse 15', modelNumber: 'MP15-A' },
+        pulse15jumbo: { name: 'Mango Pulse 15 Jumbo', short: 'Pulse 15 Jumbo', modelNumber: 'MP15-J' },
       },
     },
     zapnada: { name: 'ZAPNADA' }, // anti-static bench mats

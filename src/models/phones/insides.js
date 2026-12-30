@@ -35,6 +35,9 @@ export function buildInsides(P, { faults = new Set(), variant, q = 1 } = {}) {
       for (const [x, y, a] of IN.pads ?? []) k.in([x, y, Z.plate[1]], { rz: a }, () => k.box('contact_gold', 2.2, 1.1, 0, 0.1, { e: 0.03, r: 0.15 }));
     });
     k.as('antenna', () => { for (const [x, y, w, h, z1] of IN.antennas ?? []) antennaBlock(k, x, y, w, h, Z.plate[1], z1); });
+    if (IN.depthSensor) k.as('depth_sensor', () => { const { x, y, w, h } = IN.depthSensor, z = Z.plate[1]; k.in([x, y, z], {}, () => { // back of the depth sensor: folded can with a code sticker and its cable
+      k.box('port_insert', w - 1, h - 1, -0.02, 0.4, { e: 0.05, r: 0.4 }).box('shield_can', w, h, 0.3, 1.5, { e: 0.15, r: 0.6, n: 4 }).box(PRINT_ATLAS, 4, 3.4, 1.49, 1.55, { e: 0.01, r: 0.3, uv: printUV('MDS-15', 4, 3.4) }).box('flex_black', 5, 2.4, 0.25, 0.4, { cx: -w / 2 - 1.6, e: 0.02 });
+    }); });
     if (IN.flash) k.as('flash_board', () => k.in([IN.flash.x, IN.flash.y, Z.plate[1]], {}, () => { // back of the little lamp board, with its lamp driver and flat cable
       const { w, h } = IN.flash; k.box('pcb_black', w, h, 0, 0.35, { e: 0.03, r: 0.5 }).box('flex_black', 3, 5, 0.33, 0.45, { cy: -h / 2, e: 0.02 });
       k.in([0, 0, 0.35], {}, () => { bga(k, { w: 2.2, h: 2, t: 0.5, balls: false }); for (let i = 0; i < 6; i++) tiny(k, '0402', (i % 2 ? 1 : -1) * w * 0.3, (i - 2.5) * 1.4, 90, i % 3 ? 'cap' : 'res'); });
@@ -81,10 +84,11 @@ export function buildInsides(P, { faults = new Set(), variant, q = 1 } = {}) {
       const { w, h, z = [Z.plate[1] + 0.05, 1.6] } = c;
       const { x, y } = c;
       k.in([x, y, 0], {}, () => {
-        k.box('port_insert', w - 0.7, h - 0.7, z[0], z[0] + 1.2, { e: 0.1, r: 0.6 }).box('shield_can', w, h, z[0] + 0.5, z[1] - 0.12, { e: 0.22, r: 0.9, n: 4, seg: 2 });
-        k.box(c.print ? PRINT_ATLAS : 'sticker_black', w - 1.6, h - 1.6, z[1] - 0.13, z[1] - 0.03, { e: 0.03, r: 0.7, n: 4, ...(c.print && { uv: printUV(c.print, w - 1.6, h - 1.6) }) });
+        const r0 = c.cut ?? 0.9, corner = c.cut ? 2 : 4; // cut = bevelled corners
+        k.box('port_insert', w - 0.7, h - 0.7, z[0], z[0] + 1.2, { e: 0.1, r: Math.max(0.6, r0 - 0.35), n: corner }).box('shield_can', w, h, z[0] + 0.5, z[1] - 0.12, { e: 0.22, r: r0, n: corner, seg: 2 });
+        k.box(c.print ? PRINT_ATLAS : 'sticker_black', w - 1.6, h - 1.6, z[1] - 0.13, z[1] - 0.03, { e: 0.03, r: Math.max(0.7, r0 - 0.8), n: corner, ...(c.print && { uv: printUV(c.print, w - 1.6, h - 1.6) }) });
         for (let i = 0; i < c.comb; i++) k.in([0, 0, 0], { rz: c.combA ?? 0 }, () => { brick(k.m('copper_strand'), (i - (c.comb - 1) / 2) * 1.05, -h / 2 + 1.0, 0.55, 1.1, z[1] - 0.1, z[1]); });
-        for (const [u, v] of [[-1, -1], [1, 1]]) k.in([u * (w / 2 - 0.9), v * (h / 2 - 0.9), z[1] - 0.14], {}, () => k.turn('solder', [[0, 0], [0.42, 0], [0.3, 0.12], [0, 0.15]], 10));
+        for (const [u, v] of c.cut ? [] : [[-1, -1], [1, 1]]) k.in([u * (w / 2 - 0.9), v * (h / 2 - 0.9), z[1] - 0.14], {}, () => k.turn('solder', [[0, 0], [0.42, 0], [0.3, 0.12], [0, 0.15]], 10));
         if (c.lensR) k.turn('port_insert', [[0, z[0] - 0.5], [c.lensR, z[0] - 0.5], [c.lensR, z[0] + 0.3], [0, z[0] + 0.3]], 40);
       });
     });
@@ -187,6 +191,9 @@ export function buildInsides(P, { faults = new Set(), variant, q = 1 } = {}) {
       k.in([x, y, S.z - 0.02], { ry: 180 }, () => { for (const [u, v, a, b] of S.driverChips) k.in([u, v, 0], {}, () => bga(k, { w: a, h: b, t: 0.32, balls: false, dot: false, finish: 'silicon_die' })); for (let i = 0; i < 16; i++) tiny(k, '0201', -w * 0.38 + i * w * 0.05, h * 0.3, 90, i % 3 ? 'cap' : 'res'); });
     });
     k.as('hooks', () => { for (const [x, y, a] of S.hooks) k.in([x, y, 0], { rz: a }, () => k.strip('stiffener_steel', [[-1.2, S.z + 0.15], [0.1, S.z + 0.15], [0.12, S.z - 0.75], [0.5, S.z - 0.95]], 3, 0.18, { r: 0.12 })); });
+    k.as('tabs', () => { for (const x of P.sides.screws) k.in([x, -H / 2 + P.frame.wall + 0.3, S.z / 2 - 0.6], { rx: 90 }, () => { // threaded tabs that the two bottom screws bite into
+      const h = S.z + 1.5; k.m('stiffener_steel').slab(roundRect(2.2, h, 0.5, 6), -1.7, 0, 0.05, { seg: 1, holes: [move(circle(0.5, 20), 0, 0.6 - S.z / 2)] });
+    }); });
     k.as('contacts', () => { for (const [x, y] of S.pads) k.box('contact_gold', 2.6, 1.5, S.z + 0.09, S.z + 0.14, { cx: x, cy: y, e: 0.02, r: 0.4 }); });
     k.as('light_sensor', () => { const { x, y } = S.sensor; k.in([x, y, S.z + 0.12], { ry: 180 }, () => { k.box('pcb_black', 5.4, 2.6, 0, 0.18, { e: 0.03 }).box('port_insert', 2.4, 1.8, 0.16, 0.5, { e: 0.05 }); }); });
   }, 'screen_back');

@@ -11,7 +11,7 @@ export const PRINTS = [
   ['PIT-17', 'MGA1702', 'L08KW316', '2331'], ['QUORK', 'SD70M', 'JE317GMW', '002'], ['MGP109A', '1022', '2325'], ['CHG2017', '37K', 'AJ9X'], ['WPR5936', 'EA1', '2322'], ['MGS739', '00C1', '2327'], ['PMX65Q', '003', 'FG31'],
   ['TRX735', '001', 'JK315'], ['TRX546', '002', 'E280K'], ['MGU298', 'UWB'], ['AMP537', '2319'], ['PM616', 'B0'], ['STC1A3', 'GK31'], ['FEM8245', '2324'], ['FEM5844', '11'], ['MGW1232', 'WIFI'], ['NOR80', '1MB'], ['PM946', 'B0'], ['DSP843', '2325'], ['DPS657', 'B0'], ['NFC210', 'V3'], ['6AXIS', 'P31'],
   // stickers on camera modules, speaker and motor
-  ['MCM-48W', 'F1.8', '23281904'], ['MCM-12U', 'F2.2', '23274417'], ['MCM-12T', 'F2.8', '23290563'], ['MSP-15', 'L 8R', '2327'], ['MVB-15', '0.18A'],
+  ['MCM-48W', 'F1.8', '23281904'], ['MCM-12U', 'F2.2', '23274417'], ['MCM-12T', 'F2.8', '23290563'], ['MSP-15', 'L 8R', '2327'], ['MVB-15', '0.18A'], ['MCM-12P', 'F2.8', '23295120'], ['MDS-15', '2326'],
 ];
 export function printUV(print, w, h) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0, s = Math.max(w, h);

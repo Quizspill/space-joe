@@ -5,6 +5,7 @@ import { names } from '../data/names.js';
 import { boardData, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINTS } from '../models/phones/prints.js';
 import { spec as pulse15 } from '../models/phones/specs/pulse15.js';
+import { spec as pulse15jumbo } from '../models/phones/specs/pulse15jumbo.js';
 
 const T32 = { uvScale: [2, 2] }, near = (mm, perMm) => 2 ** Math.min(11, Math.round(Math.log2(mm * perMm)));
 const at512 = (x, y) => (y & 511) * 512 + (x & 511);
@@ -67,6 +68,7 @@ function battery(P, info) {
   const xs = P.inside.battery.outline.map((p) => p[0]), ys = P.inside.battery.outline.map((p) => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), W = near(w, 13), H = near(h, 13), left = info.x ?? w / 2, mid = left + (info.w ?? w) / 2;
   const { fine, cloud, hair, blot } = wear(), px = paint(W, H, w, h, (c) => {
     c.fillStyle = c.strokeStyle = '#fff'; c.textAlign = 'center'; const line = (t, size, y, weight = 500) => { c.font = `${weight} ${size}px ${FONT}`; c.fillText(t, mid, y, (info.w ?? w) - 5); };
+    const fit = Math.min(1, (h - 5) / 84); c.translate(mid * (1 - fit), 0); c.scale(fit, fit); // short cells get a smaller label
     line(info.brand, 4.4, 14, 700); line('Rechargeable Li-ion battery pack', 1.75, 18.4); line(`${info.volts} V  ${info.mah} mAh  ${(info.volts * info.mah / 1000).toFixed(1)} Wh`, 2.1, 22.4, 600); line(`Model ${info.model}    Limit ${info.limit} V`, 1.6, 25.6);
     c.lineWidth = 0.22; c.strokeRect(mid - 14, 29, 28, 15.5); c.beginPath(); c.moveTo(mid - 10.6, 41.4); c.lineTo(mid - 6.2, 33); c.lineTo(mid - 1.8, 41.4); c.closePath(); c.lineWidth = 0.7; c.stroke(); c.font = `800 5.4px ${FONT}`; c.fillText('!', mid - 6.2, 40.7);
     c.font = `500 1.25px ${FONT}`; c.textAlign = 'left'; ['Do not bend, pierce or heat.', 'Do not put in fire.', 'Trained repair only.', 'Recycle. Not for the bin.'].forEach((t, i) => c.fillText(t, mid - 0.2, 33.4 + i * 2.7, 13.4)); c.textAlign = 'center';
@@ -159,8 +161,12 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   return {
     ...SHARED,
     ...model(pulse15, {
-      mark: mangoBack(mango.devices.pulse15, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15A', volts: 3.88, limit: 4.48, mah: 3290, x: 27.6, w: 33.8 },
+      mark: mangoBack(mango.devices.pulse15, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15A', volts: 3.88, limit: 4.48, mah: 3274, x: 27.6, w: 33.8 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#0b1030', '#2a2258', '#7a3560', '#d9694a', '#f2a65a'], folds: [[0.567, 0.458, 0.772, 0.603, 'rgba(236,122,84,.85)', '#5a2354', 'rgba(255,214,170,.55)'], [0.724, 0.772, 0.567, 0.736, 'rgba(188,70,92,.92)', '#2c1746', 'rgba(255,180,150,.45)'], [0.796, 0.712, 0.917, 0.82, 'rgba(98,44,104,.95)', '#130d2c', 'rgba(230,150,190,.35)'], [0.953, 0.844, 0.965, 0.899, 'rgba(38,24,72,.97)', '#070616', 'rgba(150,130,220,.35)']] }),
+    }),
+    ...model(pulse15jumbo, {
+      mark: mangoBack(mango.devices.pulse15jumbo, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15J', volts: 3.88, limit: 4.48, mah: 4440, x: 27.6, w: 39 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#04141c', '#0b3a45', '#1f7a74', '#8cc48a', '#f3e3a0'], folds: [[0.52, 0.62, 0.7, 0.56, 'rgba(240,206,120,.85)', '#2c6a58', 'rgba(255,240,190,.55)'], [0.68, 0.6, 0.82, 0.7, 'rgba(70,160,130,.92)', '#0d3f48', 'rgba(190,240,210,.45)'], [0.84, 0.76, 0.74, 0.86, 'rgba(24,96,104,.95)', '#062430', 'rgba(130,210,215,.35)'], [0.9, 0.95, 0.86, 0.93, 'rgba(8,44,58,.97)', '#020c12', 'rgba(110,180,200,.35)']] }),
     }),
   };
 };

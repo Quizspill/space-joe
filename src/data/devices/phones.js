@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { spec as pulse15 } from '../../models/phones/specs/pulse15.js';
+import { spec as pulse15jumbo } from '../../models/phones/specs/pulse15jumbo.js';
 
 /** What each fault looks like and how to find it. Ids are also the damage states of the 3D models. */
 export const phoneFaultTypes = {
@@ -69,10 +70,19 @@ export const phones = [
   sheet({
     id: 'phn_mango_pulse15', company: 'mango', model: 'pulse15', spec: pulse15, year: 2023, weightG: 184, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 999, usedWorking: [330, 450], broken: [90, 190] }, chip: 'PIT-17', screen: { inches: 6.4, px: [1206, 2622], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide', '12 MP 3x tele'], front: '12 MP' },
-    battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 3290, volts: 3.88, fullVolts: 4.48, connection: 'ribbon', heldBy: 'three pull strips' },
+    battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 3274, volts: 3.88, fullVolts: 4.48, connection: 'ribbon', heldBy: 'three pull strips' },
     colours: { blue: 'Blue', black: 'Black', white: 'White', sand: 'Sand' },
-    look: 'Flat screen and flat matte metal sides with round corners. Matte glass back in one soft colour with a shiny mango mark in the middle. A wide raised camera bar with three big ringed lenses in a row, then the flash and a small dark sensor. Volume and power buttons on the right, one short button and the SIM tray on the left.',
-    unverified: { sizeMm: 'Own body, between two real sizes of the same family.', 'screws.board': 'No source showed the board screws.', weightG: 'Scaled from the real phone to our size.', 'battery.mAh': 'The real one is 3274 mAh; ours is rounded for our cell size.', price: 'START VALUE.' },
+    look: 'Flat screen and flat matte metal sides with round corners. Matte glass back in one soft colour with a shiny mango mark in the middle. A raised square camera island in the top left corner with three big ringed lenses in a triangle, a round lamp above the third one and a dark depth sensor below it. Power button on the right; a short action button, two volume buttons and the SIM tray on the left.',
+    unverified: { sizeMm: 'Own body, between two real sizes of the same family.', 'screws.board': 'No source showed the board screws.', weightG: 'Scaled from the real phone to our size.', 'battery.volts': 'Usual value for this kind of cell.', cameras: 'Which lens sits top left and which beside is from memory, not from a source.', price: 'START VALUE.' },
     sources: { specs: ['S1'], opening: ['S3', 'S4'], battery: ['S1', 'S4'], cameras: ['S1', 'S7', 'S8'], speakers: ['S5', 'S9'], motor: ['S6'], chips: ['S11'], back: ['S10'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse15jumbo', company: 'mango', model: 'pulse15jumbo', spec: pulse15jumbo, year: 2023, weightG: 221, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1199, usedWorking: [430, 560], broken: [120, 240] }, chip: 'PIT-17', screen: { inches: 6.9, px: [1290, 2796], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide', '12 MP 5x folded tele'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 4440, volts: 3.88, fullVolts: 4.48, connection: 'ribbon', heldBy: 'three pull strips' },
+    colours: { blue: 'Blue', black: 'Black', white: 'White', sand: 'Sand' },
+    look: 'The Pulse 15 grown by 5 mm in width and 13 mm in height, with the same flat matte metal sides and matte glass back. The same square camera island sits in the top left corner, but a folded long-reach camera sits behind the upper lens. Inside, a much larger battery fills the extra room next to the same narrow main board.',
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.vibration_motor': 'The real one has one cross screw (2.9 mm) and one hexagon standoff (3.8 mm); ours has two cross screws.', 'battery.volts': 'Taken from the smaller phone.', price: 'START VALUE.' },
+    sources: { specs: ['S12'], battery: ['S12', 'S13'], cover: ['S14'], speakers: ['S14', 'S15'], cameras: ['S16'], motor: ['S13'], chips: ['S11'] },
   }),
 ];
