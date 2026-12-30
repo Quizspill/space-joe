@@ -25,8 +25,8 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
-| Mango Pulse 15 | 2023 | $999 | $330 to $450 | $90 to $190 | 71.5 x 147 x 8.3 mm | 3290 mAh | 128, 256, 512, 1024 GB |
-| Mango Pulse 15 Jumbo | 2023 | $1199 | $430 to $560 | $120 to $240 | 76.7 x 159.9 x 8.3 mm | 4440 mAh | 256, 512, 1024 GB |
+| Mango Pulse 15 Nectar | 2023 | $999 | $330 to $450 | $90 to $190 | 71.5 x 147 x 8.3 mm | 3274 mAh | 128, 256, 512, 1024 GB |
+| Mango Pulse 15 Nectar Jumbo | 2023 | $1199 | $430 to $560 | $120 to $240 | 76.7 x 159.9 x 8.3 mm | 4440 mAh | 256, 512, 1024 GB |
 
 ## Faults: what the player sees and how to find the cause
 
@@ -55,26 +55,26 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
 
-## Mango Pulse 15 (2023, model MP15-A)
+## Mango Pulse 15 Nectar (2023, model MP15-N)
 
-Flat screen and flat matte metal sides with round corners. Matte glass back in one soft colour with a shiny mango mark in the middle. A wide raised camera bar with three big ringed lenses in a row, then the flash and a small dark sensor. Volume and power buttons on the right, one short button and the SIM tray on the left.
+Flat screen and flat matte metal sides with round corners. Matte glass back in one soft colour with a shiny mango mark in the middle. A raised square camera island in the top left corner with three big ringed lenses in a triangle, a round lamp above the third one and a dark depth sensor below it. Power button on the right; a short action button, two volume buttons and the SIM tray on the left.
 
 - **Outside:** 71.5 x 147 x 8.3 mm, 184 g, USB-C, IP68. Colours: Blue, Black, White, Sand.
 - **Screen:** 6.4 inch OLED, 1206 x 2622, 120 Hz. **Cameras:** 48 MP main, 12 MP ultrawide, 12 MP 3x tele; front 12 MP.
-- **Chip:** PIT-17, 8 GB RAM. **Battery:** Li-ion pouch, L-shaped, 3290 mAh, 3.88 V (full 4.48 V), held by three pull strips.
+- **Chip:** PIT-17, 8 GB RAM. **Battery:** Li-ion pouch, L-shaped, 3274 mAh, 3.88 V (full 4.48 V), held by three pull strips.
 - **Opens from:** the front. **Screws:** 2 x P2 7 mm (screen with display); 6 x TRI0 1.6/1.3 mm (board cover); 2 x PH000 2.6 mm (main board); 3 x PH000 3.2/3.6/2.8 mm (rear cameras); 2 x PH000 2 mm (ear speaker); 4 x PH000 2/2.7 mm (loudspeaker); 2 x PH000 2 mm (vibration motor); 2 x PH000 1 mm (charge port with cable board).
 - **Parts:** Metal frame with middle plate $10-26.5; Screen with display $66-138.5; Screen seal $0-0; Back glass with camera housing $10-26.5; Board cover $0.5-2; Battery pull strip x3 $0-0; Battery $13-33; Rear cameras $26.5-59.5; Front camera $10-23; Ear speaker $3.5-10; Loudspeaker $3.5-10; Vibration motor $3.5-6.5; Charge port with cable board $6.5-16.5; Wireless charging coil $3.5-10; Left button strip $1.5-6.5; Right button strip $1.5-6.5; SIM tray $1.5-3.5; SIM reader $1.5-3.5; Main board $66-132; Radio board $10-26.5; Memory (RAM) chip $10-20; Storage chip $10-26.5; Power chip $3.5-10; Charging chip $1.5-5.
-- **UNVERIFIED:** sizeMm: Own body, between two real sizes of the same family. screws.board: No source showed the board screws. weightG: Scaled from the real phone to our size. battery.mAh: The real one is 3274 mAh; ours is rounded for our cell size. price: START VALUE.
+- **UNVERIFIED:** sizeMm: Own body, between two real sizes of the same family. screws.board: No source showed the board screws. weightG: Scaled from the real phone to our size. battery.volts: Usual value for this kind of cell. cameras: Which lens sits top left and which beside is from memory, not from a source. price: START VALUE.
 - **Sources:** specs S1; opening S3 S4; battery S1 S4; cameras S1 S7 S8; speakers S5 S9; motor S6; chips S11; back S10
 
-## Mango Pulse 15 Jumbo (2023, model MP15-J)
+## Mango Pulse 15 Nectar Jumbo (2023, model MP15-NJ)
 
-The Pulse 15 grown by 5 mm in width and 13 mm in height, with the same flat matte metal sides and matte glass back. The raised camera bar is wider and its third lens is bigger, because a folded long-reach camera sits behind it. Inside, a much larger battery fills the extra room next to the same narrow main board.
+The Pulse 15 Nectar grown by 5 mm in width and 13 mm in height, with the same flat matte metal sides and matte glass back. The same square camera island sits in the top left corner, but a folded long-reach camera sits behind the upper lens. Inside, a much larger battery fills the extra room next to the same narrow main board.
 
 - **Outside:** 76.7 x 159.9 x 8.3 mm, 221 g, USB-C, IP68. Colours: Blue, Black, White, Sand.
 - **Screen:** 6.9 inch OLED, 1290 x 2796, 120 Hz. **Cameras:** 48 MP main, 12 MP ultrawide, 12 MP 5x folded tele; front 12 MP.
 - **Chip:** PIT-17, 8 GB RAM. **Battery:** Li-ion pouch, L-shaped, 4440 mAh, 3.88 V (full 4.48 V), held by three pull strips.
-- **Opens from:** the front. **Screws:** 2 x P2 7.2 mm (screen with display); 6 x TRI0 1.5/2.1 mm (board cover); 2 x PH000 2.6 mm (main board); 2 x PH000 1.8/2.4 mm (ear speaker); 4 x PH000 2.1/2.9 mm (loudspeaker); 2 x PH000 2.9 mm (vibration motor); 2 x PH000 1 mm (charge port with cable board); 3 x PH000 3.2/3.7/2.8 mm (rear cameras).
+- **Opens from:** the front. **Screws:** 2 x P2 7.2 mm (screen with display); 6 x TRI0 1.5/2.1 mm (board cover); 2 x PH000 2.6 mm (main board); 3 x PH000 3.2/3.7/2.8 mm (rear cameras); 2 x PH000 1.8/2.4 mm (ear speaker); 4 x PH000 2.1/2.9 mm (loudspeaker); 2 x PH000 2.9 mm (vibration motor); 2 x PH000 1 mm (charge port with cable board).
 - **Parts:** Metal frame with middle plate $13-34.5; Screen with display $86-180.5; Screen seal $0-0; Back glass with camera housing $13-34.5; Board cover $1-2.5; Battery pull strip x3 $0-0; Battery $17-43; Rear cameras $34.5-77.5; Front camera $13-30; Ear speaker $4.5-13; Loudspeaker $4.5-13; Vibration motor $4.5-8.5; Charge port with cable board $8.5-21.5; Wireless charging coil $4.5-13; Left button strip $2-8.5; Right button strip $2-8.5; SIM tray $2-4.5; SIM reader $1.5-4.5; Main board $86-172; Radio board $13-34.5; Memory (RAM) chip $13-26; Storage chip $13-34.5; Power chip $4.5-13; Charging chip $2-6.5.
 - **UNVERIFIED:** screws.board: No source gave their length. screws.vibration_motor: The real one has one cross screw (2.9 mm) and one hexagon standoff (3.8 mm); ours has two cross screws. battery.volts: Taken from the smaller phone. price: START VALUE.
 - **Sources:** specs S12; battery S12 S13; cover S14; speakers S14 S15; cameras S16; motor S13; chips S11

@@ -7,7 +7,7 @@ export const PRINTS = [
   ['RIMECO', 'LP5X 8GB', 'R8G-6400', '2331 KTB'], ['MOLTEN', 'LP5 8GB', 'MT8L564', '3FA77'],
   // storage
   ['STASHA', 'NV-128G', 'S7F128T', '2328'], ['STASHA', 'NV-256G', 'S7F256T', '2330'], ['RIMECO', 'NV-512G', 'RF512N', '2329'], ['STASHA', 'NV-1T', 'S7F1T0T', '2331'],
-  // Pulse 15: processor, modem, power, charging, sound, radio
+  // Pulse 15 Nectar: processor, modem, power, charging, sound, radio
   ['PIT-17', 'MGA1702', 'L08KW316', '2331'], ['QUORK', 'SD70M', 'JE317GMW', '002'], ['MGP109A', '1022', '2325'], ['CHG2017', '37K', 'AJ9X'], ['WPR5936', 'EA1', '2322'], ['MGS739', '00C1', '2327'], ['PMX65Q', '003', 'FG31'],
   ['TRX735', '001', 'JK315'], ['TRX546', '002', 'E280K'], ['MGU298', 'UWB'], ['AMP537', '2319'], ['PM616', 'B0'], ['STC1A3', 'GK31'], ['FEM8245', '2324'], ['FEM5844', '11'], ['MGW1232', 'WIFI'], ['NOR80', '1MB'], ['PM946', 'B0'], ['DSP843', '2325'], ['DPS657', 'B0'], ['NFC210', 'V3'], ['6AXIS', 'P31'],
   // stickers on camera modules, speaker and motor

@@ -1,6 +1,6 @@
-// Mango Pulse 15 Jumbo (names.companies.mango.devices.pulse15jumbo): the big sister of the Pulse 15.
+// Mango Pulse 15 Nectar Jumbo (names.companies.mango.devices.pulse15nectarjumbo): the big sister of the Pulse 15 Nectar.
 // Like the real pair, the two share one main board and most small parts. Body, battery, screen, camera set and screw lengths are its own.
-import { spec as small } from './pulse15.js';
+import { spec as small } from './pulse15nectar.js';
 
 const W = 76.7, H = 159.9, DX = (W - small.size.w) / 2, DY = (H - small.size.h) / 2, unit = (t) => Math.max(0, Math.min(1, t)) * 2 - 1;
 // Parts keep their distance to the nearest edge; in between, cables stretch.
@@ -14,14 +14,14 @@ const LENGTHS = { rear_camera: [3.2, 3.7, 2.8], cover: [1.5, 1.5, 1.5, 1.5, 2.1,
 const face = (f) => ({ ...f, ...(f.keep && { keep: f.keep.map(([a, b, c, d]) => [a - DX, b + DY, c - DX, d + DY]) }), ...Object.fromEntries(['chips', 'coils', 'cans'].filter((k) => f[k]).map((k) => [k, f[k].map(onBoard)])) });
 
 export const spec = {
-  ...small, id: 'pulse15jumbo', size: { w: W, h: H, d: 8.3 }, corner: { r: 11, ramp: 0.35 },
-  front: { ...small.front, cut: { ...small.front.cut, y: small.front.cut.y + DY } }, back: { material: 'phone_pulse15jumbo_back' },
+  ...small, id: 'pulse15nectarjumbo', size: { w: W, h: H, d: 8.3 }, corner: { r: 11, ramp: 0.35 },
+  front: { ...small.front, cut: { ...small.front.cut, y: small.front.cut.y + DY } }, back: { material: 'phone_pulse15nectarjumbo_back' },
   camera: { ...small.camera, x: small.camera.x - DX, y: small.camera.y + DY, lenses: small.camera.lenses.map((l) => ({ ...l, x: l.x - DX })), extras: Object.fromEntries(Object.entries(small.camera.extras).map(([k, v]) => [k, { ...v, x: v.x - DX }])) },
   sides: {
     ...small.sides, screwMm: 7.2, sim: { ...small.sides.sim, y: small.sides.sim.y + DY },
     buttons: small.sides.buttons.map((b) => ({ ...b, y: b.y + DY })), bands: { ...small.sides.bands, left: [-57 - DY, 57 + DY], right: [-57 - DY, 57 + DY] },
   },
-  screenMaterial: 'phone_pulse15jumbo_screen', batteryMaterial: 'phone_pulse15jumbo_battery', boardMaterial: small.boardMaterial,
+  screenMaterial: 'phone_pulse15nectarjumbo_screen', batteryMaterial: 'phone_pulse15nectarjumbo_battery', boardMaterial: small.boardMaterial,
   variants: small.variants.slice(1),
 
   inside: {

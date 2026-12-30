@@ -35,6 +35,7 @@ export function repairTable(P) {
 
 const UP = [0, 0, 1], BACK = [0, 0, -1];
 /** What the repair table needs to show and move the phone. A model part already knows its slot, screw hole or cable (`home`). */
+export const MID_BEYOND = 0.3; // START VALUE: from here on the solder crumbs of a board are smaller than a dot on a 960 dot high screen
 export function phoneWorldModel(P) {
   const { w: W, h: H } = P.size, lidOut = P.opens === 'back' ? BACK : UP, count = {}, holes = {}, joints = {}, wires = {};
   const seam = (z) => [[0.3, 0.5], [-0.3, 0.5], [-0.5, 0.25], [-0.5, -0.25], [-0.3, -0.5], [0.3, -0.5], [0.5, -0.25], [0.5, 0.25]].map(([x, y]) => [x * W, y * H, z]);
@@ -48,7 +49,7 @@ export function phoneWorldModel(P) {
   const strips = P.inside.battery.strips ?? [], port = P.board.sockets.find((s) => s.joint === 'port') ?? b;
   return {
     faults: phoneFaults(), far: ({ colour }) => buildPhoneModel(P, { colour, far: true }).parts,
-    build: ({ faults, colour, revision, on }) => buildPhoneModel(P, { faults, colour, variant: revision ?? P.variants[0].id, on }).parts,
+    build: ({ faults, colour, revision, on, mid }) => buildPhoneModel(P, { faults, colour, variant: revision ?? P.variants[0].id, on, mid }).parts, // mid: for a camera more than MID_BEYOND metres away
     belongs: (part) => part.home, up: P.opens === 'back' ? BACK : UP,
     out: { ...Object.fromEntries(slotsOf(P).map((s) => [s, lidOut])), back_glass: BACK, screen: UP, screen_seal: UP, ...(P.sides.sim && { sim_tray: { left: [-1, 0, 0], right: [1, 0, 0], bottom: [0, -1, 0] }[P.sides.sim.side] }), ...(P.board.stack && { radio_board: BACK, ...Object.fromEntries(CHIPS.filter((c) => chipSide(P, c) === 'inner').map((c) => [c, BACK])) }) },
     points: { screen: seam(P.glassIn), back_glass: seam(-P.glassIn), ...Object.fromEntries(strips.map((s, i) => [`battery_strip${strips.length > 1 ? `_${i + 1}` : ''}`, [[s[4], s[5], P.inside.battery.z[1]]]])) },

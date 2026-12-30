@@ -9,9 +9,9 @@ import { Kit, Mesh, Path, roundRect, circle, offset, move, roundPoly, brick, tin
 
 const REST = { position: [0, 0, 0], rotation: [0, 0, 0] };
 
-export function buildInsides(P, { faults = new Set(), variant, q = 1 } = {}) {
+export function buildInsides(P, { faults = new Set(), variant, mid: coarse = false } = {}) {
   const { w: W, h: H, d: D } = P.size, IN = P.inside, Z = IN.z, has = (f) => faults.has(f), parts = [];
-  const unit = (home, draw, name = home.slot ?? home.hole ?? `${home.joint}_${home.plug ? 'plug' : 'cable'}`) => { const k = new Kit(); draw(k); parts.push(...at(home, k.parts(name, REST))); };
+  const unit = (home, draw, name = home.slot ?? home.hole ?? `${home.joint}_${home.plug ? 'plug' : 'cable'}`) => { const k = Object.assign(new Kit(), { mid: coarse }); draw(k); parts.push(...at(home, k.parts(name, REST))); };
   const outer = (d) => offset(roundRect(W, H, P.corner.r, 16, P.corner.ramp), -d);
 
   // ---------- chassis: belongs to the case ----------

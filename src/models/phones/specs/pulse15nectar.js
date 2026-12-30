@@ -1,4 +1,4 @@
-// Mango Pulse 15 (names.companies.mango.devices.pulse15). Every size of the model: read by shell.js, insides.js and the painted textures.
+// Mango Pulse 15 Nectar (names.companies.mango.devices.pulse15nectar). Every size of the model: read by shell.js, insides.js and the painted textures.
 // Millimetres, phone space seen from the front (+x right, +y top, +z screen side). Camera housing coordinates are seen from behind.
 // The board sits high on the left: UP lifts it, ROW puts the SIM reader at its lower end, below the volume buttons.
 const UP = 8.5, ROW = (y) => (y > 21.3 ? y : y > 6.7 ? y - 38.7 : y + 14.6) + UP;
@@ -10,11 +10,11 @@ const BOARD_SCREWS = [[-29.3, 39.4], [-9.4, -11.6]].map(([x, y]) => [x, ROW(y)])
 const PH = 'PH000';
 
 export const spec = {
-  id: 'pulse15',
+  id: 'pulse15nectar',
   size: { w: 71.5, h: 147, d: 8.3 }, corner: { r: 10.5, ramp: 0.35 }, glassIn: 3.35,
   frame: { flat: 3.1, lip: 3.6, inset: 0.5, seat: 0.77, shelf: 2.95, wall: 2.5, material: 'phone_frame' },
   front: { active: 2.25, cut: { w: 9, h: 3.5, y: 67.6, lens: 2.65, sensor: -2.1 }, earpiece: { kind: 'edge', w: 9 } },
-  back: { material: 'phone_pulse15_back' },
+  back: { material: 'phone_pulse15nectar_back' },
   camera: { // square island in the top corner: two lenses above each other, the third beside them, lamp above and depth sensor below it
     x: -12.75, y: 49.8, w: 40.6, h: 42, r: 12, high: 1.7, material: 'phone_bump_glass',
     lenses: [{ name: 'main', x: -21.75, y: -10, r: 8 }, { name: 'tele', x: -21.75, y: 10, r: 8 }, { name: 'ultrawide', x: -3.75, y: 0, r: 8 }],
@@ -33,7 +33,7 @@ export const spec = {
     ],
     bands: { top: [-19.6], left: [-57, 57], bottom: [-19.6], right: [-57, 57] },
   },
-  screenMaterial: 'phone_pulse15_screen', batteryMaterial: 'phone_pulse15_battery', boardMaterial: 'phone_pulse15_board',
+  screenMaterial: 'phone_pulse15nectar_screen', batteryMaterial: 'phone_pulse15nectar_battery', boardMaterial: 'phone_pulse15nectar_board',
   variants: [
     { id: 'gb128', gb: 128, storage: { print: 'STASHA NV-128G' } }, { id: 'gb256', gb: 256, storage: { print: 'STASHA NV-256G' } },
     { id: 'gb512', gb: 512, storage: { print: 'RIMECO NV-512G' } }, { id: 'gb1024', gb: 1024, storage: { print: 'STASHA NV-1T' } },

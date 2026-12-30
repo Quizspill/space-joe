@@ -4,8 +4,8 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINTS } from '../models/phones/prints.js';
-import { spec as pulse15 } from '../models/phones/specs/pulse15.js';
-import { spec as pulse15jumbo } from '../models/phones/specs/pulse15jumbo.js';
+import { spec as pulse15nectar } from '../models/phones/specs/pulse15nectar.js';
+import { spec as pulse15nectarjumbo } from '../models/phones/specs/pulse15nectarjumbo.js';
 
 const T32 = { uvScale: [2, 2] }, near = (mm, perMm) => 2 ** Math.min(11, Math.round(Math.log2(mm * perMm)));
 const at512 = (x, y) => (y & 511) * 512 + (x & 511);
@@ -16,15 +16,16 @@ const wear = once(() => ({ fine: noise(512, 512, 821), soft: noise(512, 170, 822
 function back(P, draw) {
   const mw = P.size.w - 2 * (P.frame.seat + 0.03), mh = P.size.h - 2 * (P.frame.seat + 0.03), W = 1024, H = 2048, { fine, soft, cloud, hair, blot } = wear();
   const ink = paint(W, H, mw, mh, (c) => draw(c, mw, mh)); // red = polished mark, green = fine print
-  const height = new Float32Array(W * H), rough = new Uint8Array(W * H * 4);
+  const w = W / 2, height = new Float32Array(w * H / 2), rough = new Uint8Array(w * H * 2); // relief and gloss at half size: 7 dots per mm is finer than their grain
   const baseColorMap = fill(W, H, 'srgb', 'clamp', (i, x, y, c) => {
     const logo = ink[i * 4] / 255, print = ink[i * 4 + 1] / 255, g = fine[at512(x, y)] * 0.4 + soft[at512(x, y)] * 0.6, grip = smooth(0.05, 0.75, blot[at512(x >> 1, y >> 2)]) * smooth(0, 0.35, Math.abs(x / W - 0.5)), scratch = hair[at512(x, y)] * smooth(0.55, 0.05, y / H);
-    height[i] = g * (1 - logo) - logo * 0.5 - scratch * 0.5;
     const v = 236 + cloud[at512(x >> 1, y >> 2)] * 3 + g * 1.6 * (1 - logo) - grip * 1.5 + scratch * 8 + logo * 14 - print * 88;
     c[0] = c[1] = c[2] = v;
-    rough[i * 4] = 255; rough[i * 4 + 1] = 255 * ((0.5 + g * 0.035 - grip * 0.05 + scratch * 0.12) * (1 - logo) + 0.16 * logo - print * 0.1); rough[i * 4 + 2] = 225 * logo; rough[i * 4 + 3] = 255;
+    if (x & 1 || y & 1) return;
+    const j = (y >> 1) * w + (x >> 1); height[j] = g * (1 - logo) - logo * 0.5 - scratch * 0.5;
+    rough[j * 4] = 255; rough[j * 4 + 1] = 255 * ((0.5 + g * 0.035 - grip * 0.05 + scratch * 0.12) * (1 - logo) + 0.16 * logo - print * 0.1); rough[j * 4 + 2] = 225 * logo; rough[j * 4 + 3] = 255;
   });
-  return { baseColor: [1, 1, 1, 1], baseColorMap, metallic: 1, roughness: 1, ormMap: tex(W, H, rough, 'linear', 'clamp'), normalMap: normalTex(height, W, H, 0.36, 'clamp'), normalScale: FINE, ior: 1.5 };
+  return { baseColor: [1, 1, 1, 1], baseColorMap, metallic: 1, roughness: 1, ormMap: tex(w, H / 2, rough, 'linear', 'clamp'), normalMap: normalTex(height, w, H / 2, 0.36, 'clamp'), normalScale: FINE, ior: 1.5 };
 }
 // Smooth glass, wiped but not clean: 0.2 where clean, more under a finger mark
 const wiped = once(() => { const { cloud, blot, hair } = wear(); return { metallic: 0, ior: 1.5, ormMap: orm(512, 512, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.2 + 0.16 * smooth(-0.2, 0.7, cloud[i]) + 0.3 * smooth(0.25, 0.8, blot[i]) + hair[i] * 0.35; c[2] = 0; }) }; });
@@ -64,9 +65,10 @@ function lock(c, w, h, { sky, folds, brand }) { // wallpaper, clock, status bar 
 }
 
 // ---------- battery label ----------
+const foil = once(() => { const { fine, cloud, hair, blot } = wear(); return { ormMap: orm(512, 512, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.5 + cloud[i] * 0.08 + hair[i] * 0.2 + fine[i] * 0.03; c[2] = 0; }), normalMap: normalTex(new Float32Array(512 * 512).map((_, i) => blot[i] * 4 + fine[i] * 0.1 - hair[i] * 0.5), 512, 512, 0.5) }; }); // shared by every battery
 function battery(P, info) {
   const xs = P.inside.battery.outline.map((p) => p[0]), ys = P.inside.battery.outline.map((p) => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), W = near(w, 13), H = near(h, 13), left = info.x ?? w / 2, mid = left + (info.w ?? w) / 2;
-  const { fine, cloud, hair, blot } = wear(), px = paint(W, H, w, h, (c) => {
+  const { fine, cloud, hair } = wear(), px = paint(W, H, w, h, (c) => {
     c.fillStyle = c.strokeStyle = '#fff'; c.textAlign = 'center'; const line = (t, size, y, weight = 500) => { c.font = `${weight} ${size}px ${FONT}`; c.fillText(t, mid, y, (info.w ?? w) - 5); };
     const fit = Math.min(1, (h - 5) / 84); c.translate(mid * (1 - fit), 0); c.scale(fit, fit); // short cells get a smaller label
     line(info.brand, 4.4, 14, 700); line('Rechargeable Li-ion battery pack', 1.75, 18.4); line(`${info.volts} V  ${info.mah} mAh  ${(info.volts * info.mah / 1000).toFixed(1)} Wh`, 2.1, 22.4, 600); line(`Model ${info.model}    Limit ${info.limit} V`, 1.6, 25.6);
@@ -77,7 +79,7 @@ function battery(P, info) {
     for (let i = 0; i < 14; i++) for (let j = 0; j < 14; j++) if (r() < 0.5 || !i || !j) c.fillRect(mid - 3.5 + i * 0.5, 69 + j * 0.5, 0.48, 0.48);
   });
   return { baseColor: [1, 1, 1, 1], metallic: 0, roughness: 1, normalScale: 0.5, baseColorMap: fill(W, H, 'srgb', 'clamp', (i, x, y, c) => { const k = px[i * 4] / 255 * 0.8, n = fine[at512(x, y)] * 2 + cloud[at512(x >> 1, y >> 1)] * 5 + hair[at512(x, y)] * 24; for (let q = 0; q < 3; q++) c[q] = [25, 25, 27][q] + n + ([206, 206, 203][q] - 25) * k; }),
-    ormMap: orm(512, 512, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.5 + cloud[i] * 0.08 + hair[i] * 0.2 + fine[i] * 0.03; c[2] = 0; }), normalMap: normalTex(new Float32Array(512 * 512).map((_, i) => blot[i] * 4 + fine[i] * 0.1 - hair[i] * 0.5), 512, 512, 0.5) };
+    ...foil() };
 }
 
 // ---------- boards ----------
@@ -160,12 +162,12 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
-    ...model(pulse15, {
-      mark: mangoBack(mango.devices.pulse15, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15A', volts: 3.88, limit: 4.48, mah: 3274, x: 27.6, w: 33.8 },
+    ...model(pulse15nectar, {
+      mark: mangoBack(mango.devices.pulse15nectar, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15A', volts: 3.88, limit: 4.48, mah: 3274, x: 27.6, w: 33.8 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#0b1030', '#2a2258', '#7a3560', '#d9694a', '#f2a65a'], folds: [[0.567, 0.458, 0.772, 0.603, 'rgba(236,122,84,.85)', '#5a2354', 'rgba(255,214,170,.55)'], [0.724, 0.772, 0.567, 0.736, 'rgba(188,70,92,.92)', '#2c1746', 'rgba(255,180,150,.45)'], [0.796, 0.712, 0.917, 0.82, 'rgba(98,44,104,.95)', '#130d2c', 'rgba(230,150,190,.35)'], [0.953, 0.844, 0.965, 0.899, 'rgba(38,24,72,.97)', '#070616', 'rgba(150,130,220,.35)']] }),
     }),
-    ...model(pulse15jumbo, {
-      mark: mangoBack(mango.devices.pulse15jumbo, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15J', volts: 3.88, limit: 4.48, mah: 4440, x: 27.6, w: 39 },
+    ...model(pulse15nectarjumbo, {
+      mark: mangoBack(mango.devices.pulse15nectarjumbo, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15J', volts: 3.88, limit: 4.48, mah: 4440, x: 27.6, w: 39 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#04141c', '#0b3a45', '#1f7a74', '#8cc48a', '#f3e3a0'], folds: [[0.52, 0.62, 0.7, 0.56, 'rgba(240,206,120,.85)', '#2c6a58', 'rgba(255,240,190,.55)'], [0.68, 0.6, 0.82, 0.7, 'rgba(70,160,130,.92)', '#0d3f48', 'rgba(190,240,210,.45)'], [0.84, 0.76, 0.74, 0.86, 'rgba(24,96,104,.95)', '#062430', 'rgba(130,210,215,.35)'], [0.9, 0.95, 0.86, 0.93, 'rgba(8,44,58,.97)', '#020c12', 'rgba(110,180,200,.35)']] }),
     }),
   };

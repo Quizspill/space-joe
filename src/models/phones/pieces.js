@@ -25,7 +25,9 @@ export function brick(m, x, y, w, h, z0, z1, a = 0) {
 export const TINY = { '01005': [0.4, 0.2, 0.2, 0.1], '0201': [0.6, 0.3, 0.3, 0.15], '0402': [1.0, 0.5, 0.5, 0.25], '0603': [1.6, 0.8, 0.8, 0.35] };
 const BODY = { cap: 'ceramic_tan', grey: 'ceramic_grey', res: 'ceramic_dark', bead: 'ferrite_bead' };
 export function tiny(k, size, x, y, a = 0, kind = 'cap') {
-  const [L, W, H, t] = TINY[size], h = kind === 'res' ? H * 0.6 : H, c = Math.cos(a * TAU / 360), s = Math.sin(a * TAU / 360), d = (L - t) / 2;
+  const [L, W, H, t] = TINY[size], h = kind === 'res' ? H * 0.6 : H;
+  if (k.mid) { brick(k.m('tin_plate'), x, y, L, W, 0.01, h * 0.97, a); brick(k.m(BODY[kind]), x, y, L - 2 * t, W * 1.02, 0, h, a); return; } // same outline and colours, without the solder crumbs
+  const c = Math.cos(a * TAU / 360), s = Math.sin(a * TAU / 360), d = (L - t) / 2;
   brick(k.m(BODY[kind]), x, y, L - 2 * t + 0.02, W * 0.94, 0.02, h * 0.96, a);
   for (const f of [1, -1]) { brick(k.m('tin_plate'), x + f * d * c, y + f * d * s, t, W, 0.01, h, a); brick(k.m('solder'), x + f * (L / 2 + 0.04) * c, y + f * (L / 2 + 0.04) * s, 0.12, W * 0.9, 0, h * 0.4, a); }
 }
@@ -53,7 +55,8 @@ export function bga(k, { w, h, t = 0.7, print, tint, ball = 0.22, pitch = 0.5, f
     const ring = [], nx = Math.floor((w - 0.5) / pitch), ny = Math.floor((h - 0.5) / pitch);
     for (let i = 0; i <= nx; i++) for (const s of [1, -1]) ring.push([(i - nx / 2) * pitch, s * (h / 2 - 0.2)]);
     for (let j = 1; j < ny; j++) for (const s of [1, -1]) ring.push([s * (w / 2 - 0.2), (j - ny / 2) * pitch]);
-    for (const [x, y] of ring) k.in([x, y, 0], {}, () => k.turn('solder', [[0, 0], [ball * 0.42, 0], [ball * 0.5, 0.08], [ball * 0.42, z + 0.01], [0, z + 0.01]], 6));
+    if (k.mid) for (const [x, y] of ring) brick(k.m('solder'), x, y, ball * 0.9, ball * 0.9, 0, z + 0.01);
+    else for (const [x, y] of ring) k.in([x, y, 0], {}, () => k.turn('solder', [[0, 0], [ball * 0.42, 0], [ball * 0.5, 0.08], [ball * 0.42, z + 0.01], [0, z + 0.01]], 6));
   }
 }
 const crater = (r) => circle(1, 26).map((p) => { const a = Math.atan2(p.ny, p.nx), f = r * (1 + 0.16 * Math.sin(3 * a + 1) + 0.09 * Math.sin(7 * a)); return { x: f * p.nx, y: f * p.ny, nx: p.nx, ny: p.ny }; });

@@ -7,14 +7,15 @@ const FAULT_IDS = ['cracked_screen', 'cracked_back', 'cracked_lens', 'dead_displ
 export const phoneFaults = () => [...FAULT_IDS];
 const COLOUR_KEY = { phone_frame: 'metal', phone_button: 'metal', phone_tray: 'metal', phone_band: 'band', phone_bump_glass: 'bump' };
 
-export function buildPhoneModel(P, { faults = [], colour = Object.keys(P.colours)[0], variant = P.variants[0].id, on = false, far = false, q = 1 } = {}) {
+// mid = the same pieces with the same names, but without detail smaller than a screen dot at arm's length; far = the closed phone only.
+export function buildPhoneModel(P, { faults = [], colour = Object.keys(P.colours)[0], variant = P.variants[0].id, on = false, far = false, mid = false } = {}) {
   const f = new Set(faults), tint = P.colours[colour];
   for (const id of f) if (!FAULT_IDS.includes(id)) throw new Error(`no phone fault ${id}`);
   if (!tint) throw new Error(`${P.id} has no colour ${colour}`);
   if (!P.variants.some((v) => v.id === variant)) throw new Error(`${P.id} has no variant ${variant}`);
-  let parts = buildShell(P, { q: far ? 0.12 : q, on: on && !f.has('dead_display'), faults: f });
+  let parts = buildShell(P, { q: far ? 0.12 : mid ? 0.4 : 1, on: on && !f.has('dead_display'), faults: f });
   if (far) parts = parts.filter((p) => !p.home.hole && !/element|barrel|seal|gasket/.test(p.name));
-  else parts.push(...buildInsides(P, { faults: f, variant }));
+  else parts.push(...buildInsides(P, { faults: f, variant, mid }));
   if (f.has('bad_display')) parts = parts.map((p) => (p.name === 'display_panel' ? { ...p, material: `${P.screenMaterial}_bad` } : p));
   parts.push(...glassCracks(P, f));
   for (const p of parts) { const key = COLOUR_KEY[p.material] ?? (p.material === P.back.material ? 'back' : null); if (key) p.tint = tint[key]; }
