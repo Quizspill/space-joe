@@ -1,0 +1,123 @@
+// Plays the neighbour's speaker in a real browser the way a player does: read the hint, hold the left button on the glowing place, let go
+// when the edge turns red. It gets stuck where a player gets stuck. Needs Playwright with Chromium.
+// node tools/playthrough.mjs [1 1:own 2 ...] [--shots folder]     a job is seed or seed:own (Joe's own broken speaker). Loading takes a minute, a repair 1 to 3.
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { execSync } from 'node:child_process';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const args = process.argv.slice(2), at = args.indexOf('--shots'), folder = at >= 0 ? args.splice(at, 2)[1] : null, jobs = (args.length ? args : ['1']).map((a) => { const [seed, role = 'neighbour'] = a.split(':'); return { seed: Number(seed), role }; });
+const SHEETS = ['spk_square_loop', 'spk_nibble2', 'spk_loudbar_pint', 'spk_big_puck'];
+let playwright;
+try { playwright = createRequire(import.meta.url)('playwright'); } catch { playwright = createRequire(`${execSync('npm root -g').toString().trim()}/`)('playwright'); }
+
+const root = fileURLToPath(new URL('..', import.meta.url)), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
+const server = createServer(async (q, s) => {
+  const path = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/\/$/, '/index.html');
+  try { const body = await readFile(join(root, path)); s.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(body); } catch { s.writeHead(404).end(); }
+}).listen(0);
+await new Promise((r) => server.once('listening', r));
+
+const browser = await playwright.chromium.launch({ args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-angle=swiftshader', '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), problems = [], sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+page.on('pageerror', (e) => problems.push(e.message));
+page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text().slice(0, 300)); });
+// Without a graphics card a picture takes a second: only draw for a screenshot, and let the test reach the game.
+const patch = (file, from, to) => page.route(`**/${file}`, async (r) => {
+  const res = await r.fetch(), body = await res.text();
+  if (!body.includes(from)) throw new Error(`playthrough: ${file} changed, "${from}" is gone`);
+  await r.fulfill({ response: res, body: body.replace(from, to) });
+});
+await patch('src/main.js', 'game.world = null;', 'globalThis.game = game; game.world = null;');
+await patch('src/world/world.js', 'renderer.render(scene, camera);', 'if (globalThis.__draw !== false) { renderer.render(scene, camera); globalThis.__drawn = (globalThis.__drawn ?? 0) + 1; }');
+await page.addInitScript(() => { globalThis.__draw = false; localStorage.setItem('space-joe-settings', '{"renderScale":0.5}'); });
+let shots = 0;
+async function shot(name, { seed, role }) {
+  if (!folder) return;
+  const n = await page.evaluate(() => { globalThis.__draw = true; return globalThis.__drawn ?? 0; });
+  await page.waitForFunction((from) => globalThis.__drawn > from + 1, n, { timeout: 60000 });
+  await page.evaluate(() => { globalThis.__draw = false; });
+  await page.screenshot({ path: join(folder, `${seed}-${role}-${String(++shots).padStart(2, '0')}-${name}.jpg`), type: 'jpeg', quality: 70 });
+}
+const read = () => page.evaluate(() => {
+  const box = document.querySelector('.next-step'), button = box.querySelector('button'), mark = document.querySelector('.spot'), r = mark.getBoundingClientRect();
+  return { say: box.hidden ? '' : box.querySelector('p').innerText, button: box.hidden || button.hidden ? '' : button.innerText, spot: mark.hasAttribute('hidden') ? null : { x: r.x + r.width / 2, y: r.y + r.height / 2 },
+    prompt: document.querySelector('[data-cue=prompt]').innerText, holding: !document.querySelector('.ring').hasAttribute('hidden'), red: Number(document.querySelector('.tint').style.opacity), paper: !!document.querySelector('.paper') };
+});
+
+let start = Date.now(), failed = 0;
+const note = (text) => console.log(`${String(Math.round((Date.now() - start) / 1000)).padStart(3)} s  ${text}`);
+
+await page.goto(`http://localhost:${server.address().port}/`);
+await page.waitForFunction(() => globalThis.game?.world, null, { timeout: 200000 });
+await page.click('[data-do=new]:visible', { timeout: 30000 });
+await page.waitForFunction(() => globalThis.game.isPlaying);
+
+/** -> '' or where he got stuck */
+async function play({ seed, role }) {
+  await page.evaluate(({ seed, sheets, role }) => {
+    const { game } = globalThis, w = game.state.world;
+    Object.assign(w, { turns: {}, places: {}, x: 1.45, z: 2.3, facing: -Math.PI / 2 }); // in front of the table
+    game.repair.newGame(seed, { sheets });
+    if (role === 'own') game.state.repair.devices.neighbour.done = 'return';
+    game.events.dispatchEvent(new CustomEvent('loaded'));
+  }, { seed, sheets: SHEETS, role });
+  await sleep(500);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => globalThis.game.world.mode === 'bench', null, { timeout: 8000 });
+  await sleep(1800);
+  note(await page.evaluate((r) => { const d = globalThis.game.state.repair.devices[r]; return `${d.sheet}: ${(d.truth ?? []).map((t) => t.type).join(', ')}`; }, role));
+
+  const before = await page.evaluate(() => globalThis.game.state.money);
+  let stuck = '', last = '', tries = 0, done = false;
+  while (!done && !stuck) {
+    const s = await read();
+    if (s.say !== last) { note(s.say + (s.button ? `  [${s.button}]` : '')); last = s.say; tries = 0; await sleep(350); await shot('step', { seed, role }); }
+    if (s.button.startsWith('Open')) { await page.click('.next-step button'); done = true; }
+    else if (s.button) { await page.click('.next-step button'); await sleep(600); }
+    else if (/^Let the alcohol|fast asleep/.test(s.say)) await sleep(400);
+    else if (!s.spot) await sleep(150);
+    else {
+      const { spot } = await read(); // it may have turned
+      if (!spot) continue;
+      await page.mouse.move(spot.x, spot.y, { steps: 5 });
+      await sleep(60);
+      await page.mouse.down();
+      await sleep(120);
+      if (tries === 0) await shot('hold', { seed, role });
+      let now = await read();
+      for (const from = Date.now(); now.holding && now.red < 0.25 && Date.now() - from < (/Press the power/.test(s.say) ? 2500 : 12000);) { await sleep(40); now = await read(); }
+      await page.mouse.up();
+      await sleep(now.red >= 0.25 ? 350 : 80);
+    }
+    if (++tries > 45) stuck = `${s.say} | under the mouse: ${s.prompt} | screen: ${(await page.evaluate(() => [...document.querySelectorAll('.screen')].map((x) => x.innerText).join(' + '))).slice(0, 300)}`;
+    if (Date.now() - start > 280000) stuck = `Too slow at: ${s.say}`;
+  }
+  if (done) {
+    await sleep(300); await shot('card', { seed, role });
+    const card = await page.innerText('.paper');
+    note(card.replace(/\n+/g, ' / '));
+    await page.click(`.paper [data-do=${role === 'own' ? 'keep' : 'return'}]`);
+    await page.click('[data-do=yes]:visible');
+    await sleep(400);
+    note((await page.evaluate(() => `$${globalThis.game.state.money}. ${[...document.querySelectorAll('.screen')].at(-1)?.innerText ?? ''}`)).replace(/\n+/g, ' / '));
+    await shot('after', { seed, role });
+    await page.click('[data-do=close]:visible');
+    const { money, state } = await page.evaluate((id) => ({ money: globalThis.game.state.money, state: globalThis.game.repair.behaviour(id) }), role);
+    if (role === 'neighbour' && money <= before) stuck = 'The neighbour did not pay';
+    note(JSON.stringify(state));
+  }
+  if (stuck) await shot('stuck', { seed, role }).catch(() => {});
+  return stuck;
+}
+
+for (const job of jobs) {
+  start = Date.now();
+  const stuck = await play(job).catch((e) => e.message);
+  if (stuck || problems.length) { failed += 1; console.error(`STUCK ${job.seed}:${job.role}: ${stuck}\n${problems.splice(0).join('\n')}`); } else console.log(`played ${job.seed}:${job.role} in ${Math.round((Date.now() - start) / 1000)} s\n`);
+}
+await browser.close();
+server.close();
+process.exit(failed ? 1 : 0);

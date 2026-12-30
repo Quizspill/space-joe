@@ -49,7 +49,7 @@ Call `update(dt, null)` every frame outside the bench view too: batteries charge
 | `events` | list of `{ type, ... , say }` that happened in this frame (section 5) |
 
 ### Actions
-All forces are 0 to 1. `gestures.js` turns mouse movement into these numbers (`circleTurn`, `leverPull`), so the wiring only passes mouse positions.
+All forces are 0 to 1. `hand.js` makes these numbers from "the button is held on this thing", and `guide.js` says what the button does there (`actionFor`) and what to do next (`nextStep`).
 
 | Action | Target | Options | Input each frame |
 |---|---|---|---|

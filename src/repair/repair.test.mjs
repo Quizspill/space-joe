@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { repairTuning as T } from './tuning.js';
 import { bitFit } from './actions.js';
 import { behaviour, canSwap, contact, isLive, look, problems, tethers, works } from './device.js';
-import { circleTurn, handDrift, leverPull, warningTint } from './gestures.js';
+import { handDrift, warningTint } from './gestures.js';
 import { buildDevice, faultOptions, newRepairState, startingJobs } from './instance.js';
 import { measure, testPoints } from './meter.js';
 import { fits, planOf, sheets } from './mechanics.js';
@@ -49,13 +49,6 @@ function careful(t, type, action, target, options, input, seconds = 8) {
 
 // ---- The hand ----
 {
-  const c = { x: 100, y: 100 };
-  near(circleTurn(c, { x: 150, y: 100 }, { x: 100, y: 50 }), Math.PI / 2);     // up from the right = anticlockwise = loosens
-  near(circleTurn(c, { x: 150, y: 100 }, { x: 100, y: 150 }), -Math.PI / 2);
-  near(circleTurn(c, { x: 50, y: 101 }, { x: 50, y: 99 }), -0.04, 1e-3);       // no jump where the angle wraps around
-  assert.equal(circleTurn(c, { x: 101, y: 100 }, { x: 99, y: 100 }), 0, 'the middle of the screw does nothing');
-  const pull = leverPull({ x: 0, y: 0 }, { x: 0, y: -110 }, 60);
-  near(pull.force, 0.5); near(pull.angle, 30);
   near(handDrift(5, 0, 0, T).x, 0); // a rested hand does not drift
   const widest = (tired) => Math.max(...Array.from({ length: 200 }, (_, i) => Math.abs(handDrift(i / 7, tired, 0, T).x)));
   assert.ok(widest(1) > widest(0.5) && widest(1) <= T.hands.driftMm);

@@ -175,6 +175,16 @@ kbd { font: 400 var(--t-small)/1 Barlow, 'Segoe UI', sans-serif; color: var(--di
 .over-view > .screen { pointer-events: auto; }
 /* The only pure red in the game: you are about to break something. Only its opacity changes. */
 .tint { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(ellipse at center, #ff10101f 30%, #ff101073 72%, #f00c); }
+.spot, .ring { position: fixed; top: 0; left: 0; width: 3rem; height: 3rem; margin: -1.5rem 0 0 -1.5rem; pointer-events: none; }
+.spot::before { content: ''; position: absolute; inset: 0; border: 3px solid var(--tape); border-radius: 50%; animation: beckon 1.4s ease-in-out infinite; }
+@keyframes beckon { 50% { transform: scale(.72); opacity: .55; } }
+.ring { fill: none; stroke: #0b100fb3; stroke-width: 7; overflow: visible; }
+.ring circle + circle { stroke: var(--tape); stroke-width: 4; transform: rotate(-90deg); transform-origin: center; }
+.ring.danger circle + circle { stroke: #ff3b30; }
+.next-step { position: absolute; top: 0; left: 50%; max-width: 34rem; transform: translateX(-50%); display: flex; align-items: center; gap: var(--s4); padding: var(--s3) 1.25rem; font-size: var(--t-3); }
+.next-step .btn { flex: none; }
+@media (max-width: 80rem) { .next-step { top: 8.5rem; } }
+.has-screen :is(.spot, .ring, .next-step) { visibility: hidden; }
 .cues { position: absolute; bottom: 0; left: 50%; width: max-content; max-width: 44rem; transform: translateX(-50%); display: grid; justify-items: center; gap: var(--s2); }
 .has-screen .cues, .has-screen .bench-bar { display: none; }
 .cue { display: flex; align-items: center; gap: var(--s3); min-height: 2.75rem; padding: var(--s2) 1.25rem; border-radius: var(--r-panel); background: #131b19eb; box-shadow: 0 0 0 1px var(--line); }

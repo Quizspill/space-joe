@@ -83,7 +83,7 @@ const fresh = (money = 100) => {
   game.events.addEventListener('settingchange', (e) => changes.push(e.detail));
   game.setSetting('renderScale', 0.75);
   game.setSetting('showFps', true);
-  assert.deepEqual(game.settings, { renderScale: 0.75, warningTint: 1, showFps: true });
+  assert.deepEqual(game.settings, { renderScale: 0.75, warningTint: 1, hints: true, showFps: true });
   assert.deepEqual(changes, [{ key: 'renderScale', value: 0.75 }, { key: 'showFps', value: true }]);
   for (const [key, value] of [['renderScale', 9], ['renderScale', '1'], ['renderScale', NaN], ['showFps', 1], ['toString', 1]]) {
     assert.throws(() => game.setSetting(key, value), TypeError);

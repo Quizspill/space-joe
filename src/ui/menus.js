@@ -251,8 +251,12 @@ function openSettings(ui) {
       ${choice('renderScale', 'Picture sharpness', SHARPNESS, game.settings.renderScale)}
       ${choice('warningTint', 'Red warning before a mistake', WARNING, game.settings.warningTint)}
       <label class="switch">
+        <span><b>Hints at the table</b><small>Says what to do next, and the part to work on glows.</small></span>
+        <input type="checkbox" role="switch" data-setting="hints" ${game.settings.hints ? 'checked' : ''}><i></i>
+      </label>
+      <label class="switch">
         <span><b>Show frame rate</b><small>Pictures drawn per second. 30 or more feels smooth.</small></span>
-        <input type="checkbox" role="switch" ${game.settings.showFps ? 'checked' : ''}><i></i>
+        <input type="checkbox" role="switch" data-setting="showFps" ${game.settings.showFps ? 'checked' : ''}><i></i>
       </label>
       <button class="btn back" data-do="back">${icon('back')}Back</button>
     </div>`,
@@ -260,7 +264,7 @@ function openSettings(ui) {
   screen.el.querySelector(':checked').focus({ preventScroll: true });
   screen.el.addEventListener('change', ({ target }) => {
     if (target.type !== 'radio') {
-      game.setSetting('showFps', target.checked);
+      game.setSetting(target.dataset.setting, target.checked);
       return ui.hud.syncFps();
     }
     const box = target.closest('fieldset'), key = box.dataset.setting, option = choices[key][target.value];
@@ -274,14 +278,13 @@ function openSettings(ui) {
 const CONTROLS = [
   ['Walking', [['W A S D', 'Walk'], ['Shift', 'Walk faster'], ['Mouse', 'Look around'], ['E', 'Use what is in front of you'], ['V', 'See Joe, or see through his eyes'], ['Esc', 'Menu']]],
   ['At the table', [
-    ['Screw', 'Hold the button on it and turn the mouse in a circle. Left loosens, right tightens. Use the bit that fits'],
-    ['Clip or glue', 'Put the pry tool in the seam and lever it gently'],
-    ['Part', 'Hold it and lift straight up. Watch for wires'],
-    ['Plug', 'Hold the plug, not the wires, and pull straight'],
-    ['Meter', 'Put both probes on metal and hold still'],
-    ['Red edge', 'Something is about to go wrong. Ease off'],
+    ['Left button', 'Hold it on a screw, a plug or a part. Joe takes the right tool and does the rest'],
+    ['Red edge', 'Something is about to break. Let go, then hold again'],
+    ['Right button', 'Hold and move to turn the speaker. Click a loose part to turn it over'],
+    ['Wheel', 'Lean in, or lean back to see the whole table'],
+    ['Meter', 'Click it. Click a black probe point, then hold the red probe on another'],
     ['N, J', 'Repair notes, job card'],
-    ['Esc', 'Put the tool down, then stand up'],
+    ['Esc', 'Put the meter down, then stand up'],
   ]],
 ];
 
