@@ -163,14 +163,16 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
 
   // ---------- charge port with its flat cable board, microphones ----------
   unit({ slot: 'port' }, (k) => {
-    const p = P.sides.port, o = pill(p.w - 0.04, p.h - 0.04, 28), broken = has('bad_port'), y0 = -H / 2;
+    const p = P.sides.port, o = pill(p.w - 0.04, p.h - 0.04, 28), broken = has('bad_port'), y0 = -H / 2, old = p.kind === 'pip', wall = BACK ? 1 : -1, low = wall * (p.h / 2 - 0.5); // old: no tongue, one row of eight springs on the wall towards the back
     k.in([0, y0, p.z ?? 0], { rx: 90, ...(broken && { rz: 3 }) }, () => { // local +z points out of the phone, local y = towards the screen
       if (broken) k.F = { ...k.F, o: [0.35, y0 + 0.45, -0.2] };
       k.as('shell', () => k.m('port_metal').loft(o, new Path(0, -p.deep).line(0, -0.24).arc('z', -0.15, -0.12, 5).arc('d', -0.3, -0.24, 5).line(-0.3, 0.4 - p.deep)).cap(offset(o, -0.3), [], 0.4 - p.deep).cap(o, [], -p.deep, false));
-      k.as('tongue', () => { const m = k.m('port_insert'); m.slab(roundRect(6.7, 0.7, 0.2, 8), 0.3 - p.deep, -1, 0.12, { seg: 2 }).slab(roundRect(7.4, 1.5, 0.3, 8), 0.35 - p.deep, 1.8 - p.deep, 0.1, { seg: 2 }); });
-      k.as('contacts', () => { for (const f of [1, -1]) for (let i = 0; i < 12; i++) { const bent = has('bent_pins') && f > 0 && i > 6 && i < 10; k.in([(i - 5.5) * 0.5, f * 0.33, -3.4], bent ? { rx: -14, rz: 12 } : {}, () => k.m('contact_gold').setBasis(...frameOf(k, f)).slab(roundRect(0.28, 3.6, 0.06, 2), 0, 0.045, 0.015, { seg: 1 })); } });
-      if (has('port_dirt')) k.as('lint', () => { for (let i = 0; i < 7; i++) blob(k.m('port_lint'), [(i - 3) * 1.05, (i % 2 ? 0.9 : -0.85), -4.6 + (i * 1.7) % 1.6], [0.95, 0.5, 1.3], i + 2, 0.4, 14); });
-      if (has('corrosion')) k.as('crust', () => { for (const s of [-1, 1]) k.in([0, s * 0.42, -2.8], { rx: s > 0 ? -90 : 90 }, () => crustOn(k, 5.6, 2.6, 7, 3 + s)); });
+      if (old) k.as('tongue', () => k.m('port_insert').slab(move(roundRect(p.w - 1.4, 0.5, 0.15, 8), 0, low), 0.3 - p.deep, -0.9, 0.08, { seg: 2 }).slab(roundRect(p.w - 1, p.h - 0.7, 0.3, 8), 0.35 - p.deep, 1.1 - p.deep, 0.1, { seg: 2 }));
+      else k.as('tongue', () => { const m = k.m('port_insert'); m.slab(roundRect(6.7, 0.7, 0.2, 8), 0.3 - p.deep, -1, 0.12, { seg: 2 }).slab(roundRect(7.4, 1.5, 0.3, 8), 0.35 - p.deep, 1.8 - p.deep, 0.1, { seg: 2 }); });
+      k.as('contacts', () => { if (old) for (let i = 0; i < 8; i++) { const bent = has('bent_pins') && i > 3 && i < 6; k.in([(i - 3.5) * 0.74, low - wall * 0.24, -3.4], bent ? { rx: wall * 10, rz: 14 } : {}, () => k.m('contact_gold').setBasis(...frameOf(k, -wall)).slab(roundRect(0.4, 4, 0.08, 2), 0, 0.05, 0.015, { seg: 1 }).slab(move(roundRect(0.4, 0.9, 0.1, 2), 0, 1.5), 0.03, 0.42, 0.08, { seg: 2 })); }
+        else for (const f of [1, -1]) for (let i = 0; i < 12; i++) { const bent = has('bent_pins') && f > 0 && i > 6 && i < 10; k.in([(i - 5.5) * 0.5, f * 0.33, -3.4], bent ? { rx: -14, rz: 12 } : {}, () => k.m('contact_gold').setBasis(...frameOf(k, f)).slab(roundRect(0.28, 3.6, 0.06, 2), 0, 0.045, 0.015, { seg: 1 })); } });
+      if (has('port_dirt')) k.as('lint', () => { for (let i = 0; i < 7; i++) blob(k.m('port_lint'), [(i - 3) * 1.05, (i % 2 ? 0.9 : -0.85) * (old ? 0.7 : 1), -4.6 + (i * 1.7) % 1.6], [0.95, 0.5, 1.3], i + 2, 0.4, 14); });
+      if (has('corrosion')) k.as('crust', () => { for (const s of old ? [-wall] : [-1, 1]) k.in([0, old ? low - wall * 0.26 : s * 0.42, -2.8], { rx: s > 0 ? -90 : 90 }, () => crustOn(k, 5.6, 2.6, 7, 3 + s)); });
     });
     const F = IN.portFlex;
     k.as('flex', () => { k.m('flex_black').slab(roundPoly(F.outline, 0.7, 4), F.z, F.z + 0.16, 0.03, { seg: 1, uv: (x, y) => [0.5 + x / 80, y / UV_TILE_MM] }); });

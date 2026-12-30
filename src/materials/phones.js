@@ -4,6 +4,8 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINTS } from '../models/phones/prints.js';
+import { spec as pulse14 } from '../models/phones/specs/pulse14.js';
+import { spec as pulse14jumbo } from '../models/phones/specs/pulse14jumbo.js';
 import { spec as pulse15 } from '../models/phones/specs/pulse15.js';
 import { spec as pulse15jumbo } from '../models/phones/specs/pulse15jumbo.js';
 import { spec as pulse15nectar } from '../models/phones/specs/pulse15nectar.js';
@@ -15,8 +17,8 @@ const at512 = (x, y) => (y & 511) * 512 + (x & 511);
 const wear = once(() => ({ fine: noise(512, 512, 821), soft: noise(512, 170, 822), cloud: fbm(512, 3, 4, 823), hair: scratches(512, 46, 70, 824), blot: fbm(512, 9, 4, 825) }));
 
 // ---------- glass and frames ----------
-/** Matte glass back in light grey (each colour tints it): brand mark, fine print, faint marks from hands. */
-function back(P, draw) {
+/** Glass back in light grey (each colour tints it), matte or shiny: brand mark, fine print, faint marks from hands. */
+function back(P, draw, shiny) {
   const mw = P.size.w - 2 * (P.frame.seat + 0.03), mh = P.size.h - 2 * (P.frame.seat + 0.03), W = 1024, H = 2048, { fine, soft, cloud, hair, blot } = wear();
   const ink = paint(W, H, mw, mh, (c) => draw(c, mw, mh)); // red = polished mark, green = fine print
   const w = W / 2, height = new Float32Array(w * H / 2), rough = new Uint8Array(w * H * 2); // relief and gloss at half size: 7 dots per mm is finer than their grain
@@ -25,8 +27,8 @@ function back(P, draw) {
     const v = 236 + cloud[at512(x >> 1, y >> 2)] * 3 + g * 1.6 * (1 - logo) - grip * 1.5 + scratch * 8 + logo * 14 - print * 88;
     c[0] = c[1] = c[2] = v;
     if (x & 1 || y & 1) return;
-    const j = (y >> 1) * w + (x >> 1); height[j] = g * (1 - logo) - logo * 0.5 - scratch * 0.5;
-    rough[j * 4] = 255; rough[j * 4 + 1] = 255 * ((0.5 + g * 0.035 - grip * 0.05 + scratch * 0.12) * (1 - logo) + 0.16 * logo - print * 0.1); rough[j * 4 + 2] = 225 * logo; rough[j * 4 + 3] = 255;
+    const j = (y >> 1) * w + (x >> 1); height[j] = shiny ? -scratch * 0.4 : g * (1 - logo) - logo * 0.5 - scratch * 0.5;
+    rough[j * 4] = 255; rough[j * 4 + 1] = shiny ? 255 * (0.12 + grip * 0.14 + scratch * 0.1 + g * 0.015 + print * 0.25) : 255 * ((0.5 + g * 0.035 - grip * 0.05 + scratch * 0.12) * (1 - logo) + 0.16 * logo - print * 0.1); rough[j * 4 + 2] = 225 * logo; rough[j * 4 + 3] = 255;
   });
   return { baseColor: [1, 1, 1, 1], baseColorMap, metallic: 1, roughness: 1, ormMap: tex(w, H / 2, rough, 'linear', 'clamp'), normalMap: normalTex(height, w, H / 2, 0.36, 'clamp'), normalScale: FINE, ior: 1.5 };
 }
@@ -152,10 +154,10 @@ const SHARED = {
 };
 
 // ---------- models ----------
-const model = (P, { mark, wall, cell }) => {
+const model = (P, { mark, wall, cell, shiny }) => {
   const id = `phone_${P.id}`;
   return {
-    [`${id}_back`]: () => back(P, mark), [`${id}_screen`]: () => screen(P, false, wall), [`${id}_screen_bad`]: () => screen(P, true, wall), [`${id}_battery`]: () => battery(P, cell),
+    [`${id}_back`]: () => back(P, mark, shiny), [`${id}_screen`]: () => screen(P, false, wall), [`${id}_screen_bad`]: () => screen(P, true, wall), [`${id}_battery`]: () => battery(P, cell),
     [`${id}_board_front`]: () => board(P, 'front'), [`${id}_board_inner`]: () => board(P, 'inner'), ...(P.board.stack && { [`${id}_board_radio`]: () => board(P, 'radio'), [`${id}_board_under`]: () => board(P, 'under') }),
   };
 };
@@ -166,6 +168,14 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(pulse14, {
+      mark: mangoBack(mango.devices.pulse14, '5 V 2.4 A'), shiny: true, cell: { brand: mango.name, model: 'MB-14A', volts: 3.87, limit: 4.45, mah: 3279 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#0e1b3d', '#28408f', '#5f6fd0', '#b7a4e6', '#f3cfe0'], folds: [[0.58, 0.7, 0.5, 0.6, 'rgba(190,170,240,.9)', '#5a55b8', 'rgba(240,225,255,.6)'], [0.7, 0.62, 0.78, 0.7, 'rgba(96,110,214,.92)', '#26307c', 'rgba(190,195,255,.5)'], [0.88, 0.82, 0.92, 0.84, 'rgba(26,34,92,.95)', '#0b1030', 'rgba(130,145,235,.4)']] }),
+    }),
+    ...model(pulse14jumbo, {
+      mark: mangoBack(mango.devices.pulse14jumbo, '5 V 2.4 A'), shiny: true, cell: { brand: mango.name, model: 'MB-14J', volts: 3.86, limit: 4.45, mah: 4323 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#2b1030', '#7a2356', '#d2563f', '#f39a45', '#fbd98a'], folds: [[0.54, 0.62, 0.7, 0.52, 'rgba(250,176,84,.9)', '#c2492f', 'rgba(255,240,190,.6)'], [0.74, 0.66, 0.7, 0.8, 'rgba(200,64,72,.92)', '#5e1a48', 'rgba(255,190,150,.5)'], [0.82, 0.9, 0.84, 0.92, 'rgba(84,22,70,.95)', '#22092a', 'rgba(240,120,130,.4)']] }),
+    }),
     ...model(pulse15, {
       mark: mangoBack(mango.devices.pulse15, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15B', volts: 3.87, limit: 4.46, mah: 3349 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#5a1f38', '#a83a55', '#e8747c', '#f7b3a6', '#fde3d6'], folds: [[0.6, 0.5, 0.74, 0.62, 'rgba(250,150,150,.9)', '#c64a62', 'rgba(255,235,225,.6)'], [0.72, 0.8, 0.62, 0.72, 'rgba(236,104,116,.92)', '#8e2c49', 'rgba(255,210,205,.5)'], [0.86, 0.78, 0.88, 0.8, 'rgba(150,48,78,.95)', '#4a1430', 'rgba(250,160,170,.4)']] }),

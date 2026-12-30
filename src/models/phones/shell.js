@@ -114,8 +114,15 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     return o;
   }
 
+  // Lit area with a notch hanging down from its top edge.
+  function notched(outline, { w, h, r }) {
+    const y0 = outline[outline.length / 4].y, f = 1.2, N = n(16, 4), half = [], arc = (cx, cy, R, a, b, out) => { for (let i = 0; i <= N; i++) { const t = (a + (b - a) * i / N) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); half.push({ x: cx + R * c, y: cy + R * s, nx: out * c, ny: out * s }); } };
+    arc(w / 2 + f, y0 - f, f, 90, 180, 1); arc(w / 2 - r, y0 - h + r, r, 0, -90, -1);
+    return outline.toSpliced(outline.length / 4, 0, ...half, ...half.toReversed().map((p) => ({ ...p, x: -p.x, nx: -p.nx })));
+  }
+
   function buildFront() {
-    const { active: A, cut: C, earpiece: E } = P.front, edge = frontOutline(), active = offset(body(), -A), parts = [], TOP = D / 2, dome0 = P.front.curve ?? 1.1, gz = TOP - dome0 * 0.41;
+    const { active: A, cut: C, earpiece: E } = P.front, edge = frontOutline(), active = C.notch ? notched(offset(body(), -A), C.notch) : offset(body(), -A), parts = [], TOP = D / 2, dome0 = P.front.curve ?? 1.1, gz = TOP - dome0 * 0.41;
     const uv = unitUV(W - 2 * G, H - 2 * G), INK = GLASS_IN - 0.015, SHELF_UP = SHELF, lay = F.shelf + 0.05;
     const glass = new Mesh();
     glass.loft(edge, new Path(-0.05, GLASS_IN).arc('d', 0, GLASS_IN + 0.05, 3).line(0, gz).arc('z', -dome0, TOP, n(12, 4)), { uv });
@@ -123,9 +130,9 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     parts.push(glass.part('cover_glass', 'cover_glass', { origin: [0, 0, GLASS_IN] }));
 
     const cut = move(slot(C.w, C.h, 24), C.x ?? 0, C.y);
-    parts.push(new Mesh().slab(active, lay, INK - UNDER, 0.004, { holes: [cut], uv: unitUV(W - 2 * A, H - 2 * A) })
+    parts.push(new Mesh().slab(active, lay, INK - UNDER, 0.004, { holes: C.notch ? [] : [cut], uv: unitUV(W - 2 * A, H - 2 * A) })
       .part('display_panel', on ? P.screenMaterial : 'display_off', { origin: [0, 0, lay] }));
-    parts.push(new Mesh().slab(offset(edge, -0.06), INK - 0.185, INK, 0.004, { holes: [offset(active, -LAP)], uv }).part('display_border', 'display_border', { origin: [0, 0, INK - 0.185] }));
+    parts.push(new Mesh().slab(offset(edge, -0.06), INK - 0.185, INK, 0.004, { holes: [offset(active, -LAP), ...(C.notch ? [cut] : [])], uv }).part('display_border', 'display_border', { origin: [0, 0, INK - 0.185] }));
 
     // front camera island: black plate with an opening for the camera and one for the sensors
     const o = [C.x ?? 0, C.y, INK], r = C.r ?? 1.28, lensHole = move(round(r, 64), C.lens ?? 0, 0), sensors = C.sensor === undefined ? [] : [move(slot(3.4, 1.5), C.sensor, 0)];

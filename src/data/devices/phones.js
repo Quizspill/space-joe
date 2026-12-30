@@ -4,6 +4,9 @@
 // Every price, part value and fault weight is a START VALUE. Self-check: node src/data/devices/phones.check.mjs
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
+import { names } from '../names.js';
+import { spec as pulse14 } from '../../models/phones/specs/pulse14.js';
+import { spec as pulse14jumbo } from '../../models/phones/specs/pulse14jumbo.js';
 import { spec as pulse15 } from '../../models/phones/specs/pulse15.js';
 import { spec as pulse15jumbo } from '../../models/phones/specs/pulse15jumbo.js';
 import { spec as pulse15nectar } from '../../models/phones/specs/pulse15nectar.js';
@@ -69,6 +72,24 @@ function sheet({ spec: P, colours, price, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_mango_pulse14', company: 'mango', model: 'pulse14', spec: pulse14, year: 2022, weightG: 172, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
+    price: { new: 799, usedWorking: [200, 290], broken: [50, 115] }, chip: 'PIT-15', screen: { inches: 6.1, px: [1170, 2532], hz: 60, kind: 'OLED' }, cameras: { rear: ['12 MP main', '12 MP ultrawide'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 3279, volts: 3.87, fullVolts: 4.45, connection: 'ribbon', heldBy: 'two pull strips' },
+    colours: { midnight: 'Midnight', starlight: 'Starlight', blue: 'Blue', purple: 'Purple', red: 'Red', yellow: 'Yellow' },
+    look: 'Flat metal sides with crisp edges and a shiny glass back in the same colour. A notch hangs into the picture at the top. A square camera island in the top left corner of the back holds two ringed lenses on a diagonal, a round lamp and a microphone. The charging port is the small old flat one. It opens from the back.',
+    unverified: { 'screws.board': 'The real ones are hexagon standoffs of 3.2 and 3.7 mm; ours are cross screws of 2.9 mm.', 'screws.earpiece': 'The real one has a sixth screw.', 'screws.loudspeaker': 'The real one also has a three-point screw of 1.2 mm.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
+    sources: { specs: ['S33'], opening: ['S34', 'S35'], battery: ['S36'], board: ['S37'], cameras: ['S38'], speakers: ['S39', 'S40'], motor: ['S40'], chips: ['S37'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse14jumbo', company: 'mango', model: 'pulse14jumbo', spec: pulse14jumbo, year: 2022, weightG: 203, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
+    price: { new: 899, usedWorking: [230, 330], broken: [60, 130] }, chip: 'PIT-15', screen: { inches: 6.7, px: [1284, 2778], hz: 60, kind: 'OLED' }, cameras: { rear: ['12 MP main', '12 MP ultrawide'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 4323, volts: 3.86, fullVolts: 4.45, connection: 'ribbon', heldBy: 'two pull strips' },
+    colours: { midnight: 'Midnight', starlight: 'Starlight', blue: 'Blue', purple: 'Purple', red: 'Red', yellow: 'Yellow' },
+    look: 'Large, with flat metal sides with crisp edges and a shiny glass back in the same colour. A notch hangs into the picture at the top. A square camera island in the top left corner of the back holds two ringed lenses on a diagonal, a round lamp and a microphone. The charging port is the small old flat one. It opens from the back.',
+    unverified: { 'screws.board': 'The real ones are hexagon standoffs of 3.2 and 3.7 mm; ours are cross screws of 2.9 mm.', 'screws.earpiece': 'The real one has eight screws of 1.1 to 2.1 mm.', 'screws.loudspeaker': 'The real one also has a three-point screw of 1.2 mm.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
+    sources: { specs: ['S41'], opening: ['S42', 'S43'], battery: ['S44'], board: ['S37'], cameras: ['S45'], speakers: ['S46', 'S47'], motor: ['S47'], chips: ['S37'] },
+  }),
   sheet({
     id: 'phn_mango_pulse15', company: 'mango', model: 'pulse15', spec: pulse15, year: 2023, weightG: 171, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 799, usedWorking: [270, 370], broken: [70, 150] }, chip: 'PIT-16', screen: { inches: 6.1, px: [1179, 2556], hz: 60, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide'], front: '12 MP' },

@@ -15,7 +15,10 @@ export const names = {
     mango: { // phones and other devices (AGENTS.md C18, Nate's own example)
       name: 'Mango',
       madeIn: 'Designed by Mango in Owlsburg', // fine print on the back of its devices
+      oldPlug: 'Pip', // the small flat charging plug of its older devices
       devices: {
+        pulse14: { name: 'Mango Pulse 14', short: 'Pulse 14', modelNumber: 'MP14-A' },
+        pulse14jumbo: { name: 'Mango Pulse 14 Jumbo', short: 'Pulse 14 Jumbo', modelNumber: 'MP14-J' },
         pulse15: { name: 'Mango Pulse 15', short: 'Pulse 15', modelNumber: 'MP15-A' },
         pulse15jumbo: { name: 'Mango Pulse 15 Jumbo', short: 'Pulse 15 Jumbo', modelNumber: 'MP15-J' },
         // size and class words for the whole line: Nectar = the top class, Jumbo = the big size

@@ -8,6 +8,8 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 2. Mango Pulse 15 Nectar Jumbo | big 2023 top model | `pulse15nectarjumbo-*.jpg` | 338 | 522,728 / 277,300 / 19,598 |
 | 3. Mango Pulse 15 | 2023 base model | `pulse15-*.jpg` | 348 | 500,436 / 279,416 / 18,056 |
 | 4. Mango Pulse 15 Jumbo | big 2023 base model | `pulse15jumbo-*.jpg` | 349 | 503,028 / 282,008 / 18,056 |
+| 5. Mango Pulse 14 | 2022 base model | `pulse14-*.jpg` | 348 | 502,224 / 279,924 / 18,696 |
+| 6. Mango Pulse 14 Jumbo | big 2022 base model | `pulse14jumbo-*.jpg` | 349 | 504,636 / 282,336 / 18,696 |
 
 **Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB). The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
 
@@ -30,6 +32,11 @@ All phones:
 - Two lenses on a diagonal in the square island, lamp top right, microphone bottom left. Ring switch with an orange mark. Metal sides and inner plate in the body colour.
 - The Jumbo shares the main board and cameras, but has its own battery, square motor and one long loudspeaker, as in the repair photos.
 - The front cut-out of all three phones is now as wide as on the real ones; it was less than half of that.
+
+### Pulse 14 pair
+
+- Own: crisp flat sides, shiny glass back, a notch in the picture, thicker black edges, six colours, older processor and memory chips, smaller battery, own screw lengths, and the old flat charging port ("Pip") with eight springs.
+- Shared with the Pulse 15 pair, because the real ones are built almost the same: main board layout, camera housing, covers.
 
 ### For the repair table
 

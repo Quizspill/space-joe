@@ -14,6 +14,8 @@ export const PRINTS = [
   ['MCM-48W', 'F1.8', '23281904'], ['MCM-12U', 'F2.2', '23274417'], ['MCM-12T', 'F2.8', '23290563'], ['MSP-15', 'L 8R', '2327'], ['MVB-15', '0.18A'], ['MCM-12P', 'F2.8', '23295120'], ['MDS-15', '2326'],
   // Pulse 15
   ['PIT-16', 'MGA1602', 'L07KW222', '2320'], ['RIMECO', 'LP5 6GB', 'R6G-6400', '2317 KTB'], ['MCM-48B', 'F1.6', '23260418'], ['MSP-15B', 'L 8R', '2325'], ['MVB-15B', '0.17A'], ['MSP-15J', 'L 8R', '2326'], ['MVB-15J', '0.2A'],
+  // Pulse 14
+  ['PIT-15', 'MGA1502', 'L06KW938', '2236'], ['RIMECO', 'LP4X 6GB', 'R6X-4266', '2234 KTB'], ['QUORK', 'SD65M', 'JE214GMW', '001'], ['MCM-12W', 'F1.5', '22310277'], ['MSP-14', 'L 8R', '2235'], ['MVB-14', '0.17A'],
 ];
 export function printUV(print, w, h) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0, s = Math.max(w, h);
