@@ -13,10 +13,14 @@ const H = { // START VALUES
   home: 0.45,                         // seconds until a part is back over its place
   patient: 3,                         // on screws he has this many times longer to let go than the rules give a free hand
   rubMm: 45,                          // cleaning, millimetres per second
+  drop: 0.45,                         // seconds for a screw to drop into its hole before it is turned
 };
 
 export function createHand(repair, state) {
   let now = null, last = null;
+  const going = {}; // 'speaker.hole' -> 'in' or 'out': which way the screw in it was last turned
+  /** A screw that is half way keeps its direction: on the way back in it must not come out again. */
+  const ongoing = (thing, flow) => { const h = thing.hole && dev().holes[thing.hole]; return flow ?? (h?.screw && h.turned > 0 ? going[`${R().benchDevice}.${thing.hole}`] : null); };
   const R = state, dev = () => R().devices[R().benchDevice];
 
   /** hold = the action that runs, with seconds = how long it has run. f = the feedback of the frame before. */
@@ -27,7 +31,8 @@ export function createHand(repair, state) {
       case 'turn': {
         const { turned } = d.holes[target.hole], way = flow === 'in' ? -1 : 1, danger = ['slip', 'snap'].includes(f?.risk) ? f.danger : 0;
         const speed = danger > 0.78 ? H.strained : (flow === 'in' ? turned > 0 : turned > 0.25) ? H.turn : H.start;
-        return { turn: (hold.letGo > 0 ? -H.rock : speed) * way * dt, press: 0.55, tilt: 0, patient: H.patient };
+        const held = hold.seconds < (hold.wait ?? 0); // the screw is still dropping into its hole
+        return { turn: held ? 0 : (hold.letGo > 0 ? (flow === 'in' ? 0 : -H.rock) : speed) * way * dt, press: 0.55, tilt: 0, patient: H.patient };
       }
       case 'pry': return { gentle: true, force: pouch ? H.pouch : H.pry, angle: T.bonds[planFor(d).parts[target.slot].bond.kind].angle }; // one button cannot ease off a little, so prying never breaks
       case 'press': return { force: pouch ? 0.3 : 0.55 };
@@ -50,7 +55,8 @@ export function createHand(repair, state) {
       if (next.screw) { const put = repair.startScrew(next.screw, thing.hole); if (!put.ok) return put; }
     }
     const start = repair.hold(next.action, next.target, next.options);
-    if (start.ok) now = { ...next, thing, seconds: 0, stuck: 0, letGo: 0, share: now?.share ?? 0, was: null };
+    if (start.ok && thing.hole) going[`${R().benchDevice}.${thing.hole}`] = next.flow;
+    if (start.ok) now = { ...next, thing, wait: next.screw ? H.drop : 0, seconds: 0, stuck: 0, letGo: 0, share: now?.share ?? 0, was: null };
     return start;
   }
   const stop = () => { now = null; last = null; repair.release(); };
@@ -60,11 +66,11 @@ export function createHand(repair, state) {
   return {
     /** What the hand does now: { action, target, tool, flow, thing, share (0 to 1 of the whole step), mm, home } or null. */
     get now() { return now; },
-    look: (thing, flow) => (dev() ? actionFor(R(), dev(), thing, repair.tuning, flow) : null),
+    look: (thing, flow) => (dev() ? actionFor(R(), dev(), thing, repair.tuning, ongoing(thing, flow)) : null),
     /** The button goes down. -> { ok } or { ok: false, say } */
     start(thing, flow) {
       stop();
-      const next = actionFor(R(), dev(), thing, repair.tuning, flow);
+      const next = actionFor(R(), dev(), thing, repair.tuning, ongoing(thing, flow));
       if (!next) return { ok: false, say: '' };
       if (next.why) return { ok: false, say: `${next.why}.` };
       if (next.do) { repair.unplugCable(); return { ok: true }; }

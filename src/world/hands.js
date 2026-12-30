@@ -5,7 +5,8 @@ import { createFigure } from './joe.js';
 const EASE = 14; // START VALUE: how fast fingers and arms move to a new pose, per second
 const matrix = ({ position = [0, 0, 0], rotation = [0, 0, 0, 1] }) => new THREE.Matrix4().compose(new THREE.Vector3(...position), new THREE.Quaternion(...rotation), new THREE.Vector3(1, 1, 1));
 
-export function createHands(data, kit, lamps) {
+/** floor: the height no finger of a working hand goes under (the table top), in the space of `group`'s parent. */
+export function createHands(data, kit, lamps, floor = -Infinity) {
   const figure = createFigure(data, kit, lamps), bone = Object.fromEntries(figure.bones.map((b) => [b.name, b]));
   const rest = Object.fromEntries(data.bones.map((b) => [b.name, b]));
   const placed = {};
@@ -28,11 +29,21 @@ export function createHands(data, kit, lamps) {
     for (const [name, q] of Object.entries(data.grips[grip][side].rotations)) bone[name].quaternion.slerp(quat.set(...q), share);
   }
 
+  const FLESH = 0.011, spot = new THREE.Vector3(); // metres of finger around its bone
+  /** How far the lowest joint or fingertip of this hand is under the floor. */
+  function under(side) {
+    let low = Infinity;
+    bone[`lower_arm_${side}`].updateWorldMatrix(true, true);
+    bone[`hand_${side}`].traverse((b) => { low = Math.min(low, figure.group.parent.worldToLocal(b.getWorldPosition(spot)).y); });
+    return floor + FLESH - low;
+  }
+
   return {
     group: figure.group, place,
     /**
      * point, axis: where the zero point of the tool is and which way its long side (+Y) goes, in the space of `group`'s parent.
      * from: the direction the forearm should come from. Returns the tool's rotation. The tool may turn about its own axis to let the arm come from there.
+     * While the arm is still on its way, point and the returned rotation are where the fingers are now, so the tool never leaves the hand.
      */
     hold(side, grip, point, axis, from, dt) {
       reach(side, grip).decompose(pos, turn, one);
@@ -42,6 +53,10 @@ export function createHands(data, kit, lamps) {
       const spin = Math.atan2(want.x, want.z) - Math.atan2(arm.x, arm.z);
       tool.multiply(quat.setFromAxisAngle(new THREE.Vector3(0, 1, 0), spin));
       place(side, grip, point, tool, dt, true);
+      const deficit = figure.group.parent ? under(side) : 0;
+      if (deficit > 0) { bone[`lower_arm_${side}`].position.y += deficit; point.y += deficit; } // the hand, and what it holds, stay above the table
+      const root = bone[`lower_arm_${side}`];
+      to.compose(root.position, root.quaternion, one.set(1, 1, 1)).multiply(reach(side, grip)).decompose(point, tool, one);
       return tool;
     },
   };

@@ -6,7 +6,7 @@ import { repairTuning } from '../repair/tuning.js';
 import { bendable } from './bend.js';
 import { fixedParts } from './house-view.js';
 
-const M = 0.001, FOLLOW = 9; // START VALUE: how fast a piece glides to its new place, per second
+const M = 0.001, FLIGHT = 0.45, HOP = 0.035, FOLLOW = 9; // START VALUES: seconds and metres of a screw's hop between hole and tray; // START VALUE: how fast a piece glides to its new place, per second
 const vec = (mm) => new THREE.Vector3(...mm).multiplyScalar(M);
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -80,12 +80,21 @@ export function createSpeaker(id, model, kit, lamps, state) {
    */
   function place(base, spots, held, dt, others = {}) {
     const d = dev(), r = state(), poses = {}, share = dt > 0 ? 1 - Math.exp(-FOLLOW * dt) : 1;
-    const settle = (piece, visible) => {
+    const settle = (piece, visible, firm = false) => { // firm: no easing. A turning screw eased in position and turn apart would circle round
       piece.group.visible = visible;
       if (!visible) { piece.fresh = true; return; }
+      if (piece.flying > 0) { // a screw on its way between hole and tray hops over instead of going through things
+        piece.flying -= dt > 0 ? dt : FLIGHT;
+        const t = Math.min(1, 1 - piece.flying / FLIGHT);
+        piece.pos.lerpVectors(piece.from, goal.pos, t).y += Math.sin(Math.PI * t) * HOP;
+        piece.turn.slerpQuaternions(piece.spun, goal.turn, t);
+        piece.group.position.copy(piece.pos);
+        piece.group.quaternion.copy(piece.turn);
+        return;
+      }
       if (piece.fresh) { piece.pos.copy(goal.pos); piece.turn.copy(goal.turn); piece.fresh = false; }
-      piece.pos.lerp(goal.pos, share);
-      piece.turn.slerp(goal.turn, share);
+      piece.pos.lerp(goal.pos, firm ? 1 : share);
+      piece.turn.slerp(goal.turn, firm ? 1 : share);
       piece.group.position.copy(piece.pos);
       piece.group.quaternion.copy(piece.turn);
     };
@@ -104,6 +113,7 @@ export function createSpeaker(id, model, kit, lamps, state) {
         const box = slots[slot].box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(pose.turn)), size = box.getSize(shift);
         const spot = s.unit === null ? base.pos : s.state === 'removed' ? spots.part(key, size) : spots.near(key, size, slots.case.box.clone().applyMatrix4(new THREE.Matrix4().compose(base.pos, base.turn, new THREE.Vector3(1, 1, 1))));
         pose.pos.set(spot.x - (box.min.x + box.max.x) / 2, spot.y - box.min.y, spot.z - (box.min.z + box.max.z) / 2);
+        if (held?.slot === slot && held.at) pose.pos.copy(held.at).sub(box.getCenter(shift)); // where the player drags it, or let it go
         if (held?.slot === slot && held.home !== null && d.slots[on]) { // on its way back in, over the edge and down
           const home = poseOf(on), t = held.home * held.home * (3 - 2 * held.home);
           pose.pos.lerp(shift.copy(home.pos), t).add(shift.set(0, Math.sin(Math.PI * t) * 0.03, 0));
@@ -118,6 +128,7 @@ export function createSpeaker(id, model, kit, lamps, state) {
       goal.pos.copy(pose.pos); goal.turn.copy(pose.turn);
       settle(piece, d.slots[slot].unit !== null);
     }
+    last = poses;
     const loose = Object.entries(r.screws).filter(([, s]) => s.where === 'tray' || s.where === 'mat').map(([key]) => key);
     const intoHole = (screwId, h, inHole) => { // h: the screw's own hole in its own model
       const screw = r.screws[screwId], there = model.holes[inHole], pose = poseOf(model.plan(d).holes[inHole].part);
@@ -130,11 +141,13 @@ export function createSpeaker(id, model, kit, lamps, state) {
       const at = screw?.lastIndexOf('.'), from = screw && others[screw.slice(0, at)], home = screw?.slice(at + 1);
       if (!from || from.id === id) continue;
       intoHole(screw, from.model.holes[home], hole);
-      settle(from.screws[home], true);
+      settle(from.screws[home], true, true);
     }
     for (const [hole, piece] of Object.entries(screws)) {
       const screwId = `${id}.${hole}`, screw = r.screws[screwId], h = model.holes[hole];
       if (!screw || screw.where === 'lost' || screw.where === 'hand') { piece.group.visible = false; continue; } // in the hand: table.js draws it there
+      if (piece.where && piece.where !== screw.where && !piece.fresh) Object.assign(piece, { flying: FLIGHT, from: piece.pos.clone(), spun: piece.turn.clone() });
+      piece.where = screw.where;
       if (screw.where === 'hole') {
         const inHole = Object.keys(d.holes).find((x) => d.holes[x].screw === screwId);
         if (!inHole) continue; // in another speaker, which places it
@@ -144,8 +157,10 @@ export function createSpeaker(id, model, kit, lamps, state) {
         const box = piece.box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(goal.turn)), spot = spots.screw(loose.indexOf(screwId), screw.where);
         goal.pos.set(spot.x - (box.min.x + box.max.x) / 2, spot.y - box.min.y, spot.z - (box.min.z + box.max.z) / 2);
       }
-      settle(piece, true);
+      settle(piece, true, screw.where === 'hole');
     }
+    const shell = slots.case.box.clone().applyMatrix4(new THREE.Matrix4().compose(poseOf('case').pos, poseOf('case').turn, new THREE.Vector3(1, 1, 1)));
+    const rim = { top: shell.max.y + 0.006, floor: shell.min.y + 0.002 };
     for (const [key, piece] of Object.entries(plugs).sort(([, a], [, b]) => !!b.plug - !!a.plug)) { // plugs first: the wires follow them
       const [joint] = key.split(' '), j = d.joints[joint], from = poseOf(model.plan(d).joints[joint].from), to = poseOf(model.plan(d).joints[joint].to);
       const end = piece.plug && j.seat > 0 ? to : from, out = (1 - j.seat) * model.joints[joint].free ;
@@ -169,12 +184,21 @@ export function createSpeaker(id, model, kit, lamps, state) {
       if (piece.plug) { settle(piece, there); continue; }
       const poseAt = (slot) => (slot === 'plug' ? plugs[`${joint}`] : slots[slot]), [first, end2] = model.wires[joint].ends.map(poseAt), last = j.seat > 0 || model.wires[joint].ends[1] === 'plug' ? end2 : first; // a ribbon that is out goes along with its own part
       piece.group.visible = there;
-      piece.bend(first, last);
+      piece.bend(first, last, rim);
       piece.pos.copy(last.pos); // for point(): the joint is at the far end
       piece.turn.copy(last.turn);
     }
   }
 
+  /** Where the middle of this part is when it is back in its place. */
+  function home(slot, target) {
+    const pose = last[model.plan(dev()).parts[slot].on];
+    return pose && slots[slot].box.getCenter(target).applyQuaternion(pose.turn).add(pose.pos);
+  }
+  /** The pose of that place, for the box that shows it. */
+  const seat = (slot) => last[model.plan(dev()).parts[slot].on];
+
+  let last = {};
   build();
   let far = null;
   return {
@@ -186,7 +210,7 @@ export function createSpeaker(id, model, kit, lamps, state) {
       if (far) { far.visible = show; far.position.copy(slots.case.pos); far.quaternion.copy(slots.case.turn); }
       if (show) for (const piece of pieces()) piece.group.visible = false;
     },
-    id, root, model, slots, screws, plugs, build, place, carrier: (slot) => carrier(dev(), slot),
+    id, root, model, slots, screws, plugs, build, place, home, seat, carrier: (slot) => carrier(dev(), slot),
     /** How far the screw in this hole has come out, in mm. */
     out(hole) { const h = dev().holes[hole], screw = state().screws[h.screw]; return screw ? h.turned / turnsOf(screw, repairTuning) * model.holes[hole].mm : 0; },
     /** A model point (mm) of a piece, where it is now, in the table's space. */

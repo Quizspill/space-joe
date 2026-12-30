@@ -279,8 +279,9 @@ const CONTROLS = [
   ['Walking', [['W A S D', 'Walk'], ['Shift', 'Walk faster'], ['Mouse', 'Look around'], ['E', 'Use what is in front of you'], ['V', 'See Joe, or see through his eyes'], ['Esc', 'Menu']]],
   ['At the table', [
     ['Left button', 'Hold it on a screw, a plug or a part. Joe takes the right tool and does the rest'],
+    ['Drag', 'A part that goes back: drag it into the orange box'],
     ['Red edge', 'Something is about to break. Let go, then hold again'],
-    ['Right button', 'Hold and move to turn the speaker. Click a loose part to turn it over'],
+    ['Right button', 'Hold and move to turn the speaker or a loose part. Click a loose part to turn it over'],
     ['Wheel', 'Lean in, or lean back to see the whole table'],
     ['Meter', 'Click it. Click a black probe point, then hold the red probe on another'],
     ['N, J', 'Repair notes, job card'],
