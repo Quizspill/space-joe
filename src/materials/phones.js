@@ -5,6 +5,7 @@ import { names } from '../data/names.js';
 import { boardData, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINTS } from '../models/phones/prints.js';
 import { spec as pulse15 } from '../models/phones/specs/pulse15.js';
+import { spec as pulse15jumbo } from '../models/phones/specs/pulse15jumbo.js';
 import { spec as pulse15nectar } from '../models/phones/specs/pulse15nectar.js';
 import { spec as pulse15nectarjumbo } from '../models/phones/specs/pulse15nectarjumbo.js';
 
@@ -168,6 +169,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
     ...model(pulse15, {
       mark: mangoBack(mango.devices.pulse15, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15B', volts: 3.87, limit: 4.46, mah: 3349 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#5a1f38', '#a83a55', '#e8747c', '#f7b3a6', '#fde3d6'], folds: [[0.6, 0.5, 0.74, 0.62, 'rgba(250,150,150,.9)', '#c64a62', 'rgba(255,235,225,.6)'], [0.72, 0.8, 0.62, 0.72, 'rgba(236,104,116,.92)', '#8e2c49', 'rgba(255,210,205,.5)'], [0.86, 0.78, 0.88, 0.8, 'rgba(150,48,78,.95)', '#4a1430', 'rgba(250,160,170,.4)']] }),
+    }),
+    ...model(pulse15jumbo, {
+      mark: mangoBack(mango.devices.pulse15jumbo, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15BJ', volts: 3.87, limit: 4.46, mah: 4383 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#123a5c', '#2f6f96', '#7fb4c4', '#d6e3c9', '#f6edc4'], folds: [[0.66, 0.54, 0.6, 0.72, 'rgba(240,226,150,.9)', '#8fae7c', 'rgba(255,250,215,.6)'], [0.78, 0.7, 0.8, 0.66, 'rgba(110,170,150,.92)', '#2c6a70', 'rgba(215,240,215,.5)'], [0.84, 0.92, 0.8, 0.88, 'rgba(24,74,100,.95)', '#0d2a40', 'rgba(130,190,205,.4)']] }),
     }),
     ...model(pulse15nectar, {
       mark: mangoBack(mango.devices.pulse15nectar, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15A', volts: 3.88, limit: 4.48, mah: 3274, x: 27.6, w: 33.8 },

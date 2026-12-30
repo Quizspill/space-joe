@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { spec as pulse15 } from '../../models/phones/specs/pulse15.js';
+import { spec as pulse15jumbo } from '../../models/phones/specs/pulse15jumbo.js';
 import { spec as pulse15nectar } from '../../models/phones/specs/pulse15nectar.js';
 import { spec as pulse15nectarjumbo } from '../../models/phones/specs/pulse15nectarjumbo.js';
 
@@ -76,6 +77,15 @@ export const phones = [
     look: 'Soft pastel phone with a matte glass back and metal sides in the same colour. A square camera island in the top left corner holds two ringed lenses on a diagonal, a small round lamp and a microphone. Power button on the right; a ring switch with an orange mark, two volume buttons and the SIM tray on the left. It opens from the back: the battery fills the middle, the narrow main board stands on the right, a steel camera housing sits in the corner.',
     unverified: { 'screws.board': 'The real ones are hexagon standoffs of 2.9, 3.5 and 3.9 mm; ours are cross screws of 2.9 mm.', 'screws.loudspeaker': 'The real one also has a three-point screw shared with a grounding clip.', 'battery.volts': 'Usual value for this kind of cell.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
     sources: { specs: ['S17'], opening: ['S18', 'S19'], battery: ['S20'], board: ['S21'], cameras: ['S22'], speakers: ['S21', 'S23'], motor: ['S24'], chips: ['S11'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse15jumbo', company: 'mango', model: 'pulse15jumbo', spec: pulse15jumbo, year: 2023, weightG: 201, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 899, usedWorking: [310, 420], broken: [85, 170] }, chip: 'PIT-16', screen: { inches: 6.7, px: [1290, 2796], hz: 60, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 4383, volts: 3.87, fullVolts: 4.46, connection: 'ribbon', heldBy: 'two pull strips' },
+    colours: { pink: 'Pink', yellow: 'Yellow', green: 'Green', blue: 'Blue', black: 'Black' },
+    look: 'Large soft pastel phone with a matte glass back and metal sides in the same colour. A square camera island in the top left corner holds two ringed lenses on a diagonal, a small round lamp and a microphone. Power button on the right; a ring switch with an orange mark, two volume buttons and the SIM tray on the left. It opens from the back: the battery fills the middle, the narrow main board stands on the right, a steel camera housing sits in the corner. One long loudspeaker box runs along the bottom, with a square vibration motor above it.',
+    unverified: { 'screws.board': 'The real ones are hexagon standoffs of 2.9, 3.5 and 3.9 mm; ours are cross screws of 2.9 mm.', 'screws.loudspeaker': 'The real one also has a three-point screw shared with a grounding clip.', 'battery.volts': 'Usual value for this kind of cell.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
+    sources: { specs: ['S25'], opening: ['S26', 'S27'], battery: ['S28'], board: ['S21'], cameras: ['S29'], speakers: ['S30', 'S31'], motor: ['S32'], chips: ['S11'] },
   }),
   sheet({
     id: 'phn_mango_pulse15nectar', company: 'mango', model: 'pulse15nectar', spec: pulse15nectar, year: 2023, weightG: 184, chargePort: 'USB-C', waterproof: 'IP68',
