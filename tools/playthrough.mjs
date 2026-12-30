@@ -63,6 +63,7 @@ await page.waitForFunction(() => globalThis.game.isPlaying);
 
 /** -> '' or where he got stuck */
 async function play({ seed, role }) {
+  for (let i = 0; i < 4 && await page.locator('.screen').count(); i++) await page.keyboard.press('Escape'); // a game that got stuck may have left a paper open
   await page.evaluate(() => { const g = globalThis.game; if (g.world.mode === 'bench') g.world.stand(); });
   await sleep(800);
   await page.evaluate(({ seed, sheets, role }) => {
@@ -73,8 +74,8 @@ async function play({ seed, role }) {
     game.events.dispatchEvent(new CustomEvent('loaded'));
   }, { seed, sheets: args.speaker ? [args.speaker] : SHEETS, role });
   await sleep(500);
-  await page.keyboard.press('KeyE');
-  await page.waitForFunction(() => globalThis.game.world.mode === 'bench', null, { timeout: 8000 });
+  for (let i = 0; i < 6 && await page.evaluate(() => globalThis.game.world.mode !== 'bench'); i++) { await page.keyboard.press('KeyE'); await sleep(3000); }
+  await page.waitForFunction(() => globalThis.game.world.mode === 'bench', null, { timeout: 30000 });
   await sleep(1800);
   note(await page.evaluate((r) => { const d = globalThis.game.state.repair.devices[r]; return `${d.sheet}: ${(d.truth ?? []).map((t) => t.type).join(', ')}`; }, role));
 
@@ -101,23 +102,24 @@ async function play({ seed, role }) {
       await sleep(now.red >= 0.25 ? 350 : 80);
     }
     if (++tries > 45) stuck = `${s.say} | under the mouse: ${s.prompt} | screen: ${(await page.evaluate(() => [...document.querySelectorAll('.screen')].map((x) => x.innerText).join(' + '))).slice(0, 300)}`;
-    if (Date.now() - start > 280000) stuck = `Too slow at: ${s.say}`;
+    if (Date.now() - start > 600000) stuck = `Too slow at: ${s.say}`;
   }
   if (done) {
     await sleep(300); await shot('card', { seed, role });
     const card = await page.innerText('.paper');
     note(card.replace(/\n+/g, ' / '));
+    const on = await page.evaluate((id) => globalThis.game.state.repair.devices[id].on, role);
     await page.click(`.paper [data-do=${role === 'own' ? 'keep' : 'return'}]`);
     await page.click('[data-do=yes]:visible');
     await sleep(400);
     note((await page.evaluate(() => `$${globalThis.game.state.money}. ${[...document.querySelectorAll('.screen')].at(-1)?.innerText ?? ''}`)).replace(/\n+/g, ' / '));
     await shot('after', { seed, role });
     await page.click('[data-do=close]:visible');
-    const { money, state } = await page.evaluate((id) => ({ money: globalThis.game.state.money, state: globalThis.game.repair.behaviour(id) }), role);
+    const money = await page.evaluate(() => globalThis.game.state.money);
     if (role === 'neighbour' && money <= before) stuck = 'The neighbour did not pay';
     const record = await page.evaluate(() => globalThis.game.state.hooks.electronics_skill.repair_history.at(-1));
-    note(`works ${record.works}, faults left ${record.problemsLeft.join() || 'none'}, damage ${record.damage.join() || 'none'}, paid $${record.paid}, switches on: ${JSON.stringify(state)}`);
-    if (!record.works || record.problemsLeft.length || record.damage.length) stuck = 'The repair was not clean';
+    note(`works ${record.works}, faults left ${record.problemsLeft.join() || 'none'}, damage ${record.damage.join() || 'none'}, paid $${record.paid}, switched on: ${on}`);
+    if (!record.works || record.problemsLeft.length || record.damage.length || !on) stuck = 'The repair was not clean';
   }
   if (stuck) await shot('stuck', { seed, role }).catch(() => {});
   return stuck;

@@ -195,11 +195,10 @@ kbd { font: 400 var(--t-small)/1 Barlow, 'Segoe UI', sans-serif; color: var(--di
 .cue[data-cue="say"].show { opacity: 1; }
 .cue-prompt { font-size: var(--t-3); }
 .key { display: grid; place-items: center; min-width: 1.875rem; height: 1.875rem; border-radius: var(--r-control); background: var(--text); color: var(--ink-900); font-weight: 600; }
-.bench-bar { position: absolute; left: 0; bottom: 0; display: grid; gap: var(--s2); }
+.bench-bar { position: absolute; right: 0; top: 4.5rem; display: grid; gap: var(--s2); }
 .bench-bar .btn { justify-content: flex-start; background: #131b19eb; }
 .bench-bar .btn:hover { background: var(--ink-600); }
 .bench-bar kbd { margin-left: auto; padding-left: var(--s4); }
-.ui:has(.bench-bar:not([hidden])) .fps { bottom: calc(var(--s5) + 10.25rem); }
 .bench-state { position: absolute; right: 0; bottom: 0; display: grid; justify-items: end; gap: var(--s2); }
 .device-state { padding: var(--s3) 1.25rem; display: grid; gap: var(--s1); }
 .device-state:empty { display: none; }
