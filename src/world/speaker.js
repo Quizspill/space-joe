@@ -76,7 +76,7 @@ export function createSpeaker(id, model, kit, lamps, state) {
   /**
    * Places every piece. base = { pos, turn } of the closed speaker. spots = where loose things lie: { turned(key) by the player: { over, spin }, part(key, size), near(key, size, box of the speaker) still on its wires, screw(i) } -> Vector3 (their underside).
    * others = every speaker by id: a screw of the donor can sit in a hole of this one.
-   * held = { slot | hole | joint, mm } the piece the hand is moving now and how far out.
+   * held = { slot, mm, home } the part the hand is moving now: how far out, or how much of the way back in (0 to 1, else null).
    */
   function place(base, spots, held, dt, others = {}) {
     const d = dev(), r = state(), poses = {}, share = dt > 0 ? 1 - Math.exp(-FOLLOW * dt) : 1;
@@ -104,6 +104,11 @@ export function createSpeaker(id, model, kit, lamps, state) {
         const box = slots[slot].box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(pose.turn)), size = box.getSize(shift);
         const spot = s.unit === null ? base.pos : s.state === 'removed' ? spots.part(key, size) : spots.near(key, size, slots.case.box.clone().applyMatrix4(new THREE.Matrix4().compose(base.pos, base.turn, new THREE.Vector3(1, 1, 1))));
         pose.pos.set(spot.x - (box.min.x + box.max.x) / 2, spot.y - box.min.y, spot.z - (box.min.z + box.max.z) / 2);
+        if (held?.slot === slot && held.home !== null && d.slots[on]) { // on its way back in, over the edge and down
+          const home = poseOf(on), t = held.home * held.home * (3 - 2 * held.home);
+          pose.pos.lerp(shift.copy(home.pos), t).add(shift.set(0, Math.sin(Math.PI * t) * 0.03, 0));
+          pose.turn.slerp(home.turn, t);
+        }
       }
       return (poses[slot] = pose);
     };
@@ -143,7 +148,7 @@ export function createSpeaker(id, model, kit, lamps, state) {
     }
     for (const [key, piece] of Object.entries(plugs).sort(([, a], [, b]) => !!b.plug - !!a.plug)) { // plugs first: the wires follow them
       const [joint] = key.split(' '), j = d.joints[joint], from = poseOf(model.plan(d).joints[joint].from), to = poseOf(model.plan(d).joints[joint].to);
-      const end = piece.plug && j.seat > 0 ? to : from, out = (1 - j.seat) * model.joints[joint].free + (held?.joint === joint ? held.mm : 0);
+      const end = piece.plug && j.seat > 0 ? to : from, out = (1 - j.seat) * model.joints[joint].free ;
       goal.turn.copy(end.turn);
       goal.pos.copy(end.pos);
       if (piece.plug && j.seat === 0 && carrier(d, model.plan(d).joints[joint].from) !== 'case') { // its part lies on the table: the plug lies on top of the pile, or it would be buried in there

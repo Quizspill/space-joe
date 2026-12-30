@@ -17,6 +17,9 @@ export function createBench(root, ui) {
   const { game } = ui, { events } = game;
   root.querySelector('.dusk').insertAdjacentHTML('beforebegin', '<div class="tint"></div>');
   root.querySelector('.hud').insertAdjacentHTML('beforeend', `
+    <div class="spot" hidden></div>
+    <svg class="ring" viewBox="0 0 48 48" hidden aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="20" pathLength="100"/></svg>
+    <div class="plate next-step" hidden><p data-cue="next" role="status"></p><button class="btn tape" hidden></button></div>
     <div class="cues">
       <p class="cue cue-risk" data-cue="risk" aria-hidden="true"></p>
       <p class="cue" data-cue="say" role="status"></p>
@@ -32,6 +35,7 @@ export function createBench(root, ui) {
       <p class="plate device-state" data-cue="state"></p>
     </div>`);
   const tint = root.querySelector('.tint'), bar = root.querySelector('.bench-bar'), side = root.querySelector('.bench-state'), meterPlate = root.querySelector('.meter');
+  const spot = root.querySelector('.spot'), ring = root.querySelector('.ring'), step = root.querySelector('.next-step'), go = step.querySelector('button');
   const $ = Object.fromEntries([...root.querySelectorAll('[data-cue]')].map((el) => [el.dataset.cue, el]));
   const meter = createMeterDisplay();
   meterPlate.append(meter.canvas);
@@ -77,10 +81,25 @@ export function createBench(root, ui) {
       tint.style.opacity = strength;
       $.risk.style.opacity = strength && Math.min(1, 0.35 + strength); // as faint as the tint at first, but readable
     }
-    if (strength) put($.risk, RISKS[risk] ?? '');
+    if (strength) put($.risk, RISKS[risk] ? `${RISKS[risk]}. Let go!` : '');
+    ring.classList.toggle('danger', strength > 0.05);
     if (text) say(text);
     if (meter.show(reading)) meterPlate.hidden = !reading;
   }
+  // The next step, a mark on the place to work, and how far the hold is, around the mouse
+  let button = null;
+  function guide({ say: text, button: next, name, spot: at, ring: turn }) {
+    const home = root.getBoundingClientRect(), move = (el, p) => { el.toggleAttribute('hidden', !p); if (p) el.style.transform = `translate(${p.x - home.left}px, ${p.y - home.top}px)`; };
+    move(spot, at);
+    move(ring, turn);
+    if (turn) ring.lastElementChild.style.strokeDasharray = `${100 * Math.min(1, Math.max(0, turn.share))} 100`;
+    step.hidden = !text;
+    put($.next, esc(text));
+    if (button !== next) { button = next; go.hidden = !next; }
+    if (next) put(go, next === 'job' ? 'Open the job card' : `Get ${esc(name)}`);
+  }
+  go.addEventListener('click', () => { if (button === 'job') openJob(ui, device()); else if (button) events.dispatchEvent(new CustomEvent('fetch', { detail: { id: button } })); go.blur(); });
+
   const calm = () => { feel({}); clearTimeout(fade); $.say.classList.remove('show'); };
 
   function refresh() { prompt(); state(); }
@@ -89,6 +108,7 @@ export function createBench(root, ui) {
   document.addEventListener('pointerlockchange', prompt);
   events.addEventListener('modechange', () => { calm(); refresh(); });
   events.addEventListener('feel', ({ detail }) => feel(detail));
+  events.addEventListener('guide', ({ detail }) => guide(detail));
   events.addEventListener('repair', ({ detail }) => { if (detail.say && !detail.silent) say(detail.say); state(); });
   events.addEventListener('tick', state);
   events.addEventListener('loaded', () => { calm(); refresh(); });

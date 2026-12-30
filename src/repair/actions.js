@@ -222,7 +222,7 @@ const pry = {
     const off = clamp01(Math.abs(num(input.angle, b.angle) - b.angle) / 45);
     const strength = b.strength * (unitIn(c.r, c.dev, s.slot).type === 'battery' ? P.batteryGlue : 1) * (0.5 + 0.5 * state.points[s.point]), lever = f * (1 - 0.6 * off);
     const stress = f * (1 + P.wrongAngle * off) * (s.tool === 'screwdriver' ? P.metalTool : 1) * (heldBy(c.dev, s.slot).screws ? 1.4 : 1) / toughness(c, s.slot, kind);
-    if (c.risk(riskOf(c, s.slot), stress)) {
+    if (!input.gentle && c.risk(riskOf(c, s.slot), stress)) {
       if (b.refit === 'snap' && unitIn(c.r, c.dev, s.slot).type !== 'battery') Object.assign(state.broken, { [s.point]: true });
       state.points[s.point] = 0;
       breaks(c, s.slot, 'pry');
