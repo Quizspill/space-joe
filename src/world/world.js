@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import { color, mix, positionWorldDirection, uniform } from 'three/tsl';
 import { HDRLoader } from '../../vendor/three/addons/HDRLoader.js';
-import { LOOK } from '../render/shared.js';
 import { createKit, createHouseView } from './house-view.js';
 import { createFigure } from './joe.js';
 import { createControls } from './controls.js';
@@ -24,7 +23,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   }
   renderer.frameAutoUpdate = false; // render() starts each frame itself, or shadows and counters go stale
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = LOOK.exposure;
+  renderer.toneMappingExposure = 1; // START VALUE: indoors, brighter than the Stage 1 studio's 0.75
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { lights as lightsNode, pmremTexture, saturation } from 'three/tsl';
 import { eulerToQuat, glassOrder } from '../render/shared.js';
 import { makeGeometry, makeMaterial, makeTexture } from '../render/three-scene.js';
+import { roomShade } from './room-ao.js';
 
 const SMALL = 256 * 256 * 4; // bytes
 /** Shares one GPU copy of every texture between all materials. kit.material(id, lamps) is lit by those lamps only. */
@@ -30,9 +31,10 @@ export function createKit(materials) {
         set.byId[key] = makeMaterial(materials[id], id, textureFor, tint);
         set.byId[key].lightsNode = set.node;
         set.byId[key].vertexColors = !!colors;
+        if (lamps.shade) set.byId[key].aoNode = lamps.shade;
         // Light that comes back from the walls of its own room. Mirrors and metal show it as it is; on the rest the colours are softer, or an oak floor makes the ceiling red.
         set.byId[key].envMap = lamps.around ?? null; // without it three.js dims the light with the brightness outside
-        if (lamps.around) set.byId[key].envNode = materials[id].metallic > 0.5 ? pmremTexture(lamps.around) : saturation(pmremTexture(lamps.around), 0.7); // START VALUE
+        if (lamps.around) set.byId[key].envNode = materials[id].metallic > 0.5 ? pmremTexture(lamps.around) : saturation(pmremTexture(lamps.around), 0.45); // START VALUE
       }
       return set.byId[key];
     },
@@ -154,10 +156,11 @@ function makeDarkBox({ middle, size: [w, h, d], out, holes }) {
   box.rotation.y = turn;
   return box;
 }
+const SKY_BACK = 1.3; // metres outside the glass: nearer, and it burns out whatever stands under the window
 /** The bright sky outside a window: wide and soft, strongest near the window. */
 function makeSkylight({ position, out }) {
   const sky = new THREE.SpotLight(0xffffff, 0, 0, 1.35, 1);
-  sky.position.set(...position.map((v, i) => v + out[i] * 0.35 + (i === 1 ? 0.25 : 0)));
+  sky.position.set(...position.map((v, i) => v + out[i] * SKY_BACK + (i === 1 ? 0.45 : 0)));
   sky.target.position.set(...position.map((v, i) => v - out[i] - (i === 1 ? 0.45 : 0)));
   return sky;
 }
@@ -193,7 +196,7 @@ export function movingPart(part, kit, lamps) {
   return mesh;
 }
 
-const REST_LIGHT = 0.12, SKY_LIGHT = 3.5, SUN_LIGHT = 9; // START VALUES
+const REST_LIGHT = 0.05, SKY_LIGHT = 6, SUN_LIGHT = 4; // START VALUES
 const DOOR_SPEED = 4; // radians per second
 
 export function createHouseView(house, kit, scene, renderer) {
@@ -216,6 +219,7 @@ export function createHouseView(house, kit, scene, renderer) {
     own.push(rest);
     const around = pmrem.fromScene(empty, 0, 0.1, 1);
     own.around = around.texture;
+    own.shade = roomShade(room);
     rooms[room.id] = { room, around, stale: 0, lamps: own, group: fixedParts(room.parts.filter((p) => !movers.has(p.name)), kit, own, CELL) };
     for (const part of room.parts) if (movers.has(part.name)) rooms[room.id].group.add(moving[part.name] = movingPart(part, kit, own));
     rooms[room.id].group.traverse((o) => o.layers.enable(SUN_LAYER));
