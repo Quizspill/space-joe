@@ -127,15 +127,6 @@ function glaze(id, seed, chips, more) {
     normalMap: normalTex(wave.map((v, i) => v * 3 - hair[i] * 0.3 - chip[i] * 2), S, S, 0.25), normalScale: FINE,
   }, 256, more);
 }
-function mirror() {
-  const S = 512, spot = dots(S, 420, 0.7, 4, 891), cloud = fbm(S, 4, 5, 892), film = fbm(S, 3, 5, 893);
-  const bad = (i) => { const v = (i / S | 0) / S, u = (i % S) / S, edge = clamp01(smooth(0.12, 0, v + cloud[i] * 0.05) + smooth(0.05, 0, Math.min(u, 1 - u) + v * 0.25)); return clamp01(spot[i] * smooth(0.25, 0.02, v + cloud[i] * 0.06) * 1.3 + edge * 0.7); };
-  return {
-    baseColor: [...lin('mirror_glass'), 1], metallic: 1, roughness: 1,
-    baseColorMap: fill(S, S, 'srgb', 'clamp', (i, x, y, c) => { const b = bad(i); c[0] = 255 - b * 190; c[1] = 255 - b * 195; c[2] = 255 - b * 205; }),
-    ormMap: orm(S, S, 'clamp', (i, x, y, c) => { c[0] = 1; c[1] = 0.025 + bad(i) * 0.4 + smooth(0.3, 0.8, film[i]) * 0.04; c[2] = 1; }),
-  };
-}
 function screen() {
   const S = 512, dust = fbm(S, 5, 5, 901), speck = dots(S, 700, 0.4, 1.1, 902), wipe = noise(S, 7, 903);
   const film = (i) => { const x = i % S, y = i / S | 0; return smooth(0.1, 0.8, dust[i]) * 0.5 + smooth(0.45, 0.8, wipe[((y * 2 + x) & (S - 1)) * S + ((x >> 1))]) * 0.5; };
@@ -273,7 +264,7 @@ export const HOUSE = {
   fabric_sheet: () => ({ ...plainCloth(), doubleSided: true }),
   fabric_curtain: () => ({ ...plainCloth(), baseColor: [...lin('fabric_curtain').map((v) => v / 0.86), 1], doubleSided: true }),
   fabric_towel: towel,
-  mirror_glass: mirror, screen_off: screen, glass_frosted: frosted,
+  screen_off: screen, glass_frosted: frosted,
   print_art: printArt, led_display: ledDisplay, book_covers: bookCovers,
   soap_green: () => ({ ...paleplastic(lin('soap_green'), 0.34, 0.4), clearcoat: 0.6, clearcoatRoughness: 0.08 }),
   bark, leaves,

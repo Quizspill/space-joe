@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { lights as lightsNode, pmremTexture, saturation } from 'three/tsl';
 import { eulerToQuat, glassOrder } from '../render/shared.js';
 import { makeGeometry, makeMaterial, makeTexture } from '../render/three-scene.js';
+import { ALL, visibleRooms } from './floor.js';
 
 const SMALL = 256 * 256 * 4; // bytes
 /** Shares one GPU copy of every texture between all materials. kit.material(id, lamps) is lit by those lamps only. */
@@ -260,8 +261,21 @@ export function createHouseView(house, kit, scene, renderer) {
     box: new THREE.Box3().setFromPoints(polygon.flatMap(([x, z]) => [new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 2.6, z)])).expandByScalar(0.05),
   }));
   const windows = house.windows.map(({ rooms: between, min, max }) => ({ rooms: between, oneWay: true, box: new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(...max)) }));
-  const shift = new THREE.Vector3(), frustum = new THREE.Frustum(), clip = new THREE.Matrix4();
+  const shift = new THREE.Vector3(), corner = new THREE.Vector4(), clip = new THREE.Matrix4();
+  /** Where an opening is in the picture: [left, right, bottom, top], the whole picture being -1 to 1. Null: not in it. */
+  function inPicture({ min, max }) {
+    const xs = [], ys = [];
+    let behind = 0;
+    for (let i = 0; i < 8; i++) {
+      corner.set(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z, 1).applyMatrix4(clip);
+      if (corner.w < 0.02) { behind++; continue; }
+      xs.push(corner.x / corner.w);
+      ys.push(corner.y / corner.w);
+    }
+    return behind === 8 ? null : behind ? ALL : [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; // standing in the doorway: it may fill the picture
+  }
 
+  const openings = () => [...ways, ...windows].filter((w) => !w.door || doors[w.door].angle > 0);
   const view = {
     rooms, doors, root,
     /** The shadows in this room are out of date. */
@@ -278,7 +292,7 @@ export function createHouseView(house, kit, scene, renderer) {
     /** Looks around from the middle of the room: this picture is the soft light in the room and what its mirrors and metal show. */
     lookAround(roomId) {
       const { room, around } = rooms[roomId], [xs, zs] = [0, 1].map((k) => room.floors[0].polygon.map((p) => p[k])), mid = (l) => (Math.min(...l) + Math.max(...l)) / 2;
-      show(visibleRooms([roomId], [...ways, ...windows].filter((w) => !w.door || doors[w.door].angle > 0)), false);
+      show(visibleRooms([roomId], openings()), false);
       renderer.updateFrame();
       pmrem.fromScene(scene, 0, 0.05, 150, { position: new THREE.Vector3(mid(xs), room.ceilingY - 1.15, mid(zs)), renderTarget: around });
       rooms[roomId].stale--;
@@ -327,8 +341,8 @@ export function createHouseView(house, kit, scene, renderer) {
         moving[c.minute].rotation.z = -(minute / 60) * 2 * Math.PI;
       }
     },
-    /** Swings the doors and hides the rooms that the camera cannot see. from: rooms that the camera and Joe are in. */
-    update(dt, from, camera) {
+    /** Swings the doors and hides the rooms that the camera cannot see. from: rooms that the camera and Joe are in. atTable: he looks down at the table, so nothing beyond the garage is drawn or lit again. Returns the rooms seen. */
+    update(dt, from, camera, atTable) {
       beamWait -= dt;
       for (const d of Object.values(doors)) {
         const size = Math.abs(d.door.openAngle) || 1, to = d.open ? 1 : 0, most = (dt * DOOR_SPEED) / size;
@@ -338,22 +352,14 @@ export function createHouseView(house, kit, scene, renderer) {
         d.group.rotation.y = d.angle * d.door.openAngle;
       }
       camera.updateMatrixWorld();
-      frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
-      const open = [...ways, ...windows].filter((w) => (!w.door || doors[w.door].angle > 0) && frustum.intersectsBox(w.box));
-      const seen = visibleRooms(from, open), out = Object.keys(views).some((id) => seen.has(id));
-      const old = Object.keys(rooms).find((id) => seen.has(id) && rooms[id].stale > 0);
+      clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      const seen = atTable ? new Set(from) : visibleRooms(from, openings().map((w) => ({ ...w, part: inPicture(w.box) })));
+      const out = Object.keys(views).some((id) => seen.has(id));
+      const old = !atTable && Object.keys(rooms).find((id) => seen.has(id) && rooms[id].stale > 0);
       if (old) view.lookAround(old); // one a frame
       show(seen, out && sun.shadow.needsUpdate); // the shadow needs all of the street once
+      return seen;
     },
   };
   return view;
-}
-
-/** The rooms themselves and everything behind the open ways. A window (oneWay) shows the street, but the street shows no rooms. */
-export function visibleRooms(from, open) {
-  const seen = new Set(from);
-  for (const id of seen) { // a Set visits what is added during the loop
-    for (const { rooms, oneWay } of open) if (oneWay ? rooms[0] === id : rooms.includes(id)) rooms.forEach((next) => seen.add(next));
-  }
-  return seen;
 }

@@ -58,7 +58,6 @@ export const ROOM_MATERIALS = {
   porcelain: d([0.78, 0.78, 0.75], 0.1, 'glazed white porcelain: toilet, basin, mugs', 'very clean gloss, faint lime line'),
   glass_window: d([0.8, 0.84, 0.84], 0.05, 'clear window glass', 'dusty corners, a few drops', { a: 0.12 }),
   glass_frosted: d([0.72, 0.78, 0.78], 0.5, 'obscured bathroom glass', 'none', { a: 0.75 }),
-  mirror_glass: d([0.86, 0.87, 0.87], 0.03, 'silvered mirror', 'dark spots at the lower edge', { m: 1 }),
   screen_off: d([0.008, 0.008, 0.01], 0.12, 'switched-off TV and oven glass', 'dust film, a wipe mark'),
   led_display: d([0.01, 0.02, 0.01], 0.2, 'small lit display atlas 2 x 2, 0..1: 7:00 clock green, 7:00 clock red, power light green, power light orange', 'none', { glow: [0.1, 0.9, 0.3] }),
   lamp_glow: d([0.9, 0.85, 0.75], 0.4, 'lit lamp glass and tubes; the light switch turns its glow on and off', 'none', { glow: [1, 0.86, 0.65] }),

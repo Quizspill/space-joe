@@ -3,6 +3,7 @@ const KEY = 'space-joe-settings';
 const RULES = {
   renderScale: { start: 1, ok: (v) => typeof v === 'number' && v >= 0.5 && v <= 1 }, // sharpness of the 3D picture
   warningTint: { start: 1, ok: (v) => typeof v === 'number' && v >= 0.3 && v <= 1 }, // strength of the red warning at the table; never off
+  hints: { start: true, ok: (v) => typeof v === 'boolean' }, // at the table: what to do next
   showFps: { start: false, ok: (v) => typeof v === 'boolean' },
 };
 

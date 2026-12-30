@@ -18,11 +18,12 @@ export function createHands(data, kit, lamps) {
   const to = new THREE.Matrix4(), pos = new THREE.Vector3(), turn = new THREE.Quaternion(), one = new THREE.Vector3(), arm = new THREE.Vector3(), want = new THREE.Vector3(), quat = new THREE.Quaternion();
 
   /** Moves the arm so that what is in the grip lands on this point with this rotation. The tip stays exactly on the spot, only the fingers are eased. */
-  function place(side, grip, point, tool, dt) {
+  function place(side, grip, point, tool, dt, glide = false) {
     const share = placed[side] ? 1 - Math.exp(-EASE * dt) : 1, root = bone[`lower_arm_${side}`];
     to.compose(point, tool, new THREE.Vector3(1, 1, 1)).multiply(reach(side, grip).invert()).decompose(pos, turn, one);
-    root.position.copy(pos);
-    root.quaternion.copy(turn);
+    const move = glide && placed[side] ? 1 - Math.exp(-EASE * dt) : 1; // the arm and wrist travel to a new place instead of jumping
+    root.position.lerp(pos, move);
+    root.quaternion.slerp(turn, move);
     placed[side] = true;
     for (const [name, q] of Object.entries(data.grips[grip][side].rotations)) bone[name].quaternion.slerp(quat.set(...q), share);
   }
@@ -40,7 +41,7 @@ export function createHands(data, kit, lamps) {
       want.copy(from).applyQuaternion(quat.copy(tool).invert());
       const spin = Math.atan2(want.x, want.z) - Math.atan2(arm.x, arm.z);
       tool.multiply(quat.setFromAxisAngle(new THREE.Vector3(0, 1, 0), spin));
-      place(side, grip, point, tool, dt);
+      place(side, grip, point, tool, dt, true);
       return tool;
     },
   };

@@ -64,7 +64,7 @@ export const repairTuning = {
   lift: { clearMm: 12, resistMm: 3, forceLimit: 0.7, tearStretch: 1.25, jamTilt: 35 },
   place: { offsetMm: 1.5, tiltDeg: 8, press: 0.25, tooHard: 0.85 },
   plug: { hold: 0.35, wiresHurt: 1.9, badAngle: 25, latchShut: 2.4, rate: 2.5, holds: 0.8, touches: 0.35, pushNeeded: 0.4 },
-  clean: { strokesMm: 60, portBend: 0.7, dryMinutes: 480, alcoholDryMinutes: 20 }, // rust and crust need a night to dry
+  clean: { strokesMm: 60, portBend: 0.7, dryMinutes: 20, alcoholDryMinutes: 10 }, // START VALUES: game minutes, so real seconds. A whole night was no fun
   power: {
     cellEmpty: 3.0, cellFull: 4.2, sag: 1.35, cutOff: 3.1, // volts for one battery cell
     usb: 5.05, wakeMinutes: 3,  // game minutes on the cable until a sleeping safety circuit wakes up
