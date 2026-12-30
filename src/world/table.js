@@ -586,6 +586,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   }
 
   const tipAt = V(), tipAxis = V(), side = V(), RIGHT = V(0.3, 0.86, 0.36), eased = { at: RIGHT.clone(), axis: UP.clone() }, ARM = V(0.85, 0.35, 0.5).normalize(), ARM_LEFT = V(-0.85, 0.35, 0.5).normalize(), REST = V(0.35, 0.42, 0.84).normalize(), REST_LEFT = V(-0.45, 0.42, 0.84).normalize();
+  const STROKE = 5.5, wrist = V(); // START VALUE: radians of screw turning per stroke of the hand
   let inHand = null, roll = 0, keep = 0; // the tool he used last stays in his hand for a moment
   /** The hand works on what the button is held on, and else rests beside the towel, out of the way. It shakes when he is tired. */
   function placeTools(dt, f) {
@@ -599,6 +600,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       c.point(piece, at, tipAt);
       tipAxis.set(0.75, 0.6, 0.28).normalize(); // leaning to the right, out of his view
       if (now.action === 'turn' || now.action === 'cable') tipAxis.copy(away);
+      else if (now.action === 'clean' || now.action === 'button') tipAxis.set(0.55, 0.45, 0.2).add(away).normalize(); // from the side it faces, so the hand does not cover the spot
       else if (['lift', 'place'].includes(now.action)) { // fingers on its right edge, the hand beside it: else it hides all he does
         const corner = side.set(0, 0, 0);
         let right = -Infinity;
@@ -626,7 +628,10 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     if (tool === 'driver') {
       const at = eased.at.clone().addScaledVector(eased.axis, bitId ? reach : 0), hole = now?.action === 'turn' && R().devices[c.id].holes[now.target.hole];
       if (hole) roll = (hole.turned - hole.tight) * 2 * PI + Math.sin(now.stuck * 9) * 0.1; // the driver turns with the screw
-      driver.quaternion.slerp(hands.hold('r', now ? (Math.sin(roll * 4) > 0 ? 'screwdriver_turn_a' : 'screwdriver_turn_b') : 'screwdriver', at, eased.axis, ARM, dt).multiply(turnBy.setFromAxisAngle(UP, roll)), take);
+      // Fingers and wrist turn the handle in one slow stroke and come back quickly. Because it follows the screw, unscrewing strokes the other way round than screwing in
+      const turning = now?.action === 'turn', phase = ((roll / STROKE) % 1 + 1) % 1, t = phase < 0.75 ? phase / 0.75 : (1 - phase) / 0.25, ease = t * t * (3 - 2 * t);
+      const from = turning ? wrist.copy(ARM).applyAxisAngle(eased.axis, (ease - 0.5) * 0.6) : ARM;
+      driver.quaternion.slerp(hands.hold('r', turning ? 'screwdriver_turn_a' : 'screwdriver', at, eased.axis, from, dt, turning ? { to: 'screwdriver_turn_b', t: ease } : null).multiply(turnBy.setFromAxisAngle(UP, roll)), take);
       driver.position.lerp(at, take);
       if (bitId) { bits[bitId].group.position.copy(driver.position); bits[bitId].group.quaternion.copy(driver.quaternion); }
     } else if (GRIP[tool]) {

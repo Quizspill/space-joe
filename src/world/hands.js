@@ -16,17 +16,22 @@ export function createHands(data, kit, lamps, floor = -Infinity) {
     const { socket } = data.grips[grip][side];
     return socket ? arm.multiply(matrix(socket)) : arm;
   };
-  const to = new THREE.Matrix4(), pos = new THREE.Vector3(), turn = new THREE.Quaternion(), one = new THREE.Vector3(), arm = new THREE.Vector3(), want = new THREE.Vector3(), quat = new THREE.Quaternion();
+  const to = new THREE.Matrix4(), pos = new THREE.Vector3(), turn = new THREE.Quaternion(), one = new THREE.Vector3(), arm = new THREE.Vector3(), want = new THREE.Vector3(), quat = new THREE.Quaternion(), next = new THREE.Quaternion();
 
   /** Moves the arm so that what is in the grip lands on this point with this rotation. The tip stays exactly on the spot, only the fingers are eased. */
-  function place(side, grip, point, tool, dt, glide = false) {
+  function place(side, grip, point, tool, dt, glide = false, mix = null) {
     const share = placed[side] ? 1 - Math.exp(-EASE * dt) : 1, root = bone[`lower_arm_${side}`];
     to.compose(point, tool, new THREE.Vector3(1, 1, 1)).multiply(reach(side, grip).invert()).decompose(pos, turn, one);
     const move = glide && placed[side] ? 1 - Math.exp(-EASE * dt) : 1; // the arm and wrist travel to a new place instead of jumping
     root.position.lerp(pos, move);
     root.quaternion.slerp(turn, move);
     placed[side] = true;
-    for (const [name, q] of Object.entries(data.grips[grip][side].rotations)) bone[name].quaternion.slerp(quat.set(...q), share);
+    const other = mix && data.grips[mix.to][side].rotations; // fingers part way from this grip to another one
+    for (const [name, q] of Object.entries(data.grips[grip][side].rotations)) {
+      quat.set(...q);
+      if (other?.[name]) quat.slerp(next.set(...other[name]), mix.t);
+      bone[name].quaternion.slerp(quat, share);
+    }
   }
 
   const FLESH = 0.011, spot = new THREE.Vector3(); // metres of finger around its bone
@@ -45,14 +50,14 @@ export function createHands(data, kit, lamps, floor = -Infinity) {
      * from: the direction the forearm should come from. Returns the tool's rotation. The tool may turn about its own axis to let the arm come from there.
      * While the arm is still on its way, point and the returned rotation are where the fingers are now, so the tool never leaves the hand.
      */
-    hold(side, grip, point, axis, from, dt) {
+    hold(side, grip, point, axis, from, dt, mix = null) {
       reach(side, grip).decompose(pos, turn, one);
       arm.set(0, 1, 0).applyQuaternion(turn.invert()); // forearm seen from the tool
       const tool = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis);
       want.copy(from).applyQuaternion(quat.copy(tool).invert());
       const spin = Math.atan2(want.x, want.z) - Math.atan2(arm.x, arm.z);
       tool.multiply(quat.setFromAxisAngle(new THREE.Vector3(0, 1, 0), spin));
-      place(side, grip, point, tool, dt, true);
+      place(side, grip, point, tool, dt, true, mix);
       const deficit = figure.group.parent ? under(side) : 0;
       if (deficit > 0) { bone[`lower_arm_${side}`].position.y += deficit; point.y += deficit; } // the hand, and what it holds, stay above the table
       const root = bone[`lower_arm_${side}`];
