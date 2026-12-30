@@ -4,10 +4,12 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINTS } from '../models/phones/prints.js';
+import { spec as pulse15 } from '../models/phones/specs/pulse15.js';
 import { spec as pulse15nectar } from '../models/phones/specs/pulse15nectar.js';
 import { spec as pulse15nectarjumbo } from '../models/phones/specs/pulse15nectarjumbo.js';
 
 const T32 = { uvScale: [2, 2] }, near = (mm, perMm) => 2 ** Math.min(11, Math.round(Math.log2(mm * perMm)));
+function innerAlu() { return { baseColor: [0.62, 0.62, 0.635, 1], metallic: 1, roughness: 1, ...T32, normalMap: aluminium().normalMap, normalScale: FINE, ormMap: orm(512, 512, 'repeat', (i, x, y, c) => { const { fine, soft, hair } = wear(); c[0] = 1; c[1] = 0.5 + fine[i] * 0.03 + soft[i] * 0.03 - hair[i] * 0.12; c[2] = 1; }) }; } // milled inside of a frame
 const at512 = (x, y) => (y & 511) * 512 + (x & 511);
 const wear = once(() => ({ fine: noise(512, 512, 821), soft: noise(512, 170, 822), cloud: fbm(512, 3, 4, 823), hair: scratches(512, 46, 70, 824), blot: fbm(512, 9, 4, 825) }));
 
@@ -67,7 +69,7 @@ function lock(c, w, h, { sky, folds, brand }) { // wallpaper, clock, status bar 
 // ---------- battery label ----------
 const foil = once(() => { const { fine, cloud, hair, blot } = wear(); return { ormMap: orm(512, 512, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.5 + cloud[i] * 0.08 + hair[i] * 0.2 + fine[i] * 0.03; c[2] = 0; }), normalMap: normalTex(new Float32Array(512 * 512).map((_, i) => blot[i] * 4 + fine[i] * 0.1 - hair[i] * 0.5), 512, 512, 0.5) }; }); // shared by every battery
 function battery(P, info) {
-  const xs = P.inside.battery.outline.map((p) => p[0]), ys = P.inside.battery.outline.map((p) => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), W = near(w, 13), H = near(h, 13), left = info.x ?? w / 2, mid = left + (info.w ?? w) / 2;
+  const xs = P.inside.battery.outline.map((p) => p[0]), ys = P.inside.battery.outline.map((p) => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), W = near(w, 13), H = near(h, 13), left = info.x ?? 0, mid = left + (info.w ?? w) / 2;
   const { fine, cloud, hair } = wear(), px = paint(W, H, w, h, (c) => {
     c.fillStyle = c.strokeStyle = '#fff'; c.textAlign = 'center'; const line = (t, size, y, weight = 500) => { c.font = `${weight} ${size}px ${FONT}`; c.fillText(t, mid, y, (info.w ?? w) - 5); };
     const fit = Math.min(1, (h - 5) / 84); c.translate(mid * (1 - fit), 0); c.scale(fit, fit); // short cells get a smaller label
@@ -140,7 +142,8 @@ const SHARED = {
   phone_band: () => ({ ...paleplastic([0.9, 0.9, 0.9], 0.6), normalScale: FINE * 0.8 }), phone_tray: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.36, ...aluminium(), ...T32, normalScale: FINE * 0.35 }),
   phone_bump_glass: () => ({ ...wiped(), baseColor: [0.9, 0.9, 0.9, 1], roughness: 0.3, uvScale: [0.86, 0.36] }), display_off: () => ({ ...wiped(), baseColor: [0.006, 0.006, 0.0075, 1], roughness: 0.25 }),
   phone_adhesive: () => ({ ...paper([0.016, 0.016, 0.017], 0.7, 1), clearcoat: 0.3, clearcoatRoughness: 0.5 }), glass_crack: () => ({ ...hazy([0.85, 0.88, 0.9], 0.4, 0.85), ior: 1.5 }),
-  alu_inner: () => ({ baseColor: [0.62, 0.62, 0.635, 1], metallic: 1, roughness: 1, ...T32, normalMap: aluminium().normalMap, normalScale: FINE, ormMap: orm(512, 512, 'repeat', (i, x, y, c) => { const { fine, soft, hair } = wear(); c[0] = 1; c[1] = 0.5 + fine[i] * 0.03 + soft[i] * 0.03 - hair[i] * 0.12; c[2] = 1; }) }), cover_steel: () => ({ ...metal([0.035, 0.035, 0.038], 0.62), metallic: 0.5 }), display_steel: () => metal([0.2, 0.2, 0.21], 0.5),
+  switch_orange: () => paleplastic([0.85, 0.2, 0.02], 0.6), camera_steel: () => ({ ...metal([0.6, 0.57, 0.53], 0.4), ...T32 }),
+  alu_inner: innerAlu, phone_plate: () => ({ ...innerAlu(), baseColor: [0.9, 0.9, 0.9, 1] }), cover_steel: () => ({ ...metal([0.035, 0.035, 0.038], 0.62), metallic: 0.5 }), display_steel: () => metal([0.2, 0.2, 0.21], 0.5),
   graphite_sheet: () => ({ ...paper([0.05, 0.05, 0.054], 0.55, 0.6), metallic: 0.35 }), stiffener_steel: () => metal([0.55, 0.55, 0.54], 0.44), sticker_black: () => paper([0.014, 0.014, 0.015], 0.75, 0.6),
   battery_black: () => ({ ...deepplastic([0.022, 0.022, 0.024], 0.5, 2), normalMap: normalTex(new Float32Array(512 * 512).map((_, i) => wear().blot[i] * 7 + wear().fine[i] * 0.1), 512, 512, 0.5), normalScale: 0.6 }),
   strip_white: () => paper([0.72, 0.72, 0.7], 0.6, 0.5), flex_black: () => ({ baseColor: [1, 1, 1, 1], metallic: 0, roughness: 1, ...cableMaps(), normalScale: 0.6 }), inductor_plain: () => paleplastic([0.085, 0.085, 0.09], 0.78),
@@ -162,6 +165,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(pulse15, {
+      mark: mangoBack(mango.devices.pulse15, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15B', volts: 3.87, limit: 4.46, mah: 3349 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#5a1f38', '#a83a55', '#e8747c', '#f7b3a6', '#fde3d6'], folds: [[0.6, 0.5, 0.74, 0.62, 'rgba(250,150,150,.9)', '#c64a62', 'rgba(255,235,225,.6)'], [0.72, 0.8, 0.62, 0.72, 'rgba(236,104,116,.92)', '#8e2c49', 'rgba(255,210,205,.5)'], [0.86, 0.78, 0.88, 0.8, 'rgba(150,48,78,.95)', '#4a1430', 'rgba(250,160,170,.4)']] }),
+    }),
     ...model(pulse15nectar, {
       mark: mangoBack(mango.devices.pulse15nectar, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15A', volts: 3.88, limit: 4.48, mah: 3274, x: 27.6, w: 33.8 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#0b1030', '#2a2258', '#7a3560', '#d9694a', '#f2a65a'], folds: [[0.567, 0.458, 0.772, 0.603, 'rgba(236,122,84,.85)', '#5a2354', 'rgba(255,214,170,.55)'], [0.724, 0.772, 0.567, 0.736, 'rgba(188,70,92,.92)', '#2c1746', 'rgba(255,180,150,.45)'], [0.796, 0.712, 0.917, 0.82, 'rgba(98,44,104,.95)', '#130d2c', 'rgba(230,150,190,.35)'], [0.953, 0.844, 0.965, 0.899, 'rgba(38,24,72,.97)', '#070616', 'rgba(150,130,220,.35)']] }),

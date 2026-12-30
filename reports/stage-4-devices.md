@@ -6,12 +6,13 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 |---|---|---|---|---|
 | 1. Mango Pulse 15 Nectar | small 2023 top model | `pulse15nectar-*.jpg` | 338 | 521,212 / 275,892 / 19,598 |
 | 2. Mango Pulse 15 Nectar Jumbo | big 2023 top model | `pulse15nectarjumbo-*.jpg` | 338 | 522,728 / 277,300 / 19,598 |
+| 3. Mango Pulse 15 | 2023 base model | `pulse15-*.jpg` | 348 | 500,436 / 279,416 / 18,056 |
 
-**Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB), which is not built yet. The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
+**Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB). The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
 
-Both phones:
+All phones:
 
-- 4 colours, all with 8 GB RAM. Storage 128, 256, 512 or 1024 GB (the big one starts at 256), each with its own printed storage chip.
+- The Nectars: 4 colours, 8 GB RAM, storage 128, 256, 512 or 1024 GB (the big one starts at 256). Pulse 15: 5 colours, 6 GB RAM, storage 128, 256 or 512 GB. Every size has its own printed storage chip.
 - 22 fault looks: cracked screen, back and camera glass, damaged and dead display, worn, swollen and punctured battery, port dirt, bent pins, broken port, worn buttons, blown speaker, torn cable, water damage, bad RAM, bad storage, burnt power and charging chips, shorted capacitor, cut traces, dead board.
 - Research: `research/devices/phones.md`. Data: `src/data/devices/phones.js`.
 
@@ -21,6 +22,12 @@ Both phones:
 - Inside, the camera block, main board, battery, ear speaker and side buttons moved to where they are in repair photos of the real phone.
 - New middle version (`mid: true`): the same pieces with the same names, without solder crumbs that are smaller than a screen dot at arm's length. 47% fewer triangles; side by side at 37 cm no difference could be seen.
 - Textures: the first phone needs 81.6 MB (was 94.2), the second adds only 16.8 MB (was 31.5), because board, chip prints, cables and metals are shared.
+
+### Pulse 15 is built differently
+
+- It opens from the back, like the real one: the back glass comes off first, with the charging coil stuck to its inside. The screen comes off the front on its own, with two small plug covers behind it.
+- Two lenses on a diagonal in the square island, lamp top right, microphone bottom left. Ring switch with an orange mark. Metal sides and inner plate in the body colour.
+- The front cut-out of all three phones is now as wide as on the real ones; it was less than half of that.
 
 ### For the repair table
 

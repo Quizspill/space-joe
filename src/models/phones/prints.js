@@ -12,6 +12,8 @@ export const PRINTS = [
   ['TRX735', '001', 'JK315'], ['TRX546', '002', 'E280K'], ['MGU298', 'UWB'], ['AMP537', '2319'], ['PM616', 'B0'], ['STC1A3', 'GK31'], ['FEM8245', '2324'], ['FEM5844', '11'], ['MGW1232', 'WIFI'], ['NOR80', '1MB'], ['PM946', 'B0'], ['DSP843', '2325'], ['DPS657', 'B0'], ['NFC210', 'V3'], ['6AXIS', 'P31'],
   // stickers on camera modules, speaker and motor
   ['MCM-48W', 'F1.8', '23281904'], ['MCM-12U', 'F2.2', '23274417'], ['MCM-12T', 'F2.8', '23290563'], ['MSP-15', 'L 8R', '2327'], ['MVB-15', '0.18A'], ['MCM-12P', 'F2.8', '23295120'], ['MDS-15', '2326'],
+  // Pulse 15
+  ['PIT-16', 'MGA1602', 'L07KW222', '2320'], ['RIMECO', 'LP5 6GB', 'R6G-6400', '2317 KTB'], ['MCM-48B', 'F1.6', '23260418'], ['MSP-15B', 'L 8R', '2325'], ['MVB-15B', '0.17A'],
 ];
 export function printUV(print, w, h) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0, s = Math.max(w, h);

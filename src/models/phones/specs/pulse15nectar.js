@@ -13,7 +13,7 @@ export const spec = {
   id: 'pulse15nectar',
   size: { w: 71.5, h: 147, d: 8.3 }, corner: { r: 10.5, ramp: 0.35 }, glassIn: 3.35,
   frame: { flat: 3.1, lip: 3.6, inset: 0.5, seat: 0.77, shelf: 2.95, wall: 2.5, material: 'phone_frame' },
-  front: { active: 2.25, cut: { w: 9, h: 3.5, y: 67.6, lens: 2.65, sensor: -2.1 }, earpiece: { kind: 'edge', w: 9 } },
+  front: { active: 2.25, cut: { w: 20.4, h: 6, y: 66.3, lens: 6.8, sensor: -3.6, r: 1.6 }, earpiece: { kind: 'edge', w: 9 } },
   back: { material: 'phone_pulse15nectar_back' },
   camera: { // square island in the top corner: two lenses above each other, the third beside them, lamp above and depth sensor below it
     x: -12.75, y: 49.8, w: 40.6, h: 42, r: 12, high: 1.7, material: 'phone_bump_glass',
@@ -58,7 +58,7 @@ export const spec = {
       { name: 'ultrawide', x: 3.75, y: 49.5, w: 14.4, h: 14.6, cut: 1, z: [-2.55, 1.2], comb: 0, print: 'MCM-12U', lensR: 6.6 },
     ],
     cameraBars: [[21.4, 50.3, 22.6, 1.8], [3.2, 57.9, 16, 1.4], [8.4, 31.8, 9, 1.6]], depthSensor: { x: 3.75, y: 35.8, w: 9, h: 7.4 },
-    frontCamera: { x: 0, y: 67.2, w: 13, h: 5.6, z: [-2.45], modules: [{ name: 'camera', x: 2.65, y: 67.6, w: 4.4, h: 4.4, z: 1.75 }, { name: 'sensor', x: -2.1, y: 67.6, w: 4.6, h: 4, z: 1.95, window: 3 }] },
+    frontCamera: { x: 0, y: 66.3, w: 18, h: 5, z: [-2.45], modules: [{ name: 'camera', x: 6.8, y: 66.3, w: 5.2, h: 4.8, z: 1.75 }, { name: 'sensor', x: -3.6, y: 66.3, w: 5, h: 4.4, z: 1.95, window: 3 }] },
     speakers: [
       { slot: 'earpiece', outline: [[-26.4, 53.6], [-12, 53.6], [-12, 58], [-9.6, 60.6], [-9.6, 70.4], [-24.6, 70.4]], z: [-2.45, 1.6], mouth: [-13, 70.4, 5, 0.9], vent: [-18, 66.5], contacts: [] },
       { slot: 'loudspeaker', print: 'MSP-15', label: [17.6, -62.6, 10, 5], outline: [[8, -70.3], [26, -70.3, 3], [32, -64, 3], [32, -49.6], [8, -49.6]], z: [-2, 1.6], mouth: [15.4, -70.4, 11, 1.1], vent: [22, -56], contacts: [[9.6, -66.5], [9.6, -64.6]] },

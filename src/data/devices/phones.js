@@ -4,6 +4,7 @@
 // Every price, part value and fault weight is a START VALUE. Self-check: node src/data/devices/phones.check.mjs
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
+import { spec as pulse15 } from '../../models/phones/specs/pulse15.js';
 import { spec as pulse15nectar } from '../../models/phones/specs/pulse15nectar.js';
 import { spec as pulse15nectarjumbo } from '../../models/phones/specs/pulse15nectarjumbo.js';
 
@@ -42,7 +43,7 @@ const WEIGHTS = { cracked_screen: 20, bad_display: 6, dead_display: 4, cracked_b
 // part: name, how it is held, connection, harvest, value as a share of the working price (low, high)
 const PART = {
   case: ['Metal frame with middle plate', 'everything screws into it', 'none', 'sell', [0.03, 0.08]], screen: ['Screen with display', 'glue all around, two bottom screws, clips', 'ribbon', 'sell', [0.2, 0.42]], screen_seal: ['Screen seal', 'sticky on both sides, use it once', 'none', 'scrap', [0, 0]],
-  back_glass: ['Back glass with camera housing', 'glue all around', 'none', 'sell', [0.03, 0.08]], board_cover: ['Board cover', 'screws', 'none', 'keep', [0.002, 0.006]], lower_cover: ['Lower cover', 'screws', 'none', 'keep', [0.002, 0.006]], battery_strip: ['Battery pull strip', 'stretchy glue, use it once', 'none', 'scrap', [0, 0]], battery: ['Battery', 'pull strips or glue', 'ribbon', 'keep', [0.04, 0.1]],
+  back_glass: ['Back glass with camera housing', 'glue all around', 'none', 'sell', [0.03, 0.08]], board_cover: ['Board cover', 'screws', 'none', 'keep', [0.002, 0.006]], lower_cover: ['Lower cover', 'screws', 'none', 'keep', [0.002, 0.006]], middle_cover: ['Middle cover', 'one screw and a hook', 'none', 'keep', [0.002, 0.006]], screen_cover: ['Screen plug cover', 'one screw and a hook, under the screen', 'none', 'keep', [0.002, 0.006]], sensor_cover: ['Sensor plug cover', 'one screw and a hook, under the screen', 'none', 'keep', [0.002, 0.006]], battery_strip: ['Battery pull strip', 'stretchy glue, use it once', 'none', 'scrap', [0, 0]], battery: ['Battery', 'pull strips or glue', 'ribbon', 'keep', [0.04, 0.1]],
   rear_camera: ['Rear cameras', 'screws', 'ribbon', 'sell', [0.08, 0.18]], front_camera: ['Front camera', 'sits in a bracket', 'ribbon', 'sell', [0.03, 0.07]], earpiece: ['Ear speaker', 'screws', 'ribbon', 'keep', [0.01, 0.03]], loudspeaker: ['Loudspeaker', 'screws', 'contacts', 'keep', [0.01, 0.03]], vibration_motor: ['Vibration motor', 'screws', 'ribbon', 'keep', [0.01, 0.02]],
   port: ['Charge port with cable board', 'screws and glue', 'ribbon', 'keep', [0.02, 0.05]], coil: ['Wireless charging coil', 'glue', 'ribbon', 'keep', [0.01, 0.03]], buttons_left: ['Left button strip', 'tape', 'ribbon', 'keep', [0.005, 0.02]], buttons_right: ['Right button strip', 'tape', 'ribbon', 'keep', [0.005, 0.02]], sim_tray: ['SIM tray', 'slides in', 'none', 'keep', [0.005, 0.01]], sim_reader: ['SIM reader', 'solder', 'soldered', 'keep', [0.004, 0.01]],
   board: ['Main board', 'screws', 'ribbon', 'sell', [0.2, 0.4]], radio_board: ['Radio board', 'solder ring under the main board', 'soldered', 'keep', [0.03, 0.08]], ram: ['Memory (RAM) chip', 'solder balls', 'soldered', 'keep', [0.03, 0.06]], storage: ['Storage chip', 'solder balls', 'soldered', 'keep', [0.03, 0.08]], power_chip: ['Power chip', 'solder balls', 'soldered', 'keep', [0.01, 0.03]], charge_chip: ['Charging chip', 'solder balls', 'soldered', 'keep', [0.005, 0.015]],
@@ -52,7 +53,7 @@ function sheet({ spec: P, colours, price, ...rest }) {
   const slots = slotsOf(P), lid = P.opens === 'back' ? 'back_glass' : 'screen', group = {};
   for (const s of P.inside.screws) { const g = group[s.id] ??= { ...s, lengths: [] }; g.lengths.push(s.mm); }
   const screws = [...(P.sides.screws.length ? [{ id: 'bottom', drive: P.sides.screwDrive ?? 'P2', mm: P.sides.screwMm, count: P.sides.screws.length, holds: lid, hiddenUnder: null }] : []),
-    ...Object.values(group).map((g) => ({ id: g.id, drive: g.drive, mm: Math.max(...g.lengths), lengths: g.lengths, count: g.lengths.length, holds: g.part, hiddenUnder: g.part.endsWith('cover') ? lid : P.inside.covers.some((c) => c.slot === 'board_cover') && ['board', 'rear_camera'].includes(g.part) ? 'board_cover' : lid }))];
+    ...Object.values(group).map((g) => ({ id: g.id, drive: g.drive, mm: Math.max(...g.lengths), lengths: g.lengths, count: g.lengths.length, holds: g.part, hiddenUnder: g.back ? 'screen' : g.part.endsWith('cover') ? lid : P.inside.covers.some((c) => c.slot === 'board_cover') && ['board', 'rear_camera'].includes(g.part) ? 'board_cover' : lid }))];
   const weights = Object.entries(WEIGHTS).filter(([k]) => !(k === 'worn_buttons' && !slots.includes('buttons_right'))), total = weights.reduce((s, [, w]) => s + w, 0);
   return {
     ...rest, price, tier: 3, opens: P.opens ?? 'front', sizeMm: { w: P.size.w, h: P.size.h, d: P.size.d },
@@ -67,6 +68,15 @@ function sheet({ spec: P, colours, price, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_mango_pulse15', company: 'mango', model: 'pulse15', spec: pulse15, year: 2023, weightG: 171, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 799, usedWorking: [270, 370], broken: [70, 150] }, chip: 'PIT-16', screen: { inches: 6.1, px: [1179, 2556], hz: 60, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 3349, volts: 3.87, fullVolts: 4.46, connection: 'ribbon', heldBy: 'two pull strips' },
+    colours: { pink: 'Pink', yellow: 'Yellow', green: 'Green', blue: 'Blue', black: 'Black' },
+    look: 'Soft pastel phone with a matte glass back and metal sides in the same colour. A square camera island in the top left corner holds two ringed lenses on a diagonal, a small round lamp and a microphone. Power button on the right; a ring switch with an orange mark, two volume buttons and the SIM tray on the left. It opens from the back: the battery fills the middle, the narrow main board stands on the right, a steel camera housing sits in the corner.',
+    unverified: { 'screws.board': 'The real ones are hexagon standoffs of 2.9, 3.5 and 3.9 mm; ours are cross screws of 2.9 mm.', 'screws.loudspeaker': 'The real one also has a three-point screw shared with a grounding clip.', 'battery.volts': 'Usual value for this kind of cell.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
+    sources: { specs: ['S17'], opening: ['S18', 'S19'], battery: ['S20'], board: ['S21'], cameras: ['S22'], speakers: ['S21', 'S23'], motor: ['S24'], chips: ['S11'] },
+  }),
   sheet({
     id: 'phn_mango_pulse15nectar', company: 'mango', model: 'pulse15nectar', spec: pulse15nectar, year: 2023, weightG: 184, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 999, usedWorking: [330, 450], broken: [90, 190] }, chip: 'PIT-17', screen: { inches: 6.4, px: [1206, 2622], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide', '12 MP 3x tele'], front: '12 MP' },

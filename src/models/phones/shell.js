@@ -212,6 +212,12 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
   function buildSides() {
     const parts = [];
     for (const b of S.buttons) {
+      if (b.kind === 'switch') { // ring switch: a lever in a longer hole, orange showing beside it
+        const right = b.side === 'right', pose = { position: [right ? W / 2 : -W / 2, b.y, b.z ?? 0], rotation: right ? FACE.right : FACE.left }, side = (right ? -1 : 1) * b.w * 0.17, lever = move(roundRect(b.w * 0.62, b.len, b.w * 0.24, n(12, 4)), side, 0);
+        parts.push(...at({ slot: 'case' }, [new Mesh().slab(roundRect(b.w, b.len, b.w * 0.45, n(16, 4)), -1.2, -1.02, 0.03, { seg: 1 }).part(`${b.name}_floor`, 'switch_orange', pose),
+          new Mesh().loft(lever, new Path(-0.05, -1.04).arc('d', 0, -0.99, 2).line(0, 0.2).arc('z', -0.3, 0.5, n(8, 3))).cap(offset(lever, -0.3), [], 0.5).cap(offset(lever, -0.05), [], -1.04, false).part(b.name, S.buttonMaterial, pose)]));
+        continue;
+      }
       const right = b.side === 'right', o = roundRect(b.w, b.len, b.w * 0.45, n(16, 4)), high = b.high ?? 0.42;
       parts.push(...at({ slot: 'case' }, [new Mesh().loft(o, new Path(-0.05, -1.2).arc('d', 0, -1.15, 2).line(0, high - 0.3).arc('z', -0.5, high, n(10, 3)))
         .cap(offset(o, -0.5), [], high).cap(offset(o, -0.05), [], -1.2, false).part(b.name, S.buttonMaterial, { position: [right ? W / 2 : -W / 2, b.y, b.z ?? 0], rotation: right ? FACE.right : FACE.left })]));

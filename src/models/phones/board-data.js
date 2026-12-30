@@ -12,13 +12,14 @@ const cache = new Map();
 /** { outline, bounds: [x0, y0, x1, y1], faces: { front|inner|radio: { chips, cans, sockets, coils, tiny: [[size, x, y, angle, kind]], margin } } } */
 export function boardData(spec) {
   if (cache.has(spec.id)) return cache.get(spec.id);
-  const B = spec.board, outline = roundPoly(B.outline, 0.8, 4), xs = outline.map((p) => p.x), ys = outline.map((p) => p.y), faces = {};
+  const B = spec.board, outline = roundPoly(B.outline, 0.8, 4), xs = outline.map((p) => p.x), ys = outline.map((p) => p.y), faces = {}, top = B.sockets.filter((s) => !s.side), low = B.sockets.filter((s) => s.side === 'under');
+  if (low.length) faces.under = { chips: [], sockets: low, tiny: [] }; // screen side of the lower board
   for (const [side, face] of Object.entries(B.faces)) {
     const margin = B.stack && side !== 'front' ? 1.75 : 0.45, blocks = [];
     const block = (x, y, w, h, grow = 0.25) => blocks.push([x - w / 2 - grow, y - h / 2 - grow, x + w / 2 + grow, y + h / 2 + grow]);
     for (const c of face.chips ?? []) block(c.x, c.y, c.w, c.h);
     for (const c of face.coils ?? []) block(c.x, c.y, ...turned(c.a, c.w + 0.3, c.h));
-    for (const c of side === 'front' ? B.sockets : []) block(c.x, c.y, ...turned(c.a, (c.n ?? 24) / 2 * (c.pitch ?? 0.35) + 1.3, (c.W ?? 2.4) + 0.7), 0.3);
+    for (const c of side === 'front' ? top : []) block(c.x, c.y, ...turned(c.a, (c.n ?? 24) / 2 * (c.pitch ?? 0.35) + 1.3, (c.W ?? 2.4) + 0.7), 0.3);
     for (const c of face.cans ?? []) for (const s of [1, -1]) { block(c.x + s * c.w / 2, c.y, 0.5, c.h + 0.5, 0.1); block(c.x, c.y + s * c.h / 2, c.w + 0.5, 0.5, 0.1); }
     for (const h of B.holes) block(h.x, h.y, 2 * h.r + 1.1, 2 * h.r + 1.1, 0.1);
     for (const [x0, y0, x1, y1] of face.keep ?? []) blocks.push([x0, y0, x1, y1]);
@@ -36,7 +37,7 @@ export function boardData(spec) {
         tiny.push([size, u, v, a, kind]);
       }
     }
-    faces[side] = { ...face, sockets: side === 'front' ? B.sockets : [], tiny, margin };
+    faces[side] = { ...face, sockets: side === 'front' ? top : [], tiny, margin };
   }
   const out = { outline, bounds: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], faces };
   cache.set(spec.id, out);
