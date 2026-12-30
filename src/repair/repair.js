@@ -193,6 +193,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       judged.clear();
       if (session) {
         const dev = device(session.device), c = context(dev, dt), given = input ?? {};
+        if (given.patient) c.hand.grace *= given.patient;
         if (Number.isFinite(given.terminalMm) && powerOf(r, dev, T).joined && c.risk('short', given.terminalMm <= 0.5 ? 1.05 : 0.95 * clamp01(1 - given.terminalMm / 12))) {
           hurt.short(c);
         }

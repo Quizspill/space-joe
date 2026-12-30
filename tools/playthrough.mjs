@@ -101,7 +101,7 @@ async function play({ seed, role }) {
       await page.mouse.up();
       await sleep(now.red >= 0.25 ? 350 : 80);
     }
-    if (++tries > 45) stuck = `${s.say} | under the mouse: ${s.prompt} | screen: ${(await page.evaluate(() => [...document.querySelectorAll('.screen')].map((x) => x.innerText).join(' + '))).slice(0, 300)}`;
+    if (++tries > 12) stuck = `${s.say} | at ${JSON.stringify(s.spot)} is ${await page.evaluate((p) => p && document.elementFromPoint(p.x, p.y)?.outerHTML.slice(0, 120), s.spot)} | under the mouse: ${s.prompt} | screen: ${(await page.evaluate(() => [...document.querySelectorAll('.screen')].map((x) => x.innerText).join(' + '))).slice(0, 300)}`;
     if (Date.now() - start > 600000) stuck = `Too slow at: ${s.say}`;
   }
   if (done) {
