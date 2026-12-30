@@ -62,7 +62,7 @@ export function buildHouse() {
   stand('hall_table', live.hallTable());
   on('hall_table', live.keyBowl(), 220, 781, 130, 0.4);
   put('hallway', [solid('letters', 'paper_white', (m) => { for (let i = 0; i < 4; i++) { const a = [0.1, -0.16, 0.3, 0.02][i]; m.setBasis([i * 6, i * 2.4, i * 4], [Math.cos(a), 0, Math.sin(a)], [Math.sin(a), 0, -Math.cos(a)], [0, 1, 0]); m.slab(plate(-110, 110, -55, 55, 1, 1), 0, 2, 0.5, { seg: 1 }); } })], { at: POINTS.hall_table_top.at });
-  wall('hallway', live.roundMirror(), 'z0', 4950, 1500, 'hall_');
+  wall('hallway', picture('hall_picture_4', 440, 560, [0, 0]), 'z0', 4950, 1500);
   wall('hallway', live.coatHooks(4), 'z1', 4820, 1700, 'coat_'); wall('hallway', live.jacket(), 'z1', 4750, 1716);
   wall('hallway', live.thermostat(), 'z1', 7050, 1500);
   wall('hallway', picture('hall_picture_1', 380, 480, [0, 1]), 'z0', 6720, 1520); wall('hallway', picture('hall_picture_2', 380, 480, [1, 0]), 'z0', 7180, 1520);
@@ -111,7 +111,7 @@ export function buildHouse() {
   on('bathtub', bath.shampoo(), -770, 402, 60);
   stand('toilet', bath.toilet(), ''); wall('bathroom', bath.toiletRoll(), 'z1', 8620, 700);
   stand('vanity', bath.vanity(), ''); on('vanity', bath.toothMug(), -220, 846, 90); on('vanity', [cook.soapSet()[0]].map((p) => ({ ...p, name: 'hand_soap' })), 225, 846, 95);
-  wall('bathroom', bath.mirrorCabinet(), 'x1', 1160, 1500); wall('bathroom', bath.mirrorLight(), 'x1', 1160, 2030);
+  wall('bathroom', bath.wallCabinet(), 'x1', 1160, 1500); wall('bathroom', bath.mirrorLight(), 'x1', 1160, 2030);
   wall('bathroom', bath.towelBar(), 'x0', 350, 1250); put('bathroom', bath.bathMat(), { at: [8.15, 0.3, 0.17] });
 
   // ---------- bedroom ----------
@@ -119,6 +119,6 @@ export function buildHouse() {
   put('bedroom', bed.alarmClock(), { ...POINTS.alarm_clock, at: POINTS.alarm_clock.at.map((v, i) => (i === 1 ? v + 0.0005 : v)) });
   stand('dresser', bed.dresser()); on('dresser', [books('dresser_books', 210, 31, { depth: 150 })], -400, 816.5, 230); on('dresser', bed.rocket(), 280, 817, 230);
   stand('telescope', bed.telescope(), ''); stand('laundry', bed.laundryBasket(), '');
-  wall('bedroom', bed.closet(1200), 'z1', 4600, 0); wall('bedroom', picture('space_poster', 640, 860, [0, 0], { mount: 0, frame: 'plastic_black' }), 'x0', -560, 1640); wall('bedroom', live.roundMirror(230), 'x1', -480, 1480, 'bedroom_');
+  wall('bedroom', bed.closet(1200), 'z1', 4600, 0); wall('bedroom', picture('space_poster', 640, 860, [0, 0], { mount: 0, frame: 'plastic_black' }), 'x0', -560, 1640); wall('bedroom', picture('bedroom_picture', 460, 380, [1, 1], { frame: 'wood_oak' }), 'x1', -480, 1500);
   return { name: "Joe's house", parts };
 }

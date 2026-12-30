@@ -48,3 +48,22 @@ export function turnTowards(from, to, most) {
   const gap = Math.atan2(Math.sin(to - from), Math.cos(to - from));
   return Math.abs(gap) <= most ? to : from + Math.sign(gap) * most;
 }
+
+export const ALL = [-1, 1, -1, 1];
+/**
+ * The rooms themselves and everything that can be seen through the openings: the second door only through what the first one leaves open.
+ * part: where the opening is in the picture (null = not in it, left out = anywhere). A window (oneWay) shows the street, but the street shows no rooms.
+ */
+export function visibleRooms(from, openings) {
+  const seen = new Set(from);
+  const lookFrom = (id, [l, r, b, t], passed) => {
+    for (const way of openings) {
+      if (!way.part && way.part !== undefined || passed.includes(way) || !(way.oneWay ? way.rooms[0] === id : way.rooms.includes(id))) continue;
+      const [l2, r2, b2, t2] = way.part ?? ALL, left = [Math.max(l, l2), Math.min(r, r2), Math.max(b, b2), Math.min(t, t2)];
+      if (left[0] >= left[1] || left[2] >= left[3]) continue;
+      for (const next of way.rooms) if (next !== id) { seen.add(next); lookFrom(next, left, [...passed, way]); }
+    }
+  };
+  for (const id of from) lookFrom(id, ALL, []);
+  return seen;
+}
