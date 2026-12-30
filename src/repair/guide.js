@@ -283,8 +283,13 @@ function* closing(r, T, dev) {
 function* testing(r, T, dev) {
   const plan = planFor(dev);
   if (!isWhole(dev)) { yield { job: true, say: 'A part is missing. Open the job card to finish' }; return; }
-  const asleep = slotsOfType(plan, 'battery').some((s) => unitIn(r, dev, s).asleep);
-  if (asleep) { yield dev.port.cable ? { wait: true, say: 'The battery was fast asleep. Give it a moment on the cable' } : { thing: { port: true }, say: 'The battery is asleep. Plug in the charging cable to wake it' }; return; }
+  const asleep = slotsOfType(plan, 'battery').some((s) => unitIn(r, dev, s).asleep), now = powerOf(r, dev, T);
+  const flat = !dev.on && now.board && now.joined > 0 && now.battery === 0; // a worn battery low on charge cannot start the speaker
+  if (asleep || flat) {
+    const why = asleep ? 'The battery is fast asleep' : 'The battery is too flat to switch on';
+    yield dev.port.cable ? { wait: true, say: `${why}. Give it a moment on the cable` } : { thing: { port: true }, say: `${why}. Plug in the charging cable` };
+    return;
+  }
   if (dev.port.cable) yield { thing: { port: true }, say: 'Pull the charging cable out again' };
   const power = powerOf(r, dev, T), name = plan.sheet.buttons.find((b) => /^power/.test(b));
   if (!dev.on && power.board && power.battery > 0 && ['ok', 'sticky'].includes(buttonsOf(r, dev, T)[name])) {

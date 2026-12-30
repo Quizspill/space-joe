@@ -1,14 +1,20 @@
 // Plays the neighbour's speaker in a real browser the way a player does: read the hint, hold the left button on the glowing place, let go
 // when the edge turns red. It gets stuck where a player gets stuck. Needs Playwright with Chromium.
-// node tools/playthrough.mjs [1 1:own 2 ...] [--shots folder]     a job is seed or seed:own (Joe's own broken speaker). Loading takes a minute, a repair 1 to 3.
+//   node tools/playthrough.mjs                                  the paid repair of the neighbour's speaker
+//   node tools/playthrough.mjs --speaker spk_big_puck --games 1,2,3
+//   node tools/playthrough.mjs --own                            Joe's own old speaker, with parts from the donor
+//   node tools/playthrough.mjs --pictures DIR                   also saves pictures
+// --games = seeds. Loading takes a minute, a repair 1 to 3.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { execSync } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
-const args = process.argv.slice(2), at = args.indexOf('--shots'), folder = at >= 0 ? args.splice(at, 2)[1] : null, jobs = (args.length ? args : ['1']).map((a) => { const [seed, role = 'neighbour'] = a.split(':'); return { seed: Number(seed), role }; });
+const { values: args } = parseArgs({ options: { speaker: { type: 'string' }, games: { type: 'string', default: '1' }, own: { type: 'boolean', default: false }, pictures: { type: 'string' } } });
+const folder = args.pictures, role = args.own ? 'own' : 'neighbour', jobs = args.games.split(',').map((seed) => ({ seed: Number(seed), role }));
 const SHEETS = ['spk_square_loop', 'spk_nibble2', 'spk_loudbar_pint', 'spk_big_puck'];
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch { playwright = createRequire(`${execSync('npm root -g').toString().trim()}/`)('playwright'); }
@@ -57,13 +63,15 @@ await page.waitForFunction(() => globalThis.game.isPlaying);
 
 /** -> '' or where he got stuck */
 async function play({ seed, role }) {
+  await page.evaluate(() => { const g = globalThis.game; if (g.world.mode === 'bench') g.world.stand(); });
+  await sleep(800);
   await page.evaluate(({ seed, sheets, role }) => {
     const { game } = globalThis, w = game.state.world;
     Object.assign(w, { turns: {}, places: {}, x: 1.45, z: 2.3, facing: -Math.PI / 2 }); // in front of the table
     game.repair.newGame(seed, { sheets });
     if (role === 'own') game.state.repair.devices.neighbour.done = 'return';
     game.events.dispatchEvent(new CustomEvent('loaded'));
-  }, { seed, sheets: SHEETS, role });
+  }, { seed, sheets: args.speaker ? [args.speaker] : SHEETS, role });
   await sleep(500);
   await page.keyboard.press('KeyE');
   await page.waitForFunction(() => globalThis.game.world.mode === 'bench', null, { timeout: 8000 });
@@ -77,7 +85,7 @@ async function play({ seed, role }) {
     if (s.say !== last) { note(s.say + (s.button ? `  [${s.button}]` : '')); last = s.say; tries = 0; await sleep(350); await shot('step', { seed, role }); }
     if (s.button.startsWith('Open')) { await page.click('.next-step button'); done = true; }
     else if (s.button) { await page.click('.next-step button'); await sleep(600); }
-    else if (/^Let the alcohol|fast asleep/.test(s.say)) await sleep(400);
+    else if (/^Let the alcohol|on the cable/.test(s.say)) await sleep(400);
     else if (!s.spot) await sleep(150);
     else {
       const { spot } = await read(); // it may have turned
@@ -107,7 +115,9 @@ async function play({ seed, role }) {
     await page.click('[data-do=close]:visible');
     const { money, state } = await page.evaluate((id) => ({ money: globalThis.game.state.money, state: globalThis.game.repair.behaviour(id) }), role);
     if (role === 'neighbour' && money <= before) stuck = 'The neighbour did not pay';
-    note(JSON.stringify(state));
+    const record = await page.evaluate(() => globalThis.game.state.hooks.electronics_skill.repair_history.at(-1));
+    note(`works ${record.works}, faults left ${record.problemsLeft.join() || 'none'}, damage ${record.damage.join() || 'none'}, paid $${record.paid}, switches on: ${JSON.stringify(state)}`);
+    if (!record.works || record.problemsLeft.length || record.damage.length) stuck = 'The repair was not clean';
   }
   if (stuck) await shot('stuck', { seed, role }).catch(() => {});
   return stuck;

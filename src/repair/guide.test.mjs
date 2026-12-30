@@ -41,6 +41,7 @@ const longest = {};
 for (let seed = Number(process.argv[2]) || 0, end = Number(process.argv[3]) || 60; seed < end; seed++) for (const id of ['neighbour', 'own']) {
   const p = play(seed, id), name = `game ${seed} ${id} ${p.d.sheet} ${JSON.stringify(p.d.truth)}`;
   const solder = /soldering/.test(p.step.say);
+  if (!solder) assert.ok(p.d.on, `${name}: ready without ever switching on`);
   const { record } = p.repair.finish(id, id === 'own' ? 'keep' : 'return');
   if (solder) { assert.ok(p.d.truth.some((f) => f.way === 'solder'), name); continue; }
   assert.ok(record.works, `${name}: ${record.problemsLeft} ${record.damage}`);

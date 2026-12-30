@@ -541,7 +541,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   let inHand = null, roll = 0, keep = 0; // the tool he used last stays in his hand for a moment
   /** The hand works on what the button is held on, and else rests beside the towel, out of the way. It shakes when he is tired. */
   function placeTools(dt, f) {
-    const c = current(), now = hand.now, driver = tools.driver.group, share = dt > 0 ? 1 - Math.exp(-14 * dt) : 1;
+    const c = current(), now = hand.now, driver = tools.driver.group, share = dt > 0 ? 1 - Math.exp(-9 * dt) : 1, travel = dt > 0 ? 1 - Math.exp(-12 * dt) : 1; // START VALUES: how fast the hand and the tools move
     if (now) { inHand = now.tool; keep = 0.35; } else if ((keep -= dt) <= 0) inHand = null;
     if (!now && !inHand && R().tools?.bit) game.repair.takeBit(null);
     const tool = metering ? 'meter' : inHand;
@@ -565,7 +565,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     eased.at.lerp(tipAt, share);
     eased.axis.lerp(tipAxis, share).normalize();
 
-    const rest = (group, r) => { group.position.copy(r.at); group.quaternion.copy(r.turn); };
+    const rest = (group, r) => { group.position.lerp(r.at, travel); group.quaternion.slerp(r.turn, travel); };
     const bitId = BIT_OF[R().tools?.bit] ?? null, reach = (28 - 8.5) / 1000; // the bit sticks out of the driver this far
     for (const [id, bit] of Object.entries(bits)) if (id !== bitId) rest(bit.group, { at: side.set(...bit.slot.position).add(caseAt), turn: turnBy.setFromEuler(new THREE.Euler(...bit.slot.rotation, 'ZYX')) });
     if (tool !== 'driver') rest(driver, tools.driver.rest);
@@ -578,12 +578,12 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     if (tool === 'driver') {
       const at = eased.at.clone().addScaledVector(eased.axis, bitId ? reach : 0), hole = now?.action === 'turn' && R().devices[c.id].holes[now.target.hole];
       if (hole) roll = (hole.turned - hole.tight) * 2 * PI + Math.sin(now.stuck * 9) * 0.1; // the driver turns with the screw
-      driver.quaternion.copy(hands.hold('r', now ? (Math.sin(roll * 4) > 0 ? 'screwdriver_turn_a' : 'screwdriver_turn_b') : 'screwdriver', at, eased.axis, ARM, dt)).multiply(turnBy.setFromAxisAngle(UP, roll));
-      driver.position.copy(at);
+      driver.quaternion.slerp(hands.hold('r', now ? (Math.sin(roll * 4) > 0 ? 'screwdriver_turn_a' : 'screwdriver_turn_b') : 'screwdriver', at, eased.axis, ARM, dt).multiply(turnBy.setFromAxisAngle(UP, roll)), travel);
+      driver.position.lerp(at, travel);
       if (bitId) { bits[bitId].group.position.copy(at); bits[bitId].group.quaternion.copy(driver.quaternion); }
     } else if (GRIP[tool]) {
       const turn = hands.hold('r', GRIP[tool], eased.at, eased.axis, ARM, dt), group = tool === 'cable' ? cable.group : tools[tool].group;
-      if (!(tool === 'cable' && inPort)) { group.quaternion.copy(turn); group.position.copy(eased.at); }
+      if (!(tool === 'cable' && inPort)) { group.quaternion.slerp(turn, travel); group.position.lerp(eased.at, travel); }
     } else if (tool === 'meter') {
       probes.red.group.quaternion.copy(hands.hold('r', 'probe', eased.at, eased.axis, ARM, dt));
       probes.red.group.position.copy(eased.at);
