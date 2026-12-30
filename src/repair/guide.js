@@ -190,7 +190,7 @@ function* open(r, T, dev, slot, why = '') {
     const { rust } = r.screws[dev.holes[hole].screw];
     yield { thing: { hole }, flow: 'out', say: rust > 0.3 && dev.holes[hole].turned < 0.25 ? 'Rusty screw. Hold until the edge turns red, let go, then hold again' : `${why}${plural(holes.length, 'screw')} ${holes.length === 1 ? 'holds' : 'hold'} the ${name}. Unscrew ${holes.length === 1 ? 'it' : 'them'}` };
   }
-  yield { thing: { slot }, flow: 'out', say: plan.parts[slot].bond && plan.parts[slot].bond.kind !== 'fit' ? `${why}Pry off the ${name}. Ease off if the edge turns red` : `${why}Take out the ${name}` };
+  yield { thing: { slot }, flow: 'out', say: plan.parts[slot].bond && plan.parts[slot].bond.kind !== 'fit' ? `${why}Pry off the ${name}: just hold, it will not break` : `${why}Take out the ${name}` };
 }
 
 /** Right out, off all its cables. */

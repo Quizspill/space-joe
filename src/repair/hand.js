@@ -7,7 +7,7 @@ import { actionFor, isDone, progressOf } from './guide.js';
 const H = { // START VALUES
   turn: 9, start: 2.2, strained: 0.3, // radians per second: a loose screw, one that has to give first, and one that is about to slip
   rock: 3, letGo: 0.12,               // he turns back a little for this many seconds when he lets go: that works a rusty screw loose
-  pry: 0.54, pouch: 0.42, harder: 0.07, patience: 1.2, // force on plastic, on a soft battery, how much harder per second, and after how many seconds
+  pry: 0.54, pouch: 0.42, patience: 1.2,          // force on plastic and on a soft battery; seconds before a stuck plug is pulled harder
   pull: 0.5, tug: 0.25,               // on a plug, and how much harder per second once it sticks
   liftMm: 32,                         // millimetres per second
   home: 0.45,                         // seconds until a part is back over its place
@@ -28,7 +28,7 @@ export function createHand(repair, state) {
         const speed = danger > 0.78 ? H.strained : (flow === 'in' ? turned > 0 : turned > 0.25) ? H.turn : H.start;
         return { turn: (hold.letGo > 0 ? -H.rock : speed) * way * dt, press: 0.55, tilt: 0 };
       }
-      case 'pry': return { force: (pouch ? H.pouch : H.pry) + harder * H.harder, angle: T.bonds[planFor(d).parts[target.slot].bond.kind].angle };
+      case 'pry': return { gentle: true, force: pouch ? H.pouch : H.pry, angle: T.bonds[planFor(d).parts[target.slot].bond.kind].angle }; // one button cannot ease off a little, so prying never breaks
       case 'press': return { force: pouch ? 0.3 : 0.55 };
       case 'lift': hold.mm = slot.points.some((p) => p > 0.05) ? 0 : (hold.mm ?? 0) + dt * H.liftMm; return { pull: 0.45, tilt: 0, mm: hold.mm };
       case 'place': hold.home = Math.min(1, t / H.home); return { offset: hold.home < 1 ? 40 * (1 - hold.home) : 0.3, tilt: 1, press: hold.home < 1 ? 0 : 0.45 };

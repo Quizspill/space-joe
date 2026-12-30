@@ -50,6 +50,28 @@ for (let seed = Number(process.argv[2]) || 0, end = Number(process.argv[3]) || 6
   const l = longest[p.d.sheet] ??= { n: 0, holds: 0, seconds: 0 };
   l.n++; l.holds += p.holds; l.seconds += p.seconds;
 }
+// Prying can never break anything, however long he holds, however tired he is and however old the plastic
+for (let seed = 0; seed < 8; seed++) {
+  const { game, repair } = setup(seed);
+  repair.newGame(seed, { sheets: readySpeakers });
+  const d = game.state.repair.devices.neighbour, hand = createHand(repair, () => game.state.repair);
+  repair.toBench('neighbour');
+  d.looks.yellowed = 1;
+  for (let i = 0; i < 14 * 60; i++) game.step(1); // late in the day: very tired
+  let n = 0;
+  for (let step; (step = nextStep(game.state.repair, repair.tuning)).thing;) {
+    assert.ok(++n < 80, `game ${seed}: stuck at ${step.say} ${hand.look(step.thing, step.flow)?.why ?? ''}`);
+    assert.ok(hand.start(step.thing, step.flow).ok, step.say);
+    const pry = hand.now.action === 'pry';
+    for (let t = 0, red = 0; hand.now && t < 30; t += DT) {
+      const f = hand.update(DT), events = f.events.map((e) => e.type);
+      if (pry) assert.ok(!events.some((e) => ['part_cracked', 'battery_punctured'].includes(e)), `game ${seed}: ${step.say}`);
+      red = f.tint > 0.1 ? red + DT : 0;
+      if ((!pry && red > 0.25) || (step.thing.button && t > 0.8)) hand.letGo(); // on a pry he keeps holding, red or not
+    }
+    hand.stop();
+  }
+}
 // Never letting go at the red edge still breaks something now and then: mistakes stay possible
 let broken = 0;
 for (let seed = 0; seed < 25; seed++) broken += play(seed, 'neighbour', { react: Infinity }).log.filter((e) => ['slip', 'part_cracked', 'wire_torn', 'battery_punctured'].includes(e)).length;
