@@ -1,0 +1,108 @@
+// Phones (tier 3 devices). Researched from real phones and turned into invented ones (AGENTS.md C18). Sources and doubts: research/devices/phones.md
+// Names live in src/data/names.js: names.companies[company].devices[model]. Never type them here.
+// Parts, screws and memory versions come straight from the 3D model's own numbers (src/models/phones/specs), so sheet and model cannot disagree.
+// Every price, part value and fault weight is a START VALUE. Self-check: node src/data/devices/phones.check.mjs
+// A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
+import { slotsOf } from '../../models/phones/repair-plan.js';
+import { spec as pulse15 } from '../../models/phones/specs/pulse15.js';
+import { spec as pulse15jumbo } from '../../models/phones/specs/pulse15jumbo.js';
+import { spec as pulse15nectar } from '../../models/phones/specs/pulse15nectar.js';
+import { spec as pulse15nectarjumbo } from '../../models/phones/specs/pulse15nectarjumbo.js';
+
+/** What each fault looks like and how to find it. Ids are also the damage states of the 3D models. */
+export const phoneFaultTypes = {
+  cracked_screen: { label: 'Cracked screen glass', symptom: 'Cracks spread from one corner. The picture is still fine.', cause: 'Dropped on a hard floor.', test: 'Look at it under the lamp, then swipe over every part of the screen: glass broken, touch and picture good.' },
+  bad_display: { label: 'Damaged display', symptom: 'Bright lines, a black ink-like spot, or bands that stay dark.', cause: 'A hard knock broke the thin picture layer under the glass.', test: 'Turn it on and look. Lines that move when the plug is pressed point to the plug instead.' },
+  dead_display: { label: 'Dead display', symptom: 'Rings and buzzes, but the screen stays black.', cause: 'Broken panel or torn screen cable after a drop.', test: 'Call it or plug it in: sound without a picture. Try a known good screen before touching the board.' },
+  cracked_back: { label: 'Cracked back glass', symptom: 'Cracks and loose splinters on the back.', cause: 'Dropped on its back.', test: 'Look at it. Feel for loose glass with a tool, not a finger.' },
+  cracked_lens: { label: 'Cracked camera glass', symptom: 'Blurry photos with streaks around lights.', cause: 'A stone or a corner hit the camera glass.', test: 'Take a photo of the lamp. Streaks with a clean camera under the glass mean only the glass is broken.' },
+  dead_battery: { label: 'Worn-out battery', symptom: 'Dies in an hour, or turns off at 30 percent.', cause: 'Age and hundreds of charges.', test: 'Measure at the battery plug: a full cell reads about 4.4 V. It drops fast under load when it is worn out.' },
+  swollen_battery: { label: 'Swollen battery', symptom: 'The screen lifts on one side and light shows through the gap.', cause: 'Gas inside an old or overheated cell.', test: 'Look along the edge. Never press the screen down, bend, charge or pry at the cell with metal.' },
+  port_dirt: { label: 'Dirt in the charge port', symptom: 'The cable will not click in, or charges only at an angle.', cause: 'Pocket lint packed into the port.', test: 'Look inside under the lamp. Clean with a plastic pick, power off.' },
+  bent_pins: { label: 'Bent port contacts', symptom: 'Charges one way round only, or not at all.', cause: 'A cable was forced in or something was pushed into the port.', test: 'Look at the row of contacts with a magnifier: some stand out of line.' },
+  bad_port: { label: 'Broken charge port', symptom: 'The port wobbles and charging stops when the cable moves.', cause: 'The cable was pulled sideways.', test: 'Measure 5 V behind the port with a cable in, then move the cable.' },
+  worn_buttons: { label: 'Worn side buttons', symptom: 'A button needs a hard press or does nothing.', cause: 'The small dome switch behind it is flat.', test: 'Press the switch itself with the phone open. No click means the button strip is worn.' },
+  blown_speaker: { label: 'Blown loudspeaker', symptom: 'Buzzing or no sound from the bottom. Calls at the ear are fine.', cause: 'Water, dust or years at full volume.', test: 'Play a tone. Then measure the speaker contacts: no reading means a broken coil.' },
+  torn_wire: { label: 'Torn flat cable', symptom: 'One function is gone, often after someone opened it before.', cause: 'The screen was pulled off too far, too fast.', test: 'Look along each flat cable for a tear. Check the lines with the multimeter on beep.' },
+  loose_plug: { label: 'Plug shaken loose', symptom: 'Works on and off, changes when pressed.', cause: 'A drop pushed a small press plug half off.', test: 'Open it and press every plug home. The fault goes away.' },
+  corrosion: { label: 'Water damage', symptom: 'Odd faults that change every day. White or green crust inside.', cause: 'Dropped in water, or worn-out seals.', test: 'Open it and look at every plug and chip under the magnifier. Keep the power off until it is clean and dry.' },
+  bad_ram: { label: 'Bad memory (RAM) chip', symptom: 'Random crashes and restarts. The memory test fails.', cause: 'A drop cracked the chip or the solder balls under it.', test: 'Run the memory test several times: errors at the same place each time. Current on the bench supply stops early while it starts.' },
+  bad_storage: { label: 'Failing storage chip', symptom: 'Restarts over and over at the logo, loses files, or is very slow.', cause: 'Worn-out storage cells, or a chip damaged by heat or a knock.', test: 'Run the storage test. Read errors, or a phone that never gets past the logo with a normal start current.' },
+  burnt_power_chip: { label: 'Burnt power chip', symptom: 'Fully dead, with a good battery.', cause: 'A short on the board, water, or a poor earlier repair.', test: 'Battery good, main power lines read 0 V. The chip gets hot at once or has a burn mark.' },
+  burnt_charge_chip: { label: 'Burnt charging chip', symptom: 'Runs, but does not charge with any cable.', cause: 'A cheap or broken charger sent too much voltage.', test: 'The port gives 5 V, but no charging voltage reaches the battery plug.' },
+  shorted_capacitor: { label: 'Shorted capacitor', symptom: 'Dead, and one spot on the board gets hot.', cause: 'A tiny part failed and connects power straight to ground.', test: 'The power line beeps to ground. On the bench supply the current jumps up: find the hot part.' },
+  damaged_traces: { label: 'Cut board traces', symptom: 'One function is dead after a repair by someone else.', cause: 'A slipped tool cut the thin copper lines.', test: 'Find the scrape with the magnifier and check each line across it with the multimeter on beep.' },
+  dead_board: { label: 'Dead main board', symptom: 'Nothing at all, with a good battery, port and screen.', cause: 'Several chips burnt after water or a short.', test: 'Every power test fails at more than one place. Often cheaper to sell for parts.' },
+};
+const FIX = { // tool tier and what to do
+  cracked_screen: [3, 'screen'], bad_display: [3, 'screen'], dead_display: [3, 'screen'], cracked_back: [3, 'back_glass'], cracked_lens: [3, 'back_glass'], dead_battery: [2, 'battery'], swollen_battery: [2, 'battery'], port_dirt: [1, null], bent_pins: [2, 'port'], bad_port: [2, 'port'],
+  worn_buttons: [2, 'buttons_right'], blown_speaker: [2, 'loudspeaker'], torn_wire: [2, null], loose_plug: [2, null], corrosion: [3, null], bad_ram: [4, 'ram'], bad_storage: [4, 'storage'], burnt_power_chip: [4, 'power_chip'], burnt_charge_chip: [4, 'charge_chip'], shorted_capacitor: [4, null], damaged_traces: [4, null], dead_board: [4, 'board'],
+};
+const HOW = { port_dirt: 'Clean the port with a plastic pick.', torn_wire: 'Fit a new cable or the part it belongs to.', loose_plug: 'Press the plug home.', corrosion: 'Clean the board and plugs with alcohol, dry it, then test every part.', shorted_capacitor: 'Lift the shorted part with hot air, clean the pads and fit a new one.', damaged_traces: 'Scrape the lines clean, bridge them with thin wire and cover them.' };
+const WEIGHTS = { cracked_screen: 20, bad_display: 6, dead_display: 4, cracked_back: 9, cracked_lens: 3, dead_battery: 13, swollen_battery: 3, port_dirt: 6, bent_pins: 2, bad_port: 5, worn_buttons: 3, blown_speaker: 3, torn_wire: 2, loose_plug: 2, corrosion: 5, bad_ram: 3, bad_storage: 3, burnt_power_chip: 2, burnt_charge_chip: 2, shorted_capacitor: 2, damaged_traces: 1, dead_board: 1 };
+
+// part: name, how it is held, connection, harvest, value as a share of the working price (low, high)
+const PART = {
+  case: ['Metal frame with middle plate', 'everything screws into it', 'none', 'sell', [0.03, 0.08]], screen: ['Screen with display', 'glue all around, two bottom screws, clips', 'ribbon', 'sell', [0.2, 0.42]], screen_seal: ['Screen seal', 'sticky on both sides, use it once', 'none', 'scrap', [0, 0]],
+  back_glass: ['Back glass with camera housing', 'glue all around', 'none', 'sell', [0.03, 0.08]], board_cover: ['Board cover', 'screws', 'none', 'keep', [0.002, 0.006]], lower_cover: ['Lower cover', 'screws', 'none', 'keep', [0.002, 0.006]], middle_cover: ['Middle cover', 'one screw and a hook', 'none', 'keep', [0.002, 0.006]], screen_cover: ['Screen plug cover', 'one screw and a hook, under the screen', 'none', 'keep', [0.002, 0.006]], sensor_cover: ['Sensor plug cover', 'one screw and a hook, under the screen', 'none', 'keep', [0.002, 0.006]], battery_strip: ['Battery pull strip', 'stretchy glue, use it once', 'none', 'scrap', [0, 0]], battery: ['Battery', 'pull strips or glue', 'ribbon', 'keep', [0.04, 0.1]],
+  rear_camera: ['Rear cameras', 'screws', 'ribbon', 'sell', [0.08, 0.18]], front_camera: ['Front camera', 'sits in a bracket', 'ribbon', 'sell', [0.03, 0.07]], earpiece: ['Ear speaker', 'screws', 'ribbon', 'keep', [0.01, 0.03]], loudspeaker: ['Loudspeaker', 'screws', 'contacts', 'keep', [0.01, 0.03]], vibration_motor: ['Vibration motor', 'screws', 'ribbon', 'keep', [0.01, 0.02]],
+  port: ['Charge port with cable board', 'screws and glue', 'ribbon', 'keep', [0.02, 0.05]], coil: ['Wireless charging coil', 'glue', 'ribbon', 'keep', [0.01, 0.03]], buttons_left: ['Left button strip', 'tape', 'ribbon', 'keep', [0.005, 0.02]], buttons_right: ['Right button strip', 'tape', 'ribbon', 'keep', [0.005, 0.02]], sim_tray: ['SIM tray', 'slides in', 'none', 'keep', [0.005, 0.01]], sim_reader: ['SIM reader', 'solder', 'soldered', 'keep', [0.004, 0.01]],
+  board: ['Main board', 'screws', 'ribbon', 'sell', [0.2, 0.4]], radio_board: ['Radio board', 'solder ring under the main board', 'soldered', 'keep', [0.03, 0.08]], ram: ['Memory (RAM) chip', 'solder balls', 'soldered', 'keep', [0.03, 0.06]], storage: ['Storage chip', 'solder balls', 'soldered', 'keep', [0.03, 0.08]], power_chip: ['Power chip', 'solder balls', 'soldered', 'keep', [0.01, 0.03]], charge_chip: ['Charging chip', 'solder balls', 'soldered', 'keep', [0.005, 0.015]],
+};
+
+function sheet({ spec: P, colours, price, ...rest }) {
+  const slots = slotsOf(P), lid = P.opens === 'back' ? 'back_glass' : 'screen', group = {};
+  for (const s of P.inside.screws) { const g = group[s.id] ??= { ...s, lengths: [] }; g.lengths.push(s.mm); }
+  const screws = [...(P.sides.screws.length ? [{ id: 'bottom', drive: P.sides.screwDrive ?? 'P2', mm: P.sides.screwMm, count: P.sides.screws.length, holds: lid, hiddenUnder: null }] : []),
+    ...Object.values(group).map((g) => ({ id: g.id, drive: g.drive, mm: Math.max(...g.lengths), lengths: g.lengths, count: g.lengths.length, holds: g.part, hiddenUnder: g.back ? 'screen' : g.part.endsWith('cover') ? lid : P.inside.covers.some((c) => c.slot === 'board_cover') && ['board', 'rear_camera'].includes(g.part) ? 'board_cover' : lid }))];
+  const weights = Object.entries(WEIGHTS).filter(([k]) => !(k === 'worn_buttons' && !slots.includes('buttons_right'))), total = weights.reduce((s, [, w]) => s + w, 0);
+  return {
+    ...rest, price, tier: 3, opens: P.opens ?? 'front', sizeMm: { w: P.size.w, h: P.size.h, d: P.size.d },
+    memory: { storageGB: P.variants[0].gb, ramGB: P.variants[0].ram.gb },
+    buttons: P.sides.buttons.map((b) => b.name.replace('button_', '').replace('_', ' ')),
+    variants: [...Object.entries(colours).map(([id, label]) => ({ id, kind: 'colour', label, hex: P.colours[id].back })),
+      ...P.variants.slice(1).map((v) => ({ id: v.id, kind: 'revision', label: `${v.gb} GB, ${v.ram.gb} GB RAM`, storageGB: v.gb, ramGB: v.ram.gb, priceTimes: v.priceTimes ?? 1, changes: 'Other storage or memory chip on the main board.' }))],
+    parts: slots.map((id) => { const [name, heldBy, connection, harvest, value] = PART[id]; return { id, name, count: id === 'battery_strip' ? P.inside.battery.strips.length : 1, where: ['screen', 'back_glass', 'sim_tray', 'case'].includes(id) ? 'outside' : ['ram', 'storage', 'power_chip', 'charge_chip', 'sim_reader', 'radio_board'].includes(id) ? 'on the main board' : 'inside', heldBy, connection, harvest, value: value.map((k) => Math.round(k * price.usedWorking[0] * 2) / 2) }; }),
+    screws,
+    faults: weights.map(([type, w]) => ({ type, tier: FIX[type][0], weight: w * 100 / total, fix: HOW[type] ?? `Fit a good ${PART[FIX[type][1]][0].toLowerCase()}.` })),
+  };
+}
+
+export const phones = [
+  sheet({
+    id: 'phn_mango_pulse15', company: 'mango', model: 'pulse15', spec: pulse15, year: 2023, weightG: 171, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 799, usedWorking: [270, 370], broken: [70, 150] }, chip: 'PIT-16', screen: { inches: 6.1, px: [1179, 2556], hz: 60, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 3349, volts: 3.87, fullVolts: 4.46, connection: 'ribbon', heldBy: 'two pull strips' },
+    colours: { pink: 'Pink', yellow: 'Yellow', green: 'Green', blue: 'Blue', black: 'Black' },
+    look: 'Soft pastel phone with a matte glass back and metal sides in the same colour. A square camera island in the top left corner holds two ringed lenses on a diagonal, a small round lamp and a microphone. Power button on the right; a ring switch with an orange mark, two volume buttons and the SIM tray on the left. It opens from the back: the battery fills the middle, the narrow main board stands on the right, a steel camera housing sits in the corner.',
+    unverified: { 'screws.board': 'The real ones are hexagon standoffs of 2.9, 3.5 and 3.9 mm; ours are cross screws of 2.9 mm.', 'screws.loudspeaker': 'The real one also has a three-point screw shared with a grounding clip.', 'battery.volts': 'Usual value for this kind of cell.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
+    sources: { specs: ['S17'], opening: ['S18', 'S19'], battery: ['S20'], board: ['S21'], cameras: ['S22'], speakers: ['S21', 'S23'], motor: ['S24'], chips: ['S11'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse15jumbo', company: 'mango', model: 'pulse15jumbo', spec: pulse15jumbo, year: 2023, weightG: 201, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 899, usedWorking: [310, 420], broken: [85, 170] }, chip: 'PIT-16', screen: { inches: 6.7, px: [1290, 2796], hz: 60, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 4383, volts: 3.87, fullVolts: 4.46, connection: 'ribbon', heldBy: 'two pull strips' },
+    colours: { pink: 'Pink', yellow: 'Yellow', green: 'Green', blue: 'Blue', black: 'Black' },
+    look: 'Large soft pastel phone with a matte glass back and metal sides in the same colour. A square camera island in the top left corner holds two ringed lenses on a diagonal, a small round lamp and a microphone. Power button on the right; a ring switch with an orange mark, two volume buttons and the SIM tray on the left. It opens from the back: the battery fills the middle, the narrow main board stands on the right, a steel camera housing sits in the corner. One long loudspeaker box runs along the bottom, with a square vibration motor above it.',
+    unverified: { 'screws.board': 'The real ones are hexagon standoffs of 2.9, 3.5 and 3.9 mm; ours are cross screws of 2.9 mm.', 'screws.loudspeaker': 'The real one also has a three-point screw shared with a grounding clip.', 'battery.volts': 'Usual value for this kind of cell.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
+    sources: { specs: ['S25'], opening: ['S26', 'S27'], battery: ['S28'], board: ['S21'], cameras: ['S29'], speakers: ['S30', 'S31'], motor: ['S32'], chips: ['S11'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse15nectar', company: 'mango', model: 'pulse15nectar', spec: pulse15nectar, year: 2023, weightG: 184, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 999, usedWorking: [330, 450], broken: [90, 190] }, chip: 'PIT-17', screen: { inches: 6.4, px: [1206, 2622], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide', '12 MP 3x tele'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 3274, volts: 3.88, fullVolts: 4.48, connection: 'ribbon', heldBy: 'three pull strips' },
+    colours: { blue: 'Blue', black: 'Black', white: 'White', sand: 'Sand' },
+    look: 'Flat screen and flat matte metal sides with round corners. Matte glass back in one soft colour with a shiny mango mark in the middle. A raised square camera island in the top left corner with three big ringed lenses in a triangle, a round lamp above the third one and a dark depth sensor below it. Power button on the right; a short action button, two volume buttons and the SIM tray on the left.',
+    unverified: { sizeMm: 'Own body, between two real sizes of the same family.', 'screws.board': 'No source showed the board screws.', weightG: 'Scaled from the real phone to our size.', 'battery.volts': 'Usual value for this kind of cell.', cameras: 'Which lens sits top left and which beside is from memory, not from a source.', price: 'START VALUE.' },
+    sources: { specs: ['S1'], opening: ['S3', 'S4'], battery: ['S1', 'S4'], cameras: ['S1', 'S7', 'S8'], speakers: ['S5', 'S9'], motor: ['S6'], chips: ['S11'], back: ['S10'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse15nectarjumbo', company: 'mango', model: 'pulse15nectarjumbo', spec: pulse15nectarjumbo, year: 2023, weightG: 221, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1199, usedWorking: [430, 560], broken: [120, 240] }, chip: 'PIT-17', screen: { inches: 6.9, px: [1290, 2796], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide', '12 MP 5x folded tele'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 4440, volts: 3.88, fullVolts: 4.48, connection: 'ribbon', heldBy: 'three pull strips' },
+    colours: { blue: 'Blue', black: 'Black', white: 'White', sand: 'Sand' },
+    look: 'The Pulse 15 Nectar grown by 5 mm in width and 13 mm in height, with the same flat matte metal sides and matte glass back. The same square camera island sits in the top left corner, but a folded long-reach camera sits behind the upper lens. Inside, a much larger battery fills the extra room next to the same narrow main board.',
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.vibration_motor': 'The real one has one cross screw (2.9 mm) and one hexagon standoff (3.8 mm); ours has two cross screws.', 'battery.volts': 'Taken from the smaller phone.', price: 'START VALUE.' },
+    sources: { specs: ['S12'], battery: ['S12', 'S13'], cover: ['S14'], speakers: ['S14', 'S15'], cameras: ['S16'], motor: ['S13'], chips: ['S11'] },
+  }),
+];

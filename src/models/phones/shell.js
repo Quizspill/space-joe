@@ -1,0 +1,270 @@
+// The outside of any phone, built from the numbers in its spec (specs/<id>.js): frame with a real inner wall, front, back, camera housing, sides.
+// Format: src/CONTRACT.md, plus `home` on every part: which slot, screw hole or cable of the repair rules it belongs to.
+// Millimetres. +Y = top of the phone, +Z = screen side, +X = right side seen from the front. P = spec, q = how finely curves are cut (1 = close up).
+import { UV_TILE_MM, Mesh, Path, roundRect, circle, polar, offset, move } from '../geometry.js';
+
+// Single-axis turns only, so the X-then-Y-then-Z order can never be misread. Local +z always points out of the phone.
+export const FACE = { right: [0, Math.PI / 2, 0], left: [0, -Math.PI / 2, 0], bottom: [Math.PI / 2, 0, 0], top: [-Math.PI / 2, 0, 0], back: [0, Math.PI, 0] };
+const HOLE_E = 0.09;                                // rounded edge of every opening in the frame
+const MESH_DEPTH = 0.75;
+const UNDER = 0.005, LAP = 0.03;                    // printed layers start UNDER lower and are lapped, so no seam can open
+export const pill = (w, h, n = 16) => roundRect(w, h, Math.min(w, h) / 2, n);
+// 0..1 across the part, v = 0 at the bottom
+export const unitUV = (w, h, cx = 0, cy = 0) => (x, y) => [(x - cx) / w + 0.5, (y - cy) / h + 0.5];
+export const at = (home, parts) => parts.map((p) => ({ ...p, home }));
+
+export function shellTools(P, q = 1) {
+  const { w: W, h: H, d: D } = P.size, F = P.frame, G = F.seat + 0.03; // glass panels start this far in from the outer face
+  const n = (k, least = 6) => Math.max(least, 2 * Math.round(k * q / 2));
+  const body = () => roundRect(W, H, P.corner.r, n(40, 10), P.corner.ramp);
+  const sides = [
+    { name: 'top', o: [0, H / 2, 0], t: [-1, 0, 0], n: [0, 1, 0] }, { name: 'left', o: [-W / 2, 0, 0], t: [0, -1, 0], n: [-1, 0, 0] },
+    { name: 'bottom', o: [0, -H / 2, 0], t: [1, 0, 0], n: [0, -1, 0] }, { name: 'right', o: [W / 2, 0, 0], t: [0, 1, 0], n: [1, 0, 0] },
+  ];
+  return { W, H, D, F, G, n, body, sides };
+}
+
+export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
+  const { W, H, D, F, G, n, body, sides } = shellTools(P, q), GLASS_IN = P.glassIn, S = P.sides;
+  const round = (r, k) => circle(r, n(k, 8)), slot = (w, h, k = 16) => pill(w, h, n(k, 4));
+
+  // ---------- openings in the four sides: s = mm along the side, counter-clockwise seen from the front, zero at its middle ----------
+  function sideHoles() {
+    const holes = { top: [], left: [], bottom: [], right: [] };
+    const add = (side, s, outline, depth, z = 0, bore = 0) => holes[side].push({ outline: move(outline, s, z), s, z, depth, bore }); // depth 0 = right through; bore = narrower hole on through the wall
+    for (const b of S.buttons) add(b.side, b.side === 'right' ? b.y : -b.y, roundRect(b.len + 0.24, b.w + 0.24, b.w * 0.45 + 0.12, n(16, 4)), 1.25, b.z ?? 0);
+    if (S.sim) add(S.sim.side, S.sim.side === 'right' ? S.sim.y : S.sim.side === 'left' ? -S.sim.y : S.sim.y, slot(S.sim.len + 0.12, S.sim.w + 0.12, 24), 0, S.sim.z);
+    add('bottom', 0, slot(S.port.w, S.port.h, 28), 0, S.port.z ?? 0);
+    if (S.jack) add(S.jack.side ?? 'bottom', S.jack.x, round(S.jack.r ?? 1.85, 48), 0, S.jack.z ?? 0);
+    for (const x of S.screws) add('bottom', x, round(0.92, 40), 1, 0, 0.6);
+    for (const { side, r, x, z = 0 } of S.meshes) for (const c of x) add(side, side === 'top' ? -c : c, round(r, 32), MESH_DEPTH + 0.1, z);
+    return holes;
+  }
+
+  // ---------- frame and antenna bands ----------
+  // Cross-section of the frame wall: d = 0 is the outer face, "rim" is the edge, lip and glass ledge.
+  const { flat: FLAT, lip: LIP, inset: IN, seat: SEAT, shelf: SHELF, wall: WALL } = F;
+  const rimPath = (top) => {
+    const f = top ? 1 : -1, p = top ? new Path(0, FLAT) : new Path(-WALL, -SHELF);
+    if (top) p.arc('z', -IN, LIP, n(10, 3)).line(-SEAT + 0.05, LIP).arc('d', -SEAT, LIP - 0.05, 3).line(-SEAT, SHELF).line(-WALL, SHELF);
+    else p.line(-SEAT, f * SHELF).line(-SEAT, f * (LIP - 0.05)).arc('z', -SEAT + 0.05, f * LIP, 3).line(-IN, f * LIP).arc('d', 0, f * FLAT, n(10, 3));
+    return p;
+  };
+  const RIMS = [rimPath(true), rimPath(false)], OUTER = new Path(0, -FLAT).line(0, FLAT), INNER = new Path(-WALL, SHELF).line(-WALL, -SHELF);
+  const onSide = (side, s) => ({ x: side.o[0] + side.t[0] * s, y: side.o[1] + side.t[1] * s, nx: side.n[0], ny: side.n[1] });
+
+  // Straight run of frame wall from s = a to b, with its openings.
+  function straight(m, side, a, b, holes, s0) {
+    for (const p of RIMS) m.loft([onSide(side, a), onSide(side, b)], p, { open: true, s0 });
+    const rect = (h) => [[a, -h], [b, -h], [b, h], [a, h]].map(([x, y]) => ({ x, y })), uv = (x, y) => [(s0 + x - a) / UV_TILE_MM, (y + FLAT) / UV_TILE_MM];
+    m.setBasis(side.o, side.t, [0, 0, 1], side.n);
+    m.cap(rect(FLAT), holes.map((h) => offset(h.outline, HOLE_E)), 0, true, uv);
+    const bores = [];
+    for (const h of holes) {
+      m.pocket(h.outline, HOLE_E, h.depth || WALL, !!h.depth && !h.bore);
+      if (!h.depth) bores.push(h.outline);
+      else if (h.bore) { // screw seat with the narrower threaded hole behind it
+        const c = move(round(h.bore, 32), h.s, h.z);
+        m.cap(h.outline, [c], -h.depth).loft(c, new Path(0, -h.depth).line(0, -WALL));
+        bores.push(c);
+      }
+    }
+    m.cap(rect(SHELF), bores, -WALL, false, uv);
+    m.setBasis();
+  }
+
+  function buildFrame() {
+    const outline = body(), k = outline.length / 4, holes = sideHoles(), m = new Mesh(), parts = [];
+    let s0 = 0;
+    // Around the phone: corner, side, corner, side... Each antenna band cuts the metal right through, like the real thing.
+    // Bands are moulded in and never come out, so the buried faces where metal meets band are left out: frame plus bands
+    // together form one sealed surface. All of them share one origin, so the seams match exactly.
+    sides.forEach((side, i) => {
+      const corner = outline.slice(i * k, (i + 1) * k);
+      for (const p of [OUTER, ...RIMS, INNER]) m.loft(corner, p, { open: true, s0 });
+      for (let j = 1; j < corner.length; j++) s0 += Math.hypot(corner[j].x - corner[j - 1].x, corner[j].y - corner[j - 1].y);
+      const last = corner.at(-1), end = (last.x - side.o[0]) * side.t[0] + (last.y - side.o[1]) * side.t[1], bands = S.bands[side.name] ?? [];
+      let a = end;
+      const run = (b) => { straight(m, side, a, b, holes[side.name].filter((h) => h.outline[0].x > a && h.outline[0].x < b), s0); s0 += b - a; };
+      bands.forEach((s, j) => {
+        const w = S.bandW ?? 1.2;
+        run(s - w / 2);
+        const band = new Mesh();
+        straight(band, side, s - w / 2, s + w / 2, [], 0);
+        parts.push(band.part(`antenna_band_${side.name}${bands.length > 1 ? (bands.length > 2 ? `_${j + 1}` : (j ^ (side.name === 'left') ? '_upper' : '_lower')) : ''}`, 'phone_band'));
+        a = s + w / 2; s0 += w;
+      });
+      run(-end);
+    });
+    return [m.part('frame', F.material), ...parts];
+  }
+
+  // ---------- front ----------
+  // Edge of the front glass: follows the frame, with a shallow notch at the top that leaves room for the earpiece.
+  function frontOutline() {
+    const E = P.front.earpiece, o = offset(body(), -G);
+    if (E?.kind !== 'edge') return o;
+    const depth = 0.45, half = E.w / 2 + 2.1, run = 2.4, y0 = H / 2 - G, notch = [], N = n(24, 4);
+    for (const side of [1, -1]) for (let i = 0; i <= N; i++) {
+      const t = side > 0 ? i / N : 1 - i / N, f = depth * t * t * t * (t * (6 * t - 15) + 10);
+      const slope = -side * depth * 30 * t * t * (1 - t) * (1 - t) / run, l = Math.hypot(slope, 1);
+      notch.push({ x: side * (half - run * t), y: y0 - f, nx: slope / l, ny: 1 / l });
+    }
+    o.splice(o.length / 4, 0, ...notch);
+    return o;
+  }
+
+  function buildFront() {
+    const { active: A, cut: C, earpiece: E } = P.front, edge = frontOutline(), active = offset(body(), -A), parts = [], TOP = D / 2, dome0 = P.front.curve ?? 1.1, gz = TOP - dome0 * 0.41;
+    const uv = unitUV(W - 2 * G, H - 2 * G), INK = GLASS_IN - 0.015, SHELF_UP = SHELF, lay = F.shelf + 0.05;
+    const glass = new Mesh();
+    glass.loft(edge, new Path(-0.05, GLASS_IN).arc('d', 0, GLASS_IN + 0.05, 3).line(0, gz).arc('z', -dome0, TOP, n(12, 4)), { uv });
+    glass.cap(offset(edge, -dome0), [], TOP, true, uv).cap(offset(edge, -0.05), [], GLASS_IN, false, uv);
+    parts.push(glass.part('cover_glass', 'cover_glass', { origin: [0, 0, GLASS_IN] }));
+
+    const cut = move(slot(C.w, C.h, 24), C.x ?? 0, C.y);
+    parts.push(new Mesh().slab(active, lay, INK - UNDER, 0.004, { holes: [cut], uv: unitUV(W - 2 * A, H - 2 * A) })
+      .part('display_panel', on ? P.screenMaterial : 'display_off', { origin: [0, 0, lay] }));
+    parts.push(new Mesh().slab(offset(edge, -0.06), INK - 0.185, INK, 0.004, { holes: [offset(active, -LAP)], uv }).part('display_border', 'display_border', { origin: [0, 0, INK - 0.185] }));
+
+    // front camera island: black plate with an opening for the camera and one for the sensors
+    const o = [C.x ?? 0, C.y, INK], r = C.r ?? 1.28, lensHole = move(round(r, 64), C.lens ?? 0, 0), sensors = C.sensor === undefined ? [] : [move(slot(3.4, 1.5), C.sensor, 0)];
+    parts.push(new Mesh().slab(offset(slot(C.w, C.h, 24), LAP), -0.3, 0, 0.004, { holes: [lensHole, ...sensors].map((h) => offset(h, -LAP)), uv: unitUV(C.w + 2 * LAP, C.h + 2 * LAP) }).part('front_camera_plate', 'display_border', { position: o }));
+    if (sensors.length) parts.push(new Mesh().slab(slot(3.4, 1.5), -0.3, -UNDER, 0.004, { uv: unitUV(3.4, 1.5) }).part('front_sensor_window', 'sensor_window', { position: [o[0] + C.sensor, C.y, INK] }));
+    const cam = { position: [o[0] + (C.lens ?? 0), C.y, INK] }, k = r / 1.28;
+    // camera barrel: a stepped cup, so nothing behind it can be seen
+    const barrel = [new Mesh().loft(round(r, 64), new Path(0, -1.3).line(0, -0.31).line(-0.2 * k, -0.31).line(-0.4 * k, -0.4).line(-0.4 * k, -0.5).line(-0.5 * k, -0.5).line(-0.5 * k, -0.8), { uv: unitUV(2 * r, 2 * r) })
+      .cap(round(r - 0.5 * k, 64), [], -0.8, true, unitUV(2 * r, 2 * r)).cap(round(r, 64), [], -1.3, false, unitUV(2 * r, 2 * r)).part('front_camera_barrel', 'display_border', cam),
+    dome(r * 0.6, -0.8, -0.62, 0.17, 64).part('front_camera_lens', 'lens_glass', cam)];
+    const rest = [];
+    if (E?.kind === 'edge') rest.push(new Mesh().slab(slot(E.w, 0.42, 12), 2.89, 3.2, 0.03).part('earpiece_mesh', 'speaker_mesh', { origin: [0, 0, 3.2], position: [0, H / 2 - SEAT - 0.225, SHELF_UP + 0.5] }));
+    // black adhesive gasket on the frame's ledge: seals the glass and darkens the gap around it
+    const seal = new Mesh().slab(offset(body(), -SEAT - 0.01), SHELF, INK - 0.195, 0.004, { holes: [offset(body(), -WALL + 0.3)], uv }).part('display_gasket', 'phone_adhesive', { origin: [0, 0, SHELF] });
+    return [...at({ slot: 'screen' }, parts), ...at({ slot: 'front_camera' }, barrel), ...at({ slot: 'case' }, rest), ...at({ slot: 'screen_seal' }, [seal])];
+  }
+
+  // Glass disc with a gently domed top: z0 = underside, z1 = top at the rim.
+  function dome(r, z0, z1, rise, seg) {
+    const e = 0.04, m = new Mesh(), uv = unitUV(2 * r, 2 * r);
+    m.loft(round(r, seg), new Path(-e, z0).arc('d', 0, z0 + e, 2).line(0, z1 - e).arc('z', -e, z1, 3)
+      .curve((t) => { const p = (1 - t) * (r - e); return [p - r, z1 + rise * (1 - (p / (r - e)) ** 2)]; }, n(8, 2)), { uv });
+    return m.cap(round(r - e, seg), [], z0, false, uv);
+  }
+  // Metal ring. UVs: u = once around, v = 0 (inner) to 1 (outer) over the part you can see, so machining lines run around it.
+  function ring(r, seg, path, visible, hidden) {
+    const from = path.length, to = visible(path).length, N = n(seg, 8), around = 2 * r * N * Math.sin(Math.PI / N);
+    return new Mesh().loft(round(r, seg), hidden(path), { uv: (x, y, s, v) => [s / around, (to - v) / (to - from)] });
+  }
+
+  // ---------- back ----------
+  // Back parts are turned to face -Z, so in their own space +x runs left to right as seen from behind.
+  function buildBack() {
+    const C = P.camera, parts = [], barrels = [], panel = offset(body(), -G), pw = W - 2 * G, ph = H - 2 * G;
+    const uv = unitUV(pw, ph), t = D / 2 - GLASS_IN, soft = P.back.curve ?? 1.3; // panel origin = its inner face
+    const through = C.lenses.map((l) => ({ l, hole: move(round(l.r - 1.22, 96), l.x, C.y + (l.y ?? 0)) })), holes = through.map((h) => h.hole);
+    const back = new Mesh().loft(panel, new Path(-0.05, 0).arc('d', 0, 0.05, 3).line(0, t * 0.44).arc('z', -soft, t, n(12, 4)), { uv });
+    back.cap(offset(panel, -soft), holes, t, true, uv).cap(offset(panel, -0.05), holes, 0, false, uv);
+    for (const h of holes) back.loft(h, new Path(0, t).line(0, 0), { uv });
+    parts.push(back.part('back_glass', P.back.material, { position: [0, 0, -GLASS_IN], rotation: FACE.back }));
+
+    parts.push(new Mesh().slab(offset(panel, -0.5), -0.02, 0.004, 0.004, { holes: holes.map((h) => offset(h, 0.02)), uv: (x, y) => [x / UV_TILE_MM, y / UV_TILE_MM] }).part('back_glass_ink', 'sticker_black', { position: [0, 0, -GLASS_IN], rotation: FACE.back })); // black print on the inside
+
+    const HI = C.high, top = -D / 2 - HI, place = (x, y) => ({ position: [-x, C.y + y, top], rotation: FACE.back }); // origin on the bump's top face
+    const X = C.extras ?? {}, shape = move(roundRect(C.w, C.h, C.r, n(40, 6), C.ramp ?? 0.35), C.x ?? 0, 0), wells = [
+      ...C.lenses.map((l) => ({ outline: move(round(l.r + 0.05, 112), l.x, l.y ?? 0), depth: HI - 0.25, l })),
+      ...(X.flash ? [{ outline: move(round(X.flash.r + 0.3, 96), X.flash.x, X.flash.y), depth: 0.8 }] : []),
+      ...(X.sensor ? [{ outline: move(round(X.sensor.r + 0.05, 80), X.sensor.x, X.sensor.y), depth: 0.8 }] : []),
+      ...(X.mic ? [{ outline: move(round(X.mic.r, 32), X.mic.x, X.mic.y), depth: 0.6 }] : []),
+    ], topUV = unitUV(C.w + 0.7, C.h + 0.7, C.x ?? 0);
+    const base = new Path(0.35, -HI - 0.1).line(0.35, -HI).arc('d', 0, -HI + 0.35, n(6, 2)).line(0, -0.75).arc('z', -0.75, 0, n(12, 4)), bump = new Mesh().loft(shape, base, { uv: topUV });
+    const bores = C.lenses.map((l) => move(round(l.r - 1.22, 96), l.x, l.y ?? 0));
+    bump.cap(offset(shape, -0.75), wells.map((h) => offset(h.outline, 0.06)), 0, true, topUV).cap(offset(shape, 0.35), bores, -HI - 0.1, false, topUV);
+    wells.forEach((h, i) => {
+      bump.pocket(h.outline, 0.06, h.depth, !h.l, topUV);
+      if (h.l) bump.cap(h.outline, [bores[i]], -h.depth, true, topUV).loft(bores[i], new Path(0, -h.depth).line(0, -HI - 0.1), { uv: topUV });
+    });
+    parts.push(bump.part('camera_plateau', C.material, place(0, 0)));
+
+    for (const l of C.lenses) {
+      const pose = place(l.x, l.y ?? 0), R = l.r, dz = HI - 1.7 + 1.42; // depth of the ring's foot
+      parts.push(ring(R, 112, new Path(-0.04, -dz).arc('d', 0, -dz + 0.04, 2).line(0, 0), (p) => p.line(0, 0.75).arc('z', -0.32, 1.05, n(10, 3))
+        .line(-0.6, 1.05).arc('d', -0.95, 0.68, n(10, 3)).line(-0.95, 0.35).line(-1.25, 0.35), (p) => p.line(-1.25, -dz).line(-0.04, -dz)).part(`lens_${l.name}_ring`, 'lens_ring', pose));
+      parts.push(dome(R - 0.97, 0.37, 0.62, 0.16, 112).part(`lens_${l.name}_glass`, 'lens_glass', pose));
+      // black barrel with light-trap steps, closed at the bottom: it is the snout of the camera under it
+      const r = R - 1.27, step = (k) => -r * k, barrel = new Path(0, -HI - 1.3).line(0, 0.27).arc('z', -0.05, 0.32, 3).line(step(0.12), 0.32).line(step(0.2), 0.05);
+      for (const [k, z] of [[0.2, -0.1], [0.27, -0.1], [0.27, -0.25], [0.34, -0.25], [0.34, -0.4], [0.41, -0.4], [0.41, -1]]) barrel.line(step(k), z);
+      barrels.push(new Mesh().loft(round(r, 96), barrel, { uv: unitUV(2 * r, 2 * r) })
+        .cap(round(r * 0.59, 96), [], -1, true, unitUV(2 * r, 2 * r)).cap(round(r, 96), [], -HI - 1.3, false, unitUV(2 * r, 2 * r)).part(`lens_${l.name}_barrel`, 'display_border', pose));
+      barrels.push(dome(r * 0.59 - 0.02, -1, -0.75, 0.35, 64).part(`lens_${l.name}_element`, 'lens_glass', pose));
+    }
+    if (X.flash) { // thin steel trim around a diffuser with moulded concentric ridges
+      const R = X.flash.r, pose = place(X.flash.x, X.flash.y), flashUV = unitUV(2 * R, 2 * R);
+      parts.push(ring(R + 0.27, 96, new Path(0, -0.78).line(0, 0), (p) => p.arc('z', -0.12, 0.12, 5).arc('d', -0.25, -0.02, 5).line(-0.25, -0.1), (p) => p.line(-0.25, -0.78).line(0, -0.78)).part('flash_ring', 'lens_ring', pose));
+      parts.push(new Mesh().loft(round(R, 72), new Path(-0.04, -0.7).arc('d', 0, -0.66, 2).line(0, -0.1).arc('z', -0.06, -0.04, 3)
+        .curve((v) => [-0.06 - v * (R - 0.06), -0.04 - 0.035 * (1 - Math.cos(v * 12 * Math.PI))], n(42, 6)), { uv: flashUV }).cap(round(R - 0.04, 72), [], -0.7, false, flashUV).part('flash_lens', 'flash_lens', pose));
+    }
+    if (X.sensor) parts.push(new Mesh().slab(round(X.sensor.r, 80), -0.75, -0.02, 0.05, { uv: unitUV(2 * X.sensor.r, 2 * X.sensor.r) }).part('rear_sensor_window', 'sensor_window', place(X.sensor.x, X.sensor.y)));
+    if (X.mic) parts.push(new Mesh().slab(round(X.mic.r - 0.01, 24), -0.58, -0.4, 0.02).part('rear_mic_mesh', 'speaker_mesh', place(X.mic.x, X.mic.y)));
+    return [...at({ slot: 'back_glass' }, parts), ...at({ slot: 'rear_camera' }, barrels)];
+  }
+
+  // ---------- sides ----------
+  function buildSides() {
+    const parts = [];
+    for (const b of S.buttons) {
+      if (b.kind === 'switch') { // ring switch: a lever in a longer hole, orange showing beside it
+        const right = b.side === 'right', pose = { position: [right ? W / 2 : -W / 2, b.y, b.z ?? 0], rotation: right ? FACE.right : FACE.left }, side = (right ? -1 : 1) * b.w * 0.17, lever = move(roundRect(b.w * 0.62, b.len, b.w * 0.24, n(12, 4)), side, 0);
+        parts.push(...at({ slot: 'case' }, [new Mesh().slab(roundRect(b.w, b.len, b.w * 0.45, n(16, 4)), -1.2, -1.02, 0.03, { seg: 1 }).part(`${b.name}_floor`, 'switch_orange', pose),
+          new Mesh().loft(lever, new Path(-0.05, -1.04).arc('d', 0, -0.99, 2).line(0, 0.2).arc('z', -0.3, 0.5, n(8, 3))).cap(offset(lever, -0.3), [], 0.5).cap(offset(lever, -0.05), [], -1.04, false).part(b.name, S.buttonMaterial, pose)]));
+        continue;
+      }
+      const right = b.side === 'right', o = roundRect(b.w, b.len, b.w * 0.45, n(16, 4)), high = b.high ?? 0.42;
+      parts.push(...at({ slot: 'case' }, [new Mesh().loft(o, new Path(-0.05, -1.2).arc('d', 0, -1.15, 2).line(0, high - 0.3).arc('z', -0.5, high, n(10, 3)))
+        .cap(offset(o, -0.5), [], high).cap(offset(o, -0.05), [], -1.2, false).part(b.name, S.buttonMaterial, { position: [right ? W / 2 : -W / 2, b.y, b.z ?? 0], rotation: right ? FACE.right : FACE.left })]));
+    }
+    if (S.sim) { // SIM tray: outer face with its eject hole, and the real drawer behind it with the opening for the card
+      const { len, w, side, y, z, lift = 0, deep = 17.6 } = S.sim, eject = move(round(0.45, 40), 0, -len / 2 + 1.7), face = roundRect(w, len, w / 2, n(24, 4)), tray = new Mesh();
+      tray.loft(face, new Path(-0.05, -2.3).arc('d', 0, -2.25, 2).line(0, -0.1).arc('z', -0.1, 0, n(5, 2)));
+      tray.cap(offset(face, -0.1), [offset(eject, 0.06)], 0).cap(offset(face, -0.05), [], -2.3, false).pocket(eject, 0.06, 2.1);
+      tray.setBasis([side === 'right' ? -lift : lift, 0, -2.2 - deep / 2], [0, 1, 0], [0, 0, 1], [1, 0, 0]).slab(roundRect(13.4, deep, 0.8, 8), -0.4, 0.4, 0.06, { holes: [move(roundRect(9, 12.5, 0.7, 8), 0, 0.8 - (deep - 12.5) / 2)] }).setBasis(); // lift = the drawer sits off-centre, above the board
+      const pose = { left: { position: [-W / 2, y, z], rotation: FACE.left }, right: { position: [W / 2, y, z], rotation: FACE.right } }[side];
+      parts.push(...at({ slot: 'sim_tray' }, [tray.part('sim_tray', 'phone_tray', pose)]));
+    }
+    S.screws.forEach((x, i) => parts.push(...at({ hole: `bottom_${i + 1}` }, [pentalobe(0.4 + i * 0.65, S.screwMm ?? 4).part(`screw_bottom_${i + 1}`, 'screw_steel', { position: [x, -H / 2, 0], rotation: FACE.bottom })])));
+    for (const { name, side, r, x, z = 0 } of S.meshes) {
+      const m = new Mesh(), mid = (x[0] + x.at(-1)) / 2;
+      for (const c of x) m.slab(move(round(r - 0.005, 24), c - mid, 0), -MESH_DEPTH - 0.09, -MESH_DEPTH + 0.1, 0.02, { seg: 1 });
+      parts.push(...at({ slot: 'case' }, [m.part(name, 'speaker_mesh', { position: [mid, side === 'top' ? H / 2 : -H / 2, z], rotation: FACE[side] })]));
+    }
+    return parts;
+  }
+
+  // Five-lobe (pentalobe) screw, 1.7 mm head, with a real thread. turn = how far this one was tightened.
+  function pentalobe(turn, mm) {
+    const c = 0.27, rl = 0.19, fifth = 2 * Math.PI / 5;
+    const lobes = (a) => { const f = ((a + fifth / 2) % fifth + fifth) % fifth - fifth / 2; return c * Math.cos(f) + Math.sqrt(rl * rl - (c * Math.sin(f)) ** 2); };
+    // averaging over a few degrees rounds the points between the lobes, as a real cutting tool does
+    const radius = (a) => { let s = 0, w = 0; for (let i = -6; i <= 6; i++) { const g = Math.exp(-i * i / 12); s += g * lobes(a - turn + i * 0.025); w += g; } return s / w; };
+    const recess = polar(radius, n(100, 20)), head = round(0.85, 64), e = 0.02;
+    const m = new Mesh().loft(head, new Path(0, -0.95).line(0, -0.42).arc('z', -0.14, -0.26, n(6, 2)));
+    m.cap(offset(head, -0.14), [offset(recess, e)], -0.26).cap(head, [], -0.95, false).loft(recess, new Path(e, -0.26).arc('d', 0, -0.26 - e, 3).line(0, -0.66)).cap(recess, [], -0.66);
+    return thread(m, -mm, -0.9, 0.42, 0.13, n(16, 6), n(60, 6));
+  }
+  return [...at({ slot: 'case' }, buildFrame()), ...buildFront(), ...buildBack(), ...buildSides()];
+}
+
+// Threaded shank as its own closed shape from z0 up to z1 (z1 lies inside the head).
+export function thread(m, z0, z1, core, tooth, N, rows, pitch = 0.3) {
+  const base = m.p.length / 3, r = (a, z) => {
+    const k = z / pitch - a / (2 * Math.PI), saw = 1 - Math.abs(2 * (k - Math.floor(k)) - 1);
+    return core + tooth * saw * Math.max(0, Math.min(1, (z - z0) / 0.3, (z1 - z) / 0.3)) - core * 0.28 * Math.max(0, 1 - (z - z0) / 0.25);
+  };
+  for (let j = 0; j <= rows; j++) for (let i = 0; i <= N; i++) {
+    const a = i / N * 2 * Math.PI, z = z0 + (z1 - z0) * j / rows, R = r(a, z), h = 0.02, C = Math.cos(a), S = Math.sin(a);
+    const rz = (r(a, z + h) - r(a, z - h)) / (2 * h), ra = (r(a + h, z) - r(a - h, z)) / (2 * h) / R, l = Math.hypot(1, rz, ra);
+    m.vert(R * C, R * S, z, (C + ra * S) / l, (S - ra * C) / l, -rz / l, [a * 0.5 / UV_TILE_MM, z / UV_TILE_MM]);
+    if (i < N && j < rows) { const g = base + j * (N + 1) + i; m.tri(g, g + 1, g + N + 2); m.tri(g, g + N + 2, g + N + 1); }
+  }
+  const end = (z) => Array.from({ length: N }, (_, i) => { const a = i / N * 2 * Math.PI, R = r(a, z); return { x: R * Math.cos(a), y: R * Math.sin(a) }; });
+  return m.cap(end(z0), [], z0, false).cap(end(z1), [], z1);
+}

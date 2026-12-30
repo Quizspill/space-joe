@@ -1,0 +1,186 @@
+// Textures of the phone line-ups. Shared phone materials first, then one set per model, painted from the same numbers its 3D model is built from.
+import { noise, fbm, scratches, fill, orm, normalTex, paint, tex, smooth, clamp01, rng } from './tex.js';
+import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, paleplastic, metal, paper, foam, lumps, hazy } from './surfaces.js';
+import { names } from '../data/names.js';
+import { boardData, TINY_SIZE } from '../models/phones/board-data.js';
+import { PRINTS } from '../models/phones/prints.js';
+import { spec as pulse15 } from '../models/phones/specs/pulse15.js';
+import { spec as pulse15jumbo } from '../models/phones/specs/pulse15jumbo.js';
+import { spec as pulse15nectar } from '../models/phones/specs/pulse15nectar.js';
+import { spec as pulse15nectarjumbo } from '../models/phones/specs/pulse15nectarjumbo.js';
+
+const T32 = { uvScale: [2, 2] }, near = (mm, perMm) => 2 ** Math.min(11, Math.round(Math.log2(mm * perMm)));
+function innerAlu() { return { baseColor: [0.62, 0.62, 0.635, 1], metallic: 1, roughness: 1, ...T32, normalMap: aluminium().normalMap, normalScale: FINE, ormMap: orm(512, 512, 'repeat', (i, x, y, c) => { const { fine, soft, hair } = wear(); c[0] = 1; c[1] = 0.5 + fine[i] * 0.03 + soft[i] * 0.03 - hair[i] * 0.12; c[2] = 1; }) }; } // milled inside of a frame
+const at512 = (x, y) => (y & 511) * 512 + (x & 511);
+const wear = once(() => ({ fine: noise(512, 512, 821), soft: noise(512, 170, 822), cloud: fbm(512, 3, 4, 823), hair: scratches(512, 46, 70, 824), blot: fbm(512, 9, 4, 825) }));
+
+// ---------- glass and frames ----------
+/** Matte glass back in light grey (each colour tints it): brand mark, fine print, faint marks from hands. */
+function back(P, draw) {
+  const mw = P.size.w - 2 * (P.frame.seat + 0.03), mh = P.size.h - 2 * (P.frame.seat + 0.03), W = 1024, H = 2048, { fine, soft, cloud, hair, blot } = wear();
+  const ink = paint(W, H, mw, mh, (c) => draw(c, mw, mh)); // red = polished mark, green = fine print
+  const w = W / 2, height = new Float32Array(w * H / 2), rough = new Uint8Array(w * H * 2); // relief and gloss at half size: 7 dots per mm is finer than their grain
+  const baseColorMap = fill(W, H, 'srgb', 'clamp', (i, x, y, c) => {
+    const logo = ink[i * 4] / 255, print = ink[i * 4 + 1] / 255, g = fine[at512(x, y)] * 0.4 + soft[at512(x, y)] * 0.6, grip = smooth(0.05, 0.75, blot[at512(x >> 1, y >> 2)]) * smooth(0, 0.35, Math.abs(x / W - 0.5)), scratch = hair[at512(x, y)] * smooth(0.55, 0.05, y / H);
+    const v = 236 + cloud[at512(x >> 1, y >> 2)] * 3 + g * 1.6 * (1 - logo) - grip * 1.5 + scratch * 8 + logo * 14 - print * 88;
+    c[0] = c[1] = c[2] = v;
+    if (x & 1 || y & 1) return;
+    const j = (y >> 1) * w + (x >> 1); height[j] = g * (1 - logo) - logo * 0.5 - scratch * 0.5;
+    rough[j * 4] = 255; rough[j * 4 + 1] = 255 * ((0.5 + g * 0.035 - grip * 0.05 + scratch * 0.12) * (1 - logo) + 0.16 * logo - print * 0.1); rough[j * 4 + 2] = 225 * logo; rough[j * 4 + 3] = 255;
+  });
+  return { baseColor: [1, 1, 1, 1], baseColorMap, metallic: 1, roughness: 1, ormMap: tex(w, H / 2, rough, 'linear', 'clamp'), normalMap: normalTex(height, w, H / 2, 0.36, 'clamp'), normalScale: FINE, ior: 1.5 };
+}
+// Smooth glass, wiped but not clean: 0.2 where clean, more under a finger mark
+const wiped = once(() => { const { cloud, blot, hair } = wear(); return { metallic: 0, ior: 1.5, ormMap: orm(512, 512, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.2 + 0.16 * smooth(-0.2, 0.7, cloud[i]) + 0.3 * smooth(0.25, 0.8, blot[i]) + hair[i] * 0.35; c[2] = 0; }) }; });
+
+/** What the screen shows: lock screen (on) or a broken panel (bad): dead bands, bright lines and a black bruise. */
+function screen(P, bad, draw) {
+  const W = 1024, H = 2048, w = 390, h = Math.round(390 * (P.size.h - 2 * P.front.active) / (P.size.w - 2 * P.front.active));
+  const px = paint(W, H, w, h, (c) => {
+    draw(c, w, h);
+    if (!bad) return;
+    const r = rng(P.board.seed + 90);
+    for (let i = 0; i < 9; i++) { c.fillStyle = ['rgba(40,255,120,.85)', 'rgba(255,60,200,.8)', 'rgba(240,240,255,.9)'][i % 3]; c.fillRect(w * (0.6 + 0.32 * r()), 0, 0.5 + 1.3 * r(), h); }
+    c.fillStyle = 'rgba(0,0,0,.92)'; c.fillRect(0, h * 0.62, w, h * 0.09); c.fillStyle = 'rgba(120,255,160,.5)'; c.fillRect(0, h * 0.71, w, 1.6);
+    const spot = (x, y, R) => { // ink-like bruise with a violet rim
+      const g = c.createRadialGradient(x, y, R * 0.45, x, y, R); g.addColorStop(0, '#000'); g.addColorStop(0.75, 'rgba(6,0,14,.97)'); g.addColorStop(0.9, 'rgba(120,40,220,.55)'); g.addColorStop(1, 'rgba(120,40,220,0)');
+      c.fillStyle = g; c.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * 2 * Math.PI, q = R * (0.82 + 0.1 * Math.sin(3 * a + 1) + 0.07 * Math.sin(7 * a)); c.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); } c.fill();
+    };
+    spot(w * 0.77, h * 0.82, 74); spot(w * 0.6, h * 0.9, 38);
+  });
+  const maps = wiped();
+  return { ...maps, baseColor: [0.004, 0.004, 0.005, 1], roughness: 0.25, emissive: [1, 1, 1], emissiveMap: tex(W, H, px, 'srgb', 'clamp'), emissiveIntensity: 1.3 };
+}
+function lock(c, w, h, { sky, folds, brand }) { // wallpaper, clock, status bar and the two shortcuts
+  const g = c.createLinearGradient(0, 0, w * 0.3, h); sky.forEach((k, i) => g.addColorStop(i / (sky.length - 1), k)); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  folds.forEach(([y0, y1, y2, y3, top, low, rim]) => {
+    const edge = () => { c.moveTo(0, y0 * h); c.bezierCurveTo(w * 0.35, y1 * h, w * 0.6, y2 * h, w, y3 * h); };
+    c.beginPath(); edge(); c.lineTo(w, h); c.lineTo(0, h); c.closePath(); const q = c.createLinearGradient(0, Math.min(y0, y3) * h - 20, w * 0.35, h); q.addColorStop(0, top); q.addColorStop(1, low); c.fillStyle = q; c.fill(); c.beginPath(); edge(); c.strokeStyle = rim; c.lineWidth = 1.2; c.stroke();
+  });
+  c.fillStyle = c.strokeStyle = '#fff'; c.textAlign = 'center'; c.font = `500 21px ${FONT}`; c.fillText('Tuesday 14 October', w / 2, h * 0.147, 300); c.font = `600 98px ${FONT}`; c.fillText('10:24', w / 2, h * 0.258, 330);
+  c.textAlign = 'left'; c.font = `600 14px ${FONT}`; c.fillText(brand, 34, 34, 90);
+  for (let i = 0; i < 4; i++) { c.globalAlpha = i < 3 ? 1 : 0.4; c.beginPath(); c.roundRect(296 + i * 5, 31 - i * 2.6, 3.4, 3.4 + i * 2.6, 1); c.fill(); }
+  c.globalAlpha = 0.5; c.lineWidth = 1.1; c.beginPath(); c.roundRect(323, 22.5, 25, 12, 3.6); c.stroke(); c.beginPath(); c.roundRect(349.6, 26.4, 1.7, 4.2, 0.8); c.fill(); c.globalAlpha = 1; c.beginPath(); c.roundRect(325, 24.5, 16, 8, 2); c.fill();
+  const y = h - 67, k = w - 66; c.fillStyle = 'rgba(20,16,40,.55)'; for (const x of [66, k]) { c.beginPath(); c.arc(x, y, 25, 0, 7); c.fill(); }
+  c.fillStyle = '#fff'; c.beginPath(); c.roundRect(60.5, y - 12, 11, 3.2, 1); c.fill(); c.beginPath(); c.moveTo(60.5, y - 7.4); c.lineTo(71.5, y - 7.4); c.lineTo(69, y - 2); c.lineTo(69, y + 12.5); c.lineTo(63, y + 12.5); c.lineTo(63, y - 2); c.closePath(); c.fill();
+  c.beginPath(); c.roundRect(k - 11.5, y - 7.5, 23, 16, 3.6); c.fill(); c.beginPath(); c.roundRect(k - 5, y - 11, 10, 6, 2); c.fill(); c.strokeStyle = '#2a1c40'; c.lineWidth = 1.6; c.beginPath(); c.arc(k, y + 0.5, 4.6, 0, 7); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.roundRect(w / 2 - 66, h - 13, 132, 4.6, 2.3); c.fill();
+}
+
+// ---------- battery label ----------
+const foil = once(() => { const { fine, cloud, hair, blot } = wear(); return { ormMap: orm(512, 512, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.5 + cloud[i] * 0.08 + hair[i] * 0.2 + fine[i] * 0.03; c[2] = 0; }), normalMap: normalTex(new Float32Array(512 * 512).map((_, i) => blot[i] * 4 + fine[i] * 0.1 - hair[i] * 0.5), 512, 512, 0.5) }; }); // shared by every battery
+function battery(P, info) {
+  const xs = P.inside.battery.outline.map((p) => p[0]), ys = P.inside.battery.outline.map((p) => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), W = near(w, 13), H = near(h, 13), left = info.x ?? 0, mid = left + (info.w ?? w) / 2;
+  const { fine, cloud, hair } = wear(), px = paint(W, H, w, h, (c) => {
+    c.fillStyle = c.strokeStyle = '#fff'; c.textAlign = 'center'; const line = (t, size, y, weight = 500) => { c.font = `${weight} ${size}px ${FONT}`; c.fillText(t, mid, y, (info.w ?? w) - 5); };
+    const fit = Math.min(1, (h - 5) / 84); c.translate(mid * (1 - fit), 0); c.scale(fit, fit); // short cells get a smaller label
+    line(info.brand, 4.4, 14, 700); line('Rechargeable Li-ion battery pack', 1.75, 18.4); line(`${info.volts} V  ${info.mah} mAh  ${(info.volts * info.mah / 1000).toFixed(1)} Wh`, 2.1, 22.4, 600); line(`Model ${info.model}    Limit ${info.limit} V`, 1.6, 25.6);
+    c.lineWidth = 0.22; c.strokeRect(mid - 14, 29, 28, 15.5); c.beginPath(); c.moveTo(mid - 10.6, 41.4); c.lineTo(mid - 6.2, 33); c.lineTo(mid - 1.8, 41.4); c.closePath(); c.lineWidth = 0.7; c.stroke(); c.font = `800 5.4px ${FONT}`; c.fillText('!', mid - 6.2, 40.7);
+    c.font = `500 1.25px ${FONT}`; c.textAlign = 'left'; ['Do not bend, pierce or heat.', 'Do not put in fire.', 'Trained repair only.', 'Recycle. Not for the bin.'].forEach((t, i) => c.fillText(t, mid - 0.2, 33.4 + i * 2.7, 13.4)); c.textAlign = 'center';
+    c.save(); c.translate(mid, 52); c.lineWidth = 0.55; c.strokeRect(-2, -2.4, 4, 4.6); c.beginPath(); c.moveTo(-2.8, -2.6); c.lineTo(2.8, -2.6); c.moveTo(-3.4, -3.8); c.lineTo(3.4, 3.4); c.moveTo(3.4, -3.8); c.lineTo(-3.4, 3.4); c.stroke(); c.restore(); // crossed-out bin
+    const r = rng(P.board.seed + 7); for (let x = -13; x < 13;) { const a = 0.18 + 0.42 * r(); c.fillRect(mid + x, 58.4, a, 5); x += a + 0.18 + 0.36 * r(); } line(`F5D${P.board.seed}03K7Q${info.mah}`, 1.5, 65.6); // bar code
+    for (let i = 0; i < 14; i++) for (let j = 0; j < 14; j++) if (r() < 0.5 || !i || !j) c.fillRect(mid - 3.5 + i * 0.5, 69 + j * 0.5, 0.48, 0.48);
+  });
+  return { baseColor: [1, 1, 1, 1], metallic: 0, roughness: 1, normalScale: 0.5, baseColorMap: fill(W, H, 'srgb', 'clamp', (i, x, y, c) => { const k = px[i * 4] / 255 * 0.8, n = fine[at512(x, y)] * 2 + cloud[at512(x >> 1, y >> 1)] * 5 + hair[at512(x, y)] * 24; for (let q = 0; q < 3; q++) c[q] = [25, 25, 27][q] + n + ([206, 206, 203][q] - 25) * k; }),
+    ...foil() };
+}
+
+// ---------- boards ----------
+/** One face of a phone board from its layout data: pads under every part, copper lines and via holes under dark lacquer, white marks. */
+function board(P, side) {
+  const D = boardData(P), [x0, y0, x1, y1] = D.bounds, w = x1 - x0, h = y1 - y0, F = D.faces[side], from = side === 'inner' || side === 'under' ? -1 : 1, W = near(w, 24), H = near(h, 24), px = (x) => (from > 0 ? x - x0 : x1 - x), py = (y) => y1 - y;
+  const r = rng(P.board.seed * 13 + side.length), tiny = F?.tiny ?? [], chips = F?.chips ?? [], holes = P.board.holes;
+  const pad = (c, x, y, a, b, turn = 0) => { c.save(); c.translate(px(x), py(y)); c.rotate(-from * turn * Math.PI / 180); c.beginPath(); c.roundRect(-a / 2, -b / 2, a, b, 0.05); c.fill(); c.restore(); };
+  const copper = paint(W, H, w, h, (c) => { // red = copper under the lacquer, green = bare pad, blue = drilled hole
+    c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#a00'; c.fillStyle = '#500'; c.fillRect(0, 0, w, h);
+    const ends = [...chips.map((q) => [q.x, q.y, q.w, q.h]), ...(F?.sockets ?? []).map((q) => [q.x, q.y, 4, 3])];
+    c.strokeStyle = '#000'; for (let i = 0; i < 150; i++) { const x = r() * w, y = r() * h; c.lineWidth = 0.4 + r(); c.beginPath(); c.moveTo(x, y); c.lineTo(x + (r() - 0.5) * 9, y); c.stroke(); } // gaps in the ground copper
+    for (let i = 0; i + 1 < ends.length; i++) for (let k = 0; k < 7; k++) { // bundles of lines between neighbouring chips, with 45 degree bends
+      const [a, b] = [ends[i], ends[(i + 1 + (k > 4 ? 1 : 0)) % ends.length]], s = (k - 3) * 0.19, X = px(a[0]) + s, Y = py(a[1]) + s, U = px(b[0]) + s, V = py(b[1]) + s, d = Math.min(Math.abs(U - X), Math.abs(V - Y)), mx = X + Math.sign(U - X) * d, my = Y + Math.sign(V - Y) * d;
+      for (const [ink, width] of [['#000', 0.2], ['#f00', 0.09]]) { c.strokeStyle = ink; c.lineWidth = width; c.beginPath(); c.moveTo(X, Y); c.lineTo(mx, my); c.lineTo(U, V); c.stroke(); }
+    }
+    for (let i = 0; i < 900; i++) { const x = r() * w, y = r() * h; c.fillStyle = '#e00'; c.beginPath(); c.arc(x, y, 0.13, 0, 7); c.fill(); c.fillStyle = '#300'; c.beginPath(); c.arc(x, y, 0.055, 0, 7); c.fill(); }
+    c.fillStyle = '#0f0';
+    for (const [size, x, y, a] of tiny) { const [L, B] = TINY_SIZE[size], t = L * 0.36, cs = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180); for (const f of [1, -1]) pad(c, x + f * (L / 2) * cs, y + f * (L / 2) * sn, t + 0.1, B + 0.08, a); }
+    for (const q of chips) for (let i = 0.25; i < q.w; i += 0.5) for (let j = 0.25; j < q.h; j += 0.5) { c.beginPath(); c.arc(px(q.x - q.w / 2 + i), py(q.y - q.h / 2 + j), 0.13, 0, 7); c.fill(); } // ball pads: seen once the chip is off
+    for (const q of F?.coils ?? []) for (const f of [1, -1]) pad(c, q.x + f * (q.w / 2) * (q.a ? 0 : 1), q.y + f * (q.w / 2) * (q.a ? 1 : 0), 0.6, q.h * 0.95, q.a ?? 0);
+    for (const q of F?.sockets ?? []) for (let i = 0; i < q.n / 2; i++) for (const f of [1, -1]) { const u = (i - (q.n / 2 - 1) / 2) * (q.pitch ?? 0.35), v = f * ((q.W ?? 2.4) / 2 + 0.1), t = q.a === 90; pad(c, q.x + (t ? -v : u), q.y + (t ? u : v), t ? 0.5 : 0.24, t ? 0.24 : 0.5); }
+    c.strokeStyle = '#0f0'; c.lineWidth = 0.4; for (const q of F?.cans ?? []) c.strokeRect(px(q.x) - q.w / 2, py(q.y) - q.h / 2, q.w, q.h);
+    if (side !== 'front' && P.board.stack) { // solder ring that joins the two boards
+      const o = D.outline; for (let i = 0; i < o.length; i++) { const p = o[i], q = o[(i + 1) % o.length], l = Math.hypot(q.x - p.x, q.y - p.y), n = Math.floor(l / 0.62); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; if (side !== 'under') pad(c, p.x + (q.x - p.x) * t - p.nx * 0.82, p.y + (q.y - p.y) * t - p.ny * 0.82, 0.4, 0.4); } }
+    }
+    for (let i = 0; i < 26; i++) { c.beginPath(); c.arc(r() * w, r() * h, 0.32, 0, 7); c.fill(); } // round test points
+    for (const q of holes) { c.fillStyle = '#0f0'; c.beginPath(); c.arc(px(q.x), py(q.y), q.r + 0.55, 0, 7); c.fill(); }
+  });
+  const silk = paint(W, H, w, h, (c) => {
+    c.fillStyle = c.strokeStyle = '#fff'; c.lineWidth = 0.09; c.textAlign = 'center';
+    for (const q of chips) { c.strokeRect(px(q.x) - q.w / 2 - 0.16, py(q.y) - q.h / 2 - 0.16, q.w + 0.32, q.h + 0.32); c.beginPath(); c.arc(px(q.x) - q.w / 2 - 0.36, py(q.y) - q.h / 2 - 0.02, 0.11, 0, 7); c.fill(); }
+    c.save(); c.translate(px((x0 + x1) / 2), py((y0 + y1) / 2)); if (side === 'under') { c.rotate(-Math.PI / 2); c.font = `600 2.2px ${FONT}`; c.fillText(`821-0${P.board.seed}73-A`, 0, 0); c.font = `500 1.3px ${FONT}`; c.fillText('94V-0   E1   2331', 0, 2.6); for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) if (r() < 0.5 || !i || !j) c.fillRect(14 + i * 0.36, -2 + j * 0.36, 0.35, 0.35); } c.restore();
+  });
+  const { fine, cloud } = wear(), s = (a, k, x, y) => a[(y * W + x) * 4 + k] / 255, hw = W / 2, hh = H / 2, height = new Float32Array(hw * hh).map((_, i) => { const x = i % hw * 2, y = (i / hw | 0) * 2; return s(copper, 0, x, y) * 1.4 + s(copper, 1, x, y) * 0.9 + s(silk, 0, x, y) * 0.4 + fine[at512(x, y)] * 0.05; });
+  return { baseColor: [1, 1, 1, 1], metallic: 1, roughness: 1, normalScale: 0.5, normalMap: normalTex(height, hw, hh, 0.7, 'clamp'),
+    baseColorMap: fill(W, H, 'srgb', 'clamp', (i, x, y, c) => { const cu = copper[i * 4] / 255, p = copper[i * 4 + 1] / 255, k = silk[i * 4] / 255 * 0.8 * (1 - p), n = fine[at512(x, y)] * 2 + cloud[at512(x >> 1, y >> 1)] * 4; for (let q = 0; q < 3; q++) { let v = [19, 17, 17][q] + [31, 25, 21][q] * cu; v += ([196, 196, 190][q] - v) * k; c[q] = v + ([214, 172, 98][q] - v) * p + n; } }),
+    ormMap: orm(hw, hh, 'clamp', (i, x, y, c) => { const p = s(copper, 1, x * 2, y * 2); c[0] = 1; c[1] = 0.4 + s(silk, 0, x * 2, y * 2) * 0.3 + fine[at512(x, y)] * 0.02 - p * 0.05 + smooth(0, 0.8, cloud[at512(x, y)]) * 0.12; c[2] = p; }) };
+}
+
+/** Laser-marked chip tops, 8 x 8 atlas (cell 0 blank). */
+function prints() {
+  const S = 2048, px = paint(S, S, 8, 8, (c) => {
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    PRINTS.forEach((p, i) => { if (!p) return; c.save(); c.translate(i % 8 + 0.5, 7.5 - (i >> 3)); const L = [p].flat(); L.forEach((t, k) => { c.font = `${k ? 500 : 700} ${k ? 0.1 : 0.125}px ${FONT}`; c.fillText(t, 0, (k - (L.length - 1) / 2) * 0.15, 0.72); }); c.beginPath(); c.arc(-0.36, -0.3, 0.02, 0, 7); c.fill(); c.restore(); });
+  });
+  const { fine, cloud } = wear(), m = moulded();
+  return { baseColor: [1, 1, 1, 1], metallic: 0, roughness: 0.62, ormMap: m.ormMap, normalMap: m.normalMap, normalScale: FINE, baseColorMap: fill(S, S, 'srgb', 'repeat', (i, x, y, c) => { const k = px[i * 4] / 255 * (0.85 + cloud[at512(x, y)] * 0.2), t = fine[at512(x, y)] * 3 + cloud[at512(x, y)] * 4; for (let q = 0; q < 3; q++) c[q] = [31, 31, 34][q] + t + 112 * k; }) };
+}
+
+// ---------- flat cables, foil ----------
+const cableMaps = once(() => { // fine copper lines showing through thin black film; u runs across the cable
+  const { fine, cloud, hair } = wear(), line = (x) => smooth(0.25, 0.4, Math.abs((x / 512 * 22) % 1 - 0.5)), edge = (x) => (x < 20 || x > 491 ? 0 : 1), h = new Float32Array(512 * 512).map((_, i) => line(i % 512) * edge(i % 512) * 1.6 + fine[i] * 0.1 - hair[i]);
+  return { baseColorMap: fill(512, 512, 'srgb', 'repeat', (i, x, y, c) => { const k = line(x) * edge(x), n = fine[i] * 2 + cloud[i] * 4 + hair[i] * 18; c[0] = 24 + k * 15 + n; c[1] = 23 + k * 10 + n; c[2] = 24 + k * 6 + n; }), ormMap: orm(512, 512, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.46 - line(x) * 0.05 + cloud[i] * 0.06 + hair[i] * 0.2; c[2] = 0; }), normalMap: normalTex(h, 512, 512, 0.5) };
+});
+const SHARED = {
+  phone_frame: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.42, ...aluminium(), ...T32, normalScale: FINE * 0.5 }), phone_button: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.28, ...steel(), ...T32, normalScale: FINE * 0.7 }),
+  phone_band: () => ({ ...paleplastic([0.9, 0.9, 0.9], 0.6), normalScale: FINE * 0.8 }), phone_tray: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.36, ...aluminium(), ...T32, normalScale: FINE * 0.35 }),
+  phone_bump_glass: () => ({ ...wiped(), baseColor: [0.9, 0.9, 0.9, 1], roughness: 0.3, uvScale: [0.86, 0.36] }), display_off: () => ({ ...wiped(), baseColor: [0.006, 0.006, 0.0075, 1], roughness: 0.25 }),
+  phone_adhesive: () => ({ ...paper([0.016, 0.016, 0.017], 0.7, 1), clearcoat: 0.3, clearcoatRoughness: 0.5 }), glass_crack: () => ({ ...hazy([0.85, 0.88, 0.9], 0.4, 0.85), ior: 1.5 }),
+  switch_orange: () => paleplastic([0.85, 0.2, 0.02], 0.6), camera_steel: () => ({ ...metal([0.6, 0.57, 0.53], 0.4), ...T32 }),
+  alu_inner: innerAlu, phone_plate: () => ({ ...innerAlu(), baseColor: [0.9, 0.9, 0.9, 1] }), cover_steel: () => ({ ...metal([0.035, 0.035, 0.038], 0.62), metallic: 0.5 }), display_steel: () => metal([0.2, 0.2, 0.21], 0.5),
+  graphite_sheet: () => ({ ...paper([0.05, 0.05, 0.054], 0.55, 0.6), metallic: 0.35 }), stiffener_steel: () => metal([0.55, 0.55, 0.54], 0.44), sticker_black: () => paper([0.014, 0.014, 0.015], 0.75, 0.6),
+  battery_black: () => ({ ...deepplastic([0.022, 0.022, 0.024], 0.5, 2), normalMap: normalTex(new Float32Array(512 * 512).map((_, i) => wear().blot[i] * 7 + wear().fine[i] * 0.1), 512, 512, 0.5), normalScale: 0.6 }),
+  strip_white: () => paper([0.72, 0.72, 0.7], 0.6, 0.5), flex_black: () => ({ baseColor: [1, 1, 1, 1], metallic: 0, roughness: 1, ...cableMaps(), normalScale: 0.6 }), inductor_plain: () => paleplastic([0.085, 0.085, 0.09], 0.78),
+  pcb_black: () => deepplastic([0.022, 0.018, 0.016], 0.6), pcb_fr4_bare: () => paleplastic([0.3, 0.26, 0.15], 0.8), chip_crack: () => paleplastic([0.42, 0.42, 0.44], 0.7), port_lint: () => paper([0.2, 0.2, 0.22], 1, 3), phone_chip: prints, phone_soot: () => ({ ...paper([0.012, 0.01, 0.009], 1, 1), transparent: true, opacity: 0.42 }),
+};
+
+// ---------- models ----------
+const model = (P, { mark, wall, cell }) => {
+  const id = `phone_${P.id}`;
+  return {
+    [`${id}_back`]: () => back(P, mark), [`${id}_screen`]: () => screen(P, false, wall), [`${id}_screen_bad`]: () => screen(P, true, wall), [`${id}_battery`]: () => battery(P, cell),
+    [`${id}_board_front`]: () => board(P, 'front'), [`${id}_board_inner`]: () => board(P, 'inner'), ...(P.board.stack && { [`${id}_board_radio`]: () => board(P, 'radio'), [`${id}_board_under`]: () => board(P, 'under') }),
+  };
+};
+const mango = names.companies.mango;
+export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, in library.js
+  const mangoBack = (dev, rating) => (c, w, h) => {
+    c.save(); c.translate(w / 2, h / 2); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 1.75px ${FONT}`; c.fillText(mango.madeIn, w / 2, h - 15.4, 50); c.font = `400 1.45px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 12.7, 50);
+  };
+  return {
+    ...SHARED,
+    ...model(pulse15, {
+      mark: mangoBack(mango.devices.pulse15, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15B', volts: 3.87, limit: 4.46, mah: 3349 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#5a1f38', '#a83a55', '#e8747c', '#f7b3a6', '#fde3d6'], folds: [[0.6, 0.5, 0.74, 0.62, 'rgba(250,150,150,.9)', '#c64a62', 'rgba(255,235,225,.6)'], [0.72, 0.8, 0.62, 0.72, 'rgba(236,104,116,.92)', '#8e2c49', 'rgba(255,210,205,.5)'], [0.86, 0.78, 0.88, 0.8, 'rgba(150,48,78,.95)', '#4a1430', 'rgba(250,160,170,.4)']] }),
+    }),
+    ...model(pulse15jumbo, {
+      mark: mangoBack(mango.devices.pulse15jumbo, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15BJ', volts: 3.87, limit: 4.46, mah: 4383 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#123a5c', '#2f6f96', '#7fb4c4', '#d6e3c9', '#f6edc4'], folds: [[0.66, 0.54, 0.6, 0.72, 'rgba(240,226,150,.9)', '#8fae7c', 'rgba(255,250,215,.6)'], [0.78, 0.7, 0.8, 0.66, 'rgba(110,170,150,.92)', '#2c6a70', 'rgba(215,240,215,.5)'], [0.84, 0.92, 0.8, 0.88, 'rgba(24,74,100,.95)', '#0d2a40', 'rgba(130,190,205,.4)']] }),
+    }),
+    ...model(pulse15nectar, {
+      mark: mangoBack(mango.devices.pulse15nectar, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15A', volts: 3.88, limit: 4.48, mah: 3274, x: 27.6, w: 33.8 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#0b1030', '#2a2258', '#7a3560', '#d9694a', '#f2a65a'], folds: [[0.567, 0.458, 0.772, 0.603, 'rgba(236,122,84,.85)', '#5a2354', 'rgba(255,214,170,.55)'], [0.724, 0.772, 0.567, 0.736, 'rgba(188,70,92,.92)', '#2c1746', 'rgba(255,180,150,.45)'], [0.796, 0.712, 0.917, 0.82, 'rgba(98,44,104,.95)', '#130d2c', 'rgba(230,150,190,.35)'], [0.953, 0.844, 0.965, 0.899, 'rgba(38,24,72,.97)', '#070616', 'rgba(150,130,220,.35)']] }),
+    }),
+    ...model(pulse15nectarjumbo, {
+      mark: mangoBack(mango.devices.pulse15nectarjumbo, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-15J', volts: 3.88, limit: 4.48, mah: 4440, x: 27.6, w: 39 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#04141c', '#0b3a45', '#1f7a74', '#8cc48a', '#f3e3a0'], folds: [[0.52, 0.62, 0.7, 0.56, 'rgba(240,206,120,.85)', '#2c6a58', 'rgba(255,240,190,.55)'], [0.68, 0.6, 0.82, 0.7, 'rgba(70,160,130,.92)', '#0d3f48', 'rgba(190,240,210,.45)'], [0.84, 0.76, 0.74, 0.86, 'rgba(24,96,104,.95)', '#062430', 'rgba(130,210,215,.35)'], [0.9, 0.95, 0.86, 0.93, 'rgba(8,44,58,.97)', '#020c12', 'rgba(110,180,200,.35)']] }),
+    }),
+  };
+};

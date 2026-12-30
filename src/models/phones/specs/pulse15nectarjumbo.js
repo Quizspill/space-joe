@@ -1,0 +1,56 @@
+// Mango Pulse 15 Nectar Jumbo (names.companies.mango.devices.pulse15nectarjumbo): the big sister of the Pulse 15 Nectar.
+// Like the real pair, the two share one main board and most small parts. Body, battery, screen, camera set and screw lengths are its own.
+import { spec as small } from './pulse15nectar.js';
+
+const W = 76.7, H = 159.9, DX = (W - small.size.w) / 2, DY = (H - small.size.h) / 2, unit = (t) => Math.max(0, Math.min(1, t)) * 2 - 1;
+// Parts keep their distance to the nearest edge; in between, cables stretch.
+const X = (x) => x + DX * unit((x + 5) / 10), Y = (y) => y + DY * unit((y + 47) / 13);
+const xy = ([x, y, ...rest]) => [X(x), Y(y), ...rest], down = ([x, y, ...rest]) => [x, y - DY, ...rest];
+const onBoard = (o) => ({ ...o, x: o.x - DX, y: o.y + DY }), boardXY = ([x, y, ...rest]) => [x - DX, y + DY, ...rest];
+const I = small.inside, B = small.board;
+const corner = (o) => ({ ...o, x: o.x + DX, y: o.y + DY }), cornerXY = ([x, y, ...rest]) => [x + DX, y + DY, ...rest]; // the camera island keeps its place in the corner
+// lengths measured on the real one, in the order of the small phone's list
+const LENGTHS = { rear_camera: [3.2, 3.7, 2.8], cover: [1.5, 1.5, 1.5, 1.5, 2.1, 1.5], earpiece: [1.8, 2.4], loudspeaker: [2.1, 2.9, 2.1, 2.1], vibration_motor: [2.9, 2.9] }, count = {};
+const face = (f) => ({ ...f, ...(f.keep && { keep: f.keep.map(([a, b, c, d]) => [a - DX, b + DY, c - DX, d + DY]) }), ...Object.fromEntries(['chips', 'coils', 'cans'].filter((k) => f[k]).map((k) => [k, f[k].map(onBoard)])) });
+
+export const spec = {
+  ...small, id: 'pulse15nectarjumbo', size: { w: W, h: H, d: 8.3 }, corner: { r: 11, ramp: 0.35 },
+  front: { ...small.front, cut: { ...small.front.cut, y: small.front.cut.y + DY } }, back: { material: 'phone_pulse15nectarjumbo_back' },
+  camera: { ...small.camera, x: small.camera.x - DX, y: small.camera.y + DY, lenses: small.camera.lenses.map((l) => ({ ...l, x: l.x - DX })), extras: Object.fromEntries(Object.entries(small.camera.extras).map(([k, v]) => [k, { ...v, x: v.x - DX }])) },
+  sides: {
+    ...small.sides, screwMm: 7.2, sim: { ...small.sides.sim, y: small.sides.sim.y + DY },
+    buttons: small.sides.buttons.map((b) => ({ ...b, y: b.y + DY })), bands: { ...small.sides.bands, left: [-57 - DY, 57 + DY], right: [-57 - DY, 57 + DY] },
+  },
+  screenMaterial: 'phone_pulse15nectarjumbo_screen', batteryMaterial: 'phone_pulse15nectarjumbo_battery', boardMaterial: small.boardMaterial,
+  variants: small.variants.slice(1),
+
+  inside: {
+    ...I, coil: { x: 0, y: -2, r: 21 },
+    battery: { // a wider and much longer cell with a taller foot
+      ...I.battery, outline: [[-33.6, -53.45], [33, -53.45], [33, 34.45], [-6, 34.45], [-6, -18.5], [-33.6, -18.5]], belly: [14, -8], bellyR: [15, 34],
+      strips: [[4, -14, 7, 74, 4, -53.45, -90], [25.4, -14, 7, 74, 25.4, -53.45, -90], [14.7, -6, 7, 74, 14.7, 34.45, 90]], guard: [-7.8, -4.5, 90, 26], tape: [[13.5, 33, 35, 2.4], [13.5, -52, 36, 2.4]],
+    },
+    cameras: I.cameras.map((c) => corner(c.name === 'tele' ? { ...c, cut: 0.9, w: 18.4, print: 'MCM-12P' } : c)), // folded long-reach camera: a wide block with a prism inside
+    cameraBars: I.cameraBars.map(cornerXY), depthSensor: corner(I.depthSensor),
+    frontCamera: { ...I.frontCamera, y: I.frontCamera.y + DY, modules: I.frontCamera.modules.map((m) => ({ ...m, y: m.y + DY })) },
+    speakers: I.speakers.map((s) => ({ ...s, outline: s.outline.map(xy), mouth: xy(s.mouth), vent: xy(s.vent), contacts: s.contacts.map(xy), ...(s.label && { label: xy(s.label) }) })),
+    motor: { ...I.motor, x: X(I.motor.x), y: Y(I.motor.y) }, flash: corner(I.flash), simReader: onBoard(I.simReader),
+    portFlex: { ...I.portFlex, ...Object.fromEntries(['outline', 'plates', 'mics', 'tiny'].map((k) => [k, I.portFlex[k].map(down)])), sockets: I.portFlex.sockets.map((s) => ({ ...s, y: s.y - DY })) },
+    buttonStrips: I.buttonStrips.map((s) => ({ ...s, from: s.from + DY, to: s.to + DY, at: s.at.map((y) => y + DY) })),
+    fingers: I.fingers.map(xy), pads: I.pads.map(xy), antennas: I.antennas.map(xy),
+    cables: I.cables.map((c) => ({ ...c, pts: c.pts.map((p) => (c.joint === 'front_camera' && p[1] > 60 ? [p[0], p[1] + DY, p[2]] : xy(p))) })),
+    covers: I.covers.map((c) => ({ ...c, outline: c.outline.map(boardXY), ridges: c.ridges.map(boardXY), foam: c.foam.map(boardXY) })),
+    screws: I.screws.map((s) => {
+      const n = count[s.id] = (count[s.id] ?? -1) + 1;
+      return { ...s, x: s.id === 'port' ? s.x : s.id === 'rear_camera' ? s.x + DX : X(s.x), y: Y(s.y), mm: LENGTHS[s.id]?.[n] ?? s.mm };
+    }),
+    screen: {
+      ...I.screen, sheet: I.screen.sheet.map(xy), driver: { ...I.screen.driver, x: 14, y: I.screen.driver.y + DY }, hooks: I.screen.hooks.map(xy), pads: I.screen.pads.map(xy), sensor: { x: X(I.screen.sensor.x), y: Y(I.screen.sensor.y) },
+    },
+  },
+
+  board: {
+    ...B, outline: B.outline.map(boardXY), holes: B.holes.map(onBoard), sockets: B.sockets.map(onBoard), faces: Object.fromEntries(Object.entries(B.faces).map(([k, f]) => [k, face(f)])),
+    wetSpots: B.wetSpots.map(boardXY), short: onBoard(B.short), scrape: boardXY(B.scrape),
+  },
+};

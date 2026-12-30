@@ -1,0 +1,145 @@
+# Device research: phones (Tier 3)
+
+The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers: `src/models/phones/specs/`. All names: `src/data/names.js`.
+
+## How to read this
+
+- Every phone here is **invented**, but its specs and insides come from a real phone.
+- **UNVERIFIED** means no source confirmed it. It is an estimate, and the reason is listed with the phone.
+- S1, S2 and so on point to the source table. Real maker names appear in this file only inside web addresses. They appear nowhere in game data (the self-check proves it).
+- All prices, part values and fault chances are **START VALUES**.
+- Screw sizes are length in millimetres. PH000 = tiny cross, TRI0 = three-point, P2 = five-lobe, T3 to T6 = star.
+
+**LEGAL FLAG:** parody names are common in games, but a look-alike design can still raise legal concerns. Claude is not a lawyer. The looks are "inspired by", each with changes of our own. The names were looked up on the web but not checked against trademark lists.
+
+## What was learned about phone insides
+
+- **Screen-first phones:** two five-lobe screws next to the port, glue all around, then the screen swings open like a book. Its cables plug into the main board under a small steel cover with three-point screws (S3).
+- **Battery:** held by stretchy strips with black pull tabs. Pull slowly and flat and the strip slides out from under the cell (S4).
+- **Main board:** two boards stacked and soldered together with a ring of pads. Outside: storage, sound, screen power, dozens of press plugs. Between the boards: the processor with the memory chip soldered on top, and the main power chip with a ring of power coils. On the lower board: modem and radio chips (S11).
+- **What that means for repairs:** the storage and charging chips can be reached with hot air as soon as the board is out. The memory (RAM) and power chips need the two boards split first, so they are the hardest jobs.
+- **Storage and RAM versions** differ only in which chip is fitted. The board and the empty pads are the same.
+
+<!-- sheets: written by src/data/devices/phones.sheet.mjs, do not edit by hand -->
+## The phones
+
+| Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
+|---|---|---|---|---|---|---|---|
+| Mango Pulse 15 | 2023 | $799 | $270 to $370 | $70 to $150 | 71.6 x 147.6 x 7.8 mm | 3349 mAh | 128, 256, 512 GB |
+| Mango Pulse 15 Jumbo | 2023 | $899 | $310 to $420 | $85 to $170 | 77.8 x 160.9 x 7.8 mm | 4383 mAh | 128, 256, 512 GB |
+| Mango Pulse 15 Nectar | 2023 | $999 | $330 to $450 | $90 to $190 | 71.5 x 147 x 8.3 mm | 3274 mAh | 128, 256, 512, 1024 GB |
+| Mango Pulse 15 Nectar Jumbo | 2023 | $1199 | $430 to $560 | $120 to $240 | 76.7 x 159.9 x 8.3 mm | 4440 mAh | 256, 512, 1024 GB |
+
+## Faults: what the player sees and how to find the cause
+
+| Fault | What it looks like | Why it happens | How to test |
+|---|---|---|---|
+| Cracked screen glass | Cracks spread from one corner. The picture is still fine. | Dropped on a hard floor. | Look at it under the lamp, then swipe over every part of the screen: glass broken, touch and picture good. |
+| Damaged display | Bright lines, a black ink-like spot, or bands that stay dark. | A hard knock broke the thin picture layer under the glass. | Turn it on and look. Lines that move when the plug is pressed point to the plug instead. |
+| Dead display | Rings and buzzes, but the screen stays black. | Broken panel or torn screen cable after a drop. | Call it or plug it in: sound without a picture. Try a known good screen before touching the board. |
+| Cracked back glass | Cracks and loose splinters on the back. | Dropped on its back. | Look at it. Feel for loose glass with a tool, not a finger. |
+| Cracked camera glass | Blurry photos with streaks around lights. | A stone or a corner hit the camera glass. | Take a photo of the lamp. Streaks with a clean camera under the glass mean only the glass is broken. |
+| Worn-out battery | Dies in an hour, or turns off at 30 percent. | Age and hundreds of charges. | Measure at the battery plug: a full cell reads about 4.4 V. It drops fast under load when it is worn out. |
+| Swollen battery | The screen lifts on one side and light shows through the gap. | Gas inside an old or overheated cell. | Look along the edge. Never press the screen down, bend, charge or pry at the cell with metal. |
+| Dirt in the charge port | The cable will not click in, or charges only at an angle. | Pocket lint packed into the port. | Look inside under the lamp. Clean with a plastic pick, power off. |
+| Bent port contacts | Charges one way round only, or not at all. | A cable was forced in or something was pushed into the port. | Look at the row of contacts with a magnifier: some stand out of line. |
+| Broken charge port | The port wobbles and charging stops when the cable moves. | The cable was pulled sideways. | Measure 5 V behind the port with a cable in, then move the cable. |
+| Worn side buttons | A button needs a hard press or does nothing. | The small dome switch behind it is flat. | Press the switch itself with the phone open. No click means the button strip is worn. |
+| Blown loudspeaker | Buzzing or no sound from the bottom. Calls at the ear are fine. | Water, dust or years at full volume. | Play a tone. Then measure the speaker contacts: no reading means a broken coil. |
+| Torn flat cable | One function is gone, often after someone opened it before. | The screen was pulled off too far, too fast. | Look along each flat cable for a tear. Check the lines with the multimeter on beep. |
+| Plug shaken loose | Works on and off, changes when pressed. | A drop pushed a small press plug half off. | Open it and press every plug home. The fault goes away. |
+| Water damage | Odd faults that change every day. White or green crust inside. | Dropped in water, or worn-out seals. | Open it and look at every plug and chip under the magnifier. Keep the power off until it is clean and dry. |
+| Bad memory (RAM) chip | Random crashes and restarts. The memory test fails. | A drop cracked the chip or the solder balls under it. | Run the memory test several times: errors at the same place each time. Current on the bench supply stops early while it starts. |
+| Failing storage chip | Restarts over and over at the logo, loses files, or is very slow. | Worn-out storage cells, or a chip damaged by heat or a knock. | Run the storage test. Read errors, or a phone that never gets past the logo with a normal start current. |
+| Burnt power chip | Fully dead, with a good battery. | A short on the board, water, or a poor earlier repair. | Battery good, main power lines read 0 V. The chip gets hot at once or has a burn mark. |
+| Burnt charging chip | Runs, but does not charge with any cable. | A cheap or broken charger sent too much voltage. | The port gives 5 V, but no charging voltage reaches the battery plug. |
+| Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
+| Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
+| Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Mango Pulse 15 (2023, model MP15-A)
+
+Soft pastel phone with a matte glass back and metal sides in the same colour. A square camera island in the top left corner holds two ringed lenses on a diagonal, a small round lamp and a microphone. Power button on the right; a ring switch with an orange mark, two volume buttons and the SIM tray on the left. It opens from the back: the battery fills the middle, the narrow main board stands on the right, a steel camera housing sits in the corner.
+
+- **Outside:** 71.6 x 147.6 x 7.8 mm, 171 g, USB-C, IP68. Colours: Pink, Yellow, Green, Blue, Black.
+- **Screen:** 6.1 inch OLED, 1179 x 2556, 60 Hz. **Cameras:** 48 MP main, 12 MP ultrawide; front 12 MP.
+- **Chip:** PIT-16, 6 GB RAM. **Battery:** Li-ion pouch, 3349 mAh, 3.87 V (full 4.46 V), held by two pull strips.
+- **Opens from:** the back. **Screws:** 2 x P2 7.7 mm (back glass with camera housing); 2 x TRI0 1.3 mm (board cover); 1 x TRI0 0.9 mm (middle cover); 2 x TRI0 1.3 mm (lower cover); 1 x TRI0 0.9 mm (sensor plug cover); 1 x TRI0 0.9 mm (screen plug cover); 5 x PH000 2.9 mm (main board); 3 x PH000 2.3 mm (rear cameras); 5 x PH000 1.6/1.1 mm (ear speaker); 4 x PH000 1.6 mm (loudspeaker); 3 x PH000 1.9 mm (vibration motor); 2 x PH000 1 mm (charge port with cable board).
+- **Parts:** Metal frame with middle plate $8-21.5; Screen with display $54-113.5; Screen seal $0-0; Back glass with camera housing $8-21.5; Board cover $0.5-1.5; Middle cover $0.5-1.5; Lower cover $0.5-1.5; Screen plug cover $0.5-1.5; Sensor plug cover $0.5-1.5; Battery pull strip x2 $0-0; Battery $11-27; Rear cameras $21.5-48.5; Front camera $8-19; Ear speaker $2.5-8; Loudspeaker $2.5-8; Vibration motor $2.5-5.5; Charge port with cable board $5.5-13.5; Wireless charging coil $2.5-8; Left button strip $1.5-5.5; Right button strip $1.5-5.5; SIM tray $1.5-2.5; SIM reader $1-2.5; Main board $54-108; Radio board $8-21.5; Memory (RAM) chip $8-16; Storage chip $8-21.5; Power chip $2.5-8; Charging chip $1.5-4.
+- **UNVERIFIED:** screws.board: The real ones are hexagon standoffs of 2.9, 3.5 and 3.9 mm; ours are cross screws of 2.9 mm. screws.loudspeaker: The real one also has a three-point screw shared with a grounding clip. battery.volts: Usual value for this kind of cell. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
+- **Sources:** specs S17; opening S18 S19; battery S20; board S21; cameras S22; speakers S21 S23; motor S24; chips S11
+
+## Mango Pulse 15 Jumbo (2023, model MP15-J)
+
+Large soft pastel phone with a matte glass back and metal sides in the same colour. A square camera island in the top left corner holds two ringed lenses on a diagonal, a small round lamp and a microphone. Power button on the right; a ring switch with an orange mark, two volume buttons and the SIM tray on the left. It opens from the back: the battery fills the middle, the narrow main board stands on the right, a steel camera housing sits in the corner. One long loudspeaker box runs along the bottom, with a square vibration motor above it.
+
+- **Outside:** 77.8 x 160.9 x 7.8 mm, 201 g, USB-C, IP68. Colours: Pink, Yellow, Green, Blue, Black.
+- **Screen:** 6.7 inch OLED, 1290 x 2796, 60 Hz. **Cameras:** 48 MP main, 12 MP ultrawide; front 12 MP.
+- **Chip:** PIT-16, 6 GB RAM. **Battery:** Li-ion pouch, 4383 mAh, 3.87 V (full 4.46 V), held by two pull strips.
+- **Opens from:** the back. **Screws:** 2 x P2 7.7 mm (back glass with camera housing); 2 x TRI0 1.3 mm (board cover); 1 x TRI0 0.9 mm (middle cover); 2 x TRI0 1.3 mm (lower cover); 1 x TRI0 0.9 mm (sensor plug cover); 1 x TRI0 0.9 mm (screen plug cover); 5 x PH000 2.9 mm (main board); 3 x PH000 2.2 mm (rear cameras); 5 x PH000 1.6 mm (ear speaker); 4 x PH000 2/1.6 mm (loudspeaker); 4 x PH000 1.4/1.9/2.1 mm (vibration motor); 2 x PH000 1 mm (charge port with cable board).
+- **Parts:** Metal frame with middle plate $9.5-25; Screen with display $62-130; Screen seal $0-0; Back glass with camera housing $9.5-25; Board cover $0.5-2; Middle cover $0.5-2; Lower cover $0.5-2; Screen plug cover $0.5-2; Sensor plug cover $0.5-2; Battery pull strip x2 $0-0; Battery $12.5-31; Rear cameras $25-56; Front camera $9.5-21.5; Ear speaker $3-9.5; Loudspeaker $3-9.5; Vibration motor $3-6; Charge port with cable board $6-15.5; Wireless charging coil $3-9.5; Left button strip $1.5-6; Right button strip $1.5-6; SIM tray $1.5-3; SIM reader $1-3; Main board $62-124; Radio board $9.5-25; Memory (RAM) chip $9.5-18.5; Storage chip $9.5-25; Power chip $3-9.5; Charging chip $1.5-4.5.
+- **UNVERIFIED:** screws.board: The real ones are hexagon standoffs of 2.9, 3.5 and 3.9 mm; ours are cross screws of 2.9 mm. screws.loudspeaker: The real one also has a three-point screw shared with a grounding clip. battery.volts: Usual value for this kind of cell. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
+- **Sources:** specs S25; opening S26 S27; battery S28; board S21; cameras S29; speakers S30 S31; motor S32; chips S11
+
+## Mango Pulse 15 Nectar (2023, model MP15-N)
+
+Flat screen and flat matte metal sides with round corners. Matte glass back in one soft colour with a shiny mango mark in the middle. A raised square camera island in the top left corner with three big ringed lenses in a triangle, a round lamp above the third one and a dark depth sensor below it. Power button on the right; a short action button, two volume buttons and the SIM tray on the left.
+
+- **Outside:** 71.5 x 147 x 8.3 mm, 184 g, USB-C, IP68. Colours: Blue, Black, White, Sand.
+- **Screen:** 6.4 inch OLED, 1206 x 2622, 120 Hz. **Cameras:** 48 MP main, 12 MP ultrawide, 12 MP 3x tele; front 12 MP.
+- **Chip:** PIT-17, 8 GB RAM. **Battery:** Li-ion pouch, L-shaped, 3274 mAh, 3.88 V (full 4.48 V), held by three pull strips.
+- **Opens from:** the front. **Screws:** 2 x P2 7 mm (screen with display); 6 x TRI0 1.6/1.3 mm (board cover); 2 x PH000 2.6 mm (main board); 3 x PH000 3.2/3.6/2.8 mm (rear cameras); 2 x PH000 2 mm (ear speaker); 4 x PH000 2/2.7 mm (loudspeaker); 2 x PH000 2 mm (vibration motor); 2 x PH000 1 mm (charge port with cable board).
+- **Parts:** Metal frame with middle plate $10-26.5; Screen with display $66-138.5; Screen seal $0-0; Back glass with camera housing $10-26.5; Board cover $0.5-2; Battery pull strip x3 $0-0; Battery $13-33; Rear cameras $26.5-59.5; Front camera $10-23; Ear speaker $3.5-10; Loudspeaker $3.5-10; Vibration motor $3.5-6.5; Charge port with cable board $6.5-16.5; Wireless charging coil $3.5-10; Left button strip $1.5-6.5; Right button strip $1.5-6.5; SIM tray $1.5-3.5; SIM reader $1.5-3.5; Main board $66-132; Radio board $10-26.5; Memory (RAM) chip $10-20; Storage chip $10-26.5; Power chip $3.5-10; Charging chip $1.5-5.
+- **UNVERIFIED:** sizeMm: Own body, between two real sizes of the same family. screws.board: No source showed the board screws. weightG: Scaled from the real phone to our size. battery.volts: Usual value for this kind of cell. cameras: Which lens sits top left and which beside is from memory, not from a source. price: START VALUE.
+- **Sources:** specs S1; opening S3 S4; battery S1 S4; cameras S1 S7 S8; speakers S5 S9; motor S6; chips S11; back S10
+
+## Mango Pulse 15 Nectar Jumbo (2023, model MP15-NJ)
+
+The Pulse 15 Nectar grown by 5 mm in width and 13 mm in height, with the same flat matte metal sides and matte glass back. The same square camera island sits in the top left corner, but a folded long-reach camera sits behind the upper lens. Inside, a much larger battery fills the extra room next to the same narrow main board.
+
+- **Outside:** 76.7 x 159.9 x 8.3 mm, 221 g, USB-C, IP68. Colours: Blue, Black, White, Sand.
+- **Screen:** 6.9 inch OLED, 1290 x 2796, 120 Hz. **Cameras:** 48 MP main, 12 MP ultrawide, 12 MP 5x folded tele; front 12 MP.
+- **Chip:** PIT-17, 8 GB RAM. **Battery:** Li-ion pouch, L-shaped, 4440 mAh, 3.88 V (full 4.48 V), held by three pull strips.
+- **Opens from:** the front. **Screws:** 2 x P2 7.2 mm (screen with display); 6 x TRI0 1.5/2.1 mm (board cover); 2 x PH000 2.6 mm (main board); 3 x PH000 3.2/3.7/2.8 mm (rear cameras); 2 x PH000 1.8/2.4 mm (ear speaker); 4 x PH000 2.1/2.9 mm (loudspeaker); 2 x PH000 2.9 mm (vibration motor); 2 x PH000 1 mm (charge port with cable board).
+- **Parts:** Metal frame with middle plate $13-34.5; Screen with display $86-180.5; Screen seal $0-0; Back glass with camera housing $13-34.5; Board cover $1-2.5; Battery pull strip x3 $0-0; Battery $17-43; Rear cameras $34.5-77.5; Front camera $13-30; Ear speaker $4.5-13; Loudspeaker $4.5-13; Vibration motor $4.5-8.5; Charge port with cable board $8.5-21.5; Wireless charging coil $4.5-13; Left button strip $2-8.5; Right button strip $2-8.5; SIM tray $2-4.5; SIM reader $1.5-4.5; Main board $86-172; Radio board $13-34.5; Memory (RAM) chip $13-26; Storage chip $13-34.5; Power chip $4.5-13; Charging chip $2-6.5.
+- **UNVERIFIED:** screws.board: No source gave their length. screws.vibration_motor: The real one has one cross screw (2.9 mm) and one hexagon standoff (3.8 mm); ours has two cross screws. battery.volts: Taken from the smaller phone. price: START VALUE.
+- **Sources:** specs S12; battery S12 S13; cover S14; speakers S14 S15; cameras S16; motor S13; chips S11
+
+<!-- /sheets -->
+
+## Sources
+
+| Nr | What it gave | Address |
+|---|---|---|
+| S1 | size, weight, screen, chip, memory versions, battery, cameras, colours | https://www.gsmarena.com/apple_iphone_15_pro-12557.php |
+| S2 | same, for the plain model a year later (thickness, 170 g class) | https://www.gsmarena.com/apple_iphone_16-13317.php |
+| S3 | opening, screen cables, cover screws (1.3 and 1.6 mm) | https://www.ifixit.com/Guide/Guide/166303 |
+| S4 | battery strips, battery plug | https://www.ifixit.com/Guide/Guide/166394 |
+| S5 | loudspeaker and its four screws (2.0 and 2.7 mm) | https://www.ifixit.com/Guide/Guide/166372 |
+| S6 | vibration motor and its two screws (2.0 mm) | https://www.ifixit.com/Guide/Guide/168185 |
+| S7 | rear cameras, three plugs, screws (2.8, 3.2, 3.8 mm) | https://www.ifixit.com/Guide/iPhone+15+Pro+Rear+Cameras+Replacement/166366 |
+| S8 | front camera | https://www.ifixit.com/Guide/iPhone+15+Pro+Front+Camera+Assembly+Replacement/166370 |
+| S9 | ear speaker | https://www.ifixit.com/Guide/iPhone+15+Pro+Earpiece+Speaker+Replacement/166369 |
+| S10 | back glass | https://www.ifixit.com/Guide/Guide/166397 |
+| S11 | every chip on the board, which side it is on | https://www.ifixit.com/Teardown/iPhone+15+Pro+Max+Chip+ID/165320 |
+| S12 | size, weight, screen, memory versions, battery, cameras, colours (big model) | https://www.gsmarena.com/apple_iphone_15_pro_max-12548.php |
+| S13 | big model: three battery strips, motor screws | https://www.ifixit.com/Guide/Guide/166239 |
+| S14 | big model: six cover screws (five 1.5, one 2.1 mm), loudspeaker screws (three 2.1, one 2.9 mm) | https://www.ifixit.com/Guide/Guide/168184 |
+| S15 | big model: ear speaker screws (1.8 and 2.4 mm) | https://www.ifixit.com/Guide/Guide/166238 |
+| S16 | big model: rear cameras, screws (3.2, 2.8, 3.7 mm) | https://www.ifixit.com/Guide/Guide/166241 |
+| S17 | base model: size, weight, screen, memory versions, battery, cameras, colours | https://www.gsmarena.com/apple_iphone_15-12559.php |
+| S18 | base model: back glass comes off first, what sits on its inside | https://www.ifixit.com/Guide/Guide/165686 |
+| S19 | base model: screen, its two plug covers and their screws (0.9 mm) | https://www.ifixit.com/Guide/Guide/165669 |
+| S20 | base model: battery, two pull strips, plug covers | https://www.ifixit.com/Guide/Guide/165733 |
+| S21 | base model: main board, five standoff screws, ear speaker screws (two 1.1, three 1.6 mm) | https://www.ifixit.com/Guide/Guide/165728 |
+| S22 | base model: rear cameras, three screws of 2.3 mm | https://www.ifixit.com/Guide/Guide/165721 |
+| S23 | base model: loudspeaker | https://www.ifixit.com/Guide/Guide/165724 |
+| S24 | base model: vibration motor, three screws of 1.9 mm | https://www.ifixit.com/Guide/Guide/165723 |
+| S25 | big base model: size, weight, screen, battery, colours | https://www.gsmarena.com/apple_iphone_15_plus-12558.php |
+| S26 | big base model: back glass and its inside | https://www.ifixit.com/Guide/Guide/166834 |
+| S27 | big base model: screen and its plug covers | https://www.ifixit.com/Guide/Guide/166783 |
+| S28 | big base model: battery, layout of the insides | https://www.ifixit.com/Guide/Guide/166864 |
+| S29 | big base model: rear cameras, three screws of 2.2 mm | https://www.ifixit.com/Guide/Guide/166857 |
+| S30 | big base model: ear speaker, screws of 1.6 and 1.3 mm | https://www.ifixit.com/Guide/Guide/166855 |
+| S31 | big base model: long loudspeaker, two screws of 1.6 and two of 2.0 mm | https://www.ifixit.com/Guide/Guide/166860 |
+| S32 | big base model: vibration motor, screws of 1.4, 1.9, 1.9 and 2.1 mm | https://www.ifixit.com/Guide/Guide/166856 |
