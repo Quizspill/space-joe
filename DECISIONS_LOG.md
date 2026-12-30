@@ -95,3 +95,5 @@ Both hold the screen's 60 fps cap up to 16 phones; under heavy load three.js is 
 - 2026-12-30 (back plate cracking, Nate stuck): prying can no longer crack or puncture anything with the one-button hand, however long it is held. Why: one button cannot ease off, and Nate was locked out. Screws and wires can still go wrong with a warning. Claude's call, change on request.
 - 2026-12-30: the arm and tools travel to a new place instead of jumping there; clicks are never held back by it. A flat, worn battery now gets a 'plug in the charging cable' step before the power test, so a finished repair really switches on. Claude's call, change on request.
 - 2026-12-30: on screws and plugs the one-button hand gives three times longer to let go after the red edge. Why: a player under one second late was snapping and stripping rusty screws. Claude's call, change on request.
+
+- 2026-12-30 (Nate): Mango line, Apple part = iPhone 12 to 18 only, every variant (mini, Plus, Pro, Pro Max, e, Air). Replaces "every Apple phone". Only the phone modeller runs for now.
