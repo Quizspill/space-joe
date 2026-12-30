@@ -25,18 +25,36 @@ export function bendable(meshes, line) {
   });
   const a = new THREE.Vector3(), b = new THREE.Vector3();
   let last = '';
+  const length = line.slice(1).reduce((sum, p, i) => sum + Math.hypot(...p.map((v, k) => v - line[i][k])), 0);
+  const swing = new THREE.Vector3(), speed = new THREE.Vector3(), mid = new THREE.Vector3(), was = new THREE.Vector3(), one = new THREE.Vector3(), two = new THREE.Vector3();
   /** rim = { top, floor }: once the ends move apart the wire is lifted over `top` in its middle, and never goes under `floor`. */
-  return (from, to, rim) => {
-    const key = [from, to].flatMap((e) => [...e.pos.toArray(), ...e.turn.toArray()]).concat(rim?.top ?? 0, rim?.floor ?? 0).map((v) => v.toFixed(5)).join();
+  return (from, to, rim, dt = 0) => {
+    const apart = rim ? Math.min(1, (from.pos.distanceTo(to.pos) + 0.02 * from.turn.angleTo(to.turn)) / 0.02) : 0; // 0: both ends on one piece, the wire lies as built
+    one.fromArray(line[0]).applyQuaternion(from.turn).add(from.pos);
+    two.fromArray(line.at(-1)).applyQuaternion(to.turn).add(to.pos);
+    const droop = apart * Math.min(0.025, Math.max(0, length - one.distanceTo(two)) * 0.5); // wire that is longer than the gap hangs down
+    // the middle lags behind when the ends move, and swings out on a damped spring
+    mid.addVectors(one, two).multiplyScalar(0.5);
+    if (apart && dt > 0 && was.lengthSq()) {
+      const step = Math.min(dt, 1 / 30);
+      swing.sub(was.sub(mid).multiplyScalar(-0.6)).clampLength(0, 0.02);
+      speed.addScaledVector(swing, -220 * step).multiplyScalar(Math.exp(-9 * step));
+      swing.addScaledVector(speed, step);
+      if (swing.lengthSq() < 1e-8 && speed.lengthSq() < 1e-6) swing.set(0, 0, 0), speed.set(0, 0, 0);
+    } else swing.set(0, 0, 0), speed.set(0, 0, 0);
+    was.copy(mid);
+    const key = [from, to].flatMap((e) => [...e.pos.toArray(), ...e.turn.toArray()]).concat(rim?.top ?? 0, rim?.floor ?? 0, ...swing.toArray()).map((v) => v.toFixed(5)).join();
     if (key === last) return;
     last = key;
-    const apart = rim ? Math.min(1, (from.pos.distanceTo(to.pos) + 0.02 * from.turn.angleTo(to.turn)) / 0.02) : 0; // 0: both ends on one piece, the wire lies as built
     for (const { mesh, rest, up, share, along } of kept) {
       const { position, normal } = mesh.geometry.attributes;
       for (let i = 0; i < share.length; i++) {
         a.fromArray(rest, i * 3).applyQuaternion(from.turn).add(from.pos);
         a.lerp(b.fromArray(rest, i * 3).applyQuaternion(to.turn).add(to.pos), share[i]);
-        if (apart) a.y = Math.max(rim.floor, a.y + apart * along[i] ** 0.5 * Math.max(0, rim.top - a.y));
+        if (apart) {
+          a.addScaledVector(swing, along[i]).y -= droop * along[i];
+          a.y = Math.max(rim.floor, a.y + apart * along[i] ** 0.5 * Math.max(0, rim.top - a.y));
+        }
         a.toArray(position.array, i * 3);
         a.fromArray(up, i * 3).applyQuaternion(from.turn);
         a.lerp(b.fromArray(up, i * 3).applyQuaternion(to.turn), share[i]).normalize().toArray(normal.array, i * 3);

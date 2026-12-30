@@ -13,8 +13,8 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const { values: args } = parseArgs({ options: { speaker: { type: 'string' }, games: { type: 'string', default: '1' }, own: { type: 'boolean', default: false }, pictures: { type: 'string' } } });
-const folder = args.pictures, role = args.own ? 'own' : 'neighbour', jobs = args.games.split(',').map((seed) => ({ seed: Number(seed), role }));
+const { values: args } = parseArgs({ options: { speaker: { type: 'string' }, games: { type: 'string', default: '1' }, own: { type: 'boolean', default: false }, both: { type: 'boolean', default: false }, pictures: { type: 'string' } } });
+const folder = args.pictures, role = args.own ? 'own' : 'neighbour', jobs = args.games.split(',').flatMap((seed) => (args.both ? [{ seed: Number(seed), role: 'neighbour' }, { seed: Number(seed), role: 'own', carry: true }] : [{ seed: Number(seed), role }]));
 const SHEETS = ['spk_square_loop', 'spk_nibble2', 'spk_loudbar_pint', 'spk_big_puck'];
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch { playwright = createRequire(`${execSync('npm root -g').toString().trim()}/`)('playwright'); }
@@ -65,7 +65,8 @@ await page.click('[data-do=new]:visible', { timeout: 30000 });
 await page.waitForFunction(() => globalThis.game.isPlaying);
 
 /** -> '' or where he got stuck */
-async function play({ seed, role }) {
+async function play({ seed, role, carry }) { // carry: straight on from the game before, as a player would
+  if (!carry) {
   for (let i = 0; i < 4 && await page.locator('.screen').count(); i++) await page.keyboard.press('Escape'); // a game that got stuck may have left a paper open
   await page.evaluate(() => { const g = globalThis.game; if (g.world.mode === 'bench') g.world.stand(); });
   await sleep(800);
@@ -80,6 +81,7 @@ async function play({ seed, role }) {
   for (let i = 0; i < 6 && await page.evaluate(() => globalThis.game.world.mode !== 'bench'); i++) { await page.keyboard.press('KeyE'); await sleep(3000); }
   await page.waitForFunction(() => globalThis.game.world.mode === 'bench', null, { timeout: 30000 });
   await sleep(1800);
+  }
   note(await page.evaluate((r) => { const d = globalThis.game.state.repair.devices[r]; return `${d.sheet}: ${(d.truth ?? []).map((t) => t.type).join(', ')}`; }, role));
 
   const before = await page.evaluate(() => globalThis.game.state.money);

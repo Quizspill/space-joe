@@ -184,7 +184,7 @@ export function createSpeaker(id, model, kit, lamps, state) {
       if (piece.plug) { settle(piece, there); continue; }
       const poseAt = (slot) => (slot === 'plug' ? plugs[`${joint}`] : slots[slot]), [first, end2] = model.wires[joint].ends.map(poseAt), last = j.seat > 0 || model.wires[joint].ends[1] === 'plug' ? end2 : first; // a ribbon that is out goes along with its own part
       piece.group.visible = there;
-      piece.bend(first, last, rim);
+      piece.bend(first, last, rim, dt);
       piece.pos.copy(last.pos); // for point(): the joint is at the far end
       piece.turn.copy(last.turn);
     }
