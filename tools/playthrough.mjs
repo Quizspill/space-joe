@@ -76,7 +76,7 @@ async function play({ seed, role, carry }) { // carry: straight on from the game
     Object.assign(w, { turns: {}, places: {}, x: 1.45, z: 2.3, facing: -Math.PI / 2 }); // in front of the table
     game.repair.newGame(seed, { sheets });
     if (role === 'own') game.state.repair.devices.neighbour.done = 'return';
-    if (phone) { const [model, fault] = phone.split(':'); game.repair.phoneJob(`phn_mango_${model}`, fault ? [fault] : undefined); }
+    if (phone) { const [model, fault] = phone.split(':'); game.repair.phoneJob(`phn_${model.startsWith('milkyway') ? 'samwich' : 'mango'}_${model}`, fault ? [fault] : undefined); }
     game.events.dispatchEvent(new CustomEvent('loaded'));
   }, { seed, sheets: args.speaker ? [args.speaker] : SHEETS, role, phone: args.phone });
   await sleep(500);
