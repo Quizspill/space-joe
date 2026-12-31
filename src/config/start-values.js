@@ -44,6 +44,12 @@ export const config = {
     benchFov: 42,                // START VALUE: degrees at the table: closer, like leaning in
     sitSpeed: 1.6,               // START VALUE: pace of sitting down and standing up; at 1 it takes 2.4 s
   },
+  market: {                      // jobs/02-marketplace.md. Both markets
+    ebuyFee: 0.1,                // START VALUE: share of each e-Buy sale the site keeps. 4.2c
+    disputeFee: 2,               // START VALUE: filing an e-Buy dispute. 4.2c
+    buyerDelayMinutes: [30, 240],// START VALUE: game minutes until a buyer turns up for your listing. 4.7 step 5
+    newListingsPerDay: 4,        // START VALUE: fresh listings per market each morning
+  },
   // FUTURE HOOK: land_for_sale. When all three are reached, the "land for sale" listing appears. CLAUDE.md section 3, "End of Part 1"
   part1Milestone: {
     money: 5000,                 // START VALUE: money saved

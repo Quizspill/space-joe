@@ -4,6 +4,8 @@ import { createHud } from './hud.js';
 import { openTitle, openPause } from './menus.js';
 import { openDayEnd, openNight } from './night.js';
 import { createBench } from './bench.js';
+import { openPhone } from './phone.js';
+import { createMarket } from './market/data.js';
 
 const css = document.createElement('link');
 css.rel = 'stylesheet';
@@ -16,15 +18,33 @@ export async function mountUI(root, game) {
   await styled;
   root.classList.add('ui', 'over-view');
   const stack = createStack(root, game);
+  const market = createMarket(game);
+  let phone; // the last phone screen opened
   const ui = {
     game,
     stack,
-    enterGame() { ui.hud.show(); stack.clear(); ui.bench.refresh(); if (game.clock.isExhausted) openDayEnd(ui); },
+    market,
+    phone() { if (game.isPlaying && !stack.top()) phone = openPhone(ui, market); },
+    enterGame() { ui.hud.show(); stack.clear(); ui.bench.refresh(); moveMarkets(); if (game.clock.isExhausted) openDayEnd(ui); },
     async showTitle() { stack.clear(); ui.hud.hide(); ui.bench.calm(); await openTitle(ui); },
   };
-  ui.hud = createHud(root, game, { onMenu: () => openPause(ui) });
+  ui.hud = createHud(root, game, { onMenu: () => openPause(ui), onPhone: () => ui.phone() });
   ui.bench = createBench(root, ui);
 
+  // Buyers arrive and auctions end while the clock runs.
+  function moveMarkets() {
+    if (!game.isPlaying) return;
+    if (market.update()) phone?.refresh();
+    ui.hud.unread(market.unread());
+  }
+  for (const type of ['tick', 'newday']) game.events.addEventListener(type, moveMarkets);
+  addEventListener('keydown', (e) => {
+    if (e.code === 'KeyP' && !e.repeat && !e.target.matches?.('input, textarea, select')) {
+      if (stack.top()?.el.classList.contains('phone-screen')) stack.top().close();
+      else ui.phone();
+    }
+  });
+  game.events.addEventListener('pausechange', () => game.isPlaying && ui.hud.unread(market.unread()));
   game.events.addEventListener('exhausted', () => openDayEnd(ui));
   game.events.addEventListener('bedtime', () => openNight(ui)); // Joe used his bed in the house
   // While Joe walks, the first Esc only frees the mouse and never arrives here as a key.

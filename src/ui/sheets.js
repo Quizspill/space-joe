@@ -118,7 +118,7 @@ const ABOUT = {
 /** Only what Joe can know: a fault he missed stays hidden here. */
 function outcome({ how, works, paid, damage, device }) {
   const word = device.startsWith('phn_') ? 'phone' : 'speaker';
-  if (how !== 'return') return lines(how === 'keep' ? 'The speaker is on the shelf.' : 'The speaker is with the parts now.');
+  if (how !== 'return') return lines(how === 'keep' ? `The ${word} is on the shelf.` : `The ${word} is with the parts now.`);
   if (!works) return lines('It still does not work right, so the neighbour does not pay.');
   const cut = damage.some((d) => ['part_cracked', 'overtightened', 'long_screw_damage'].includes(d));
   return `${lines(cut ? [`The ${word} works again.`, 'The case has new damage, so the neighbour pays less.'] : `The ${word} works again. The neighbour is happy.`)}
@@ -131,15 +131,16 @@ export function openJob(ui, id) {
   const { role, name, colour } = describe(game, id), story = game.state.repair.devices[id].complaint;
   const screen = openSheet(ui, 'Job card', 'J', `
     <header><h2>${esc(name)}</h2><p>${esc(colour)}</p></header>
-    <p>${ABOUT[role].replace('speaker', thing(game, id))}</p>
-    ${role !== 'donor' ? `<blockquote class="note-paper">${lines(story)}</blockquote>` : ''}
+    <p>${(/^b\d+$/.test(id) ? 'Something of Joe’s own, bought second-hand.' : ABOUT[role]).replace('speaker', thing(game, id))}</p>
+    ${role !== 'donor' && story ? `<blockquote class="note-paper">${lines(story)}</blockquote>` : ''}
     ${role === 'customer' ? `<dl class="facts"><dt>Pays when it works</dt><dd class="num good">${money(thing(game, id) === 'phone' ? repair.tuning.jobs.phonePay : repair.tuning.jobs.pay)}</dd></dl>` : ''}
     <div class="buttons">${OFFERED[role].map((o) => `<button class="btn" data-do="${o}">${CHOICES[o].label}</button>`).join('')}</div>
     <p class="sr" role="status"></p>
     <button class="btn back" data-do="back" data-focus>${icon('back')}Back to the table</button>`);
 
   async function finish(how) {
-    const choice = CHOICES[how], warnings = repair.finishWarnings(id);
+    const warnings = repair.finishWarnings(id), word = thing(game, id);
+    const choice = Object.fromEntries(Object.entries(CHOICES[how]).map(([k, v]) => [k, v.replace('speaker', word)]));
     if (await ask(ui, {
       title: choice.title,
       body: `<p>${choice.text}</p>${warnings.length ? `<ul class="warnings">${warnings.map((w) => `<li>${icon('warn')}<span>${esc(w)}</span></li>`).join('')}</ul>` : ''}`,

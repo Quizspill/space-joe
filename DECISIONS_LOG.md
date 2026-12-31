@@ -119,3 +119,5 @@ Both hold the screen's 60 fps cap up to 16 phones; under heavy load three.js is 
 - 2026-12-31 (phones): Milkyway phones come apart in their own order (coil plate, lower cover, cables, upper cover, board), as in the real ones. New repair parts: port_cable, antenna_cable, board_shield. A few chip places on the hidden side of the board are judged from pictures. Claude's call, change on request.
 - 2026-12-31 (phones): Milkyway 20 Plus follows the version with the fast-radio aerials (three small extra parts), because that is the one the repair photos show. New repair parts: wave_left, wave_right, wave_top. Claude's call, change on request.
 - 2026-12-31 (phones): Milkyway 20 Ultra comes in grey and black only, the two colours our sources name. Its board is one piece with parts on both sides instead of a soldered stack of two. Claude's call, change on request.
+
+- 2026-12-31: Market hookup: 5 things on table and shelf at once, phone parts only for Joe's own phones are paid, working value = middle of the working price. Claude's call, change on request.
