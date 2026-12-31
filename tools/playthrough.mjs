@@ -113,8 +113,8 @@ async function sell(id, seed) {
 
 /** e-Buy is open on the part he needs: pick the first one and pay, as a player does. */
 async function buyPart() {
-  await page.click('.phone [data-go=item] >> nth=0');
-  await goTo('checkout', await page.evaluate(() => globalThis.game.state.market.listings.find((l) => !l.sold && !l.auction && l.item.kind === 'part' && l.item.sheet === 'phn_mango_pulse13' && l.item.slot === 'battery').id));
+  // whatever the Browse button showed: the first of those listings with a fixed price
+  await goTo('checkout', await page.evaluate(() => [...document.querySelectorAll('.phone [data-go=item]')].map((e) => e.dataset.arg).find((id) => !globalThis.game.state.market.listings.find((l) => l.id === id).auction)));
   if (folder) await page.screenshot({ path: join(folder, 'loop-buy.jpg'), type: 'jpeg', quality: 70 }); // the 3D picture stands still behind the phone
   await page.click('.phone [data-do=buy]');
   await sleep(600);
