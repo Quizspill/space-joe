@@ -31,6 +31,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 25. Mango Pulse 12 | wide notch, ear speaker on the screen | `pulse12-*.jpg` | 342 | 452,308 / 250,560 / 17,592 |
 | 26. Mango Pulse 12 Pro | steel frame, three cameras, depth sensor; shares board and battery with the Pulse 12 | `pulse12nectar-*.jpg` | 354 | 472,356 / 256,904 / 18,978 |
 | 27. Mango Pulse 12 Pro Max | short main board of its own, L-shaped battery, SIM reader halfway down | `pulse12nectarjumbo-*.jpg` | 356 | 478,364 / 264,676 / 18,978 |
+| 28. Mango Pulse 12 mini | small body, wide notch, two lenses above each other, SIM reader soldered to the board | `pulse12bite-*.jpg` | 331 | 445,464 / 240,804 / 16,968 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 

@@ -29,6 +29,7 @@ export const names = {
         pulse17peel: { name: 'Mango Pulse Air', short: 'Pulse Air', modelNumber: 'MP17-P' },
         pulse16nectar: { name: 'Mango Pulse 16 Pro', short: 'Pulse 16 Pro', modelNumber: 'MP16-N' },
         pulse16nectarjumbo: { name: 'Mango Pulse 16 Pro Max', short: 'Pulse 16 Pro Max', modelNumber: 'MP16-NJ' },
+        pulse12bite: { name: 'Mango Pulse 12 mini', short: 'Pulse 12 mini', modelNumber: 'MP12-B' },
         pulse12: { name: 'Mango Pulse 12', short: 'Pulse 12', modelNumber: 'MP12-A' },
         pulse12nectar: { name: 'Mango Pulse 12 Pro', short: 'Pulse 12 Pro', modelNumber: 'MP12-N' },
         pulse12nectarjumbo: { name: 'Mango Pulse 12 Pro Max', short: 'Pulse 12 Pro Max', modelNumber: 'MP12-NJ' },

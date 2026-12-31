@@ -15,6 +15,7 @@ import { spec as pulse17 } from '../models/phones/specs/pulse17.js';
 import { spec as pulse17slice } from '../models/phones/specs/pulse17slice.js';
 import { spec as pulse17peel } from '../models/phones/specs/pulse17peel.js';
 import { spec as pulse16nectarjumbo } from '../models/phones/specs/pulse16nectarjumbo.js';
+import { spec as pulse12bite } from '../models/phones/specs/pulse12bite.js';
 import { spec as pulse12 } from '../models/phones/specs/pulse12.js';
 import { spec as pulse12nectar } from '../models/phones/specs/pulse12nectar.js';
 import { spec as pulse12nectarjumbo } from '../models/phones/specs/pulse12nectarjumbo.js';
@@ -74,7 +75,7 @@ function screen(P, bad, draw) {
   const maps = wiped();
   return { ...maps, baseColor: [0.004, 0.004, 0.005, 1], roughness: 0.25, emissive: [1, 1, 1], emissiveMap: tex(W, H, px, 'srgb', 'clamp'), emissiveIntensity: 1.3 };
 }
-function lock(c, w, h, { sky, folds, brand }) { // wallpaper, clock, status bar and the two shortcuts
+function lock(c, w, h, { sky, folds, brand, right = 0 }) { // wallpaper, clock, status bar and the two shortcuts
   const g = c.createLinearGradient(0, 0, w * 0.3, h); sky.forEach((k, i) => g.addColorStop(i / (sky.length - 1), k)); c.fillStyle = g; c.fillRect(0, 0, w, h);
   folds.forEach(([y0, y1, y2, y3, top, low, rim]) => {
     const edge = () => { c.moveTo(0, y0 * h); c.bezierCurveTo(w * 0.35, y1 * h, w * 0.6, y2 * h, w, y3 * h); };
@@ -82,8 +83,9 @@ function lock(c, w, h, { sky, folds, brand }) { // wallpaper, clock, status bar 
   });
   c.fillStyle = c.strokeStyle = '#fff'; c.textAlign = 'center'; c.font = `500 21px ${FONT}`; c.fillText('Tuesday 14 October', w / 2, h * 0.147, 300); c.font = `600 98px ${FONT}`; c.fillText('10:24', w / 2, h * 0.258, 330);
   c.textAlign = 'left'; c.font = `600 14px ${FONT}`; c.fillText(brand, 34, 34, 90);
+  c.save(); c.translate(right, 0); // moves the signs clear of a wide notch
   for (let i = 0; i < 4; i++) { c.globalAlpha = i < 3 ? 1 : 0.4; c.beginPath(); c.roundRect(296 + i * 5, 31 - i * 2.6, 3.4, 3.4 + i * 2.6, 1); c.fill(); }
-  c.globalAlpha = 0.5; c.lineWidth = 1.1; c.beginPath(); c.roundRect(323, 22.5, 25, 12, 3.6); c.stroke(); c.beginPath(); c.roundRect(349.6, 26.4, 1.7, 4.2, 0.8); c.fill(); c.globalAlpha = 1; c.beginPath(); c.roundRect(325, 24.5, 16, 8, 2); c.fill();
+  c.globalAlpha = 0.5; c.lineWidth = 1.1; c.beginPath(); c.roundRect(323, 22.5, 25, 12, 3.6); c.stroke(); c.beginPath(); c.roundRect(349.6, 26.4, 1.7, 4.2, 0.8); c.fill(); c.globalAlpha = 1; c.beginPath(); c.roundRect(325, 24.5, 16, 8, 2); c.fill(); c.restore();
   const y = h - 67, k = w - 66; c.fillStyle = 'rgba(20,16,40,.55)'; for (const x of [66, k]) { c.beginPath(); c.arc(x, y, 25, 0, 7); c.fill(); }
   c.fillStyle = '#fff'; c.beginPath(); c.roundRect(60.5, y - 12, 11, 3.2, 1); c.fill(); c.beginPath(); c.moveTo(60.5, y - 7.4); c.lineTo(71.5, y - 7.4); c.lineTo(69, y - 2); c.lineTo(69, y + 12.5); c.lineTo(63, y + 12.5); c.lineTo(63, y - 2); c.closePath(); c.fill();
   c.beginPath(); c.roundRect(k - 11.5, y - 7.5, 23, 16, 3.6); c.fill(); c.beginPath(); c.roundRect(k - 5, y - 11, 10, 6, 2); c.fill(); c.strokeStyle = '#2a1c40'; c.lineWidth = 1.6; c.beginPath(); c.arc(k, y + 0.5, 4.6, 0, 7); c.stroke();
@@ -96,7 +98,7 @@ function battery(P, info) {
   const xs = P.inside.battery.outline.map((p) => p[0]), ys = P.inside.battery.outline.map((p) => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), W = near(w, 13), H = near(h, 13), left = info.x ?? 0, mid = left + (info.w ?? w) / 2;
   const { fine, cloud, hair } = wear(), px = paint(W, H, w, h, (c) => {
     c.fillStyle = c.strokeStyle = '#fff'; c.textAlign = 'center'; const line = (t, size, y, weight = 500) => { c.font = `${weight} ${size}px ${FONT}`; c.fillText(t, mid, y, (info.w ?? w) - 5); };
-    const fit = Math.min(1, (h - 5) / 84); c.translate(mid * (1 - fit), 0); c.scale(fit, fit); // short cells get a smaller label
+    const fit = Math.min(1, (h - 5) / 84, ((info.w ?? w) - 1) / 28.4); c.translate(mid * (1 - fit), 0); c.scale(fit, fit); // short or narrow cells get a smaller label
     line(info.brand, 4.4, 14, 700); line('Rechargeable Li-ion battery pack', 1.75, 18.4); line(`${info.volts} V  ${info.mah} mAh  ${(info.volts * info.mah / 1000).toFixed(1)} Wh`, 2.1, 22.4, 600); line(`Model ${info.model}    Limit ${info.limit} V`, 1.6, 25.6);
     c.lineWidth = 0.22; c.strokeRect(mid - 14, 29, 28, 15.5); c.beginPath(); c.moveTo(mid - 10.6, 41.4); c.lineTo(mid - 6.2, 33); c.lineTo(mid - 1.8, 41.4); c.closePath(); c.lineWidth = 0.7; c.stroke(); c.font = `800 5.4px ${FONT}`; c.fillText('!', mid - 6.2, 40.7);
     c.font = `500 1.25px ${FONT}`; c.textAlign = 'left'; ['Do not bend, pierce or heat.', 'Do not put in fire.', 'Trained repair only.', 'Recycle. Not for the bin.'].forEach((t, i) => c.fillText(t, mid - 0.2, 33.4 + i * 2.7, 13.4)); c.textAlign = 'center';
@@ -254,6 +256,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
     ...model(pulse16nectarjumbo, {
       mark: mangoBack(mango.devices.pulse16nectarjumbo, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-16NJ', volts: 3.88, limit: 4.5, mah: 4685, w: 44 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#120d0a', '#3b2a20', '#8a6a4e', '#cdb08c', '#f3e6d0'], folds: [[0.36, 0.56, 0.4, 0.5, 'rgba(176,138,102,.9)', '#33241a', 'rgba(255,226,180,.7)'], [0.6, 0.5, 0.68, 0.56, 'rgba(92,60,40,.92)', '#170d07', 'rgba(255,190,130,.6)'], [0.84, 0.92, 0.78, 0.84, 'rgba(24,14,10,.95)', '#060302', 'rgba(255,220,180,.45)']] }),
+    }),
+    ...model(pulse12bite, {
+      mark: mangoBack(mango.devices.pulse12bite, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-12B', volts: 3.85, limit: 4.45, mah: 2227, x: 10.6, w: 23 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, right: 9, sky: ['#3a0d12', '#a02430', '#f0644e', '#ffb48a', '#fff0dc'], folds: [[0.4, 0.4, 0.52, 0.5, 'rgba(120,26,38,.9)', '#22060a', 'rgba(255,180,160,.9)'], [0.6, 0.66, 0.56, 0.62, 'rgba(240,104,82,.88)', '#7a1a28', 'rgba(255,230,206,.8)'], [0.84, 0.78, 0.88, 0.82, 'rgba(48,12,18,.95)', '#0f0305', 'rgba(250,140,120,.6)']] }),
     }),
     ...model(pulse12, {
       mark: mangoBack(mango.devices.pulse12, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-12A', volts: 3.83, limit: 4.4, mah: 2815, x: 13.6, w: 26 },

@@ -16,6 +16,7 @@ import { spec as pulse17 } from '../../models/phones/specs/pulse17.js';
 import { spec as pulse17slice } from '../../models/phones/specs/pulse17slice.js';
 import { spec as pulse17peel } from '../../models/phones/specs/pulse17peel.js';
 import { spec as pulse16nectarjumbo } from '../../models/phones/specs/pulse16nectarjumbo.js';
+import { spec as pulse12bite } from '../../models/phones/specs/pulse12bite.js';
 import { spec as pulse12 } from '../../models/phones/specs/pulse12.js';
 import { spec as pulse12nectar } from '../../models/phones/specs/pulse12nectar.js';
 import { spec as pulse12nectarjumbo } from '../../models/phones/specs/pulse12nectarjumbo.js';
@@ -237,6 +238,15 @@ export const phones = [
     look: 'The Pulse 16 Pro grown by 6 mm in width and 13 mm in height: the same very thin black edges, flat matte metal sides, quiet matte glass back and square island with three big ringed lenses. The touch key for the camera sits low on the right side. Inside, the battery is a black pouch here instead of a metal can, with a taller foot that reaches up to the same narrow main board.',
     unverified: { 'screws.board': 'The real ones are hexagon standoffs of 3.4 to 4.5 mm; ours are cross screws of 2.9 mm.', 'screws.loudspeaker': 'One of the real ones is a 4.1 mm hexagon standoff; ours is a 2.9 mm cross screw.', 'screws.earpiece': 'The real one has a sixth screw.', positions: 'Same places as in the smaller phone, moved with the edges.', price: 'START VALUE.' },
     sources: { specs: ['S93'], opening: ['S94'], battery: ['S95'], board: ['S96'], cameras: ['S97'], speakers: ['S95', 'S96'], motor: ['S95'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse12bite', company: 'mango', model: 'pulse12bite', spec: pulse12bite,  year: 2020, weightG: 135, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
+    price: { new: 699, usedWorking: [95, 155], broken: [25, 65] }, chip: 'PIT-14', screen: { inches: 5.4, px: [1080, 2340], hz: 60, kind: 'OLED' }, cameras: { rear: ['12 MP main', '12 MP ultrawide'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 2227, volts: 3.85, fullVolts: 4.45, connection: 'ribbon', heldBy: 'five pull strips' },
+    colours: { black: 'Black', white: 'White', red: 'Red', green: 'Green', blue: 'Blue', purple: 'Purple' },
+    look: 'The first small one, easy to hold in one hand. Flat matte metal sides with crisp edges and a glossy glass back in the same colour. A wide black notch at the top of the screen with the ear speaker slit in its middle and the front camera beside it. A raised square island in the top left corner with two ringed lenses one above the other. A silent switch and two volume buttons on the left with the SIM tray low below them, the power button on the right, the old narrow port at the bottom. It opens from the front.',
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.vibration_motor': 'The real one also has a 3 mm hexagon standoff.', 'battery.fullVolts': 'Usual value for this kind of cell.', price: 'START VALUE.' },
+    sources: { specs: ['S192'], opening: ['S193'], battery: ['S194', 'S201'], cover: ['S194'], earSpeaker: ['S195'], frontCamera: ['S196'], speakers: ['S197'], cameras: ['S198'], simReader: ['S200'], motor: ['S199'], positions: ['S200', 'S201'] },
   }),
   sheet({
     id: 'phn_mango_pulse12', company: 'mango', model: 'pulse12', spec: pulse12,  year: 2020, weightG: 164, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',

@@ -41,6 +41,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Mango Pulse 17 Pro Max | 2025 | $1199 | $860 to $1030 | $270 to $480 | 78 x 163.4 x 8.8 mm | 5088 mAh | 256, 512, 1024, 2048 GB |
 | Mango Pulse 16 Pro | 2024 | $999 | $480 to $610 | $140 to $260 | 71.5 x 149.6 x 8.3 mm | 3582 mAh | 128, 256, 512, 1024 GB |
 | Mango Pulse 16 Pro Max | 2024 | $1199 | $590 to $740 | $170 to $310 | 77.6 x 163 x 8.3 mm | 4685 mAh | 256, 512, 1024 GB |
+| Mango Pulse 12 mini | 2020 | $699 | $95 to $155 | $25 to $65 | 64.2 x 131.5 x 7.4 mm | 2227 mAh | 64, 128, 256 GB |
 | Mango Pulse 12 | 2020 | $799 | $115 to $180 | $30 to $75 | 71.5 x 146.7 x 7.4 mm | 2815 mAh | 64, 128, 256 GB |
 | Mango Pulse 12 Pro | 2020 | $999 | $155 to $235 | $45 to $100 | 71.5 x 146.7 x 7.4 mm | 2815 mAh | 128, 256, 512 GB |
 | Mango Pulse 12 Pro Max | 2020 | $1099 | $200 to $300 | $60 to $125 | 78.1 x 160.8 x 7.4 mm | 3687 mAh | 128, 256, 512 GB |
@@ -271,6 +272,18 @@ The Pulse 16 Pro grown by 6 mm in width and 13 mm in height: the same very thin 
 - **Parts:** Metal frame with middle plate $17.5-47; Screen with display $118-248; Screen seal $0-0; Back glass with camera housing $17.5-47; Board cover $1-3.5; Lower cover $1-3.5; Screen plug cover $1-3.5; Sensor plug cover $1-3.5; Battery pull strip x3 $0-0; Battery $23.5-59; Rear cameras $47-106; Front camera $17.5-41.5; Ear speaker $6-17.5; Loudspeaker $6-17.5; Vibration motor $6-12; Charge port with cable board $12-29.5; Wireless charging coil $6-17.5; Left button strip $3-12; Right button strip $3-12; Main board $118-236; Radio board $17.5-47; Memory (RAM) chip $17.5-35.5; Storage chip $17.5-47; Power chip $6-17.5; Charging chip $3-9.
 - **UNVERIFIED:** screws.board: The real ones are hexagon standoffs of 3.4 to 4.5 mm; ours are cross screws of 2.9 mm. screws.loudspeaker: One of the real ones is a 4.1 mm hexagon standoff; ours is a 2.9 mm cross screw. screws.earpiece: The real one has a sixth screw. positions: Same places as in the smaller phone, moved with the edges. price: START VALUE.
 - **Sources:** specs S93; opening S94; battery S95; board S96; cameras S97; speakers S95 S96; motor S95
+
+## Mango Pulse 12 mini (2020, model MP12-B)
+
+The first small one, easy to hold in one hand. Flat matte metal sides with crisp edges and a glossy glass back in the same colour. A wide black notch at the top of the screen with the ear speaker slit in its middle and the front camera beside it. A raised square island in the top left corner with two ringed lenses one above the other. A silent switch and two volume buttons on the left with the SIM tray low below them, the power button on the right, the old narrow port at the bottom. It opens from the front.
+
+- **Outside:** 64.2 x 131.5 x 7.4 mm, 135 g, Pip, IP68. Colours: Black, White, Red, Green, Blue, Purple.
+- **Screen:** 5.4 inch OLED, 1080 x 2340, 60 Hz. **Cameras:** 12 MP main, 12 MP ultrawide; front 12 MP.
+- **Chip:** PIT-14, 4 GB RAM. **Battery:** Li-ion pouch, 2227 mAh, 3.85 V (full 4.45 V), held by five pull strips.
+- **Opens from:** the front. **Screws:** 2 x P2 6.7 mm (screen with display); 5 x TRI0 1 mm (board cover); 1 x TRI0 1.25 mm (lower cover); 2 x PH000 1.6 mm (steel cover over the rear cameras); 2 x PH000 2.6 mm (main board); 4 x PH000 1.6/1.8/1.1 mm (ear speaker with light sensor, on the back of the screen); 4 x PH000 1.5 mm (loudspeaker); 2 x PH000 1 mm (charge port with cable board); 3 x PH000 1.3/2.1/1.6 mm (vibration motor).
+- **Parts:** Metal frame with middle plate $3-7.5; Screen with display $19-40; Screen seal $0-0; Back glass with camera housing $3-7.5; Board cover $0-0.5; Lower cover $0-0.5; Steel cover over the rear cameras $0-0.5; Battery pull strip x5 $0-0; Battery $4-9.5; Rear cameras $7.5-17; Front camera $3-6.5; Ear speaker with light sensor, on the back of the screen $1-3; Loudspeaker $1-3; Vibration motor $1-2; Charge port with cable board $2-5; Wireless charging coil $1-3; Left button strip $0.5-2; Right button strip $0.5-2; SIM tray $0.5-1; SIM reader $0.5-1; Main board $19-38; Radio board $3-7.5; Memory (RAM) chip $3-5.5; Storage chip $3-7.5; Power chip $1-3; Charging chip $0.5-1.5.
+- **UNVERIFIED:** screws.board: No source gave their length. screws.vibration_motor: The real one also has a 3 mm hexagon standoff. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
+- **Sources:** specs S192; opening S193; battery S194 S201; cover S194; earSpeaker S195; frontCamera S196; speakers S197; cameras S198; simReader S200; motor S199; positions S200 S201
 
 ## Mango Pulse 12 (2020, model MP12-A)
 
@@ -601,3 +614,13 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S189 | big top model of 2020: SIM reader | https://www.ifixit.com/Guide/Guide/141659 |
 | S190 | big top model of 2020: vibration motor | https://www.ifixit.com/Guide/Guide/141660 |
 | S191 | big top model of 2020: straight photos of the opened phone, its board and its battery, measured | https://www.ifixit.com/Teardown/Teardown/138640 |
+| S192 | mini model of 2020: size, weight, screen, memory versions, battery, cameras, colours | https://www.gsmarena.com/apple_iphone_12_mini-10510.php |
+| S193 | mini model of 2020: screen | https://www.ifixit.com/Guide/Guide/140482 |
+| S194 | mini model of 2020: battery and covers | https://www.ifixit.com/Guide/Guide/139693 |
+| S195 | mini model of 2020: ear speaker and front sensors | https://www.ifixit.com/Guide/Guide/139975 |
+| S196 | mini model of 2020: front cameras | https://www.ifixit.com/Guide/Guide/140334 |
+| S197 | mini model of 2020: loudspeaker | https://www.ifixit.com/Guide/Guide/140107 |
+| S198 | mini model of 2020: rear cameras | https://www.ifixit.com/Guide/Guide/140333 |
+| S199 | mini model of 2020: vibration motor | https://www.ifixit.com/Guide/Guide/139696 |
+| S200 | mini model of 2020: straight photo of the opened phone, measured | https://www.ifixit.com/Teardown/Teardown/138505 |
+| S201 | big top model of 2020: photo of its board and battery next to those of the others | https://www.ifixit.com/Teardown/Teardown/138640 |
