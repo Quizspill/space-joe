@@ -82,6 +82,7 @@ export function actionFor(r, dev, thing, T, flow = null) {
   const u = unitIn(r, dev, slot), name = `the ${partName(plan, slot)}`, kind = p.bond?.kind, blocked = way(p.under), target = { slot };
   if (blocked) return blocked;
   if (slot === plan.buttons.host && s.state !== 'attached' && sticky(u) && !covers(dev, plan.buttons.under).length) return { action: 'clean', target: { buttons: true }, tool: 'swab', flow: 'in', verb: 'Clean', name: 'the buttons' };
+  if (kind === 'solder') return { why: 'It is soldered on. That needs hot air' };
   if (s.state !== 'attached') return { action: 'place', target, tool: 'fingers', flow: 'in', verb: 'Put back', name };
   if (u.grit > HALF) return { action: 'clean', target, tool: 'swab', flow: 'in', verb: 'Clean', name };
   if (flow !== 'out') { // clips and glue that should hold but do not
@@ -136,6 +137,7 @@ const good = (u) => u && !u.dead && u.wire === 'ok' && u.coil === 'ok' && u.cone
 export function nextStep(r, T) {
   const bench = r.benchDevice && r.devices[r.benchDevice], all = Object.values(r.devices).filter((d) => d.done !== 'return');
   if (!bench) { const d = all.find((x) => x.role === 'customer') ?? all.find((x) => x.role === 'own' && !x.done); return d ? { bench: d.id, say: d.role === 'customer' ? 'Start with the neighbour’s speaker' : 'Now fix Joe’s own speaker' } : null; }
+  if (bench.sheet.startsWith('phn_')) return { say: 'Practice phone: hold any part to take it apart, then drag it back' };
   // the donor is only opened for the part another speaker waits for
   const patient = bench.role === 'donor' ? all.find((d) => d.role !== 'donor' && !d.done && d.sheet === bench.sheet && needsPart(r, d)) ?? null : bench;
   // never a dead end: with nothing left to do here, the next speaker goes on the table

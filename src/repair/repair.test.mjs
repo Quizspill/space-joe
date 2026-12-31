@@ -438,7 +438,7 @@ function careful(t, type, action, target, options, input, seconds = 8) {
 }
 
 // ---- Every speaker: flawless when new, and the ways to repair agree with the research sheets ----
-for (const [id, sheet] of Object.entries(sheets)) {
+for (const [id, sheet] of Object.entries(sheets).filter(([id]) => id.startsWith('spk_'))) { // phones have no fault rules yet: see phone.test.mjs
   for (const revision of [null, ...sheet.variants.filter((v) => v.kind === 'revision').map((v) => v.id)]) {
     const r = newRepairState(1), dev = buildDevice(r, 'x', id, revision, 'coal'), plan = planOf(id, revision);
     assert.deepEqual(problems(r, dev, T), [], id);
@@ -464,7 +464,7 @@ for (const [id, sheet] of Object.entries(sheets)) {
     assert.ok(!works(u.r, u.dev, T), joint);
   }
 }
-for (const id of Object.keys(sheets)) { // every speaker goes on and off with its own power button
+for (const id of Object.keys(sheets).filter((x) => x.startsWith('spk_'))) { // every speaker goes on and off with its own power button
   const t = table(id), name = sheets[id].buttons.find((b) => b.startsWith('power'));
   t.robot.act('button', { name }, {}, { force: 0.5 }, () => t.dev.on);
   assert.equal(t.repair.behaviour('own').sound, 'clean', id);
@@ -588,7 +588,7 @@ assert.ok(fits('spk_nibble2', 'battery', null, 'board_b') && !fits('spk_nibble2'
   for (const sheets of [[], ['spk_wedge3'], ['x']]) { repair.newGame(1, { sheets }); assert.deepEqual(game.state.repair, before, 'nothing usable in the list: as if there was none'); }
   const roll = (sheets) => { repair.newGame(9, { sheets }); return game.state.repair; };
   assert.deepEqual(roll(['spk_big_puck', 'spk_nibble2']), roll(['spk_nibble2', 'spk_big_puck']), 'the order of the list does not matter');
-  for (const sheet of Object.keys(sheets).filter((x) => x !== 'spk_wedge3')) { // any single finished model is enough
+  for (const sheet of Object.keys(sheets).filter((x) => x.startsWith('spk_') && x !== 'spk_wedge3')) { // any single finished model is enough
     for (let seed = 0; seed < 20; seed++) {
       repair.newGame(seed, { sheets: [sheet] });
       const { neighbour, own, donor } = game.state.repair.devices;

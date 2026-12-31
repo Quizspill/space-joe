@@ -21,7 +21,7 @@ function fitted({ shell, inner, build, insides, FAULTS, slotOf, up, out }) {
   const pins = ['battery_lead_plug_pin_1', 'battery_lead_plug_pin_2'].map(test), points = {};
   for (const c of shell.clips) (points[c.holds ?? c.on] ??= []).push(c.pry?.at ?? c.at ?? c.position);
   const joints = Object.fromEntries(inner.plugs.map((p) => [p.joint, { at: p.position, out: p.out, free: p.free }]));
-  const wires = Object.fromEntries(inner.cables.map((c) => [c.joint, { ends: [c.joint, 'plug'], line: c.wires[0].points }])), latches = {};
+  const wires = Object.fromEntries(inner.cables.map((c) => [c.joint, { ends: [c.joint, 'plug'], line: c.wires[0].points, lines: c.wires.map((w) => w.points) }])), latches = {};
   for (const r of inner.ribbons ?? []) {
     const end = r.ends.find((e) => e.latch);
     joints[r.joint] = { at: end.position, out: end.out, free: 4 };
@@ -58,6 +58,14 @@ function fitted({ shell, inner, build, insides, FAULTS, slotOf, up, out }) {
 const slotFrom = (list) => (name) => list.find((p) => isPiece(name, p.name))?.sheetId ?? 'case';
 
 export const speakerModels = {
+  ...Object.fromEntries(['pulse15', 'pulse15jumbo'].map((model) => [`phn_mango_${model}`, {
+    label: names.companies.mango.devices[model].short,
+    async load() {
+      const [{ phoneWorldModel }, { spec }] = await Promise.all([import('../models/phones/repair-plan.js'), import(`../models/phones/specs/${model}.js`)]);
+      const world = phoneWorldModel(spec); // mid: without solder crumbs too small to see, half the triangles
+      return { ...world, build: (o) => world.build({ ...o, mid: true }), revisions: {}, spin: Math.PI }; // the bottom edge, with its two screws, towards him
+    },
+  }])),
   spk_nibble2: {
     label: names.companies.jabble.devices.nibble2.short,
     async load() {

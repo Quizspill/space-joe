@@ -18,9 +18,14 @@ const H = { // START VALUES
 
 export function createHand(repair, state) {
   let now = null, last = null;
-  const going = {}; // 'speaker.hole' -> 'in' or 'out': which way the screw in it was last turned
-  /** A screw that is half way keeps its direction: on the way back in it must not come out again. */
-  const ongoing = (thing, flow) => { const h = thing.hole && dev().holes[thing.hole]; return flow ?? (h?.screw && h.turned > 0 ? going[`${R().benchDevice}.${thing.hole}`] : null); };
+  const going = {}; // 'speaker.hole or slot' -> 'in' or 'out': which way it was last moved
+  const keyFor = (thing) => `${R().benchDevice}.${thing.hole ?? thing.slot}`;
+  /** A screw or a part that is half way keeps its direction: it must not come out again on the way in, or be glued back down half way off. */
+  const ongoing = (thing, flow) => {
+    const d = dev(), h = thing.hole && d.holes[thing.hole], p = thing.slot && d.slots[thing.slot];
+    const half = h ? h.screw && h.turned > 0 : p && p.state === 'attached' && p.points.some((x) => x < 0.5) && going[keyFor(thing)] === 'out';
+    return flow ?? (half ? going[keyFor(thing)] : null);
+  };
   const R = state, dev = () => R().devices[R().benchDevice];
 
   /** hold = the action that runs, with seconds = how long it has run. f = the feedback of the frame before. */
@@ -55,7 +60,7 @@ export function createHand(repair, state) {
       if (next.screw) { const put = repair.startScrew(next.screw, thing.hole); if (!put.ok) return put; }
     }
     const start = repair.hold(next.action, next.target, next.options);
-    if (start.ok && thing.hole) going[`${R().benchDevice}.${thing.hole}`] = next.flow;
+    if (start.ok && (thing.hole || thing.slot)) going[keyFor(thing)] = next.flow;
     if (start.ok) now = { ...next, thing, wait: next.screw ? H.drop : 0, seconds: 0, stuck: 0, letGo: 0, share: now?.share ?? 0, was: null };
     return start;
   }

@@ -37,7 +37,11 @@ const GRIP = { pry: 'pry', toothpick: 'probe', swab: 'probe', glue: 'pinch', cab
 const NAMES = { driver: 'Screwdriver', pry: 'Pry tool', meter: 'Multimeter', toothpick: 'Toothpick', swab: 'Cotton swab with alcohol', glue: 'Glue', cable: 'Charging cable' };
 
 /** Loads the models the game's speakers need. A speaker without a finished model is left out (readySpeakers keeps those out of new games). */
-export async function loadSpeakerModels(ids = Object.keys(speakerModels)) {
+/** ?phone=pulse15 or ?phone=pulse15jumbo in the address puts a practice phone on the table. */
+const PRACTICE = typeof location === 'object' ? new URLSearchParams(location.search).get('phone') : null;
+const practiceSheet = speakerModels[`phn_mango_${PRACTICE}`] ? `phn_mango_${PRACTICE}` : null;
+
+export async function loadSpeakerModels(ids = Object.keys(speakerModels).filter((id) => !id.startsWith('phn_') || id === practiceSheet)) {
   return Object.fromEntries(await Promise.all(ids.filter((id) => speakerModels[id]).map(async (id) => {
     const model = await speakerModels[id].load(), more = { label: speakerModels[id].label, plan: planFor };
     return [id, { ...model, ...more, revisions: Object.fromEntries(Object.entries(model.revisions ?? {}).map(([k, m]) => [k, { ...m, ...more }])) }];
@@ -173,6 +177,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     const w = world(), isMap = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
     if (!isMap(w.places)) w.places = {};
     if (!isMap(w.turns)) w.turns = {};
+    if (practiceSheet && R().devices) game.repair.addPractice(practiceSheet);
     const taken = new Set();
     for (const [id, dev] of Object.entries(R().devices ?? {})) {
       if (dev.done === 'return') continue; // the neighbour has it back
@@ -181,7 +186,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       frame.add(speakers[id].root);
       const wanted = R().benchDevice === id ? 'work' : w.places[id];
       const ok = (p) => ['work', 'hands', ...FREE].includes(p) && !taken.has(p);
-      w.places[id] = ok(wanted) && (wanted !== 'work' || R().benchDevice === id) ? wanted : [FIRST_PLACE[dev.role], ...FREE].find(ok);
+      w.places[id] = ok(wanted) && (wanted !== 'work' || R().benchDevice === id) ? wanted : [id === 'practice' ? 'table_drop_2' : FIRST_PLACE[dev.role], ...FREE].find(ok);
       taken.add(w.places[id]);
       if (!Array.isArray(w.turns[id]) || w.turns[id].length !== 4 || !w.turns[id].every(Number.isFinite) || Math.hypot(...w.turns[id]) < 0.5) w.turns[id] = facingUp(speakers[id]);
     }
@@ -197,7 +202,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     if (flat.dot(V(...model.up)) < 0) flat.negate();
     return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(flat.clone().cross(side), flat, side)).invert(); // side -> towards him, flat -> up
   }
-  const facingUp = (speaker) => showing(speaker, speaker.model.up).toArray();
+  const facingUp = (speaker) => showing(speaker, speaker.model.up).premultiply(new THREE.Quaternion().setFromAxisAngle(UP, speaker.model.spin ?? 0)).toArray();
   const boxOf = (s) => (s.box ??= new THREE.Box3().setFromPoints(Object.values(s.slots).flatMap((p) => [p.box.min, p.box.max])));
   const freePlace = (kind = '') => FREE.find((p) => p.startsWith(kind) && !Object.values(world().places).includes(p));
   /** Where a speaker kept for parts goes: off the table. */
@@ -610,9 +615,9 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       } else if (now.action === 'pry') tipAxis.lerp(away, 0.3 + 0.4 * (f?.progress ?? 0)).normalize(); // levers up as the seam opens
       else if (now.action === 'clean') tipAt.addScaledVector(side.set(1, 0, 0).cross(away).cross(away).normalize(), 0.004 * Math.sin(now.seconds * 16)); // rubs to and fro
       if (now.action === 'turn') tipAt.addScaledVector(tipAxis, c.out(now.target.hole) / 1000);
-      if (f?.drift) tipAt.add(side.set(f.drift.x / 1000, 0, f.drift.y / 1000));
+      if (f?.drift && now.action !== 'turn') tipAt.add(side.set(f.drift.x / 1000, 0, f.drift.y / 1000));
     } else if (!inHand) { tipAt.copy(RIGHT); tipAxis.copy(UP); }
-    eased.at.lerp(tipAt, share);
+    if (now?.action === 'turn' && eased.at.distanceTo(tipAt) < 0.006) eased.at.copy(tipAt); else eased.at.lerp(tipAt, share); // on the screw the tip stays on the screw
     eased.axis.lerp(tipAxis, share).normalize();
 
     const rest = (group, r) => { group.position.lerp(r.at, travel); group.quaternion.slerp(r.turn, travel); };

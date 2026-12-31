@@ -4,7 +4,8 @@ import { rng, clamp01 } from '../materials/tex.js';
 import { actions, exchange, findUnit, hurt, misfit, turnsOf } from './actions.js';
 import { behaviour, buttonsOf, contact, covers, group, inPlace, isWhole, look, planFor, powerOf, problems, rattling, slotsOfType, tethers, unitIn, works } from './device.js';
 import { handDrift, steadinessOf, warningTint } from './gestures.js';
-import { faultOptions, newRepairState, startingJobs } from './instance.js';
+import { buildDevice, faultOptions, newRepairState, startingJobs } from './instance.js';
+import { sheets } from './mechanics.js';
 import { testPoints } from './meter.js';
 import { repairTuning } from './tuning.js';
 
@@ -152,6 +153,13 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       game.state.repair = r;
       session = null; strain = {}; lastReading = null;
       return Object.keys(r.devices);
+    },
+
+    /** A whole phone to take apart and put together again, with nothing wrong with it and no job. */
+    addPractice(sheet) {
+      const r = R(), id = 'practice';
+      if (!r.devices[id]) Object.assign(buildDevice(r, id, sheet, null, sheets[sheet].variants.find((v) => v.kind === 'colour').id), { role: 'donor' });
+      return id;
     },
 
     toBench(id) {

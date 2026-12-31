@@ -48,7 +48,7 @@ export function createSpeaker(id, model, kit, lamps, state) {
       piece.box.setFromObject(piece.group);
       piece.group.traverse((o) => { o.userData.piece = piece; });
       root.add(piece.group);
-      if (home.joint && !home.plug && !home.latch) piece.bend = bendable(piece.group.children, model.wires[home.joint].line.map((p) => p.map((v) => v * M)));
+      if (home.joint && !home.plug && !home.latch) piece.bend = bendable([...piece.group.children], (model.wires[home.joint].lines ?? [model.wires[home.joint].line]).map((line) => line.map((p) => p.map((v) => v * M))));
       if (home.slot) slots[home.slot] = piece;
       else if (home.hole) screws[home.hole] = piece;
       else plugs[`${home.joint}${home.plug ? '' : home.latch ? ' latch' : ' wires'}`] = piece;

@@ -41,8 +41,8 @@ await patch('src/world/world.js', 'renderer.render(scene, camera);', 'if (global
 await page.addInitScript(() => { globalThis.__draw = false; localStorage.setItem('space-joe-settings', '{"renderScale":0.5}'); });
 // How high the lowest finger joint of Joe's hands is above the table top, in metres: under zero it is inside the table.
 const HANDS = 'const hands = createHands(handData, kit, lamps, top);';
-await patch('src/world/table.js', HANDS, `${HANDS} globalThis.__low = () => { let low = 1; const v = new THREE.Vector3(); hands.group.updateWorldMatrix(true, true); hands.group.traverse((b) => { if (b.isBone && !/arm/.test(b.name)) low = Math.min(low, frame.worldToLocal(b.getWorldPosition(v)).y - top); }); return low; };`);
-let shots = 0, lowest = 1;
+await patch('src/world/table.js', HANDS, `${HANDS} globalThis.__low = () => { let low = 1; const v = new THREE.Vector3(); hands.group.updateWorldMatrix(true, true); hands.group.traverse((b) => { if (b.isBone && !/arm/.test(b.name)) low = Math.min(low, frame.worldToLocal(b.getWorldPosition(v)).y - top); }); return low; }; globalThis.__tip = () => { const n = hand.now; if (n?.action !== 'turn' || n.seconds < 1.2) return null; const c = current(), s = spotOf(c, n.thing), head = c.point(s.piece, s.at).addScaledVector(c.direction(s.piece, s.out), c.out(n.target.hole) / 1000); return V(0, -0.0195, 0).applyQuaternion(tools.driver.group.quaternion).add(tools.driver.group.position).distanceTo(head); };`);
+let shots = 0, lowest = 1, offTip = 0;
 async function shot(name, { seed, role }) {
   if (!folder) return;
   const n = await page.evaluate(() => { globalThis.__draw = true; return globalThis.__drawn ?? 0; });
@@ -114,13 +114,14 @@ async function play({ seed, role, carry }) { // carry: straight on from the game
         continue;
       }
       lowest = Math.min(lowest, await page.evaluate(() => globalThis.__low()));
-      for (const from = Date.now(); now.holding && now.red < 0.25 && Date.now() - from < (/Press the power/.test(s.say) ? 2500 : 12000);) { await sleep(40); now = await read(); }
+      for (const from = Date.now(); now.holding && now.red < 0.25 && Date.now() - from < (/Press the power/.test(s.say) ? 2500 : 12000);) { await sleep(40); now = await read(); offTip = Math.max(offTip, await page.evaluate(() => globalThis.__tip()) ?? 0); }
       await page.mouse.up();
       await sleep(now.red >= 0.25 ? 350 : 80);
     }
     if (++tries > 12) stuck = `${s.say} | at ${JSON.stringify(s.spot)} is ${await page.evaluate((p) => p && document.elementFromPoint(p.x, p.y)?.outerHTML.slice(0, 120), s.spot)} | under the mouse: ${s.prompt} | screen: ${(await page.evaluate(() => [...document.querySelectorAll('.screen')].map((x) => x.innerText).join(' + '))).slice(0, 300)}`;
     if (Date.now() - start > 600000) stuck = `Too slow at: ${s.say}`;
   }
+  note(`screwdriver tip at most ${(offTip * 1000).toFixed(1)} mm off the screw`);
   note(`lowest finger joint: ${Math.round(lowest * 1000)} mm above the table`);
   if (lowest < 0) stuck = 'A hand went into the table';
   if (done && !stuck) {
