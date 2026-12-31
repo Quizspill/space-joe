@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as smallgrain15ultra } from '../../models/phones/specs/smallgrain15ultra.js';
 import { spec as smallgrain15 } from '../../models/phones/specs/smallgrain15.js';
 import { spec as smallgrain14ultra } from '../../models/phones/specs/smallgrain14ultra.js';
 import { spec as smallgrain13ultra } from '../../models/phones/specs/smallgrain13ultra.js';
@@ -150,6 +151,21 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_smallgrain_smallgrain15ultra', company: 'smallgrain', model: 'smallgrain15ultra', spec: smallgrain15ultra, year: 2025, weightG: 226, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1499, usedWorking: [760, 980], broken: [200, 370] }, chip: 'QUORK SD8E', screen: { inches: 6.73, px: [1440, 3200], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '50 MP ultrawide', '50 MP zoom', '200 MP folded long zoom'], front: '32 MP' },
+    battery: { kind: 'Li-ion pouch', mAh: 5410, volts: 3.69, fullVolts: 4.42, connection: 'ribbon', heldBy: 'glue, with an orange strip that pulls it out' },
+    colours: { black: 'Black', white: 'White', silver: 'Silver and black leather' },
+    own: {
+      back_glass: ['Back that swells up round a big round camera glass in a ribbed metal ring; three finishes', 'glue all round; needs heat', 'none', 'sell', [0.05, 0.1]], battery: ['Short, very wide and dense battery with two plugs', 'glue under it; the orange strip with the marks pulls it out', 'ribbon', 'sell', [0.05, 0.1]], coil: ['Black cover of the main board, open round the cameras, with the curved lamp cable on it; the charging coil hangs on it', 'twelve short screws', 'ribbon', 'sell', [0.02, 0.05]],
+      port: ['One long board with charge port, card reader, microphone and the plug of the screen', 'the screws of the loudspeaker housing', 'ribbon', 'sell', [0.02, 0.05]], port_cable: ['One wide cable under the battery, a wide and a narrow plug at each end', 'light glue under the battery', 'ribbon', 'sell', [0.01, 0.03]],
+      earpiece: ['Flat ear speaker that also plays music', 'light glue', 'contacts', 'sell', [0.01, 0.03]], loudspeaker: ['Black housing over the whole bottom with the loudspeaker in it', 'seven short screws', 'contacts', 'sell', [0.01, 0.03]],
+      rear_camera: ['Four cameras with coloured seals: a huge main one and a zoom one with red seals, a small wide one with a blue seal, and a long folded zoom one in a flat steel box with a yellow seal', 'four plugs on the main board', 'ribbon', 'sell', [0.18, 0.34]], front_camera: ['Small round front camera in the middle', 'light glue', 'ribbon', 'sell', [0.03, 0.07]], board: ['Main board shaped like a frame round the cameras', 'under the cover, no screws of its own', 'ribbon', 'sell', [0.24, 0.46]],
+    },
+    look: 'A large camera phone. The back swells up round a big round black glass in a ribbed metal ring. Five thin rings show in the glass: three small ones in a row below, each with a lens, and two wide ones above, one with a square window and one with the letters 50MP running upwards. A long lamp sits at the top. The black one is matte with a black ring and a thin red metal line under it; the white one has a silver ring; the silver one has a strip of silver metal on the left and black leather beside it, with a small black plate with a red line high on the strip. Inside, a black cover with silver corner plates frames the cameras, which wear red, blue and yellow seals. The battery is short and very wide, with an orange dotted strip on one side and a clear ribbed sleeve on the other.',
+    unverified: { 'main board': 'No photo of the real main board was found. Its outline fills what the frame, the cover and the cameras leave free; its parts are laid out like the Smallgrain 14 Ultra.', 'small board': 'Only its screen side was seen; where the plugs sit on the other side is judged.', 'small aerial board and light sensor strip': 'Shop photos show them, but not where they sit; they are not in the model yet.', 'loudspeaker housing': 'Its outer side was only seen in a dark drawing.', 'order of the layers': 'There was no step-by-step guide; the order follows the Smallgrain 14 Ultra.', 'screw lengths': 'Our guess.', colours: 'Shades are judged from pictures; the fine streaks of the white back are not drawn. The silver one weighs 229 g and is 0.13 mm thicker, which is not modelled.', battery: 'The home version has 6000 mAh; only the worldwide one is built.', price: 'START VALUE.' },
+    sources: { specs: ['S451', 'S452'], teardown: ['S453'], battery: ['S451', 'S453'], outside: ['S454'], cameras: ['S453', 'S454'], portBoard: ['S453'], colours: ['S451', 'S454'] },
+  }),
   sheet({
     id: 'phn_smallgrain_smallgrain15', company: 'smallgrain', model: 'smallgrain15', spec: smallgrain15, year: 2025, weightG: 191, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 999, usedWorking: [480, 640], broken: [130, 250] }, chip: 'QUORK SD8E', screen: { inches: 6.36, px: [1200, 2670], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '50 MP zoom', '50 MP ultrawide'], front: '32 MP' },
