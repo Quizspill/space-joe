@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Samwich Milkyway 24 Ultra | 2024 | $1299 | $480 to $680 | $120 to $250 | 79 x 162.3 x 8.6 mm | 5000 mAh | 256, 512, 1024 GB |
 | Samwich Milkyway 24 Plus | 2024 | $999 | $330 to $480 | $80 to $175 | 75.9 x 158.5 x 7.7 mm | 4900 mAh | 256, 512 GB |
 | Samwich Milkyway 24 | 2024 | $799 | $270 to $400 | $65 to $145 | 70.6 x 147 x 7.6 mm | 4000 mAh | 128, 256, 512 GB |
 | Samwich Milkyway 23 Ultra | 2023 | $1199 | $320 to $480 | $80 to $180 | 78.1 x 163.4 x 8.9 mm | 5000 mAh | 256, 512, 1024 GB |
@@ -94,6 +95,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Samwich Milkyway 24 Ultra (2024, model SW-24C)
+
+A big slab with nearly square corners, a titanium frame and a completely flat screen. There is no camera housing: five round lenses of two sizes stand straight out of the matte back glass, with a small lamp between them. A pen sits in a slot at the bottom, its push button flush with the rim, and the bottom edge has one long loudspeaker slot. Under the back lie a steel plate under one slate-coloured foil with a small amber tag, and a black heat sheet over the battery. The main board is two boards on top of each other and carries two big stepped shields; all four camera plugs sit along one edge underneath. Two cables, one for charging and an amber one for the lower aerial, cross over the others.
+
+- **Outside:** 79 x 162.3 x 8.6 mm, 232 g, USB-C, IP68. Colours: Titanium black, Titanium grey, Titanium violet, Titanium yellow, Titanium blue, Titanium green, Titanium orange.
+- **Screen:** 6.8 inch OLED, 1440 x 3120, 120 Hz. **Cameras:** 200 MP main, 12 MP ultrawide, 10 MP tele 3x, 50 MP folded tele 5x; front 12 MP.
+- **Chip:** QUORK SD8G3, 12 GB RAM. **Battery:** Li-ion pouch, 5000 mAh, 3.88 V (full 4.47 V), held by strong glue.
+- **Opens from:** the back. **Screws:** 4 x PH000 3.5 mm (charging coil with its steel plate); 5 x PH000 3.5 mm (ear speaker); 6 x PH000 3.5 mm (loudspeaker with the lower cover); 2 x PH000 3.5 mm (fast-radio aerial, left side); 1 x PH000 3.5 mm (main board); 1 x PH000 3.5 mm (main board); 3 x PH000 2.2 mm (small board with the charge port).
+- **Parts:** Metal frame with middle plate $14.5-38.5; Screen with display $96-201.5; Screen seal $0-0; Back glass with camera housing $14.5-38.5; Battery $19-48; Rear cameras $38.5-86.5; Front camera $14.5-33.5; Ear speaker $5-14.5; Loudspeaker with the lower cover $5-14.5; Round vibration motor $2.5-7; Small board with the charge port $9.5-24; Long cable to the charge port $2.5-9.5; Long aerial cable $2.5-9.5; Fast-radio aerial, left side $2.5-9.5; Fast-radio aerial, right side $2.5-9.5; Charging coil with its steel plate $5-14.5; Right button strip $2.5-9.5; SIM tray $2.5-5; Pen $14.5-38.5; Charging coil for the pen $2.5-9.5; SIM reader $2-5; Main board $96-192; Radio board $14.5-38.5; Steel shield over the main chips $0-2; Memory (RAM) chip $14.5-29; Storage chip $14.5-38.5; Power chip $5-14.5; Charging chip $2.5-7.
+- **UNVERIFIED:** screws.port: Drawn shorter than the real ones because they end in the middle plate. vibration_motor: No source shows it; put in a free spot beside the port board. battery.fullVolts: Taken over from the Milkyway 22. pen: Slot and tube are taken over from the Milkyway 23 Ultra; length, tip and side button of the pen are judged from pictures. board: Outline, plugs, shields and the parts beside them are measured; what lies under the shields and between the two boards is laid out by us with the same kinds of chips as the Milkyway 23 Ultra, because no source shows this board opened. buttons_right: The real side keys touch the board with springs; ours has a small plug. cables: Where the hidden parts of the charging and screen cables run is our reading. camera height: How far the lenses stand out is judged from pictures. colours: Colour shades are judged from pictures. price: START VALUE.
+- **Sources:** specs S294 S295; colours S296; battery S297; board S298 S299; portBoard S300; pen S297
 
 ## Samwich Milkyway 24 Plus (2024, model SW-24B)
 
@@ -898,3 +911,10 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S291 | plus-size top model of 2024 from the big rival: upper cover, cameras, main board in the phone; straight photos, measured | https://www.ifixit.com/Guide/Guide/175301 |
 | S292 | plus-size top model of 2024 from the big rival: main board alone; photo, measured | https://www.ifixit.com/Guide/Guide/175308 |
 | S293 | plus-size top model of 2024 from the big rival: port board, screen plug; straight photo, measured | https://www.ifixit.com/Guide/Guide/175295 |
+| S294 | big top model of 2024 from the big rival: size, screen, battery, cameras, memory; read through a web search | https://www.gsmarena.com/samsung_galaxy_s24_ultra-12771.php |
+| S295 | big top model of 2024 from the big rival: weight, titanium frame, memory, price; read through a web search | https://techradar.com/phones/samsung-galaxy-phones/samsung-galaxy-s24-ultra-specs |
+| S296 | big top model of 2024 from the big rival: colours; read through a web search | https://www.tomsguide.com/news/samsung-galaxy-s24-ultra |
+| S297 | big top model of 2024 from the big rival: coil plate, heat sheet, lower cover, cable plugs; straight photos, measured | https://www.ifixit.com/Guide/Guide/175800 |
+| S298 | big top model of 2024 from the big rival: upper cover, laser, shields; straight photo, measured | https://www.ifixit.com/Guide/Guide/175776 |
+| S299 | big top model of 2024 from the big rival: main board, cameras and their plugs; photos, measured | https://www.ifixit.com/Guide/Guide/175785 |
+| S300 | big top model of 2024 from the big rival: port board; straight photo, measured | https://www.ifixit.com/Guide/Guide/175780 |
