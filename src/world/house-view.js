@@ -290,13 +290,14 @@ export function createHouseView(house, kit, scene, renderer) {
     /** The shadows in this room are out of date. */
     moved(roomId, now_ = false) {
       const now = performance.now(), room = rooms[roomId];
-      if (!now_ && now - (room.shadowAt ?? -1e9) < SHADOW_GAP_MS) return; // each shadow redraws the whole room: a few times a second is plenty
+      if (!now_ && now - (room.shadowAt ?? -1e9) < SHADOW_GAP_MS) return false; // each shadow redraws the whole room: a few times a second is plenty
       room.shadowAt = now;
       for (const lamp of room.lamps) {
         if (!lamp.castShadow || !(lamp.intensity > 0)) continue;
         if (lamp.isDirectionalLight) { if (beamWait > 0) continue; beamWait = 0.1; } // a sunbeam may lag a little: that saves drawing the room once more per frame
         lamp.shadow.needsUpdate = true;
       }
+      return true;
     },
     /** Looks around from the middle of the room: this picture is the soft light in the room and what its mirrors and metal show. */
     lookAround(roomId) {
@@ -318,13 +319,18 @@ export function createHouseView(house, kit, scene, renderer) {
     /** on: { switchId: boolean }. A switch that was never touched leaves its lamps as the modeller set them. */
     setLights(on) {
       // Brightness 0, not hidden: a changed number of lights would make the browser rebuild every material and stutter.
-      for (const { lamp, light } of lamps) if (light.switchId) lamp.intensity = (on[light.switchId] ?? light.on ?? true) ? light.intensity : 0;
-      for (const id of Object.keys(rooms)) { view.moved(id, true); rooms[id].stale = 2; } // twice: light goes from wall to wall
+      let changed = false;
+      for (const { lamp, light } of lamps) if (light.switchId) {
+        const want = (on[light.switchId] ?? light.on ?? true) ? light.intensity : 0;
+        if (lamp.intensity !== want) { lamp.intensity = want; changed = true; }
+      }
+      // entering a game with the lights as they were must not redraw every room
+      if (changed || rooms[house.spawn.room].stale === undefined) for (const id of Object.keys(rooms)) { view.moved(id, true); rooms[id].stale = 2; } // twice: light goes from wall to wall
       for (const l of house.levers) moving[l.part].rotation.x = (on[l.switchId] ?? true) ? l.on : l.off;
     },
     /** The clocks on the walls show the game's time, and the sun goes from the left end of the street to the right. */
     setTime(minute) {
-      if (Math.abs(minute - sunMinute) >= 5) {
+      if (Math.abs(minute - sunMinute) >= 10) { // each step redraws the sun's shadows
         sunMinute = minute;
         const arc = Math.min(Math.PI - 0.06, Math.max(0.06, ((minute / 60 - 5.5) / 15.5) * Math.PI)), low = 1 - Math.sin(arc); // START VALUE: up from 5:30 to 21:00
         const day = Math.min(1, Math.max(0, Math.min(minute / 60 - 5.25, 21.25 - minute / 60)));
@@ -346,7 +352,7 @@ export function createHouseView(house, kit, scene, renderer) {
             lamp.shadow.needsUpdate = lamp.intensity > 0;
           }
         }
-        if (Math.abs(minute - lookMinute) >= 20) { lookMinute = minute; for (const r of Object.values(rooms)) r.stale = Math.max(r.stale, 1); }
+        if (Math.abs(minute - lookMinute) >= 60) { lookMinute = minute; for (const r of Object.values(rooms)) r.stale = Math.max(r.stale, 1); }
       }
       for (const c of house.clocks) {
         moving[c.hour].rotation.z = -(minute / 720) * 2 * Math.PI;

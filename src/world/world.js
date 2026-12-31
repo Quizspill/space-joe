@@ -331,7 +331,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
     glow.value = Math.max(0, 1 - Math.min(Math.abs(h - 5.8), Math.abs(h - 20.8)) / 1.3) * 0.7;
   }
 
-  let scale = game.settings.renderScale;
+  let scale = game.settings.renderScale, cast = [0, 0, 0]; // cast: where Joe was when the shadows were last drawn
   const world = {
     get target() { return mode === 'bench' ? table.target : target; },
     get mode() { return mode; },
@@ -366,7 +366,9 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
         table.update(dt, { sitting: mode === 'bench' && bench.isActive(), handAt: holding && figure.bone('hand_r').matrixWorld.clone(), eyes: holding && saved().view === 'first' ? camera : null });
         const { room } = saved(); // behind him the camera can still be in the room he just left
         const behind = house.rooms.find((r) => onFloor({ floors: r.floors, blocks: [] }, camera.position.x, camera.position.z))?.id ?? room;
-        if (dt > 0 && figure.group.visible) view.moved(room);
+        // redraw the room's shadows only when Joe has really moved: standing still cost a whole extra drawing of the room
+        const { x, z, facing } = saved();
+        if (dt > 0 && figure.group.visible && (Math.hypot(x - cast[0], z - cast[1]) > 0.03 || Math.abs(facing - cast[2]) > 0.15) && view.moved(room)) cast = [x, z, facing];
         things.visible = view.update(dt, [room, behind], camera, mode === 'bench' && bench.isActive()).has('garage');
       }
       daylight();
@@ -389,8 +391,11 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
     await (post ? post.compile() : renderer.compileAsync(scene, camera));
   }
   figure.setLamps(view.rooms[spawn.room].lamps);
+  // and draw everything once: shapes and pictures go to the graphics chip now, not at the first visit to their room
+  renderer.updateFrame();
+  if (post) post.render(); else renderer.render(scene, camera);
   for (const mesh of culled) mesh.frustumCulled = true;
-  for (const id of Object.keys(view.rooms)) view.lookAround(id); // the second look comes when he sees the room
+  for (const id of [...Object.keys(view.rooms), ...Object.keys(view.rooms)]) view.lookAround(id); // twice, here behind the loading bar: else the second look stutters the first visit
   if (game.isPlaying) enter(); // the player was quicker than the download
   world.render(0);
   await renderer.backend.device.queue.onSubmittedWorkDone();
