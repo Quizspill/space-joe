@@ -6,7 +6,7 @@ import { createSettings } from './settings.js';
 import { createRepair } from '../repair/repair.js';
 import { readySpeakers } from '../world/speaker-models.js';
 
-const LASTING = new Set(['screw_out', 'screw_tight', 'screw_lost', 'part_removed', 'part_placed', 'unplugged', 'plugged', 'point_held', 'glue_dry', 'cleaned', 'finished',
+const LASTING = new Set(['screw_out', 'screw_tight', 'screw_lost', 'part_removed', 'part_placed', 'unplugged', 'plugged', 'point_held', 'glue_dry', 'cleaned', 'finished', 'job_taken',
   'head_stripped', 'screw_snapped', 'overtightened', 'long_screw_damage', 'part_cracked', 'wire_torn', 'pins_bent', 'port_bent', 'battery_short', 'battery_punctured',
   'static_zap', 'cone_torn', 'wet_short']);
 
@@ -27,7 +27,7 @@ export function createGame({ config, names, storage = browserStorage(), download
   function start(next, source) {
     state = next;
     playing = true;
-    if (!Object.keys(state.repair).length) game.repair.newGame(Math.floor(Math.random() * 2 ** 32), { sheets: readySpeakers }); // also for a save from before Stage 3
+    if (!Object.keys(state.repair).length) game.repair.newGame(Math.floor(Math.random() * 2 ** 32), { sheets: readySpeakers, empty: source === 'new' }); // also for a save from before Stage 3
     if (source === 'new') {
       log('new_game', `${names.character.full} starts out.`);
       log('day_start', 'Day 1 begins.');
@@ -178,6 +178,7 @@ export function createGame({ config, names, storage = browserStorage(), download
     queueMicrotask(() => { waiting = false; saveGame('repair'); });
   }
 
+  events.addEventListener('tick', () => playing && game.repair.checkTexts());
   events.addEventListener('hour', ({ detail }) => {
     if ((detail.hour - config.time.wakeHour) % config.saving.autosaveGameHours === 0) saveGame('auto');
   });

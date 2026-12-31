@@ -227,6 +227,14 @@ export function createMarket(game) {
     }
   }
 
+  /** Makes sure this part can be bought now on e-Buy. -> the search filter that shows it. */
+  function needPart(sheet, slot) {
+    const part = `${sheet}:${slot}`;
+    if (PARTS[slot] && !M().listings.some((l) => l.market === 'ebuy' && !l.sold && !l.auction && `${l.item.sheet}:${l.item.slot}` === part)) delete listing('ebuy', 0, { sheet, slot }).auction;
+    persist();
+    return { part };
+  }
+
   function order(l, price, shipping, status) {
     const o = { id: newId('o'), market: l.market, listingId: l.id, sellerId: l.sellerId, title: l.title, price, shipping, at: now(game), status, feedback: null, dispute: null };
     M().orders.unshift(o);
@@ -447,6 +455,7 @@ export function createMarket(game) {
     const list = M().listings.filter((l) => l.market === market && !l.sold
       && words.every((w) => `${l.title} ${l.description} ${l.category}`.toLowerCase().includes(w))
       && (!f.category || l.category === f.category)
+      && (!f.part || `${l.item.sheet}:${l.item.slot}` === f.part)
       && (!f.condition || (f.condition === 'parts' ? l.condition === BROKEN : l.condition === f.condition))
       && (!f.min || total(l) >= Number(f.min)) && (!f.max || total(l) <= Number(f.max))
       && (!f.kind || (f.kind === 'auction') === !!l.auction)
@@ -553,7 +562,7 @@ export function createMarket(game) {
   return {
     game,
     get state() { return M(); },
-    inventory: owned, place, onTable, update, search, buy, bid, watch, convo, choices, reply, publish, unlist, ship, replyReview, saveSearch, alerts, seeSearch, dropSearch, feedback, dispute, rating, unread,
+    inventory: owned, needPart, place, onTable, update, search, buy, bid, watch, convo, choices, reply, publish, unlist, ship, replyReview, saveSearch, alerts, seeSearch, dropSearch, feedback, dispute, rating, unread,
     listing: (id) => find(M().listings, id),
     mine: (id) => find(M().mine, id),
     order: (id) => find(M().orders, id),

@@ -5,7 +5,8 @@ import { rng, clamp01 } from '../materials/tex.js';
 import { actions, exchange, findUnit, hurt, misfit, turnsOf } from './actions.js';
 import { behaviour, buttonsOf, contact, covers, group, inPlace, isWhole, look, planFor, powerOf, problems, rattling, slotsOfType, tethers, unitIn, works } from './device.js';
 import { handDrift, steadinessOf, warningTint } from './gestures.js';
-import { buildDevice, faultOptions, newRepairState, rollDevice, startingJobs } from './instance.js';
+import { buildDevice, faultOptions, neighbourSpeaker, newRepairState, rollDevice, startingJobs } from './instance.js';
+import { phones } from '../data/devices/phones.js';
 import { sheets } from './mechanics.js';
 import { testPoints } from './meter.js';
 import { repairTuning } from './tuning.js';
@@ -36,6 +37,9 @@ export function phoneFaultsFor(sheet) {
   const unit = (slot) => dev.slots[slot] && r.units[dev.slots[slot].unit];
   return Object.entries(PHONE_JOBS).filter(([, j]) => j.fits(unit)).map(([type, j]) => ({ type, says: j.says[0], at: j.at, swap: !!j.swap }));
 }
+
+/** The most a new part can cost on e-Buy, delivery included (src/ui/market/data.js: up to 1.35 times its value, $4 post). */
+export const partCeiling = (sheet, slot) => (phones.find((p) => p.id === sheet)?.parts.find((p) => p.id === slot)?.value[1] ?? 0) * 1.35 + 4;
 
 export function createRepair({ game, tuning: T = repairTuning }) {
   let session = null, heldState = null, seconds = 0, judged = new Set(), events = [], strain = {}, shown = { danger: 0, risk: null }, lastReading = null;
@@ -171,10 +175,11 @@ export function createRepair({ game, tuning: T = repairTuning }) {
 
     /** Makes the three speakers of a new game. Call it after game.newGame(). */
     /** sheets: only roll these models (for as long as not every speaker has a 3D model). */
-    newGame(seed = 1, { sheets } = {}) {
+    newGame(seed = 1, { sheets, empty } = {}) {
       const r = newRepairState(seed);
       r.now = gameMinutes();
-      startingJobs(r, T, sheets);
+      if (empty) r.nextTextAt = r.now + 1; // nothing yet: the first job comes as a text
+      else startingJobs(r, T, sheets);
       game.state.repair = r;
       session = null; strain = {}; lastReading = null;
       return Object.keys(r.devices);
@@ -184,7 +189,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
      * The neighbour's phone: there is always one to do, on a new game and on an old save, and the next one comes when he has had it back.
      * -> true if a phone arrived just now. sheet and faults are chosen by chance unless given (tests).
      */
-    phoneJob(sheet, faults) {
+    phoneJob(sheet, faults, budget = Infinity) {
       const r = R(), id = 'phone';
       if (!r?.devices || (!sheet && r.devices[id] && r.devices[id].done !== 'return')) return false;
       for (const map of [r.units, r.screws]) for (const key of Object.keys(map)) if (key.startsWith(`${id}.`)) delete map[key]; // the last one is gone
@@ -194,7 +199,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       dev.role = 'customer';
       const unit = (slot) => dev.slots[slot] && r.units[dev.slots[slot].unit];
       const soldered = (slot) => planFor(dev).parts[slot]?.bond?.kind === 'solder'; // no hot air yet: such a part is never the one to swap
-      faults ??= [pick(Object.keys(PHONE_JOBS).filter((f) => PHONE_JOBS[f].fits(unit) && !(PHONE_JOBS[f].swap && soldered(PHONE_JOBS[f].at))))];
+      faults ??= [pick(Object.keys(PHONE_JOBS).filter((f) => PHONE_JOBS[f].fits(unit) && !(PHONE_JOBS[f].swap && (soldered(PHONE_JOBS[f].at) || partCeiling(sheet, PHONE_JOBS[f].at) > budget))))];
       for (const type of faults) {
         const { at, swap, apply } = PHONE_JOBS[type];
         apply(dev, unit);
@@ -253,15 +258,53 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       game.events.dispatchEvent(new CustomEvent('stock'));
     },
 
-    /** A new part out of its box for the one that was taken out of a phone. The neighbour's parts are free; Joe's own come from the market. */
+    // ---- work: a neighbour texts, Joe says yes, and only then is the thing his to work on ----
+    /** Sends a job offer when one is due. A speaker job needs no parts, so there is always a way to earn. */
+    checkTexts() {
+      const r = R();
+      if (!r?.devices || r.text || gameMinutes() < r.nextTextAt) return false;
+      const open = Object.values(r.devices).filter((d) => d.role === 'customer' && d.done !== 'return');
+      const stuck = open.every((d) => d.id !== 'neighbour' && d.truth.some((f) => f.swap && !repair.ownsPart(f.at, d.id) && partCeiling(d.sheet, f.at) > game.state.money));
+      if (open.length && !stuck) return false;
+      const random = rng((r.seed ^ 0x7e87) + r.rolls++), first = !game.state.hooks.electronics_skill.repair_history.length;
+      const kind = !first && !open.length && random() < T.jobs.phoneShare ? 'phone' : 'speaker';
+      const list = game.names.people.first;
+      r.text = { kind, from: list[Math.floor(random() * list.length)] };
+      event('text', { say: `New text from ${r.text.from}. Press P to read it.` });
+      return true;
+    },
+    /** Says yes to the text: the neighbour drops the thing off. */
+    acceptText({ sheets: only } = {}) {
+      const r = R(), offer = r?.text;
+      if (!offer) return no('none', 'There is no job waiting.');
+      r.text = null;
+      if (offer.kind === 'phone') {
+        const random = rng((r.seed ^ 0x9a11) + r.rolls++), list = phones.map((p) => p.id);
+        repair.phoneJob(list[Math.floor(random() * list.length)], undefined, game.state.money);
+      } else {
+        for (const map of [r.units, r.screws]) for (const key of Object.keys(map)) if (key.startsWith('neighbour.')) delete map[key]; // the last one is gone
+        delete r.devices.neighbour;
+        delete r.notes.neighbour;
+        neighbourSpeaker(r, rng((r.seed ^ 0x3c1) + r.rolls++), T, only);
+      }
+      event('job_taken', {});
+      game.events.dispatchEvent(new CustomEvent('stock'));
+      return { ok: true };
+    },
+    /** Has Joe bought a new one of this part for this phone? -> its place in the inventory, or false. */
+    ownsPart(slot, id = R()?.benchDevice) {
+      const dev = R()?.devices?.[id], at = dev ? game.state.hooks.inventory.findIndex((i) => i.kind === 'part' && i.sheet === dev.sheet && i.slot === slot && !i.listed) : -1;
+      return at < 0 ? false : { at };
+    },
+
+    /** A new part out of its box for the one that was taken out of a phone. Every part was bought on the market first. */
     freshPart(slot) {
       const r = R(), dev = bench(), s = dev?.slots[slot];
       if (!s || !dev.sheet.startsWith('phn_') || s.state !== 'removed') return no('nothing', 'Take the old one out first.');
-      if (dev.role !== 'customer') {
-        const stock = game.state.hooks.inventory, at = stock.findIndex((i) => i.kind === 'part' && i.sheet === dev.sheet && i.slot === slot && !i.listed);
-        if (at < 0) return no('no_part', 'Buy this part first, on Marketplace or e-Buy (press P).');
-        stock.splice(at, 1);
-      }
+      const owned = repair.ownsPart(slot);
+      if (!owned) return no('no_part', 'Buy this part first, on e-Buy (press P).');
+      const [item] = game.state.hooks.inventory.splice(owned.at, 1);
+      dev.partCost += item.paid ?? 0;
       repair.release();
       const old = r.units[s.unit];
       r.units[s.unit] = newUnit(old.type, old.sheet, old.revision, 'shop');
@@ -476,7 +519,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       if (R().benchDevice === id) { repair.release(); repair.unplugCable(); }
       const ok = works(r, dev, T), left = problems(r, dev, T), { diagnosis } = r.notes[id], truth = dev.truth.map((f) => f.type);
       const cracked = dev.damage.some((d) => ['part_cracked', 'overtightened', 'long_screw_damage'].includes(d.type));
-      const phone = dev.sheet.startsWith('phn_'), paid = how === 'return' && ok ? Math.round((phone ? T.jobs.phonePay : T.jobs.pay) * (cracked ? 1 - T.jobs.damageCut : 1)) : 0;
+      const phone = dev.sheet.startsWith('phn_'), paid = how === 'return' && ok ? Math.round((phone ? T.jobs.phonePay : T.jobs.pay) * (cracked ? 1 - T.jobs.damageCut : 1) + dev.partCost) : 0; // the neighbour pays for the part too
       const record = {
         device: dev.sheet, id, role: dev.role, how, ...stamp(), works: ok, faults: truth, diagnosis: [...diagnosis],
         diagnosisRight: truth.length > 0 && truth.every((t) => diagnosis.includes(t)) && diagnosis.every((t) => truth.includes(t)),
@@ -486,6 +529,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
         comesBack: how === 'return' && (!ok || left.length > 0),
       };
       dev.done = how;
+      if (dev.role === 'customer') r.nextTextAt = gameMinutes() + T.jobs.textAfter;
       dev.on = false;
       if (how === 'return') r.benchDevice = r.benchDevice === id ? null : r.benchDevice;
       game.state.hooks.electronics_skill.repair_history.push(record); // FUTURE HOOK: electronics_skill

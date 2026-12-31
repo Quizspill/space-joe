@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { color, mix, positionWorldDirection, uniform } from 'three/tsl';
 import { HDRLoader } from '../../vendor/three/addons/HDRLoader.js';
-import { createKit, createHouseView } from './house-view.js';
+import { createKit, createHouseView, gameRenderer } from './house-view.js';
 import { createFigure } from './joe.js';
 import { createPost } from './post.js';
 import { createControls } from './controls.js';
@@ -394,5 +394,6 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   if (game.isPlaying) enter(); // the player was quicker than the download
   world.render(0);
   await renderer.backend.device.queue.onSubmittedWorkDone();
+  gameRenderer.resolve(renderer);
   return world;
 }

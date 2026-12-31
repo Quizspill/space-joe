@@ -7,7 +7,7 @@ export const BITS = ['PH000', 'PH00', 'PH0', 'PH1', 'PH2', 'T5', 'T6', 'T8', 'SL
 
 /** The whole repair state of a new game, before any speaker is in it. */
 export const newRepairState = (seed = 1) => ({
-  v: 1, seed: seed >>> 0, rolls: 0, now: 0, benchDevice: null, static: 0,
+  v: 1, seed: seed >>> 0, rolls: 0, now: 0, benchDevice: null, static: 0, text: null, nextTextAt: 0, // text: a job offer waiting on Joe's phone
   devices: {}, units: {}, screws: {}, notes: {},
   tools: { bit: null, bits: Object.fromEntries(BITS.map((b) => [b, 1])), meter: { battery: 0.8, offset: 0.012 } },
 });
@@ -40,7 +40,7 @@ export function buildDevice(r, id, sheetId, revision, colour) {
     id, role: 'own', sheet: sheetId, revision, colour,
     looks: { scratches: 0, dents: 0, dust: 0, stains: 0, yellowed: 0, sticker: false, seed: 0 },
     slots, holes, joints, port: { cable: false, side: 0 }, on: false, wetUntil: 0, played: 0, soak: 0,
-    truth: [], complaint: '', missingAtStart: [], spotted: [], damage: [], minutes: 0, injury: null, done: null, stored: false, // stored: put away, not on the table
+    truth: [], complaint: '', missingAtStart: [], spotted: [], damage: [], minutes: 0, injury: null, done: null, stored: false, partCost: 0, // stored: put away, not on the table. partCost: what Joe paid for parts he fitted
   };
 }
 
@@ -187,6 +187,13 @@ const revisionOf = (random, sheet) => {
 // The researcher's advice: these three are the best first repairs. The Wedge 3 is not one: its battery is soldered in.
 const EASY = { spk_square_loop: 3, spk_nibble2: 3, spk_loudbar_pint: 2 };
 const FIRST = Object.keys(sheets).filter((id) => id.startsWith('spk_') && id !== 'spk_wedge3');
+
+/** A neighbour's speaker: only faults that need no spare part, so it can always be finished. */
+export function neighbourSpeaker(r, random, T, only = FIRST) {
+  const listed = FIRST.filter((id) => only.includes(id)), models = listed.length ? listed : FIRST;
+  const sheet = pick(random, models, (id) => EASY[id] ?? 1);
+  return rollDevice(r, random, T, { id: 'neighbour', role: 'customer', sheet, revision: revisionOf(random, sheet), primary: ['kit'], second: ['kit'] });
+}
 
 /**
  * The three speakers a new game starts with (src/CONTRACT-STAGE3.md, item 4):
