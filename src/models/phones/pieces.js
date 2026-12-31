@@ -3,7 +3,7 @@
 import { Kit, Path, roundRect, circle, offset, move, poly, roundPoly, rng, curve } from '../components/kit.js';
 import { UV_TILE_MM, Mesh, polar } from '../geometry.js';
 import { thread, unitUV, pill } from './shell.js';
-import { printUV, PRINT_ATLAS } from './prints.js';
+import { printUV, atlasOf, PRINT_ATLASES } from './prints.js';
 
 const TAU = 2 * Math.PI;
 
@@ -39,8 +39,8 @@ export function coil(k, x, y, a = 0, [L = 2, W = 1.6, H = 0.9] = []) {
   });
 }
 // Chip soldered on a grid of balls: the outer balls show under its edge. finish: material of the body. damage: 'burnt' | 'cracked' | 'chipped'
-export function bga(k, { w, h, t = 0.7, print, tint, ball = 0.22, pitch = 0.5, finish = PRINT_ATLAS, damage, balls = true, dot = true }) {
-  const z = balls ? 0.16 : 0.03, uv = finish === PRINT_ATLAS ? printUV(print, w, h) : undefined, o = roundRect(w, h, 0.12, 2), e = 0.04, m = k.m(finish);
+export function bga(k, { w, h, t = 0.7, print, tint, ball = 0.22, pitch = 0.5, finish = atlasOf(print), damage, balls = true, dot = true }) {
+  const z = balls ? 0.16 : 0.03, uv = finish.startsWith(PRINT_ATLASES[0]) ? printUV(print, w, h) : undefined, o = roundRect(w, h, 0.12, 2), e = 0.04, m = k.m(finish);
   const pit = damage === 'burnt' ? [crater(Math.min(w, h) * 0.2)] : damage === 'chipped' ? [move(crater(Math.min(w, h) * 0.13), w * 0.29, -h * 0.29)] : [];
   const pin1 = dot && w > 1.4 && h > 1.4 ? [move(circle(Math.min(0.3, w * 0.06), 12), -w / 2 + 0.55, h / 2 - 0.55)] : [], blank = () => (uv ? uv(-w / 2 + 0.05, -h / 2 + 0.05) : [0.1, 0.1]);
   m.loft(o, new Path(0, z).line(0, t - e).arc('z', -e, t, 2), { uv: uv && blank }).cap(o, [], z, false, uv && blank).cap(offset(o, -e), [...pin1, ...pit], t, true, uv);
@@ -73,7 +73,7 @@ export function can(k, { w, h, t = 1.2, outline, vents = [[-0.3, 0.3], [0.32, -0
   m.loft(o, new Path(-0.12, 0.1).line(0, 0.1).line(0, t - 0.15).arc('z', -0.15, t, 3)).cap(offset(o, -0.15), holes, t).loft(o, new Path(-0.12, t - 0.1).line(-0.12, 0.1)).cap(offset(o, -0.12), holes, t - 0.1, false);
   for (const v of holes) m.loft(v, new Path(0, t).line(0, t - 0.1));
   k.m('solder').loft(o, new Path(0.22, 0).arc('d', 0, 0.16, 2).line(-0.14, 0.16).line(-0.14, 0).line(0.22, 0));
-  if (print && box) k.m(PRINT_ATLAS).slab(roundRect(Math.min(w * 0.62, 4), Math.min(h * 0.4, 2), 0.1, 2), t, t + 0.03, 0.005, { uv: printUV(print, Math.min(w * 0.62, 4), Math.min(h * 0.4, 2)), seg: 1 });
+  if (print && box) k.m(atlasOf(print)).slab(roundRect(Math.min(w * 0.62, 4), Math.min(h * 0.4, 2), 0.1, 2), t, t + 0.03, 0.005, { uv: printUV(print, Math.min(w * 0.62, 4), Math.min(h * 0.4, 2)), seg: 1 });
 }
 // Low press-fit socket for a flat cable: black frame, two rows of gold contacts, tinned corner feet. Long side along x.
 export function socket(k, { n = 24, W = 2.4, pitch = 0.35, crust: rot = false }) {

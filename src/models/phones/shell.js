@@ -193,15 +193,15 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     parts.push(bump.part('camera_plateau', C.material, place(0, 0)));
 
     for (const l of C.lenses) {
-      const pose = place(l.x, l.y ?? 0), R = l.r, dz = HI - 1.7 + 1.42; // depth of the ring's foot
+      const rise = l.rise ?? 0, pose = place(l.x, l.y ?? 0), R = l.r, dz = HI + rise - 1.7 + 1.42; pose.position[2] -= rise; // dz = depth of the ring's foot; rise: a taller lens
       parts.push(ring(R, 112, new Path(-0.04, -dz).arc('d', 0, -dz + 0.04, 2).line(0, 0), (p) => p.line(0, 0.75).arc('z', -0.32, 1.05, n(10, 3))
         .line(-0.6, 1.05).arc('d', -0.95, 0.68, n(10, 3)).line(-0.95, 0.35).line(-1.25, 0.35), (p) => p.line(-1.25, -dz).line(-0.04, -dz)).part(`lens_${l.name}_ring`, 'lens_ring', pose));
       parts.push(dome(R - 0.97, 0.37, 0.62, 0.16, 112).part(`lens_${l.name}_glass`, 'lens_glass', pose));
       // black barrel with light-trap steps, closed at the bottom: it is the snout of the camera under it
-      const r = R - 1.27, step = (k) => -r * k, barrel = new Path(0, -HI - 1.3).line(0, 0.27).arc('z', -0.05, 0.32, 3).line(step(0.12), 0.32).line(step(0.2), 0.05);
+      const r = R - 1.27, step = (k) => -r * k, barrel = new Path(0, -HI - rise - 1.3).line(0, 0.27).arc('z', -0.05, 0.32, 3).line(step(0.12), 0.32).line(step(0.2), 0.05);
       for (const [k, z] of [[0.2, -0.1], [0.27, -0.1], [0.27, -0.25], [0.34, -0.25], [0.34, -0.4], [0.41, -0.4], [0.41, -1]]) barrel.line(step(k), z);
       barrels.push(new Mesh().loft(round(r, 96), barrel, { uv: unitUV(2 * r, 2 * r) })
-        .cap(round(r * 0.59, 96), [], -1, true, unitUV(2 * r, 2 * r)).cap(round(r, 96), [], -HI - 1.3, false, unitUV(2 * r, 2 * r)).part(`lens_${l.name}_barrel`, 'display_border', pose));
+        .cap(round(r * 0.59, 96), [], -1, true, unitUV(2 * r, 2 * r)).cap(round(r, 96), [], -HI - rise - 1.3, false, unitUV(2 * r, 2 * r)).part(`lens_${l.name}_barrel`, 'display_border', pose));
       barrels.push(dome(r * 0.59 - 0.02, -1, -0.75, 0.35, 64).part(`lens_${l.name}_element`, 'lens_glass', pose));
     }
     if (X.flash) { // thin steel trim around a diffuser with moulded concentric ridges
