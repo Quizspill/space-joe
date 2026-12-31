@@ -1,6 +1,7 @@
 // Joe's hands at the table: a grip per tool, and the arm placed so that the tool in the grip is where it has to be.
 import * as THREE from 'three';
 import { createFigure } from './joe.js';
+import { PLACES } from '../models/garage/garage.parts.js';
 
 const TOOLED = /screwdriver|pry|probe/; // grips whose tool decides which way the hand lies
 const EASE = 14; // START VALUE: how fast fingers and arms move to a new pose, per second
@@ -48,6 +49,28 @@ export function createHands(data, kit, lamps, floor = -Infinity) {
     return floor + FLESH - low;
   }
 
+  const [HALF_X, , HALF_Z] = PLACES.table.size.map((s) => s / 2), ARM_FLESH = 0.032, wristAt = new THREE.Vector3(), elbowAt = new THREE.Vector3(), lifted = new THREE.Vector3(), swing = new THREE.Quaternion(), axisUp = new THREE.Vector3();
+  /** Tips the arm and what it holds about the working point until no part of the forearm is in the table. The point itself does not move. */
+  function clearForearm(side, point) {
+    const root = bone[`lower_arm_${side}`];
+    let angle = 0, worst = null;
+    root.updateWorldMatrix(true, true);
+    figure.group.parent.worldToLocal(bone[`hand_${side}`].getWorldPosition(wristAt));
+    elbowAt.copy(root.position).applyMatrix4(figure.group.matrix);
+    for (const t of [0.25, 0.5, 0.75, 1]) {
+      spot.lerpVectors(wristAt, elbowAt, t);
+      const deficit = floor + ARM_FLESH - spot.y;
+      if (deficit <= 0 || Math.abs(spot.x) > HALF_X || Math.abs(spot.z) > HALF_Z) continue;
+      spot.sub(point);
+      const length = spot.length(), turnBy = Math.asin(Math.min(1, (spot.y + deficit) / length)) - Math.asin(spot.y / length);
+      if (turnBy > angle) { angle = turnBy; worst = lifted.copy(spot); }
+    }
+    if (!worst) return;
+    swing.setFromAxisAngle(axisUp.crossVectors(worst, THREE.Object3D.DEFAULT_UP).normalize(), angle);
+    root.position.sub(point).applyQuaternion(swing).add(point);
+    root.quaternion.premultiply(swing);
+  }
+
   return {
     group: figure.group, place,
     /**
@@ -71,6 +94,10 @@ export function createHands(data, kit, lamps, floor = -Infinity) {
       const deficit = figure.group.parent ? under(side) : 0;
       if (deficit > 0) { bone[`lower_arm_${side}`].position.y += deficit; point.y += deficit; } // the hand, and what it holds, stay above the table
       const root = bone[`lower_arm_${side}`];
+      if (figure.group.parent) {
+        to.compose(root.position, root.quaternion, one.set(1, 1, 1)).multiply(reach(side, grip)).decompose(pos, turn, one);
+        clearForearm(side, pos.clone());
+      }
       to.compose(root.position, root.quaternion, one.set(1, 1, 1)).multiply(reach(side, grip)).decompose(point, tool, one);
       return tool;
     },
