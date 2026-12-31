@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as ledgeplus } from '../../models/phones/specs/ledgeplus.js';
 import { spec as smallgrain17ultra } from '../../models/phones/specs/smallgrain17ultra.js';
 import { spec as smallgrain17 } from '../../models/phones/specs/smallgrain17.js';
 import { spec as smallgrain15ultra } from '../../models/phones/specs/smallgrain15ultra.js';
@@ -152,6 +153,21 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_motormoth_ledgeplus', company: 'motormoth', model: 'ledgeplus', spec: ledgeplus, year: 2020, weightG: 203, chargePort: 'USB-C', waterproof: 'none',
+    price: { new: 999, usedWorking: [120, 190], broken: [25, 65] }, chip: 'QUORK SD65G', screen: { inches: 6.7, px: [1080, 2340], hz: 90, kind: 'OLED' }, cameras: { rear: ['108 MP main', '16 MP ultrawide', '8 MP tele 3x'], front: '25 MP' },
+    battery: { kind: 'Li-ion pouch', mAh: 5000, volts: 3.87, fullVolts: 4.45, connection: 'ribbon', heldBy: 'glue, no pull strip' },
+    colours: { grey: 'Storm grey', red: 'Dark cherry' },
+    own: {
+      battery: ['Wide battery in a yellow wrap with a white label', 'glue under it; needs alcohol or gentle heat and a flat tool', 'ribbon', 'sell', [0.05, 0.1]], coil: ['Dark cover of the main board with printed aerials; the charging coil hangs on it over a copper sheet', 'ten bright screws', 'ribbon', 'sell', [0.02, 0.05]],
+      port_cable: ['Black cable shaped like an L that runs round the battery', 'light glue, a plug at each end', 'ribbon', 'keep', [0.005, 0.015]], antenna_cable: ['Three thin aerial wires: black, white and blue', 'clipped in beside the battery, small round plugs', 'ribbon', 'keep', [0.003, 0.01]], sensor_cover: ['Headphone jack: a black block with a short flat cable', 'light glue', 'ribbon', 'sell', [0.01, 0.03]],
+      earpiece: ['Ear speaker in its own opening of the board', 'light glue', 'contacts', 'sell', [0.01, 0.03]], loudspeaker: ['Lower cover with the loudspeaker box and a printed aerial', 'six black screws', 'contacts', 'sell', [0.01, 0.03]], port: ['Port board with charge port, card reader and three aerial plugs', 'the screws of its cover', 'ribbon', 'sell', [0.03, 0.06]],
+      rear_camera: ['Three rear cameras in bright steel boxes, with the lamp on a black strip', 'glue; three plugs and the lamp plug', 'ribbon', 'sell', [0.12, 0.26]], front_camera: ['Small front camera in the corner', 'light glue', 'ribbon', 'sell', [0.03, 0.07]],
+    },
+    look: 'A tall narrow phone whose screen flows far over both long sides, with a round camera hole in the top left corner. The dark shiny back curves the same way. A tall pill stands on it, black at the rim and grey on its face, with a large lens at the top and two smaller ones under it; a narrow black window beside it holds the lamp. The line 108MP runs upwards beside it, and a moth in a thin ring sits in the middle. There is a round headphone jack in the top edge. Inside, a dark cover full of silver aerial lines lies over the main board. The battery is yellow with a white label; a round black charging coil lies on it over a sheet of copper, and a black cable runs round it like an L. A copper strip shines under the battery.',
+    unverified: { 'screen side of the main board': 'Not seen. It is laid out by us with the same kinds of chips.', 'ear speaker': 'The opening for it is measured; the speaker itself is judged.', 'headphone jack': 'Its place is measured; its cable is judged.', 'fingerprint reader': 'In the real phone it stays in the frame with a cable to the port board; here it is drawn on the back of the screen.', 'spare plugs': 'Two plugs without a cable are drawn because the photos show them.', 'curved edges': 'The real screen reaches further down the sides than ours.', 'holes in the edges': 'Number and place judged from the inside.', 'network version': 'The version with extra fast-radio aerials is not built.', colours: 'The red shade is judged from its name and description.', price: 'START VALUE.' },
+    sources: { specs: ['S462', 'S463'], teardown: ['S464'], battery: ['S464', 'S465'], outside: ['S464', 'S465'], board: ['S464'], portBoard: ['S464', 'S465'], colours: ['S462'] },
+  }),
   sheet({
     id: 'phn_smallgrain_smallgrain17ultra', company: 'smallgrain', model: 'smallgrain17ultra', spec: smallgrain17ultra, year: 2026, weightG: 218, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 1499, usedWorking: [980, 1240], broken: [260, 480] }, chip: 'QUORK SD8E5', screen: { inches: 6.9, px: [1200, 2608], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '50 MP ultrawide', '200 MP folded long zoom'], front: '50 MP' },

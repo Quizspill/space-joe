@@ -135,7 +135,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
   function frontOutline() {
     const E = P.front.earpiece, o = offset(body(), -G);
     if (E?.kind !== 'edge') return o;
-    const depth = 0.45, half = E.w / 2 + 2.1, run = 2.4, y0 = H / 2 - G, notch = [], N = n(24, 4);
+    const depth = 0.45, run = Math.max(2.4, (P.front.curve ?? 0) * 1.2), half = E.w / 2 + run - 0.3, y0 = H / 2 - G, notch = [], N = n(24, 4);
     for (const side of [1, -1]) for (let i = 0; i <= N; i++) {
       const t = side > 0 ? i / N : 1 - i / N, f = depth * t * t * t * (t * (6 * t - 15) + 10);
       const slope = -side * depth * 30 * t * t * (1 - t) * (1 - t) / run, l = Math.hypot(slope, 1);
@@ -394,6 +394,13 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
       const m = new Mesh(), mid = (x[0] + x.at(-1)) / 2;
       for (const c of x) m.slab(move(w ? slot(w - 0.01, 2 * r - 0.01, 24) : round(r - 0.005, 24), c - mid, 0), -MESH_DEPTH - 0.09, -MESH_DEPTH + 0.1, 0.02, { seg: 1 });
       parts.push(...at({ slot: 'case' }, [m.part(name, 'speaker_mesh', { position: [mid, side === 'top' ? H / 2 : -H / 2, z], rotation: FACE[side] })]));
+    }
+    if (S.jack?.len) { // headphone jack: black block with a real bore, a bright lip and two springs in it
+      const { x, r = 1.85, z = 0, len, w, h, side = 'bottom' } = S.jack, z1 = -WALL - 0.04, m = new Mesh(), lip = new Mesh(), gold = new Mesh(), pose = { position: [side === 'top' ? -x : x, side === 'top' ? H / 2 : -H / 2, z], rotation: FACE[side] };
+      m.slab(roundRect(w, h, 0.6, n(8, 4)), z1 - len, z1, 0.15, { holes: [round(r, 48)] }).slab(round(r + 0.3, 48), z1 - len - 0.3, z1 - len + 0.4, 0.05, { seg: 1 });
+      lip.slab(round(r + 0.25, 48), z1 - 0.6, z1 + 0.02, 0.04, { seg: 1, holes: [round(r - 0.1, 48)] });
+      for (const f of [-1, 1]) gold.slab(move(roundRect(0.9, 0.7, 0.2, 4), 0, f * (r - 0.15)), z1 - len * (0.55 + 0.15 * f), z1 - len * (0.25 + 0.15 * f), 0.05, { seg: 1 });
+      parts.push(...at({ slot: 'sensor_cover' }, [m.part('jack_body', 'port_insert', pose), lip.part('jack_lip', 'nickel_can', pose), gold.part('jack_springs', 'contact_gold', pose)]));
     }
     return parts;
   }
