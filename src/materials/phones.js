@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as bitmap9 } from '../models/phones/specs/bitmap9.js';
 import { spec as bitmap8pro } from '../models/phones/specs/bitmap8pro.js';
 import { spec as bitmap8 } from '../models/phones/specs/bitmap8.js';
 import { spec as bitmap7pro } from '../models/phones/specs/bitmap7pro.js';
@@ -226,7 +227,7 @@ const model = (P, { mark, wall, cell, shiny }) => {
   const id = `phone_${P.id}`;
   return {
     [`${id}_back`]: () => back(P, mark, shiny), [`${id}_screen`]: () => screen(P, false, wall), [`${id}_screen_bad`]: () => screen(P, true, wall), [`${id}_battery`]: () => battery(P, cell),
-    ...(P.inside.portFlex.board && { [`${id}_port_front`]: () => board(portBoard(P), 'front') }),
+    ...(P.inside.portFlex.board && { [`${id}_port_front`]: () => board(portBoard(P), 'front'), ...(P.inside.portFlex.board.faces.inner && { [`${id}_port_inner`]: () => board(portBoard(P), 'inner') }) }),
     [`${id}_board_front`]: () => board(P, 'front'), [`${id}_board_inner`]: () => board(P, 'inner'), ...(P.board.stack && { [`${id}_board_radio`]: () => board(P, 'radio'), [`${id}_board_under`]: () => board(P, 'under') }),
   };
 };
@@ -245,6 +246,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(bitmap9, {
+      mark: askalotBack(askalot.devices.bitmap9, '9 V 3.0 A', -2, 1.3), cell: { brand: askalot.name, model: 'AQ-09S', volts: 3.89, limit: 4.48, mah: 4700 },
+      wall: (c, w, h) => lock(c, w, h, { brand: askalot.name, sky: ['#f7d9dc', '#e28f9d', '#5b2b3f'], folds: [[0.28, 0.5, 0.46, 0.6, '#f6e6d8', '#c98f86', 'rgba(255,255,255,.24)'], [0.72, 0.36, 0.8, 0.5, '#8d3f58', '#2f1424', 'rgba(255,255,255,.14)']] }),
+    }),
     ...model(bitmap8pro, {
       mark: askalotBack(askalot.devices.bitmap8pro, '9 V 3.0 A', -2, 1.3), cell: { brand: askalot.name, model: 'AQ-08P', volts: 3.88, limit: 4.48, mah: 5050 },
       wall: (c, w, h) => lock(c, w, h, { brand: askalot.name, sky: ['#cfe3f2', '#8fb4d2', '#33506e'], folds: [[0.3, 0.46, 0.5, 0.54, '#e9d9bd', '#a98d62', 'rgba(255,255,255,.24)'], [0.74, 0.62, 0.8, 0.72, '#24405c', '#0d1826', 'rgba(255,255,255,.14)']] }),
