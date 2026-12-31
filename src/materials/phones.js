@@ -4,6 +4,10 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as milkyway24ultra } from '../models/phones/specs/milkyway24ultra.js';
+import { spec as milkyway24plus } from '../models/phones/specs/milkyway24plus.js';
+import { spec as milkyway24 } from '../models/phones/specs/milkyway24.js';
+import { spec as milkyway23ultra } from '../models/phones/specs/milkyway23ultra.js';
 import { spec as milkyway23plus } from '../models/phones/specs/milkyway23plus.js';
 import { spec as milkyway23 } from '../models/phones/specs/milkyway23.js';
 import { spec as milkyway22ultra } from '../models/phones/specs/milkyway22ultra.js';
@@ -195,7 +199,7 @@ const SHARED = {
   pcb_blue: () => deepplastic([0.012, 0.075, 0.12], 0.5), cable_blue: () => paleplastic([0.02, 0.2, 0.42], 0.45, 0.4), phone_copper: () => ({ ...metal([0.78, 0.43, 0.3], 0.42), ...T32 }), aerial_print: () => ({ ...metal([0.56, 0.52, 0.44], 0.52), metallic: 0.55 }), speaker_plate: () => metal([0.82, 0.82, 0.8], 0.36), paper_blue: () => paper([0.5, 0.6, 0.76], 0.7, 0.5),
   switch_orange: () => paleplastic([0.85, 0.2, 0.02], 0.6), camera_steel: () => ({ ...metal([0.6, 0.57, 0.53], 0.4), ...T32 }),
   alu_inner: innerAlu, phone_plate: () => ({ ...innerAlu(), baseColor: [0.9, 0.9, 0.9, 1] }), cover_steel: () => ({ ...metal([0.035, 0.035, 0.038], 0.62), metallic: 0.5 }), display_steel: () => metal([0.2, 0.2, 0.21], 0.5),
-  graphite_sheet: () => ({ ...paper([0.05, 0.05, 0.054], 0.55, 0.6), metallic: 0.35 }), stiffener_steel: () => metal([0.55, 0.55, 0.54], 0.44), sticker_black: () => paper([0.014, 0.014, 0.015], 0.75, 0.6),
+  foil_slate: () => ({ ...paper([0.2, 0.215, 0.27], 0.5, 0.6), metallic: 0.35 }), graphite_sheet: () => ({ ...paper([0.05, 0.05, 0.054], 0.55, 0.6), metallic: 0.35 }), stiffener_steel: () => metal([0.55, 0.55, 0.54], 0.44), sticker_black: () => paper([0.014, 0.014, 0.015], 0.75, 0.6),
   battery_black: () => ({ ...deepplastic([0.022, 0.022, 0.024], 0.5, 2), normalMap: normalTex(new Float32Array(512 * 512).map((_, i) => wear().blot[i] * 7 + wear().fine[i] * 0.1), 512, 512, 0.5), normalScale: 0.6 }),
   strip_white: () => paper([0.72, 0.72, 0.7], 0.6, 0.5), flex_black: () => ({ baseColor: [1, 1, 1, 1], metallic: 0, roughness: 1, ...cableMaps(), normalScale: 0.6 }), inductor_plain: () => paleplastic([0.085, 0.085, 0.09], 0.78),
   pcb_black: () => deepplastic([0.022, 0.018, 0.016], 0.6), pcb_fr4_bare: () => paleplastic([0.3, 0.26, 0.15], 0.8), chip_crack: () => paleplastic([0.42, 0.42, 0.44], 0.7), port_lint: () => paper([0.2, 0.2, 0.22], 1, 3), ...Object.fromEntries(PRINT_ATLASES.map((a) => [a, () => prints(a)])), phone_soot: () => ({ ...paper([0.012, 0.01, 0.009], 1, 1), transparent: true, opacity: 0.42 }),
@@ -221,6 +225,22 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(milkyway24ultra, {
+      mark: samwichBack(samwich.devices.milkyway24ultra, '10 V 4.5 A'), cell: { brand: samwich.name, model: 'SB-24C', volts: 3.88, limit: 4.47, mah: 5000, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#1a1a1f', '#6a5f58', '#e3c39a'], flowers: { seed: 47, colours: [['#e8c48f', '#a06f3a'], ['#b8b3ab', '#5f5a54'], ['#d99a72', '#8a4e30'], ['#8f8aa6', '#48445a']] } }),
+    }),
+    ...model(milkyway24plus, {
+      mark: samwichBack(samwich.devices.milkyway24plus, '10 V 4.5 A'), cell: { brand: samwich.name, model: 'SB-24B', volts: 3.88, limit: 4.47, mah: 4900, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#141d2b', '#4b6a88', '#f0d3b4'], flowers: { seed: 43, colours: [['#f0c9a0', '#b87a4c'], ['#a9c4dc', '#456a8c'], ['#e9dcc4', '#ab9468'], ['#c9b4d8', '#75588f']] } }),
+    }),
+    ...model(milkyway24, {
+      mark: samwichBack(samwich.devices.milkyway24, '9 V 2.77 A'), cell: { brand: samwich.name, model: 'SB-24A', volts: 3.88, limit: 4.47, mah: 4000, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#1b1626', '#5a4a78', '#e8c9a8'], flowers: { seed: 41, colours: [['#b9a7dc', '#5b4a8a'], ['#f1d9a6', '#c1924e'], ['#9fb8dc', '#40587f'], ['#e7c3cf', '#a0647d']] } }),
+    }),
+    ...model(milkyway23ultra, {
+      mark: samwichBack(samwich.devices.milkyway23ultra, '10 V 4.5 A'), cell: { brand: samwich.name, model: 'SB-23C', volts: 3.88, limit: 4.47, mah: 5000, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#10201b', '#3f5f52', '#e6dfc8'], flowers: { seed: 37, colours: [['#cfe0d2', '#5c8069'], ['#f0e6cf', '#bda56f'], ['#8fae9b', '#2f4d3f'], ['#e0d6ea', '#8d7cad']] } }),
+    }),
     ...model(milkyway23plus, {
       mark: samwichBack(samwich.devices.milkyway23plus, '10 V 4.5 A'), cell: { brand: samwich.name, model: 'SB-23B', volts: 3.88, limit: 4.47, mah: 4700, light: true },
       wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#2a2238', '#8d78a8', '#f0dfd0'], flowers: { seed: 31, colours: [['#e3d4ee', '#9a83bd'], ['#f6ead6', '#c9ab7c'], ['#b9d0c0', '#4f6e5c'], ['#c6cbd8', '#6a7288']] } }),
