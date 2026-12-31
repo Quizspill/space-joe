@@ -283,7 +283,7 @@ export function takePhoto(key, subject, n) {
   const id = idOf(key, subject, n);
   if (done.has(id)) return Promise.resolve(done.get(id));
   if (!asked.has(id)) asked.set(id, kept(id).then((blob) => (blob ? remember(id, blob) : queue(id, key, subject, n))));
-  else if (wanted.has(id)) { const job = wanted.get(id); wanted.delete(id); wanted.set(id, job); } // asked again: to the front
+  else if (wanted.has(id)) { const job = wanted.get(id); wanted.delete(id); wanted.set(id, job); work(); } // asked again: to the front
   return asked.get(id);
 }
 
@@ -302,7 +302,8 @@ function queue(id, key, subject, n) {
 async function work() {
   if (busy) return;
   busy = true;
-  while (wanted.size) {
+  // only with the phone out: behind it the game stands still, and in play each picture would be a stutter
+  while (wanted.size && document.querySelector('.phone-screen')) {
     const [id, job] = [...wanted].at(-1);
     try {
       studio ??= createStudio();
