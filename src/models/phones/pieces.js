@@ -76,7 +76,8 @@ export function can(k, { w, h, t = 1.2, outline, vents = [[-0.3, 0.3], [0.32, -0
   if (print && box) k.m(atlasOf(print)).slab(roundRect(Math.min(w * 0.62, 4), Math.min(h * 0.4, 4), 0.1, 2), t, t + 0.03, 0.005, { uv: printUV(print, Math.min(w * 0.62, 4), Math.min(h * 0.4, 4)), seg: 1 });
 }
 // Low press-fit socket for a flat cable: black frame, two rows of gold contacts, tinned corner feet. Long side along x.
-export function socket(k, { n = 24, W = 2.4, pitch = 0.35, crust: rot = false }) {
+export function socket(k, { n = 24, W = 2.4, pitch = 0.35, crust: rot = false, coax }) {
+  if (coax) return k.box('contact_gold', 2.5, 2.5, 0.01, 0.16, { e: 0.02, r: 0.3 }).turn('port_insert', [[0, 0.15], [1.05, 0.15], [1.05, 0.3], [0, 0.3]], 24).turn('contact_gold', [[0.62, 0.29], [0.95, 0.29], [0.95, 0.75], [0.9, 0.8], [0.66, 0.8], [0.62, 0.76], [0.62, 0.29]], 28).turn('contact_gold', [[0, 0.29], [0.16, 0.29], [0.16, 0.66], [0, 0.72]], 12); // round plug of an aerial wire
   const L = n / 2 * pitch + 1.3;
   k.box('port_insert', L, W, 0.02, 0.35, { e: 0.03, r: 0.2 }).m('port_insert').slab(roundRect(L, W, 0.25, 4), 0.3, 0.72, 0.05, { seg: 1, holes: [roundRect(L - 0.7, W - 0.75, 0.15, 4)] });
   k.box('port_insert', L - 1.35, W * 0.26, 0.3, 0.62, { e: 0.04, r: 0.1 });
@@ -89,7 +90,8 @@ export function socket(k, { n = 24, W = 2.4, pitch = 0.35, crust: rot = false })
 }
 export const socketSize = ({ n = 24, W = 2.4, pitch = 0.35 }) => [n / 2 * pitch + 1.3, W + 0.5];
 // The matching plug on the end of a flat cable: steel stiffener on top. z = 0 is the board under the socket.
-export function press(k, { n = 24, W = 2.4, pitch = 0.35 }) {
+export function press(k, { n = 24, W = 2.4, pitch = 0.35, coax, tail = 0 }) {
+  if (coax) return k.turn('contact_gold', [[0.98, 0.35], [1.2, 0.35], [1.22, 0.9], [1.12, 1.02], [0, 1.02], [0, 0.9], [0.98, 0.9], [0.98, 0.35]], 28).in([0, 0, 0], { rz: tail }, () => k.box('contact_gold', 1.7, 1.1, 0.42, 1, { cx: 1.75, e: 0.08, r: 0.2 })); // tail: the way the wire leaves
   const L = n / 2 * pitch + 1.3;
   k.box('port_insert', L - 0.8, W - 0.85, 0.45, 0.8, { e: 0.04, r: 0.12 });
   for (let i = 0; i < n / 2; i++) for (const s of [1, -1]) brick(k.m('contact_gold'), (i - (n / 2 - 1) / 2) * pitch, s * (W / 2 - 0.46), pitch * 0.45, 0.08, 0.46, 0.78);
@@ -106,8 +108,9 @@ export function crustOn(k, w, h, count, seed = 5) {
 
 // ---------- cables, screws, posts ----------
 // Flat cable along points; it lies flat, w wide. t = thickness
-export function flex(k, pts, w, { t = 0.12, step = 1.2, material = 'flex_black' } = {}) {
+export function flex(k, pts, w, { t = 0.12, step = 1.2, material = 'flex_black', round } = {}) {
   const line = pts.length > 2 ? curve(pts, step) : pts;
+  if (round) return k.sweep(material, line, circle(w / 2, 10), { up: [0, 0, 1], uv: (u, v) => [u / w, v / UV_TILE_MM] }); // aerial wire
   k.sweep(material, line, roundRect(t, w, t * 0.3, 2), { up: [0, 0, 1], uv: (u, v) => [Math.min(1, u / (w + t)), v / UV_TILE_MM] });
 }
 // Small machine screw. Origin = where the head bears, +z = the way it comes out. kinds: cross (PH000), three-point (TRI0), hexagon post

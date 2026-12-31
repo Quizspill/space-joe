@@ -70,6 +70,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 64. Smallgrain 10 | 2020, first of a new maker, curved glass, camera pill, board strip beside the battery | `smallgrain10-*.jpg` | 436 | 618,756 / 332,272 / 15,824 |
 | 65. Smallgrain 10 Pro | 2020, same body, large main camera third in the pill, steel camera frame, second charging cable | `smallgrain10pro-*.jpg` | 441 | 628,216 / 339,404 / 15,824 |
 | 66. Smallgrain 10 Ultra | 2020, tall camera island that stays on the phone, folded zoom, bent main board, battery of two cells | `smallgrain10ultra-*.jpg` | 423 | 712,162 / 370,638 / 17,148 |
+| 67. Smallgrain 11 | Board on top with two openings, port board below, aerial wires, stepped camera island | `smallgrain11-*.jpg` | 461 | 524,068 / 307,888 / 17,010 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 

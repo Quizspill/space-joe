@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as smallgrain11 } from '../models/phones/specs/smallgrain11.js';
 import { spec as smallgrain10ultra } from '../models/phones/specs/smallgrain10ultra.js';
 import { spec as smallgrain10pro } from '../models/phones/specs/smallgrain10pro.js';
 import { spec as smallgrain10 } from '../models/phones/specs/smallgrain10.js';
@@ -260,6 +261,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(smallgrain11, {
+      shiny: true, mark: smallgrainBack(smallgrain.devices.smallgrain11, '11 V 5.0 A'), cell: { brand: smallgrain.name, model: 'GB-11A', volts: 3.87, limit: 4.45, mah: 4600 },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 84, sky: ['#0a1420', '#2c5a78', '#e8c9a4'], folds: [[0.28, 0.4, 0.58, 0.58, '#f7e3c4', '#4f86a0', 'rgba(255,255,255,.24)'], [0.7, 0.54, 0.86, 0.6, '#1d3c55', '#060c14', 'rgba(255,255,255,.14)']] }),
+    }),
     ...model(smallgrain10ultra, {
       shiny: true, mark: smallgrainBack(smallgrain.devices.smallgrain10ultra, '20 V 6.0 A'), cell: { brand: smallgrain.name, model: 'GB-10U', volts: 3.87, limit: 4.45, mah: 4500 },
       wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 84, sky: ['#120f1c', '#6b3f63', '#f3a56b'], folds: [[0.28, 0.4, 0.58, 0.58, '#ffd9a8', '#a9525c', 'rgba(255,255,255,.24)'], [0.7, 0.54, 0.86, 0.6, '#4b2a55', '#0d0815', 'rgba(255,255,255,.14)']] }),
