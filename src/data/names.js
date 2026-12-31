@@ -26,6 +26,7 @@ export const names = {
         milkyway25: { name: 'Samwich Milkyway 25', short: 'Milkyway 25', modelNumber: 'SW-25A' },
         milkyway25plus: { name: 'Samwich Milkyway 25 Plus', short: 'Milkyway 25 Plus', modelNumber: 'SW-25B' },
         milkyway25edge: { name: 'Samwich Milkyway 25 Edge', short: 'Milkyway 25 Edge', modelNumber: 'SW-25C' },
+        milkyway25ultra: { name: 'Samwich Milkyway 25 Ultra', short: 'Milkyway 25 Ultra', modelNumber: 'SW-25D' },
         milkyway22ultra: { name: 'Samwich Milkyway 22 Ultra', short: 'Milkyway 22 Ultra', modelNumber: 'SW-22C' },
         milkyway22plus: { name: 'Samwich Milkyway 22 Plus', short: 'Milkyway 22 Plus', modelNumber: 'SW-22B' },
         milkyway22: { name: 'Samwich Milkyway 22', short: 'Milkyway 22', modelNumber: 'SW-22A' },

@@ -4,7 +4,7 @@ import { backIn } from './shell.js';
 
 const CHIPS = ['ram', 'storage', 'power_chip', 'charge_chip'];
 const has = (P, slot) => ({
-  battery_strip: !!P.inside.battery.strips?.length, coil: !!P.inside.coil, sim_tray: !!P.sides.sim, sim_reader: !!P.sides.sim, stylus: !!P.sides.pen, stylus_coil: !!P.sides.pen, radio_board: !!P.board.stack,
+  battery_strip: !!P.inside.battery.strips?.length, coil: !!P.inside.coil, sim_tray: !!P.sides.sim, sim_reader: !!P.sides.sim, stylus: !!P.sides.pen, stylus_coil: !!P.inside.penCoil, radio_board: !!P.board.stack,
   ...Object.fromEntries(['wave_left', 'wave_right', 'wave_top'].map((s) => [s, !!P.inside.waves?.some((w) => w.slot === s)])),
   port_board: !!P.inside.portFlex.own, port_cable: !!P.inside.leads?.some((c) => c.slot === 'port_cable'), antenna_cable: !!P.inside.leads?.some((c) => c.slot === 'antenna_cable'), board_shield: Object.values(P.board.faces).some((f) => f.cans?.some((c) => c.slot === 'board_shield')),
   buttons_left: P.inside.buttonStrips.some((s) => s.slot === 'buttons_left'), buttons_right: P.inside.buttonStrips.some((s) => s.slot === 'buttons_right'),
