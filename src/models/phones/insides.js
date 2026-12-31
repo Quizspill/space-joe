@@ -3,7 +3,7 @@
 import { UV_TILE_MM } from '../geometry.js';
 import { bend, push, blob, noise } from '../speakers/audio-kit.js';
 import { FACE, at, pill, unitUV, paneOf, backIn } from './shell.js';
-import { boardData } from './board-data.js';
+import { boardData, portBoard } from './board-data.js';
 import { atlasOf, printUV } from './prints.js';
 import { Kit, Mesh, Path, roundRect, circle, offset, move, roundPoly, brick, tiny, coil, bga, soot, can, socket, press, crustOn, flex, smallScrew, post, finger, crackLines, sliver, impact } from './pieces.js';
 
@@ -68,7 +68,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
   // ---------- inside of a back that comes off first: steel sheet with black film, lamp board, screw tabs, hooks and its glue ----------
   if (BACK) unit({ slot: 'back_glass' }, (k) => {
     const L = IN.lid, z = P.glassIn, lens = P.camera.lenses.map((l) => [l.x, P.camera.y + (l.y ?? 0), l.r - 1.2]);
-    k.as('plate', () => k.m('alu_inner').slab(outer(P.frame.wall + 0.3), z - 0.2, z - 0.06, 0.03, { seg: 1, holes: lens.map(([x, y, r]) => move(circle(r, 48), x, y)) }));
+    if (!L.plain) k.as('plate', () => k.m('alu_inner').slab(outer(P.frame.wall + 0.3), z - 0.2, z - 0.06, 0.03, { seg: 1, holes: lens.map(([x, y, r]) => move(circle(r, 48), x, y)) }));
     k.as('film', () => { for (const [x, y, w, h, r = 1] of L.films) k.m('sticker_black').slab(move(roundRect(w, h, r, 6), x, y), z - 0.26, z - 0.19, 0.02, { seg: 1 }); });
     k.as('lens_seals', () => { for (const [x, y, r] of lens) k.m('foam_tape').slab(move(circle(r + 1.5, 48), x, y), z - 0.42, z - 0.19, 0.04, { seg: 1, holes: [move(circle(r + 0.1, 48), x, y)] }); });
     if (IN.flash) k.as('flash_board', () => k.in([IN.flash.x, IN.flash.y, z - 0.2], { ry: 180 }, () => lampBoard(k)));
@@ -82,9 +82,16 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
 
   // ---------- wireless charging coil ----------
   if (IN.coil) unit({ slot: 'coil' }, (k) => {
-    const { x, y, r } = IN.coil, z = BACK ? P.glassIn - 0.62 : PANE ? backIn(P) - 0.32 : Z.plate[0] + 0.08;
-    k.in([x, y, z], {}, () => {
-      if (BACK || PANE) { if (IN.magnets) magnets(k, { x: 0, y: 0 }, 0.02); k.m('sticker_black').slab(circle((IN.magnets?.r ?? r - 0.6) + 1.8, 72), -0.05, 0.02, 0.02, { seg: 1 }); } // stuck to the back glass: magnets and coil under black film
+    const { x, y, r, bracket: C } = IN.coil, z = C ? C.sheetZ : BACK ? P.glassIn - 0.62 : PANE ? backIn(P) - 0.32 : Z.plate[0] + 0.08;
+    if (C) { // screwed on instead: thin steel plates over the board, a black heat sheet over the battery with the coil under it, a paper label
+      const holes = IN.screws.filter((s) => s.part === 'coil').map((s) => move(circle(0.75, 16), s.x, s.y)), inside = (o) => holes.filter((h) => { const b = [0, 1].map((i) => o.map((p) => p[i])); return h.every((q) => q.x > Math.min(...b[0]) && q.x < Math.max(...b[0]) && q.y > Math.min(...b[1]) && q.y < Math.max(...b[1])); });
+      k.as('plates', () => { for (const o of C.plates) k.m('stiffener_steel').slab(roundPoly(o, 0.5, 4), C.z, C.z + 0.15, 0.04, { seg: 1, holes: inside(o) }); });
+      k.as('sheets', () => { k.m('graphite_sheet').slab(roundPoly(C.sheet, 1, 5), z, z + 0.08, 0.02, { seg: 1 }); for (const o of C.films) k.m('graphite_sheet').slab(roundPoly(o, 1, 5), C.z + 0.14, C.z + 0.22, 0.02, { seg: 1 }); });
+      k.as('paper', () => { if (Array.isArray(C.paper[0])) { k.m(C.paperMaterial ?? 'paper_blue').slab(roundPoly(C.paper, 0.4, 3), z + 0.07, z + 0.12, 0.01, { seg: 1 }); if (C.tag) { const [u, v, w, h, print] = C.tag; k.box(atlasOf(print), w, h, z + 0.07, z + 0.12, { cx: u, cy: v, e: 0.01, r: 0.8, uv: (a, b) => printUV(print, w, h)(a - u, b - v) }); } return; } const [px, py, w, h, hx, hy] = C.paper; k.m(C.paperMaterial ?? 'paper_blue').slab(move(roundRect(w, h, 1.6, 6), px, py), z + 0.07, z + 0.12, 0.01, { seg: 1, holes: hx === undefined ? [] : [move(roundRect(4.4, 3, 0.8, 6), hx, hy)] }); });
+      k.as('springs', () => { for (const [u, v] of C.springs) k.in([u, v, C.z], { ry: 180 }, () => finger(k, 90, { h: 0.5, L: 1.8 })); });
+    }
+    k.in([x, y, z], C ? { rx: 180 } : {}, () => {
+      if ((BACK || PANE) && !C) { if (IN.magnets) magnets(k, { x: 0, y: 0 }, 0.02); k.m('sticker_black').slab(circle((IN.magnets?.r ?? r - 0.6) + 1.8, 72), -0.05, 0.02, 0.02, { seg: 1 }); } // stuck to the back glass: magnets and coil under black film
       k.m('flex_black').slab(circle(r, 72), 0, 0.1, 0.02, { seg: 1, uv: (u, v) => [0.5 + u / 200, v / UV_TILE_MM] });
       k.m('ferrite_bead').slab(circle(r - 1, 64), 0.1, 0.2, 0.02, { seg: 1, holes: [circle(r * 0.36, 40)] });
       const pts = [], turns = 9, a0 = r * 0.42, a1 = r - 2.2, N = turns * 40;
@@ -98,7 +105,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
   const bat = IN.battery, bx = bat.outline.map((p) => p[0]), by = bat.outline.map((p) => p[1]), mid = bat.belly ?? [(Math.min(...bx) + Math.max(...bx)) / 2, (Math.min(...by) + Math.max(...by)) / 2], reach = bat.bellyR ?? [18, 36];
   unit({ slot: 'battery' }, (k) => {
     const [z0, z1] = bat.z, o = roundPoly(bat.outline, bat.r ?? 2.2, 6), e = bat.can ? 0.4 : Math.min(1.1, (z1 - z0) * 0.3), b = [Math.min(...bx), Math.min(...by), Math.max(...bx), Math.max(...by)];
-    k.as('cell', () => k.m(bat.can ? 'shield_can' : 'battery_black').slab(o, z0, z1, e, { seg: 5, uv: (x, y) => [x / UV_TILE_MM, y / UV_TILE_MM] }));
+    k.as('cell', () => k.m(bat.can || bat.foil ? 'shield_can' : 'battery_black').slab(o, z0, z1, e, { seg: 5, uv: (x, y) => [x / UV_TILE_MM, y / UV_TILE_MM] }));
     k.as('label', () => k.m(P.batteryMaterial).slab(offset(o, -e - 0.6), z1 - 0.02, z1 + 0.03, 0.01, { seg: 1, uv: (x, y) => [(x - b[0]) / (b[2] - b[0]), (y - b[1]) / (b[3] - b[1])] }));
     const lift = (x, y) => Math.exp(-(((x - mid[0]) / reach[0]) ** 2) - ((y - mid[1]) / reach[1]) ** 2);
     if (has('swollen_battery')) for (const { meshes } of k.groups.values()) for (const m of meshes.values()) bend(m, ([x, y, z]) => [0, 0, z > (z0 + z1) / 2 - 0.1 ? 1.2 * lift(x, y) + 0.1 * noise(x * 0.25, y * 0.25) * lift(x, y) : 0], () => 3.2);
@@ -131,12 +138,17 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
         k.box(c.face ?? (c.print ? atlasOf(c.print) : 'sticker_black'), w - 1.6, h - 1.6, z[1] - 0.13, z[1] - 0.03, { e: 0.03, r: Math.max(0.7, r0 - 0.8), n: corner, ...(c.print && !c.face && { uv: printUV(c.print, w - 1.6, h - 1.6) }) });
         for (let i = 0; i < c.comb; i++) k.in([0, 0, 0], { rz: c.combA ?? 0 }, () => { brick(k.m('copper_strand'), (i - (c.comb - 1) / 2) * 1.05, -h / 2 + 1.0, 0.55, 1.1, z[1] - 0.1, z[1]); });
         for (const [u, v] of c.cut ? [] : [[-1, -1], [1, 1]]) k.in([u * (w / 2 - 0.9), v * (h / 2 - 0.9), z[1] - 0.14], {}, () => k.turn('solder', [[0, 0], [0.42, 0], [0.3, 0.12], [0, 0.15]], 10));
+        if ((c.lensR || c.fold) && IN.cameraPlate?.square) k.box('shield_can', w, h, z[0] - 0.1, z[0] + 0.6, { e: 0.2, r: r0, n: corner, seg: 2 }); // every module shows its own steel face
+        if (c.fold) { // folded zoom: a long steel box with a window over the mirror at one end and the picture chip at the other (coordinates seen from behind)
+          const [wx, wy, ww, wh] = c.fold, end = z[0] - 0.02; k.box('sticker_black', ww + 0.2, wh + 0.2, end - 0.1, end + 0.05, { cx: -wx, cy: wy, e: 0.02, r: 1 }).box('lens_glass', ww - 2.2, wh - 2.4, end - 0.16, end - 0.09, { cx: -wx, cy: wy, e: 0.03, r: 0.6 });
+          k.box('port_insert', 2.6, h - 0.4, z[0] - 0.12, z[0] + 0.4, { cx: -w / 2 + 1.7, e: 0.08, r: 0.3 }); for (const v of [-0.32, 0.32]) k.box('stiffener_steel', 0.5, 2.2, z[0] - 0.18, z[0] - 0.1, { cx: -w / 2 + 1.5, cy: v * h, e: 0.02 });
+        }
         if (c.lensR) k.in([c.lens?.[0] ?? 0, c.lens?.[1] ?? 0, 0], {}, () => k.turn('port_insert', [[0, z[0] - 0.5], [c.lensR, z[0] - 0.5], [c.lensR, z[0] + 0.3], [0, z[0] + 0.3]], 40)); // lens: [x, y] from the middle of the module
       });
     });
     if (IN.cameraPlate) k.as('plate', () => { // one steel housing around all lenses, with a pressed-in field
-      const { outline, z, field: [x, y, w, h] } = IN.cameraPlate, m = k.m('camera_steel'), hollow = move(roundRect(w, h, 1.2, 8), x, y);
-      m.slab(roundPoly(outline, 1.6, 6), z - 0.45, z, 0.12, { seg: 3, holes: [hollow, ...IN.cameras.map((c) => move(circle(c.lensR + 0.2, 56), c.x, c.y))] }).slab(offset(hollow, 0.1), z - 0.5, z - 0.3, 0.03, { seg: 1 });
+      const { outline, z, field: [x, y, w, h] } = IN.cameraPlate, m = k.m('camera_steel'), hollow = move(roundRect(w, h, Math.min(1.2, h * 0.4, w * 0.4), 8), x, y);
+      m.slab(roundPoly(outline, 1.6, 6), z - 0.45, z, 0.12, { seg: 3, holes: [hollow, ...IN.cameras.map((c) => move(IN.cameraPlate.square ? roundRect(c.w + 0.1, c.h + 0.1, 1, 4) : circle(c.lensR + 0.2, 56), c.x, c.y))] }).slab(offset(hollow, 0.1), z - 0.5, z - 0.3, 0.03, { seg: 1 });
     });
     k.as('bracket', () => { for (const [x, y, w, h] of IN.cameraBars ?? []) k.box('stiffener_steel', w, h, 0.55, 0.8, { cx: x, cy: y, e: 0.05, r: 0.3 }); for (const s of IN.screws.filter((v) => v.part === 'rear_camera')) k.m('stiffener_steel').slab(move(circle(1.5, 20), s.x, s.y), Math.min(0.55, s.z - 0.25), s.z, 0.04, { seg: 1, holes: [move(circle(0.75, 14), s.x, s.y)] }); });
   }, 'rear_camera_body');
@@ -151,27 +163,37 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
   }, 'front_camera_body', true);
 
   // ---------- earpiece, loudspeaker, vibration motor ----------
+  const aerials = (k, z, { boxes = [], polys = [], rings = [] }) => k.as('aerials', () => { // aerial shapes printed on plastic, with a dimple where the line goes through to the other side
+    const m = k.m('aerial_print'); for (const [x, y, w, h] of boxes) m.slab(move(roundRect(w, h, 0.2, 2), x, y), z - 0.01, z + 0.03, 0.008, { seg: 1 }); for (const o of polys) m.slab(roundPoly(o, 0.3, 3), z - 0.01, z + 0.03, 0.008, { seg: 1 });
+    for (const [x, y] of rings) k.in([x, y, z], {}, () => k.turn('aerial_print', [[0, 0], [1.2, 0], [1.15, 0.05], [0.62, 0.05], [0.5, 0.02], [0, 0.02]], 24));
+  });
   const box = (k, b, material = 'port_insert') => { // moulded sound box with rim, screw ears and a printed code
     const o = roundPoly(b.outline, 1.8, 5), [z0, z1] = b.z;
     k.as('body', () => { k.m(material).slab(o, z0, z1 - 0.25, 0.15, { seg: 2 }).slab(offset(o, -0.7), z1 - 0.3, z1 - 0.1, 0.06, { seg: 1 }); });
-    k.as('lid', () => k.m('stiffener_steel').slab(offset(o, -1.5), z1 - 0.12, z1, 0.04, { seg: 1 }));
+    if (!b.window) k.as('lid', () => k.m('stiffener_steel').slab(offset(o, -1.5), z1 - 0.12, z1, 0.04, { seg: 1 }));
+    else k.as('lid', () => { const [x, y, w, h] = b.window; for (const [X, Y, u, v, low] of b.deep) k.box(material, u, v, low, z0 + 0.1, { cx: X, cy: Y, e: 0.15, r: 1 }); k.m('foam_tape').slab(move(roundRect(w + 2.4, h + 2.4, 1.6, 6), x, y), z1 - 0.12, z1 + 0.06, 0.04, { seg: 1, holes: [move(roundRect(w, h, 0.8, 6), x, y)] }); k.box('speaker_plate', w + 0.2, h + 0.2, z1 - 0.2, z1 - 0.04, { cx: x, cy: y, e: 0.03, r: 0.8 }); });
+    if (b.aerials) aerials(k, z1 - 0.1, b.aerials);
     k.as('ears', () => { for (const s of IN.screws.filter((v) => v.part === b.slot).map((v) => (b.on === 'screen' ? { ...v, x: -v.x, z: -v.z } : v))) k.m('stiffener_steel').slab(move(circle(1.35, 20), s.x, s.y), s.z - 0.3, s.z, 0.05, { seg: 1, holes: [move(circle(0.72, 14), s.x, s.y)] }); });
   };
   const turned = (b) => ({ ...b, outline: b.outline.map(([x, ...r]) => [-x, ...r]).reverse(), z: [-b.z[1], -b.z[0]], mouth: [-b.mouth[0], ...b.mouth.slice(1)], vent: [-b.vent[0], b.vent[1]], contacts: b.contacts.map(([x, y]) => [-x, y]) });
   for (const q of IN.speakers) unit({ slot: q.slot }, (k) => k.in([0, 0, 0], q.on === 'screen' ? { ry: 180 } : {}, () => { // on: 'screen' = screwed to the back of the screen, seen from behind
     const b = q.on === 'screen' ? turned(q) : q;
     box(k, b);
-    k.as('gasket', () => { const [x, y, w, h] = b.mouth; k.m('foam_tape').slab(move(roundRect(w, h, Math.min(0.6, h * 0.45), 4), x, y), b.z[0] + 0.6, b.z[1] - 0.6, 0.1, { seg: 1 }); });
+    k.as('gasket', () => { const [x, y, w, h] = b.mouth; k.m('foam_tape').slab(move(roundRect(w, h, Math.min(0.6, h * 0.45), 4), x, y), (b.deep?.[0][4] ?? b.z[0]) + 0.6, b.z[1] - 0.6, 0.1, { seg: 1 }); });
     if (b.print) k.as('label', () => { const [x, y, w, h] = b.label; k.box(atlasOf(b.print), w, h, b.z[1] - 0.01, b.z[1] + 0.04, { cx: x, cy: y, e: 0.01, r: 0.4, uv: (u, v) => printUV(b.print, w, h)(u - x, v - y) }); });
-    k.as('vent', () => { const [x, y] = b.vent; k.in([x, y, b.z[1]], {}, () => { k.m('speaker_mesh').slab(roundRect(5, 2.6, 0.8, 6), -0.02, 0.04, 0.01, { seg: 1 }); }); });
+    if (b.vent) k.as('vent', () => { const [x, y] = b.vent; k.in([x, y, b.z[1]], {}, () => { k.m('speaker_mesh').slab(roundRect(5, 2.6, 0.8, 6), -0.02, 0.04, 0.01, { seg: 1 }); }); });
     k.as('contacts', () => { for (const [x, y] of b.contacts) k.in([x, y, b.z[0]], { ry: 180 }, () => finger(k, 0, { h: 0.35, L: 1.6 })); });
-    if (has('blown_speaker') && b.slot === 'loudspeaker') k.as('burn', () => k.in([b.vent[0], b.vent[1], b.z[1] + 0.05], {}, () => soot(k, 2.6)));
+    if (has('blown_speaker') && b.slot === 'loudspeaker') k.as('burn', () => k.in([(b.vent ?? b.window)[0], (b.vent ?? b.window)[1], b.z[1] + 0.05], {}, () => soot(k, 2.6)));
   }));
   unit({ slot: 'vibration_motor' }, (k) => {
     const m = IN.motor, [z0, z1] = m.z;
+    if (m.r) return k.in([m.x, m.y, 0], {}, () => { // round coin motor, glued into the frame
+      k.as('case', () => k.m('stiffener_steel').slab(circle(m.r, 64), z0, z1 - 0.12, 0.25, { seg: 3 }).slab(circle(m.r - 0.35, 64), z1 - 0.2, z1, 0.1, { seg: 2 }));
+      k.as('label', () => k.m(atlasOf(m.print)).slab(circle(m.r - 0.7, 56), z1 - 0.01, z1 + 0.04, 0.01, { seg: 1, uv: printUV(m.print, 2 * m.r, 2 * m.r) }));
+    });
     k.in([m.x, m.y, 0], {}, () => {
       k.as('case', () => { k.box('stiffener_steel', m.w, m.h, z0, z1 - 0.18, { e: 0.12, r: 0.5, n: 4 }).box('stiffener_steel', m.w - 0.5, m.h - 0.5, z1 - 0.2, z1, { e: 0.06, r: 0.4 }); for (const u of [-0.36, -0.12, 0.12, 0.36]) for (const v of [-1, 1]) k.in([u * m.w, v * (m.h / 2 - 0.8), z1], {}, () => k.turn('steel_polished', [[0, 0], [0.32, 0], [0.26, 0.03], [0.12, 0.01], [0, 0.01]], 10)); });
-      k.as('label', () => k.box(m.print ? atlasOf(m.print) : 'sticker_black', m.w * 0.62, m.h * 0.5, z1 - 0.01, z1 + 0.04, { e: 0.01, r: 0.5, n: 4, ...(m.print && { uv: printUV(m.print, m.w * 0.62, m.h * 0.5) }) }));
+      k.as('label', () => k.box(m.print ? atlasOf(m.print) : 'sticker_black', m.w * (m.face ?? 0.62), m.h * (m.face ?? 0.5), z1 - 0.01, z1 + 0.04, { e: 0.01, r: 0.5, n: 4, ...(m.print && { uv: printUV(m.print, m.w * 0.62, m.h * 0.5) }) }));
     });
     k.as('ears', () => { for (const s of IN.screws.filter((v) => v.part === 'vibration_motor')) k.m('stiffener_steel').slab(move(circle(1.35, 20), s.x, s.y), s.z - 0.3, s.z, 0.05, { seg: 1, holes: [move(circle(0.72, 14), s.x, s.y)] }); });
   });
@@ -190,6 +212,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
       if (has('corrosion')) k.as('crust', () => { for (const s of old ? [-wall] : [-1, 1]) k.in([0, old ? low - wall * 0.26 : s * 0.42, -2.8], { rx: s > 0 ? -90 : 90 }, () => crustOn(k, 5.6, 2.6, 7, 3 + s)); });
     });
     const F = IN.portFlex;
+    if (F.board) return k.as('can', () => { k.box('stiffener_steel', p.w + 0.5, 4.4, (p.z ?? 0) * -1 + p.h / 2 - 0.1, -(p.z ?? 0) + p.h / 2 + 0.12, { cy: y0 + p.deep - 1.6, e: 0.06, r: 0.5 }); });
     k.as('flex', () => { k.m('flex_black').slab(roundPoly(F.outline, 0.7, 4), F.z, F.z + 0.16, 0.03, { seg: 1, uv: (x, y) => [0.5 + x / 80, y / UV_TILE_MM] }); });
     k.as('stiffener', () => { for (const [x, y, w, h] of F.plates) k.box('stiffener_steel', w, h, F.z + 0.15, F.z + 0.32, { cx: x, cy: y, e: 0.03, r: 0.4 }); });
     k.as('microphones', () => { for (const [x, y] of F.mics) k.in([x, y, F.z + 0.16], {}, () => { k.box('pcb_black', 3, 2.2, 0, 0.22, { e: 0.03 }).box('nickel_can', 2.7, 1.9, 0.2, 0.95, { e: 0.12, r: 0.35 }); }); });
@@ -207,6 +230,18 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
   });
 
   buildBoard(P, { unit, has, variant });
+  if (IN.portFlex.board) buildBoard(portBoard(P), { unit, has, variant }, 'port');
+  for (const w of IN.waves ?? []) unit({ slot: w.slot }, (k) => { // small aerial for very fast radio: steel box with four patches on its open face; at the rim it stands on edge between two screws, or lies flat on the board
+    const [z0, z1] = w.z, long = w.h > w.w, L = Math.max(w.w, w.h), S = Math.min(w.w, w.h), flat = w.flat; k.in([w.x, w.y, 0], { rz: long ? 90 : 0 }, () => {
+      k.as('box', () => { k.box(flat ? 'pcb_green' : 'shield_can', L, S, z0, z1, { e: 0.08, r: 0.3, n: 4 }); if (!flat) k.box('pcb_green', L - 0.6, 0.3, z0 + 0.3, z1 - 0.3, { cy: (w.x < 0 ? 1 : -1) * (S / 2 + 0.05), e: 0.04 }); });
+      if (flat) k.as('patches', () => { for (let i = 0; i < 4; i++) { const u = (i - 1.5) * L * 0.235, r = S * 0.38; k.m('pcb_black').slab(move(circle(r, 8), u, 0), z1 - 0.01, z1 + 0.03, 0.01, { seg: 1, holes: [move(circle(r * 0.72, 8), u, 0)] }).slab(move(circle(r * 0.5, 8), u, 0), z1 - 0.01, z1 + 0.03, 0.01, { seg: 1 }); } });
+      else k.as('ends', () => { for (const s of [1, -1]) k.box('tape_red', 1, S * 0.8, z1 - 0.05, z1 + 0.06, { cx: s * (L / 2 - 0.7), e: 0.02 }); });
+    });
+    k.as('ears', () => { for (const s of IN.screws.filter((v) => v.part === w.slot)) { const d = Math.sign(s.y - w.y), y = w.y + d * (L / 2 - 0.4); k.m('stiffener_steel').slab(move(circle(1.35, 20), s.x, s.y), s.z - 0.3, s.z, 0.05, { seg: 1, holes: [move(circle(0.72, 14), s.x, s.y)] }); k.box('stiffener_steel', 1.5, Math.abs(s.y - y) - 0.9, s.z - 0.3, s.z - 0.05, { cx: w.x, cy: (y + s.y - d * 0.9) / 2, e: 0.03 }); } });
+  });
+  for (const c of IN.leads ?? []) unit({ slot: c.slot }, (k) => { // long cables of their own, with a plug at both ends (the plugs are in `cables`)
+    k.as('film', () => flex(k, c.pts, c.w)); k.as('marks', () => { for (const [x, y, w, h, z, print] of c.marks ?? []) k.box(print ? atlasOf(print) : 'cable_blue', w, h, z, z + 0.04, { cx: x, cy: y, e: 0.01, r: 0.2, ...(print && { uv: (u, v) => printUV(print, w, h)(u - x, v - y) }) }); });
+  });
 
   // ---------- cables that plug onto the board ----------
   for (const c of IN.cables) {
@@ -221,8 +256,10 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
 
   // ---------- covers and screws ----------
   for (const c of IN.covers) unit({ slot: c.slot }, (k) => {
-    const o = roundPoly(c.outline, 0.8, 4), holes = IN.screws.filter((s) => s.part === c.slot).map((s) => move(circle(0.75, 16), s.x, s.y));
-    k.as('plate', () => { const m = k.m(c.material ?? 'cover_steel'); m.slab(o, c.z, c.z + 0.15, 0.03, { seg: 1, holes }); for (const [x, y, w, h] of c.ridges ?? []) k.box(c.material ?? 'cover_steel', w, h, c.z + 0.14, c.z + 0.22, { cx: x, cy: y, e: 0.035, r: 0.7, n: 4 }); });
+    const o = roundPoly(c.outline, 0.8, 4), holes = [...IN.screws.filter((s) => s.part === c.slot).map((s) => move(circle(0.75, 16), s.x, s.y)), ...(c.windows ?? []).map(([x, y, w, h]) => move(roundRect(w, h, 0.6, 6), x, y))];
+    k.as('plate', () => { const m = k.m(c.material ?? 'cover_steel'); m.slab(o, c.z, c.z + (c.t ?? 0.15), c.t ? 0.12 : 0.03, { seg: c.t ? 2 : 1, holes }); for (const [x, y, w, h] of c.ridges ?? []) k.box(c.material ?? 'cover_steel', w, h, c.z + 0.14, c.z + 0.22, { cx: x, cy: y, e: 0.035, r: 0.7, n: 4 }); });
+    if (c.aerials) aerials(k, c.z + c.t, c.aerials);
+    if (c.print) k.as('code', () => { const [x, y, w, h] = c.label; k.box(atlasOf(c.print), w, h, c.z + c.t - 0.02, c.z + c.t + 0.02, { cx: x, cy: y, e: 0.005, r: 0.2, uv: (u, v) => printUV(c.print, w, h)(u - x, v - y) }); });
     k.as('foam', () => { for (const [x, y, w, h] of c.foam ?? []) k.box('foam_tape', w, h, c.z - (c.foamT ?? 0.2), c.z + 0.01, { cx: x, cy: y, e: 0.03, r: 0.3 }); });
   });
   const count = {};
@@ -237,7 +274,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
   unit({ slot: 'screen' }, (k) => {
     const S = IN.screen, plate = outer(P.frame.wall + 0.25), C = P.front.cut, cut = [move(pill(C.w + 0.6, C.h + 0.6, 12), C.x ?? 0, C.y)], z1 = P.frame.shelf + 0.055;
     k.as('plate', () => k.m('display_steel').slab(plate, S.z + 0.12, z1, 0.03, { seg: 1, holes: cut }));
-    k.as('graphite', () => k.m('graphite_sheet').slab(roundPoly(S.sheet, 1.2, 4), S.z + 0.02, S.z + 0.13, 0.02, { seg: 1 }));
+    k.as('graphite', () => k.m(S.foil ?? 'graphite_sheet').slab(roundPoly(S.sheet, 1.2, 4), S.z + 0.02, S.z + 0.13, 0.02, { seg: 1 }));
     k.as('driver', () => { // folded-under edge of the panel with its driver chip and small parts
       const { x, y, w, h } = S.driver; k.box('flex_black', w, h, S.z - 0.02, S.z + 0.13, { cx: x, cy: y, e: 0.03, r: 0.6, uv: (u, v) => [0.5 + u / 90, v / UV_TILE_MM] });
       k.in([x, y, S.z - 0.02], { ry: 180 }, () => { for (const [u, v, a, b] of S.driverChips) k.in([u, v, 0], {}, () => bga(k, { w: a, h: b, t: 0.32, balls: false, dot: false, finish: 'silicon_die' })); for (let i = 0; i < 16; i++) tiny(k, '0201', -w * 0.38 + i * w * 0.05, h * 0.3, 90, i % 3 ? 'cap' : 'res'); });
@@ -258,11 +295,11 @@ function antennaBlock(k, x, y, w, h, z0, z1) {
 }
 
 // ---------- logic board ----------
-function buildBoard(P, { unit, has, variant }) {
+function buildBoard(P, { unit, has, variant }, slot = 'board') {
   const B = P.board, data = boardData(P), [x0, y0, x1, y1] = data.bounds, uv = (x, y) => [(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)], back = (x, y) => [(x1 - x) / (x1 - x0), (y - y0) / (y1 - y0)];
   const holes = B.holes.map((h) => move(circle(h.r, 28), h.x, h.y)), spare = P.variants.find((v) => v.id === variant) ?? P.variants[0];
   const pcb = (k, zTop, zLow, up, down) => {
-    k.m('pcb_black').slab(data.outline, zLow, zTop, 0.02, { holes, seg: 1 });
+    k.m(B.edge ?? 'pcb_black').slab(data.outline, zLow, zTop, 0.02, { holes, seg: 1 });
     k.m(up).slab(offset(data.outline, -0.02), zTop - 0.01, zTop + 0.006, 0.003, { holes: holes.map((h) => offset(h, 0.02)), uv });
     k.m(down).slab(offset(data.outline, -0.02), zLow - 0.006, zLow + 0.01, 0.003, { holes: holes.map((h) => offset(h, 0.02)), uv: back });
   };
@@ -273,16 +310,16 @@ function buildBoard(P, { unit, has, variant }) {
       k.as(`${side}_small`, () => k.in([0, 0, z], down ? { ry: 180 } : {}, () => { for (const [size, x, y, a, kind] of f.tiny) tiny(k, size, down ? -x : x, y, a, kind); }));
       k.as(`${side}_coils`, () => { for (const c of f.coils ?? []) on(k, c.x, c.y, 0, () => coil(k, 0, 0, c.a, [c.w, c.h, c.t])); });
       k.as(`${side}_sockets`, () => { for (const s of f.sockets) on(k, s.x, s.y, s.a ?? 0, () => socket(k, { ...s, crust: has('corrosion') && s.joint === B.wet })); });
-      for (const c of f.chips.filter((v) => !v.slot)) k.as(`${side}_chip_${c.id}`, () => on(k, c.x, c.y, c.a ?? 0, () => bga(k, c)));
-      if (has('corrosion') && side === 'front') k.as('crust', () => { for (const [x, y, w, h] of B.wetSpots) k.in([x, y, z], {}, () => crustOn(k, w, h, 40, Math.round(w * 7))); });
-      if (has('damaged_traces') && side === 'front') k.as('scrape', () => k.in([0, 0, z + 0.006], {}, () => { // a slipped tool cut through the lacquer and the copper lines under it
+      for (const c of f.chips.filter((v) => !v.slot)) k.as(`${side}_chip_${c.id}`, () => on(k, c.x, c.y, c.a ?? 0, () => k.in([0, 0, c.lift ?? 0], {}, () => bga(k, c))));
+      if (has('corrosion') && side === 'front') k.as('crust', () => { for (const [x, y, w, h] of B.wetSpots ?? []) k.in([x, y, z], {}, () => crustOn(k, w, h, 40, Math.round(w * 7))); });
+      if (has('damaged_traces') && side === 'front' && B.scrape) k.as('scrape', () => k.in([0, 0, z + 0.006], {}, () => { // a slipped tool cut through the lacquer and the copper lines under it
         const [x, y, a, L] = B.scrape; k.in([x, y, 0], { rz: a }, () => {
           for (const [v, w, l] of [[0, 0.5, L], [0.42, 0.22, L * 0.7], [-0.4, 0.16, L * 0.45]]) sliver(k.m('copper_strand'), Array.from({ length: 12 }, (_, i) => [-L / 2 + l * i / 11, v + 0.1 * noise(i * 0.7 + v * 9)]), w, 0.012, -0.004);
           for (let i = 0; i < 6; i++) brick(k.m('pcb_fr4_bare'), -L / 2 + 0.9 + i * L / 8, 0.02, 0.24, 0.55, 0, 0.02, 12); // gaps where the lines are gone
         });
       }));
-      if (has('shorted_capacitor') && side === B.short.side) k.as('short', () => on(k, B.short.x, B.short.y, 0, () => { soot(k, 1.5); k.box('burn_soot', 0.95, 0.5, 0, 0.42, { e: 0.1 }); blob(k.m('solder'), [0.62, 0.1, 0.1], [0.24, 0.2, 0.18], 4, 0.3, 10); }));
-    }, home.slot);
+      if (has('shorted_capacitor') && side === B.short?.side) k.as('short', () => on(k, B.short.x, B.short.y, 0, () => { soot(k, 1.5); k.box('burn_soot', 0.95, 0.5, 0, 0.42, { e: 0.1 }); blob(k.m('solder'), [0.62, 0.1, 0.1], [0.24, 0.2, 0.18], 4, 0.3, 10); }));
+    }, slot === 'board' ? home.slot : `${slot}_parts`);
     for (const c of f.chips.filter((v) => v.slot)) unit({ slot: c.slot }, (k) => {
       const memory = c.slot === 'storage' ? spare.storage : c.slot === 'ram' ? spare.ram : null;
       on(k, c.x, c.y, c.a ?? 0, () => k.in([0, 0, c.lift ?? 0], {}, () => bga(k, { ...c, print: memory?.print ?? c.print, damage: damageFor(c.slot, has) })));
@@ -290,13 +327,14 @@ function buildBoard(P, { unit, has, variant }) {
     for (const c of f.cans ?? []) unit(c.slot ? { slot: c.slot } : home, (k) => on(k, c.x, c.y, 0, () => can(k, c)), c.slot ?? `${side}_can_${c.id}`);
   };
   const stack = B.stack;
-  unit({ slot: 'board' }, (k) => {
-    k.as('pcb', () => pcb(k, B.z[0], B.z[1], `${P.boardMaterial}_front`, `${P.boardMaterial}_inner`));
+  unit({ slot }, (k) => {
+    k.as('pcb', () => pcb(k, B.z[0], B.z[1], `${P.boardMaterial}_front`, B.faces.inner ? `${P.boardMaterial}_inner` : B.edge));
     k.as('rings', () => { for (const h of B.holes) for (const z of [B.z[0], B.z[1] - 0.05]) k.m('contact_gold').slab(move(circle(h.r + 0.55, 28), h.x, h.y), z, z + 0.05, 0.015, { seg: 1, holes: [move(circle(h.r + 0.02, 28), h.x, h.y)] }); });
-    if (has('dead_board')) k.as('scorch', () => k.in([B.short.x + 3, B.short.y + 2, B.z[0] + 0.01], {}, () => soot(k, 4.2)));
-  });
-  face('front', B.z[0], { slot: 'board' });
-  face('inner', B.z[1], { slot: 'board' });
+    if (has('dead_board') && B.short) k.as('scorch', () => k.in([B.short.x + 3, B.short.y + 2, B.z[0] + 0.01], {}, () => soot(k, 4.2)));
+  }, slot === 'board' ? slot : `${slot}_board`);
+  face('front', B.z[0], { slot });
+  if (slot !== 'board') return;
+  face('inner', B.z[1], { slot });
   if (stack) {
     unit({ slot: 'radio_board' }, (k) => {
       k.as('pcb', () => pcb(k, stack.z[0], stack.z[1], `${P.boardMaterial}_radio`, `${P.boardMaterial}_under`));
@@ -306,10 +344,10 @@ function buildBoard(P, { unit, has, variant }) {
     face('radio', stack.z[0], { slot: 'radio_board' });
   }
   if (P.sides.sim) unit({ slot: 'sim_reader' }, (k) => { // own: a part of its own on a foot, held by screws, instead of soldered to the board
-    const { x, y, w, h, own } = P.inside.simReader, z = B.z[0], t = (P.sides.sim.z + P.sides.sim.lift) * (P.opens === 'back' ? -1 : 1) + 0.55 - z;
+    const { x, y, w, h, own, a = 0, low, cards = 1 } = P.inside.simReader, z = low ? B.z[1] : B.z[0], tray = (P.sides.sim.z + P.sides.sim.lift) * (P.opens === 'back' ? -1 : 1), t = low ? z - tray + 0.55 : tray + 0.55 - z; // low: under the board; a: turned; cards: a second row of contacts
     if (own) k.as('foot', () => { const low = P.inside.z.plate[1]; k.box('port_insert', w - 0.6, h - 0.6, low + 0.02, z + 0.02, { cx: x, cy: y, e: 0.08, r: 0.4 }); for (const s of P.inside.screws.filter((v) => v.part === 'sim_reader')) { const u = Math.max(x - w / 2 + 1, Math.min(x + w / 2 - 1, s.x)), v = Math.max(y - h / 2 + 1, Math.min(y + h / 2 - 1, s.y)); k.box('stiffener_steel', Math.abs(s.x - u) + 2, Math.abs(s.y - v) + 2, s.z - 0.25, s.z - 0.02, { cx: (s.x + u) / 2, cy: (s.y + v) / 2, e: 0.03, r: 0.8, n: 4 }); } });
-    k.in([x, y, z], {}, () => {
-      k.as('base', () => { k.box('port_insert', w - 0.4, h - 0.4, 0, 0.28, { e: 0.04 }); for (let i = 0; i < 3; i++) for (const s of [1, -1]) k.in([s * 2.6 + 1, (i - 1) * 2.54, 0.24], {}, () => finger(k, s > 0 ? 0 : 180, { h: 0.2, L: 2, w: 0.7 })); });
+    k.in([x, y, z], low ? { ry: 180, rz: a } : { rz: a }, () => {
+      k.as('base', () => { k.box('port_insert', w - 0.4, h - 0.4, 0, 0.28, { e: 0.04 }); for (const c of cards > 1 ? [-5.6, 5.4] : [0]) for (let i = 0; i < 3; i++) for (const s of [1, -1]) k.in([c + s * 2.6 + 1, (i - 1) * 2.54, 0.24], {}, () => finger(k, s > 0 ? 0 : 180, { h: 0.2, L: 2, w: 0.7 })); });
       k.as('cage', () => {
         const m = k.m('stiffener_steel'), o = roundRect(w, h, 0.3, 2);
         k.m('stiffener_steel').slab(o, t - 0.02, t + 0.12, 0.03, { seg: 1, holes: [move(roundRect(w * 0.42, 1.6, 0.6, 4), 1, h * 0.28), move(roundRect(w * 0.42, 1.6, 0.6, 4), 1, -h * 0.28)] });

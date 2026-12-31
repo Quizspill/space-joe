@@ -1,4 +1,4 @@
-// Mango Pulse 15 Nectar Jumbo (names.companies.mango.devices.pulse15nectarjumbo): the big sister of the Pulse 15 Nectar.
+// Mango Pulse 15 Pro Max (names.companies.mango.devices.pulse15nectarjumbo): the big sister of the Pulse 15 Pro.
 // Like the real pair, the two share one main board and most small parts. Body, battery, screen, camera set and screw lengths are its own.
 import { spec as small } from './pulse15nectar.js';
 

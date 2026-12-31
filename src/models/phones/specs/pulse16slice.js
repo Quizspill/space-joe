@@ -1,4 +1,4 @@
-// Mango Pulse 16 Slice (names.companies.mango.devices.pulse16slice): the cheaper one of its year. The flat-sided body with the notch, one big camera standing
+// Mango Pulse 16e (names.companies.mango.devices.pulse16slice): the cheaper one of its year. The flat-sided body with the notch, one big camera standing
 // alone in the back glass, a narrow board along the right edge, a long battery and no magnets in the back. Views and signs as in pulse15.js.
 import { resize, screwsOf } from '../resize.js';
 import { older } from './pulse14.js';

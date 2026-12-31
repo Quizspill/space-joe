@@ -25,32 +25,37 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Samwich Milkyway 20 Ultra | 2020 | $1399 | $160 to $260 | $40 to $100 | 76 x 166.9 x 8.8 mm | 5000 mAh | 128, 256, 512 GB |
+| Samwich Milkyway 20 Plus | 2020 | $1199 | $130 to $210 | $30 to $80 | 73.7 x 161.9 x 7.8 mm | 4500 mAh | 128, 128, 256 GB |
+| Samwich Milkyway 20 | 2020 | $999 | $110 to $180 | $25 to $70 | 69.1 x 151.7 x 7.9 mm | 4000 mAh | 128, 128 GB |
 | Mango Pulse 14 | 2022 | $799 | $200 to $290 | $50 to $115 | 71.5 x 146.7 x 7.8 mm | 3279 mAh | 128, 256, 512 GB |
-| Mango Pulse 14 Jumbo | 2022 | $899 | $230 to $330 | $60 to $130 | 78.1 x 160.8 x 7.8 mm | 4323 mAh | 128, 256, 512 GB |
+| Mango Pulse 14 Plus | 2022 | $899 | $230 to $330 | $60 to $130 | 78.1 x 160.8 x 7.8 mm | 4323 mAh | 128, 256, 512 GB |
 | Mango Pulse 15 | 2023 | $799 | $270 to $370 | $70 to $150 | 71.6 x 147.6 x 7.8 mm | 3349 mAh | 128, 256, 512 GB |
-| Mango Pulse 15 Jumbo | 2023 | $899 | $310 to $420 | $85 to $170 | 77.8 x 160.9 x 7.8 mm | 4383 mAh | 128, 256, 512 GB |
+| Mango Pulse 15 Plus | 2023 | $899 | $310 to $420 | $85 to $170 | 77.8 x 160.9 x 7.8 mm | 4383 mAh | 128, 256, 512 GB |
 | Mango Pulse 16 | 2024 | $799 | $380 to $490 | $110 to $200 | 71.6 x 147.6 x 7.8 mm | 3561 mAh | 128, 256, 512 GB |
-| Mango Pulse 16 Jumbo | 2024 | $899 | $440 to $560 | $130 to $230 | 77.8 x 160.9 x 7.8 mm | 4674 mAh | 128, 256, 512 GB |
-| Mango Pulse 16 Slice | 2025 | $599 | $300 to $390 | $80 to $160 | 71.5 x 146.7 x 7.8 mm | 4005 mAh | 128, 256, 512 GB |
+| Mango Pulse 16 Plus | 2024 | $899 | $440 to $560 | $130 to $230 | 77.8 x 160.9 x 7.8 mm | 4674 mAh | 128, 256, 512 GB |
+| Mango Pulse 16e | 2025 | $599 | $300 to $390 | $80 to $160 | 71.5 x 146.7 x 7.8 mm | 4005 mAh | 128, 256, 512 GB |
 | Mango Pulse 17 | 2025 | $799 | $520 to $640 | $160 to $280 | 71.5 x 149.6 x 8 mm | 3692 mAh | 256, 512 GB |
-| Mango Pulse 17 Slice | 2026 | $599 | $400 to $500 | $110 to $210 | 71.5 x 146.7 x 7.8 mm | 4005 mAh | 256, 512 GB |
-| Mango Pulse 17 Peel | 2025 | $999 | $560 to $700 | $170 to $300 | 74.7 x 156.2 x 5.6 mm | 3149 mAh | 256, 512, 1024 GB |
-| Mango Pulse 18 Nectar | 2026 | $1199 | $960 to $1120 | $300 to $520 | 71.9 x 150 x 8.8 mm | 4288 mAh | 256, 512, 1024, 2048 GB |
-| Mango Pulse 18 Nectar Jumbo | 2026 | $1299 | $1040 to $1210 | $330 to $570 | 78 x 163.4 x 8.8 mm | 5567 mAh | 256, 512, 1024, 2048 GB |
-| Mango Pulse 17 Nectar | 2025 | $1099 | $780 to $930 | $240 to $430 | 71.9 x 150 x 8.8 mm | 4252 mAh | 256, 512, 1024 GB |
-| Mango Pulse 17 Nectar Jumbo | 2025 | $1199 | $860 to $1030 | $270 to $480 | 78 x 163.4 x 8.8 mm | 5088 mAh | 256, 512, 1024, 2048 GB |
-| Mango Pulse 16 Nectar | 2024 | $999 | $480 to $610 | $140 to $260 | 71.5 x 149.6 x 8.3 mm | 3582 mAh | 128, 256, 512, 1024 GB |
-| Mango Pulse 16 Nectar Jumbo | 2024 | $1199 | $590 to $740 | $170 to $310 | 77.6 x 163 x 8.3 mm | 4685 mAh | 256, 512, 1024 GB |
+| Mango Pulse 17e | 2026 | $599 | $400 to $500 | $110 to $210 | 71.5 x 146.7 x 7.8 mm | 4005 mAh | 256, 512 GB |
+| Mango Pulse Air | 2025 | $999 | $560 to $700 | $170 to $300 | 74.7 x 156.2 x 5.6 mm | 3149 mAh | 256, 512, 1024 GB |
+| Mango Pulse 18 Pro | 2026 | $1199 | $960 to $1120 | $300 to $520 | 71.9 x 150 x 8.8 mm | 4288 mAh | 256, 512, 1024, 2048 GB |
+| Mango Pulse 18 Pro Max | 2026 | $1299 | $1040 to $1210 | $330 to $570 | 78 x 163.4 x 8.8 mm | 5567 mAh | 256, 512, 1024, 2048 GB |
+| Mango Pulse 17 Pro | 2025 | $1099 | $780 to $930 | $240 to $430 | 71.9 x 150 x 8.8 mm | 4252 mAh | 256, 512, 1024 GB |
+| Mango Pulse 17 Pro Max | 2025 | $1199 | $860 to $1030 | $270 to $480 | 78 x 163.4 x 8.8 mm | 5088 mAh | 256, 512, 1024, 2048 GB |
+| Mango Pulse 16 Pro | 2024 | $999 | $480 to $610 | $140 to $260 | 71.5 x 149.6 x 8.3 mm | 3582 mAh | 128, 256, 512, 1024 GB |
+| Mango Pulse 16 Pro Max | 2024 | $1199 | $590 to $740 | $170 to $310 | 77.6 x 163 x 8.3 mm | 4685 mAh | 256, 512, 1024 GB |
+| Mango Pulse 12 mini | 2020 | $699 | $95 to $155 | $25 to $65 | 64.2 x 131.5 x 7.4 mm | 2227 mAh | 64, 128, 256 GB |
 | Mango Pulse 12 | 2020 | $799 | $115 to $180 | $30 to $75 | 71.5 x 146.7 x 7.4 mm | 2815 mAh | 64, 128, 256 GB |
-| Mango Pulse 12 Nectar | 2020 | $999 | $155 to $235 | $45 to $100 | 71.5 x 146.7 x 7.4 mm | 2815 mAh | 128, 256, 512 GB |
-| Mango Pulse 13 Bite | 2021 | $699 | $130 to $200 | $35 to $85 | 64.2 x 131.5 x 7.7 mm | 2438 mAh | 128, 256, 512 GB |
+| Mango Pulse 12 Pro | 2020 | $999 | $155 to $235 | $45 to $100 | 71.5 x 146.7 x 7.4 mm | 2815 mAh | 128, 256, 512 GB |
+| Mango Pulse 12 Pro Max | 2020 | $1099 | $200 to $300 | $60 to $125 | 78.1 x 160.8 x 7.4 mm | 3687 mAh | 128, 256, 512 GB |
+| Mango Pulse 13 mini | 2021 | $699 | $130 to $200 | $35 to $85 | 64.2 x 131.5 x 7.7 mm | 2438 mAh | 128, 256, 512 GB |
 | Mango Pulse 13 | 2021 | $799 | $160 to $240 | $45 to $100 | 71.5 x 146.7 x 7.7 mm | 3240 mAh | 128, 256, 512 GB |
-| Mango Pulse 13 Nectar | 2021 | $999 | $210 to $310 | $60 to $130 | 71.5 x 146.7 x 7.7 mm | 3095 mAh | 128, 256, 512, 1024 GB |
-| Mango Pulse 13 Nectar Jumbo | 2021 | $1099 | $260 to $380 | $75 to $160 | 78.1 x 160.8 x 7.7 mm | 4352 mAh | 128, 256, 512, 1024 GB |
-| Mango Pulse 14 Nectar | 2022 | $999 | $270 to $380 | $80 to $160 | 71.5 x 147.5 x 7.9 mm | 3200 mAh | 128, 256, 512, 1024 GB |
-| Mango Pulse 14 Nectar Jumbo | 2022 | $1099 | $340 to $460 | $100 to $200 | 77.6 x 160.7 x 7.9 mm | 4323 mAh | 128, 256, 512, 1024 GB |
-| Mango Pulse 15 Nectar | 2023 | $999 | $330 to $450 | $90 to $190 | 71.5 x 147 x 8.3 mm | 3274 mAh | 128, 256, 512, 1024 GB |
-| Mango Pulse 15 Nectar Jumbo | 2023 | $1199 | $430 to $560 | $120 to $240 | 76.7 x 159.9 x 8.3 mm | 4440 mAh | 256, 512, 1024 GB |
+| Mango Pulse 13 Pro | 2021 | $999 | $210 to $310 | $60 to $130 | 71.5 x 146.7 x 7.7 mm | 3095 mAh | 128, 256, 512, 1024 GB |
+| Mango Pulse 13 Pro Max | 2021 | $1099 | $260 to $380 | $75 to $160 | 78.1 x 160.8 x 7.7 mm | 4352 mAh | 128, 256, 512, 1024 GB |
+| Mango Pulse 14 Pro | 2022 | $999 | $270 to $380 | $80 to $160 | 71.5 x 147.5 x 7.9 mm | 3200 mAh | 128, 256, 512, 1024 GB |
+| Mango Pulse 14 Pro Max | 2022 | $1099 | $340 to $460 | $100 to $200 | 77.6 x 160.7 x 7.9 mm | 4323 mAh | 128, 256, 512, 1024 GB |
+| Mango Pulse 15 Pro | 2023 | $999 | $330 to $450 | $90 to $190 | 71.5 x 147 x 8.3 mm | 3274 mAh | 128, 256, 512, 1024 GB |
+| Mango Pulse 15 Pro Max | 2023 | $1199 | $430 to $560 | $120 to $240 | 76.7 x 159.9 x 8.3 mm | 4440 mAh | 256, 512, 1024 GB |
 
 ## Faults: what the player sees and how to find the cause
 
@@ -79,6 +84,42 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
 
+## Samwich Milkyway 20 Ultra (2020, model SW-20C)
+
+The biggest and thickest of its year. Glass that curves into a thin polished metal rim, small round camera hole at the top middle of the screen. A very large black glass island on the back stands far out: two round lenses above each other, a square window with a steel frame under them for the folded zoom camera, the words ZOOM 100X, and beside them a lamp, a small sender window and a lens that measures distance. Inside a steel plate with a black heat sheet and the charging coil, two black plastic covers with printed aerials, a wide steel camera frame, a blue main board with its processor on the screen side, and a very big silver battery.
+
+- **Outside:** 76 x 166.9 x 8.8 mm, 222 g, USB-C, IP68. Colours: Grey, Black.
+- **Screen:** 6.9 inch OLED, 1440 x 3200, 120 Hz. **Cameras:** 108 MP main, 48 MP folded zoom, 12 MP ultrawide, distance camera; front 40 MP.
+- **Chip:** QUORK SD65G, 12 GB RAM. **Battery:** Li-ion pouch, 5000 mAh, 3.86 V (full 4.4 V), held by strong glue.
+- **Opens from:** the back. **Screws:** 5 x PH000 3.9 mm (charging coil with its steel plate); 4 x PH000 3.9 mm (upper cover with aerials); 5 x PH000 3.9 mm (loudspeaker with the lower cover); 2 x PH000 3.9 mm (fast-radio aerial, left side); 2 x PH000 3.9 mm (fast-radio aerial, right side); 2 x PH000 3.9 mm (main board); 3 x PH000 2.1 mm (small board with the charge port).
+- **Parts:** Metal frame with middle plate $5-13; Screen with display $32-67; Screen seal $0-0; Back glass with camera housing $5-13; Upper cover with aerials $1-2.5; Battery $6.5-16; Rear cameras $13-29; Front camera $5-11; Ear speaker $1.5-5; Loudspeaker with the lower cover $1.5-5; Round vibration motor $1-2.5; Small board with the charge port $3-8; Long cable to the charge port $1-3; Long aerial cable $1-3; Fast-radio aerial, left side $1-3; Fast-radio aerial, right side $1-3; Fast-radio aerial on the main board $1-3; Charging coil with its steel plate $1.5-5; Right button strip $1-3; SIM tray $1-1.5; SIM reader $0.5-1.5; Main board $32-64; Steel shield over the main chips $0-0.5; Memory (RAM) chip $5-9.5; Storage chip $5-13; Power chip $1.5-5; Charging chip $1-2.5.
+- **UNVERIFIED:** screws.port: The real ones are 3.4 mm long; ours are drawn shorter because they end in the middle plate. screws.wave_left: Length of the side aerial screws is a guess. screws.wave_right: Length of the side aerial screws is a guess. camera height: How far the island stands out is judged from pictures. board: The real board is a stack of two soldered together; ours is one board with parts on both sides. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
+- **Sources:** specs S219 S220; board S221 S222; portBoard S223
+
+## Samwich Milkyway 20 Plus (2020, model SW-20B)
+
+The bigger brother of the Milkyway 20: slim and shiny, glass that curves into a thin polished metal rim, small round camera hole at the top middle of the screen. The black glass island on the back is wider: three lenses in a column, and next to them a lamp, a small sender window and a fourth lens that measures distance. Under the back glass lie a steel plate with a black heat sheet and the charging coil, two black plastic covers with printed aerials, a blue main board and a big silver battery. Three small aerials for very fast radio sit on both long sides and on top of the main board.
+
+- **Outside:** 73.7 x 161.9 x 7.8 mm, 188 g, USB-C, IP68. Colours: Grey, Black, Sky blue, Deep blue, White, Red.
+- **Screen:** 6.7 inch OLED, 1440 x 3200, 120 Hz. **Cameras:** 12 MP main, 64 MP tele, 12 MP ultrawide, distance camera; front 10 MP.
+- **Chip:** QUORK SD65G, 8 GB RAM. **Battery:** Li-ion pouch, 4500 mAh, 3.86 V (full 4.4 V), held by strong glue.
+- **Opens from:** the back. **Screws:** 6 x PH000 4 mm (charging coil with its steel plate); 3 x PH000 4 mm (upper cover with aerials); 5 x PH000 4 mm (loudspeaker with the lower cover); 2 x PH000 3.4 mm (fast-radio aerial, left side); 2 x PH000 3.4 mm (fast-radio aerial, right side); 2 x PH000 4/2.6 mm (main board); 3 x PH000 1.7 mm (small board with the charge port).
+- **Parts:** Metal frame with middle plate $4-10.5; Screen with display $26-54.5; Screen seal $0-0; Back glass with camera housing $4-10.5; Upper cover with aerials $0.5-2; Battery $5-13; Rear cameras $10.5-23.5; Front camera $4-9; Ear speaker $1.5-4; Loudspeaker with the lower cover $1.5-4; Round vibration motor $0.5-2; Small board with the charge port $2.5-6.5; Long cable to the charge port $0.5-2.5; Long aerial cable $0.5-2.5; Fast-radio aerial, left side $0.5-2.5; Fast-radio aerial, right side $0.5-2.5; Fast-radio aerial on the main board $0.5-2.5; Charging coil with its steel plate $1.5-4; Right button strip $0.5-2.5; SIM tray $0.5-1.5; SIM reader $0.5-1.5; Main board $26-52; Steel shield over the main chips $0-0.5; Memory (RAM) chip $4-8; Storage chip $4-10.5; Power chip $1.5-4; Charging chip $0.5-2.
+- **UNVERIFIED:** screws.port: The real ones are 3.4 mm long; ours are drawn shorter because they end in the middle plate. screws.board: One of the two holds the camera frame, as in the real one. The other is 3.4 mm long in the real one; ours is 2.6 mm so its tip stays in the plate. screws.wave_left: Length of the side aerial screws is a guess. screws.wave_right: Length of the side aerial screws is a guess. camera height: How far the island stands out is judged from pictures. chips: Chips under the steel shield follow the Milkyway 20. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
+- **Sources:** specs S213 S214; board S215; battery S216; portBoard S217; earSpeaker S218
+
+## Samwich Milkyway 20 (2020, model SW-20A)
+
+Slim and shiny, with glass that curves into a thin polished metal rim on both long sides. The picture fills nearly the whole front; the front camera is a small round hole at the top middle. On the back a tall black glass island in the corner holds three lenses in a column and a lamp; the company word stands low on the back. Volume and power button on the right, the tray for SIM and memory card in the top edge. It opens from the back: a black heat sheet with the charging coil, two black plastic covers with printed aerials, a blue main board at the top, a big silver battery with three flat cables over it and a small blue board with the charge port at the bottom.
+
+- **Outside:** 69.1 x 151.7 x 7.9 mm, 163 g, USB-C, IP68. Colours: Grey, Sky blue, Pink, White, Red.
+- **Screen:** 6.2 inch OLED, 1440 x 3200, 120 Hz. **Cameras:** 12 MP main, 64 MP tele, 12 MP ultrawide; front 10 MP.
+- **Chip:** QUORK SD65G, 8 GB RAM. **Battery:** Li-ion pouch, 4000 mAh, 3.86 V (full 4.4 V), held by strong glue.
+- **Opens from:** the back. **Screws:** 5 x PH000 4 mm (charging coil with its steel plate); 4 x PH000 4 mm (upper cover with aerials); 5 x PH000 4 mm (loudspeaker with the lower cover); 2 x PH000 4/2.6 mm (main board); 3 x PH000 1.7 mm (small board with the charge port).
+- **Parts:** Metal frame with middle plate $3.5-9; Screen with display $22-46; Screen seal $0-0; Back glass with camera housing $3.5-9; Upper cover with aerials $0.5-1.5; Battery $4.5-11; Rear cameras $9-20; Front camera $3.5-7.5; Ear speaker $1-3.5; Loudspeaker with the lower cover $1-3.5; Round vibration motor $0.5-1.5; Small board with the charge port $2-5.5; Long cable to the charge port $0.5-2; Long aerial cable $0.5-2; Charging coil with its steel plate $1-3.5; Right button strip $0.5-2; SIM tray $0.5-1; SIM reader $0.5-1; Main board $22-44; Steel shield over the main chips $0-0.5; Memory (RAM) chip $3.5-6.5; Storage chip $3.5-9; Power chip $1-3.5; Charging chip $0.5-1.5.
+- **UNVERIFIED:** screws.port: The real ones are 3.4 mm long; ours are drawn shorter because they end in the middle plate. screws.board: One of the two holds the camera frame, as in the real one. The other is 3 mm long in the real one; ours is 2.6 mm so its tip stays in the plate. camera height: How far the island stands out is judged from pictures. chips: Which chip sits where on the screen side of the board is partly judged from pictures. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
+- **Sources:** specs S202; board S203; coil S204; loudspeaker S205; portBoard S206; battery S207; cameras S208; earSpeaker S209; frontCamera S210; screen S211; simTray S212
+
 ## Mango Pulse 14 (2022, model MP14-A)
 
 Flat metal sides with crisp edges and a shiny glass back in the same colour. A notch hangs into the picture at the top. A square camera island in the top left corner of the back holds two ringed lenses on a diagonal, a round lamp and a microphone. The charging port is the small old flat one. It opens from the back.
@@ -91,7 +132,7 @@ Flat metal sides with crisp edges and a shiny glass back in the same colour. A n
 - **UNVERIFIED:** screws.board: The real ones are hexagon standoffs of 3.2 and 3.7 mm; ours are cross screws of 2.9 mm. screws.earpiece: The real one has a sixth screw. screws.loudspeaker: The real one also has a three-point screw of 1.2 mm. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
 - **Sources:** specs S33; opening S34 S35; battery S36; board S37; cameras S38; speakers S39 S40; motor S40; chips S37
 
-## Mango Pulse 14 Jumbo (2022, model MP14-J)
+## Mango Pulse 14 Plus (2022, model MP14-J)
 
 Large, with flat metal sides with crisp edges and a shiny glass back in the same colour. A notch hangs into the picture at the top. A square camera island in the top left corner of the back holds two ringed lenses on a diagonal, a round lamp and a microphone. The charging port is the small old flat one. It opens from the back.
 
@@ -115,7 +156,7 @@ Soft pastel phone with a matte glass back and metal sides in the same colour. A 
 - **UNVERIFIED:** screws.board: The real ones are hexagon standoffs of 2.9, 3.5 and 3.9 mm; ours are cross screws of 2.9 mm. screws.loudspeaker: The real one also has a three-point screw shared with a grounding clip. battery.volts: Usual value for this kind of cell. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
 - **Sources:** specs S17; opening S18 S19; battery S20; board S21; cameras S22; speakers S21 S23; motor S24; chips S11
 
-## Mango Pulse 15 Jumbo (2023, model MP15-J)
+## Mango Pulse 15 Plus (2023, model MP15-J)
 
 Large soft pastel phone with a matte glass back and metal sides in the same colour. A square camera island in the top left corner holds two ringed lenses on a diagonal, a small round lamp and a microphone. Power button on the right; a ring switch with an orange mark, two volume buttons and the SIM tray on the left. It opens from the back: the battery fills the middle, the narrow main board stands on the right, a steel camera housing sits in the corner. One long loudspeaker box runs along the bottom, with a square vibration motor above it.
 
@@ -139,7 +180,7 @@ Strong colours: matte glass back, metal sides in the same colour, and a darker u
 - **UNVERIFIED:** screws.board: The real ones are hexagon standoffs; ours are cross screws of 2.9 mm. battery.heldBy: The glue of the real one lets go when a small current runs through it for a minute; ours is pulled out by its tab. screws.earpiece: The real one has a sixth screw. sim: Height of the SIM tray on the side is an estimate. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
 - **Sources:** specs S48; opening S49 S50; battery S51; board S52; cameras S52; speakers S53 S54; motor S55; chips S52
 
-## Mango Pulse 16 Jumbo (2024, model MP16-J)
+## Mango Pulse 16 Plus (2024, model MP16-J)
 
 Large, in strong colours: matte glass back, metal sides in the same colour, and a darker upright pill in the top left corner with two ringed lenses above each other. The round lamp sits beside the pill in the glass. Power button and a flat touch key for the camera on the right; a small action button, two volume buttons and the SIM tray on the left. It opens from the back.
 
@@ -151,7 +192,7 @@ Large, in strong colours: matte glass back, metal sides in the same colour, and 
 - **UNVERIFIED:** screws.board: The real ones are hexagon standoffs; ours are cross screws of 2.9 mm. battery.heldBy: The glue of the real one lets go when a small current runs through it for a minute; ours is pulled out by its tab. screws.earpiece: The real one has seven screws. sim: Height of the SIM tray on the side is an estimate. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
 - **Sources:** specs S56; opening S57 S58; battery S60; board S52; cameras S59; speakers S60 S61; motor S60; chips S52
 
-## Mango Pulse 16 Slice (2025, model MP16-S)
+## Mango Pulse 16e (2025, model MP16-S)
 
 The plain, cheaper one: black or white, flat metal sides, matte glass back with a single big ringed lens alone in the top left corner, a tiny microphone hole and a small lamp beside it. A notch at the top of the picture. Power button on the right; a small action button, two volume buttons and the SIM tray on the left. It opens from the back: a long battery, a narrow board on the right, one camera in the corner, no ring of magnets.
 
@@ -175,7 +216,7 @@ Soft colours and a picture that nearly fills the front: matte glass back, metal 
 - **UNVERIFIED:** screws.board: The real ones are hexagon standoffs; ours are cross screws of 2.9 mm. battery.heldBy: The glue of the real one lets go when a small current runs through it for a minute; ours is pulled out by its tab. screws.earpiece: The real one has a sixth screw. sim: Height of the SIM tray on the side is an estimate. positions: Only the outside, opening, battery and screen guides exist for the real one; the rest is taken over from the year before. price: START VALUE.
 - **Sources:** specs S70; opening S71 S72; battery S73; board S52; cameras S52; speakers S53 S54; motor S55; chips S52
 
-## Mango Pulse 17 Slice (2026, model MP17-S)
+## Mango Pulse 17e (2026, model MP17-S)
 
 The plain, cheaper one: soft pink, white or black, flat metal sides, matte glass back with a single big ringed lens alone in the top left corner, a tiny microphone hole and a small lamp beside it. A notch at the top of the picture. Power button on the right; a small action button, two volume buttons and the SIM tray on the left. It opens from the back: a long battery, a narrow board on the right, one camera in the corner, a ring of magnets in the back glass.
 
@@ -187,7 +228,7 @@ The plain, cheaper one: soft pink, white or black, flat metal sides, matte glass
 - **UNVERIFIED:** screws.board: The real ones are hexagon standoffs; ours are cross screws of 2.4 mm. battery.heldBy: The glue of the real one lets go when a small current runs through it for a minute; ours is pulled out by its tab. screws.rear_camera: The real one has a fourth screw for a spacer under the camera cable. screws.loudspeaker: The real one also has a three-point screw. sim: Place of the SIM tray and its reader is an estimate. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
 - **Sources:** specs S74; opening S75 S76; battery S77; board S78; cameras S78; speakers S79 S80; motor S81
 
-## Mango Pulse 17 Peel (2025, model MP17-P)
+## Mango Pulse Air (2025, model MP17-P)
 
 Startlingly thin: 5.6 mm, with polished metal sides that shine like a mirror. A raised glass bar runs across the whole top of the matte back, with one tall ringed lens at its left end and a small microphone hole and lamp at its right end. No SIM tray at all. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left. It opens from the back: board, camera and the only speaker sit in the top third, behind the glass bar; a wide, bare metal battery fills the rest.
 
@@ -199,7 +240,7 @@ Startlingly thin: 5.6 mm, with polished metal sides that shine like a mirror. A 
 - **UNVERIFIED:** positions: Only the back glass, battery and screen guides exist for the real one: what lies under the battery and at the bottom is an estimate. screws.board: Number and length are estimates. screws.rear_camera: Lengths are estimates. screws.loudspeaker: Lengths are estimates. screws.vibration_motor: Lengths are estimates. battery.heldBy: The glue of the real one lets go when a small current runs through it for a minute; ours is pulled out by its tabs. battery.volts: Worked out from the energy printed on it. board: The real one has small extra boards for near-field radio and for the locator; ours has them on the main board. price: START VALUE.
 - **Sources:** specs S82; opening S83 S84; battery S85; cameras S85; speakers S85; chips S86
 
-## Mango Pulse 18 Nectar (2026, model MP18-N)
+## Mango Pulse 18 Pro (2026, model MP18-N)
 
 A short dark cut-out for the front camera in the screen. A body milled from one piece of matte light metal with softly rounded back edges. A raised camera housing with large round corners runs across the full width of the back and is part of the body: three big ringed lenses with a mechanical iris in the main one, in a triangle on the left, a lamp, a tiny microphone and a dark depth sensor on the right. Below it a separate matte glass pane with the brand mark is let into the metal. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left; no SIM tray. The back pane comes off by itself with the charging coil; everything else is reached from the front, under a big steel battery tray.
 
@@ -211,7 +252,7 @@ A short dark cut-out for the front camera in the screen. A body milled from one 
 - **UNVERIFIED:** screws.battery: The real ones have a six-lobe head of size 4IP; ours are cross screws. screws.loudspeaker: The real one has a sixth screw in the bottom edge. screws.vibration_motor: The real one also holds an antenna strip and a ground clip with five small screws. screws.port: The real one has about ten small screws; ours has two. screws.board: Length not found; ours are 2.6 mm. insides: Only the battery and glass repairs were documented when this was built; the parts under the tray follow the model of the year before. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
 - **Sources:** specs S127; opening S128 S129; battery S130
 
-## Mango Pulse 18 Nectar Jumbo (2026, model MP18-NJ)
+## Mango Pulse 18 Pro Max (2026, model MP18-NJ)
 
 The large one, with a short dark cut-out for the front camera in the screen. A body milled from one piece of matte light metal with softly rounded back edges. A raised camera housing with large round corners runs across the full width of the back and is part of the body: three big ringed lenses with a mechanical iris in the main one, in a triangle on the left, a lamp, a tiny microphone and a dark depth sensor on the right. Below it a separate matte glass pane with the brand mark is let into the metal. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left; no SIM tray. The back pane comes off by itself with the charging coil; everything else is reached from the front, under a big steel battery tray.
 
@@ -223,7 +264,7 @@ The large one, with a short dark cut-out for the front camera in the screen. A b
 - **UNVERIFIED:** screws.battery: The real ones have a six-lobe head of size 4IP; ours are cross screws. screws.loudspeaker: The real one has a sixth screw in the bottom edge. screws.vibration_motor: The real one also holds an antenna strip and a ground clip with five small screws. screws.port: The real one has about ten small screws; ours has two. screws.board: Length not found; ours are 2.6 mm. insides: Only the battery and glass repairs were documented when this was built; the parts under the tray follow the model of the year before. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
 - **Sources:** specs S131; opening S132; battery S133
 
-## Mango Pulse 17 Nectar (2025, model MP17-N)
+## Mango Pulse 17 Pro (2025, model MP17-N)
 
 A body milled from one piece of matte light metal with softly rounded back edges. A raised camera housing with large round corners runs across the full width of the back and is part of the body: three big ringed lenses in a triangle on the left, a lamp, a tiny microphone and a dark depth sensor on the right. Below it a separate matte glass pane with the brand mark is let into the metal. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left; no SIM tray. The back pane comes off by itself with the charging coil; everything else is reached from the front, under a big steel battery tray.
 
@@ -235,7 +276,7 @@ A body milled from one piece of matte light metal with softly rounded back edges
 - **UNVERIFIED:** screws.battery: The real ones have a six-lobe head of size 4IP; ours are cross screws. screws.loudspeaker: The real one has a sixth screw in the bottom edge. screws.vibration_motor: The real one also holds an antenna strip and a ground clip with five small screws. screws.port: The real one has about ten small screws; ours has two. screws.board: Length not found; ours are 2.6 mm. covers: The real one has four more small plug covers with one screw each. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
 - **Sources:** specs S107; opening S108 S110; battery S109; board S111; cameras S112 S113; speakers S114 S115; motor S116; port S117; chips S118
 
-## Mango Pulse 17 Nectar Jumbo (2025, model MP17-NJ)
+## Mango Pulse 17 Pro Max (2025, model MP17-NJ)
 
 The large one: a body milled from one piece of matte light metal with softly rounded back edges. A raised camera housing with large round corners runs across the full width of the back and is part of the body: three big ringed lenses in a triangle on the left, a lamp, a tiny microphone and a dark depth sensor on the right. Below it a separate matte glass pane with the brand mark is let into the metal. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left; no SIM tray. The back pane comes off by itself with the charging coil; everything else is reached from the front, under a big steel battery tray.
 
@@ -247,7 +288,7 @@ The large one: a body milled from one piece of matte light metal with softly rou
 - **UNVERIFIED:** screws.battery: The real ones have a six-lobe head of size 4IP; ours are cross screws. screws.loudspeaker: The real one has a sixth screw in the bottom edge. screws.vibration_motor: The real one also holds an antenna strip and a ground clip with five small screws. screws.port: The real one has about ten small screws; ours has two. screws.board: Length not found; ours are 2.6 mm. covers: The real one has four more small plug covers with one screw each. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
 - **Sources:** specs S119; battery S120; board S121; cameras S122; speakers S123 S124; motor S125; port S126
 
-## Mango Pulse 16 Nectar (2024, model MP16-N)
+## Mango Pulse 16 Pro (2024, model MP16-N)
 
 Flat screen in very thin black edges, flat matte metal sides, matte glass back in the same quiet colour. A raised square camera island in the top left corner: two big ringed lenses above each other, the third beside them, a lamp above it and a dark depth sensor below it. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left; no SIM tray. It opens from the back: a pale steel block holds all three cameras, a tall board runs down the right side and the battery has a foot under it.
 
@@ -259,9 +300,9 @@ Flat screen in very thin black edges, flat matte metal sides, matte glass back i
 - **UNVERIFIED:** screws.board: The real ones are hexagon standoffs of 3.4 to 4.5 mm; ours are cross screws of 2.9 mm. screws.earpiece: The real one has a sixth screw. screws.vibration_motor: The real one also has a steel cover with three screws. depthSensor: In the real one it comes out by itself with two screws; in ours it stays in the frame. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
 - **Sources:** specs S87; opening S88 S89; battery S90; board S91; cameras S92; speakers S90 S91; motor S90
 
-## Mango Pulse 16 Nectar Jumbo (2024, model MP16-NJ)
+## Mango Pulse 16 Pro Max (2024, model MP16-NJ)
 
-The Pulse 16 Nectar grown by 6 mm in width and 13 mm in height: the same very thin black edges, flat matte metal sides, quiet matte glass back and square island with three big ringed lenses. The touch key for the camera sits low on the right side. Inside, the battery is a black pouch here instead of a metal can, with a taller foot that reaches up to the same narrow main board.
+The Pulse 16 Pro grown by 6 mm in width and 13 mm in height: the same very thin black edges, flat matte metal sides, quiet matte glass back and square island with three big ringed lenses. The touch key for the camera sits low on the right side. Inside, the battery is a black pouch here instead of a metal can, with a taller foot that reaches up to the same narrow main board.
 
 - **Outside:** 77.6 x 163 x 8.3 mm, 227 g, USB-C, IP68. Colours: Coal black, Chalk white, Raw metal, Dune.
 - **Screen:** 6.9 inch OLED, 1320 x 2868, 120 Hz. **Cameras:** 48 MP main, 48 MP ultrawide, 12 MP 5x folded tele; front 12 MP.
@@ -270,6 +311,18 @@ The Pulse 16 Nectar grown by 6 mm in width and 13 mm in height: the same very th
 - **Parts:** Metal frame with middle plate $17.5-47; Screen with display $118-248; Screen seal $0-0; Back glass with camera housing $17.5-47; Board cover $1-3.5; Lower cover $1-3.5; Screen plug cover $1-3.5; Sensor plug cover $1-3.5; Battery pull strip x3 $0-0; Battery $23.5-59; Rear cameras $47-106; Front camera $17.5-41.5; Ear speaker $6-17.5; Loudspeaker $6-17.5; Vibration motor $6-12; Charge port with cable board $12-29.5; Wireless charging coil $6-17.5; Left button strip $3-12; Right button strip $3-12; Main board $118-236; Radio board $17.5-47; Memory (RAM) chip $17.5-35.5; Storage chip $17.5-47; Power chip $6-17.5; Charging chip $3-9.
 - **UNVERIFIED:** screws.board: The real ones are hexagon standoffs of 3.4 to 4.5 mm; ours are cross screws of 2.9 mm. screws.loudspeaker: One of the real ones is a 4.1 mm hexagon standoff; ours is a 2.9 mm cross screw. screws.earpiece: The real one has a sixth screw. positions: Same places as in the smaller phone, moved with the edges. price: START VALUE.
 - **Sources:** specs S93; opening S94; battery S95; board S96; cameras S97; speakers S95 S96; motor S95
+
+## Mango Pulse 12 mini (2020, model MP12-B)
+
+The first small one, easy to hold in one hand. Flat matte metal sides with crisp edges and a glossy glass back in the same colour. A wide black notch at the top of the screen with the ear speaker slit in its middle and the front camera beside it. A raised square island in the top left corner with two ringed lenses one above the other. A silent switch and two volume buttons on the left with the SIM tray low below them, the power button on the right, the old narrow port at the bottom. It opens from the front.
+
+- **Outside:** 64.2 x 131.5 x 7.4 mm, 135 g, Pip, IP68. Colours: Black, White, Red, Green, Blue, Purple.
+- **Screen:** 5.4 inch OLED, 1080 x 2340, 60 Hz. **Cameras:** 12 MP main, 12 MP ultrawide; front 12 MP.
+- **Chip:** PIT-14, 4 GB RAM. **Battery:** Li-ion pouch, 2227 mAh, 3.85 V (full 4.45 V), held by five pull strips.
+- **Opens from:** the front. **Screws:** 2 x P2 6.7 mm (screen with display); 5 x TRI0 1 mm (board cover); 1 x TRI0 1.25 mm (lower cover); 2 x PH000 1.6 mm (steel cover over the rear cameras); 2 x PH000 2.6 mm (main board); 4 x PH000 1.6/1.8/1.1 mm (ear speaker with light sensor, on the back of the screen); 4 x PH000 1.5 mm (loudspeaker); 2 x PH000 1 mm (charge port with cable board); 3 x PH000 1.3/2.1/1.6 mm (vibration motor).
+- **Parts:** Metal frame with middle plate $3-7.5; Screen with display $19-40; Screen seal $0-0; Back glass with camera housing $3-7.5; Board cover $0-0.5; Lower cover $0-0.5; Steel cover over the rear cameras $0-0.5; Battery pull strip x5 $0-0; Battery $4-9.5; Rear cameras $7.5-17; Front camera $3-6.5; Ear speaker with light sensor, on the back of the screen $1-3; Loudspeaker $1-3; Vibration motor $1-2; Charge port with cable board $2-5; Wireless charging coil $1-3; Left button strip $0.5-2; Right button strip $0.5-2; SIM tray $0.5-1; SIM reader $0.5-1; Main board $19-38; Radio board $3-7.5; Memory (RAM) chip $3-5.5; Storage chip $3-7.5; Power chip $1-3; Charging chip $0.5-1.5.
+- **UNVERIFIED:** screws.board: No source gave their length. screws.vibration_motor: The real one also has a 3 mm hexagon standoff. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
+- **Sources:** specs S192; opening S193; battery S194 S201; cover S194; earSpeaker S195; frontCamera S196; speakers S197; cameras S198; simReader S200; motor S199; positions S200 S201
 
 ## Mango Pulse 12 (2020, model MP12-A)
 
@@ -283,7 +336,7 @@ Flat matte metal sides with crisp edges and a glossy glass back in the same colo
 - **UNVERIFIED:** screws.board: No source gave their length. screws.sim_reader: The real one also has a 2.8 mm hexagon standoff and a small cover over its plug. screws.vibration_motor: Two of the real ones are hexagon standoffs. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
 - **Sources:** specs S163; opening S164; battery S165; cover S165; earSpeaker S164 S166; frontCamera S167; speakers S168; cameras S169 S172; simReader S170; motor S171; positions S172
 
-## Mango Pulse 12 Nectar (2020, model MP12-N)
+## Mango Pulse 12 Pro (2020, model MP12-N)
 
 Flat sides of polished steel with crisp edges and a matte glass back in the same colour. A wide black notch at the top of the screen with the ear speaker slit in its middle and the front camera beside it. A raised square island in the top left corner with three ringed lenses, a lamp and a dark depth sensor. A silent switch and two volume buttons on the left with the SIM tray low below them, the power button on the right, the old narrow port at the bottom. It opens from the front.
 
@@ -295,17 +348,29 @@ Flat sides of polished steel with crisp edges and a matte glass back in the same
 - **UNVERIFIED:** screws.board: No source gave their length. screws.sim_reader: The real one also has a 2.8 mm hexagon standoff and a small cover over its plug. screws.vibration_motor: Two of the real ones are hexagon standoffs. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
 - **Sources:** specs S173; opening S174; battery S175; cover S175; earSpeaker S176; frontCamera S177; speakers S178; cameras S179; simReader S180; motor S181; positions S172
 
-## Mango Pulse 13 Bite (2021, model MP13-B)
+## Mango Pulse 12 Pro Max (2020, model MP12-NJ)
+
+The large and heavy one. Flat sides of polished steel with crisp edges and a matte glass back in the same colour. A wide black notch at the top of the screen with the ear speaker slit in its middle and the front camera beside it. A raised square island in the top left corner with three ringed lenses, a lamp and a dark depth sensor. A silent switch and two volume buttons on the left with the SIM tray low below them, the power button on the right, the old narrow port at the bottom. It opens from the front.
+
+- **Outside:** 78.1 x 160.8 x 7.4 mm, 228 g, Pip, IP68. Colours: Graphite, Silver, Gold, Ocean blue.
+- **Screen:** 6.7 inch OLED, 1284 x 2778, 60 Hz. **Cameras:** 12 MP main, 12 MP ultrawide, 12 MP 2.5x tele; front 12 MP.
+- **Chip:** PIT-14, 6 GB RAM. **Battery:** Li-ion pouch, L-shaped, 3687 mAh, 3.83 V (full 4.45 V), held by four pull strips.
+- **Opens from:** the front. **Screws:** 2 x P2 6.7 mm (screen with display); 4 x TRI0 1.1 mm (board cover); 4 x TRI0 1.1 mm (lower cover); 5 x TRI0 1.5 mm (steel cover over the rear cameras); 2 x PH000 2.6 mm (main board); 4 x PH000 1.3/1.8/1.1 mm (ear speaker with light sensor, on the back of the screen); 4 x PH000 1.4 mm (loudspeaker); 3 x PH000 2.8/1.4 mm (vibration motor); 2 x TRI0 1.1/3.8 mm (sim reader); 2 x PH000 1 mm (charge port with cable board).
+- **Parts:** Metal frame with middle plate $6-16; Screen with display $40-84; Screen seal $0-0; Back glass with camera housing $6-16; Board cover $0.5-1; Lower cover $0.5-1; Steel cover over the rear cameras $0.5-1; Battery pull strip x4 $0-0; Battery $8-20; Rear cameras $16-36; Front camera $6-14; Ear speaker with light sensor, on the back of the screen $2-6; Loudspeaker $2-6; Vibration motor $2-4; Charge port with cable board $4-10; Wireless charging coil $2-6; Left button strip $1-4; Right button strip $1-4; SIM tray $1-2; SIM reader $1-2; Main board $40-80; Radio board $6-16; Memory (RAM) chip $6-12; Storage chip $6-16; Power chip $2-6; Charging chip $1-3.
+- **UNVERIFIED:** screws.board: No source gave their length. screws.sim_reader: The long one of the real pair is a hexagon standoff. screws.vibration_motor: Two of the real ones are hexagon standoffs, and it sits under a small plastic cover. price: START VALUE.
+- **Sources:** specs S182; opening S183; battery S184 S191; cover S184; earSpeaker S185; frontCamera S186; speakers S187; cameras S188; simReader S189; motor S190; positions S191; board S191
+
+## Mango Pulse 13 mini (2021, model MP13-B)
 
 The small one: hardly bigger than a playing card case. Flat matte metal sides with crisp edges and a glossy glass back in the same colour. A black notch at the top of the screen holds the front camera. A raised square island in the top left corner with two ringed lenses set on a diagonal. A silent switch, two volume buttons and the SIM tray on the left, the power button on the right, the old narrow port at the bottom. It opens from the front.
 
 - **Outside:** 64.2 x 131.5 x 7.7 mm, 141 g, Pip, IP68. Colours: Midnight, Starlight, Blue, Pink, Red, Green.
 - **Screen:** 5.4 inch OLED, 1080 x 2340, 60 Hz. **Cameras:** 12 MP main, 12 MP ultrawide; front 12 MP.
 - **Chip:** PIT-15, 4 GB RAM. **Battery:** Li-ion pouch, 2438 mAh, 3.84 V (full 4.45 V), held by three pull strips.
-- **Opens from:** the front. **Screws:** 2 x P2 6.8 mm (screen with display); 3 x TRI0 1.8/1.4/1.2 mm (board cover); 1 x TRI0 1.2 mm (lower cover); 3 x PH000 1.7 mm (steel cover over the rear cameras); 2 x PH000 2.6 mm (main board); 2 x PH000 1.4 mm (ear speaker); 4 x PH000 1.5 mm (loudspeaker); 3 x PH000 1.5/2.1/1.9 mm (vibration motor); 2 x PH000 1.2/3 mm (sim reader); 2 x PH000 1 mm (charge port with cable board).
+- **Opens from:** the front. **Screws:** 2 x P2 6.8 mm (screen with display); 3 x TRI0 1.8/1.4/1.2 mm (board cover); 1 x TRI0 1.2 mm (lower cover); 3 x PH000 1.7 mm (steel cover over the rear cameras); 2 x PH000 2.6 mm (main board); 2 x PH000 1.4 mm (ear speaker); 4 x PH000 1.5 mm (loudspeaker); 3 x PH000 1.5/2.1/1.9 mm (vibration motor); 2 x PH000 1 mm (charge port with cable board).
 - **Parts:** Metal frame with middle plate $4-10.5; Screen with display $26-54.5; Screen seal $0-0; Back glass with camera housing $4-10.5; Board cover $0.5-1; Lower cover $0.5-1; Steel cover over the rear cameras $0.5-1; Battery pull strip x3 $0-0; Battery $5-13; Rear cameras $10.5-23.5; Front camera $4-9; Ear speaker $1.5-4; Loudspeaker $1.5-4; Vibration motor $1.5-2.5; Charge port with cable board $2.5-6.5; Wireless charging coil $1.5-4; Left button strip $0.5-2.5; Right button strip $0.5-2.5; SIM tray $0.5-1.5; SIM reader $0.5-1.5; Main board $26-52; Radio board $4-10.5; Memory (RAM) chip $4-8; Storage chip $4-10.5; Power chip $1.5-4; Charging chip $0.5-2.
-- **UNVERIFIED:** screws.board: No source gave their length. screws.earpiece: No source gave their length. screws.sim_reader: Lengths taken from the full-size model of the same year. screws.camera_cover: Lengths taken from the full-size model of the same year. screws.vibration_motor: The real one also has a 3 mm hexagon standoff. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
-- **Sources:** specs S150; opening S152; battery S151; cover S151 S153; motor S153; speakers S154; sensors S155; cameras S156; simReader S157; positions S151
+- **UNVERIFIED:** screws.board: No source gave their length. screws.earpiece: No source gave their length. screws.camera_cover: Lengths taken from the full-size model of the same year. screws.vibration_motor: The real one also has a 3 mm hexagon standoff. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
+- **Sources:** specs S150; opening S152; battery S151; cover S151 S153; motor S153; speakers S154; sensors S155; cameras S156; simReader S151; positions S151
 
 ## Mango Pulse 13 (2021, model MP13-A)
 
@@ -319,7 +384,7 @@ Flat matte metal sides with crisp edges and a glossy glass back in the same colo
 - **UNVERIFIED:** screws.board: No source gave their length. screws.earpiece: No source gave their length. screws.vibration_motor: The real one has a small bracket over two of these screws. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
 - **Sources:** specs S158; opening S159; battery S160; cover S156 S160; motor S161; speakers S162; cameras S156; simReader S157
 
-## Mango Pulse 13 Nectar (2021, model MP13-N)
+## Mango Pulse 13 Pro (2021, model MP13-N)
 
 Sides of polished steel with crisp flat edges and a matte glass back in the same colour. A black notch at the top of the screen holds the front camera. A raised square island with three big ringed lenses in the top left corner. A silent switch, two volume buttons and the SIM tray on the left, the power button on the right, the old narrow port at the bottom. It opens from the front.
 
@@ -331,7 +396,7 @@ Sides of polished steel with crisp flat edges and a matte glass back in the same
 - **UNVERIFIED:** screws.board: No source gave their length. screws.earpiece: No source gave their length. screws.vibration_motor: The real one also has a 2.8 mm hexagon standoff. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
 - **Sources:** specs S134; opening S135; battery S136; cover S135 S136; cameras S137 S138; speakers S139; motor S140; board S141 S142; positions S142
 
-## Mango Pulse 13 Nectar Jumbo (2021, model MP13-NJ)
+## Mango Pulse 13 Pro Max (2021, model MP13-NJ)
 
 The large and heavy one. Sides of polished steel with crisp flat edges and a matte glass back in the same colour. A black notch at the top of the screen holds the front camera. A raised square island with three big ringed lenses in the top left corner. A silent switch, two volume buttons and the SIM tray on the left, the power button on the right, the old narrow port at the bottom. It opens from the front.
 
@@ -343,7 +408,7 @@ The large and heavy one. Sides of polished steel with crisp flat edges and a mat
 - **UNVERIFIED:** screws.board: No source gave their length. screws.earpiece: No source gave their length. screws.vibration_motor: The real one also has a 2.9 mm hexagon standoff. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
 - **Sources:** specs S143; opening S144; battery S145; cover S145; cameras S146 S147; speakers S148; motor S149
 
-## Mango Pulse 14 Nectar (2022, model MP14-N)
+## Mango Pulse 14 Pro (2022, model MP14-N)
 
 Sides of polished steel that mirror the room, with crisp flat edges, and a matte glass back in the same colour. A pill-shaped cut in a screen with even black edges. A raised square island with three big ringed lenses in the top left corner. A silent switch, two volume buttons and the SIM tray on the left, the power button on the right, the old narrow port at the bottom. It opens from the front.
 
@@ -355,9 +420,9 @@ Sides of polished steel that mirror the room, with crisp flat edges, and a matte
 - **UNVERIFIED:** screws.board: No source gave their length. screws.cover: The real one has eight (1.3 to 1.9 mm); ours has six. screws.vibration_motor: The real one also has a 2.9 mm hexagon standoff. battery.fullVolts: Usual value for this kind of cell. cameras: Which lens sits top left and which beside is from memory, not from a source. positions: Inside places are those of the next year's phone, checked by eye against repair photos. price: START VALUE.
 - **Sources:** specs S98; opening S99 S100; battery S99; cover S99; cameras S101; speakers S99 S102; motor S99
 
-## Mango Pulse 14 Nectar Jumbo (2022, model MP14-NJ)
+## Mango Pulse 14 Pro Max (2022, model MP14-NJ)
 
-The Pulse 14 Nectar grown by 6 mm in width and 13 mm in height, and clearly heavy in the hand at 240 g because of its polished steel sides. Same three lenses, silent switch, old port and pill-shaped cut in the screen. Inside, a much larger battery fills the extra room next to the same narrow main board.
+The Pulse 14 Pro grown by 6 mm in width and 13 mm in height, and clearly heavy in the hand at 240 g because of its polished steel sides. Same three lenses, silent switch, old port and pill-shaped cut in the screen. Inside, a much larger battery fills the extra room next to the same narrow main board.
 
 - **Outside:** 77.6 x 160.7 x 7.9 mm, 240 g, Pip, IP68. Colours: Night black, Silver, Gold, Plum.
 - **Screen:** 6.7 inch OLED, 1290 x 2796, 120 Hz. **Cameras:** 48 MP main, 12 MP ultrawide, 12 MP 3x tele; front 12 MP.
@@ -367,7 +432,7 @@ The Pulse 14 Nectar grown by 6 mm in width and 13 mm in height, and clearly heav
 - **UNVERIFIED:** screws.board: No source gave their length. screws.cover: The real one has eight (1.3 to 1.9 mm); ours has six. screws.vibration_motor: The real one also has a 2.9 mm hexagon standoff. battery.fullVolts: Taken from the smaller phone. price: START VALUE.
 - **Sources:** specs S103; battery S104; cover S104; speakers S104 S105; cameras S106; motor S104
 
-## Mango Pulse 15 Nectar (2023, model MP15-N)
+## Mango Pulse 15 Pro (2023, model MP15-N)
 
 Flat screen and flat matte metal sides with round corners. Matte glass back in one soft colour with a shiny mango mark in the middle. A raised square camera island in the top left corner with three big ringed lenses in a triangle, a round lamp above the third one and a dark depth sensor below it. Power button on the right; a short action button, two volume buttons and the SIM tray on the left.
 
@@ -379,9 +444,9 @@ Flat screen and flat matte metal sides with round corners. Matte glass back in o
 - **UNVERIFIED:** sizeMm: Own body, between two real sizes of the same family. screws.board: No source showed the board screws. weightG: Scaled from the real phone to our size. battery.volts: Usual value for this kind of cell. cameras: Which lens sits top left and which beside is from memory, not from a source. price: START VALUE.
 - **Sources:** specs S1; opening S3 S4; battery S1 S4; cameras S1 S7 S8; speakers S5 S9; motor S6; chips S11; back S10
 
-## Mango Pulse 15 Nectar Jumbo (2023, model MP15-NJ)
+## Mango Pulse 15 Pro Max (2023, model MP15-NJ)
 
-The Pulse 15 Nectar grown by 5 mm in width and 13 mm in height, with the same flat matte metal sides and matte glass back. The same square camera island sits in the top left corner, but a folded long-reach camera sits behind the upper lens. Inside, a much larger battery fills the extra room next to the same narrow main board.
+The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat matte metal sides and matte glass back. The same square camera island sits in the top left corner, but a folded long-reach camera sits behind the upper lens. Inside, a much larger battery fills the extra room next to the same narrow main board.
 
 - **Outside:** 76.7 x 159.9 x 8.3 mm, 221 g, USB-C, IP68. Colours: Blue, Black, White, Sand.
 - **Screen:** 6.9 inch OLED, 1290 x 2796, 120 Hz. **Cameras:** 48 MP main, 12 MP ultrawide, 12 MP 5x folded tele; front 12 MP.
@@ -578,3 +643,45 @@ The Pulse 15 Nectar grown by 5 mm in width and 13 mm in height, with the same fl
 | S179 | top model of 2020: rear cameras | https://www.ifixit.com/Guide/Guide/140597 |
 | S180 | top model of 2020: SIM reader | https://www.ifixit.com/Guide/Guide/140609 |
 | S181 | top model of 2020: vibration motor | https://www.ifixit.com/Guide/Guide/140610 |
+| S182 | big top model of 2020: size, weight, screen, memory versions, battery, cameras, colours | https://www.gsmarena.com/apple_iphone_12_pro_max-10237.php |
+| S183 | big top model of 2020: screen | https://www.ifixit.com/Guide/Guide/141654 |
+| S184 | big top model of 2020: battery and covers | https://www.ifixit.com/Guide/Guide/141661 |
+| S185 | big top model of 2020: ear speaker and front sensors | https://www.ifixit.com/Guide/Guide/141653 |
+| S186 | big top model of 2020: front cameras | https://www.ifixit.com/Guide/Guide/141656 |
+| S187 | big top model of 2020: loudspeaker | https://www.ifixit.com/Guide/Guide/141658 |
+| S188 | big top model of 2020: rear cameras | https://www.ifixit.com/Guide/Guide/141657 |
+| S189 | big top model of 2020: SIM reader | https://www.ifixit.com/Guide/Guide/141659 |
+| S190 | big top model of 2020: vibration motor | https://www.ifixit.com/Guide/Guide/141660 |
+| S191 | big top model of 2020: straight photos of the opened phone, its board and its battery, measured | https://www.ifixit.com/Teardown/Teardown/138640 |
+| S192 | mini model of 2020: size, weight, screen, memory versions, battery, cameras, colours | https://www.gsmarena.com/apple_iphone_12_mini-10510.php |
+| S193 | mini model of 2020: screen | https://www.ifixit.com/Guide/Guide/140482 |
+| S194 | mini model of 2020: battery and covers | https://www.ifixit.com/Guide/Guide/139693 |
+| S195 | mini model of 2020: ear speaker and front sensors | https://www.ifixit.com/Guide/Guide/139975 |
+| S196 | mini model of 2020: front cameras | https://www.ifixit.com/Guide/Guide/140334 |
+| S197 | mini model of 2020: loudspeaker | https://www.ifixit.com/Guide/Guide/140107 |
+| S198 | mini model of 2020: rear cameras | https://www.ifixit.com/Guide/Guide/140333 |
+| S199 | mini model of 2020: vibration motor | https://www.ifixit.com/Guide/Guide/139696 |
+| S200 | mini model of 2020: straight photo of the opened phone, measured | https://www.ifixit.com/Teardown/Teardown/138505 |
+| S201 | big top model of 2020: photo of its board and battery next to those of the others | https://www.ifixit.com/Teardown/Teardown/138640 |
+| S202 | small top model of 2020 from the big rival: size, weight, screen, memory versions, battery, cameras, colours | https://www.gsmarena.com/samsung_galaxy_s20-10081.php |
+| S203 | small top model of 2020 from the big rival: board, covers and cables, step by step; two straight photos, measured | https://www.ifixit.com/Guide/Guide/136953 |
+| S204 | small top model of 2020 from the big rival: charging coil and heat sheet | https://www.ifixit.com/Guide/Guide/136932 |
+| S205 | small top model of 2020 from the big rival: loudspeaker and lower cover | https://www.ifixit.com/Guide/Guide/136937 |
+| S206 | small top model of 2020 from the big rival: port board; straight photo, measured | https://www.ifixit.com/Guide/Guide/151721 |
+| S207 | small top model of 2020 from the big rival: battery | https://www.ifixit.com/Guide/Guide/137077 |
+| S208 | small top model of 2020 from the big rival: rear cameras | https://www.ifixit.com/Guide/Guide/136951 |
+| S209 | small top model of 2020 from the big rival: ear speaker, SIM tray | https://www.ifixit.com/Guide/Guide/136954 |
+| S210 | small top model of 2020 from the big rival: front camera | https://www.ifixit.com/Guide/Guide/136956 |
+| S211 | small top model of 2020 from the big rival: screen and the back of the display | https://www.ifixit.com/Guide/Guide/138829 |
+| S212 | small top model of 2020 from the big rival: SIM and memory card tray | https://www.ifixit.com/Guide/Guide/136928 |
+| S213 | middle top model of 2020 from the big rival: size, weight, screen, distance camera, colours; read through a web search | https://www.samsung.com/us/mobile/galaxy-s20-5g/specs/.html |
+| S214 | middle top model of 2020 from the big rival: memory versions, battery; read through a web search | https://m.gsmarena.com/samsung_galaxy_s20+_5g-10041.php |
+| S215 | middle top model of 2020 from the big rival: board, covers, cables and fast-radio aerials, step by step; two straight photos, measured | https://www.ifixit.com/Guide/Guide/136353 |
+| S216 | middle top model of 2020 from the big rival: battery | https://www.ifixit.com/Guide/Guide/136348 |
+| S217 | middle top model of 2020 from the big rival: port board; three straight photos, measured | https://www.ifixit.com/Guide/Guide/151723 |
+| S218 | middle top model of 2020 from the big rival: ear speaker | https://www.ifixit.com/Guide/Guide/136354 |
+| S219 | big top model of 2020 from the big rival: size, weight, battery; read through a web search | https://m.gsmarena.com/samsung_galaxy_s20_ultra_5g-10040.php |
+| S220 | big top model of 2020 from the big rival: cameras, screen, memory versions; read through a web search | https://androidauthority.com/samsung-galaxy-s20-specs-1075697 |
+| S221 | big top model of 2020 from the big rival: board, covers, cables and fast-radio aerials, step by step; four straight photos, measured | https://www.ifixit.com/Guide/Guide/135444 |
+| S222 | big top model of 2020 from the big rival: teardown: chips on both sides of the board, folded zoom camera, battery | https://www.ifixit.com/Teardown/Teardown/131607 |
+| S223 | big top model of 2020 from the big rival: port board; three straight photos, measured | https://www.ifixit.com/Guide/Guide/151725 |

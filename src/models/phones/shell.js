@@ -2,6 +2,7 @@
 // Format: src/CONTRACT.md, plus `home` on every part: which slot, screw hole or cable of the repair rules it belongs to.
 // Millimetres. +Y = top of the phone, +Z = screen side, +X = right side seen from the front. P = spec, q = how finely curves are cut (1 = close up).
 import { UV_TILE_MM, Mesh, Path, roundRect, circle, polar, offset, move } from '../geometry.js';
+import { atlasOf, printUV } from './prints.js';
 
 // Single-axis turns only, so the X-then-Y-then-Z order can never be misread. Local +z always points out of the phone.
 export const FACE = { right: [0, Math.PI / 2, 0], left: [0, -Math.PI / 2, 0], bottom: [Math.PI / 2, 0, 0], top: [-Math.PI / 2, 0, 0], back: [0, Math.PI, 0] };
@@ -37,7 +38,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     const holes = { top: [], left: [], bottom: [], right: [] };
     const add = (side, s, outline, depth, z = 0, bore = 0) => holes[side].push({ outline: move(outline, s, z), s, z, depth, bore }); // depth 0 = right through; bore = narrower hole on through the wall
     for (const b of S.buttons) add(b.side, b.side === 'right' ? b.y : -b.y, roundRect(b.len + 0.24, b.w + 0.24, b.w * 0.45 + 0.12, n(16, 4)), 1.25, b.z ?? 0);
-    if (S.sim) add(S.sim.side, S.sim.side === 'right' ? S.sim.y : S.sim.side === 'left' ? -S.sim.y : S.sim.y, slot(S.sim.len + 0.12, S.sim.w + 0.12, 24), 0, S.sim.z);
+    if (S.sim) add(S.sim.side, S.sim.side === 'right' ? S.sim.y : S.sim.side === 'left' ? -S.sim.y : S.sim.side === 'top' ? -S.sim.x : S.sim.y, slot(S.sim.len + 0.12, S.sim.w + 0.12, 24), 0, S.sim.z);
     add('bottom', 0, slot(S.port.w, S.port.h, 28), 0, S.port.z ?? 0);
     if (S.jack) add(S.jack.side ?? 'bottom', S.jack.x, round(S.jack.r ?? 1.85, 48), 0, S.jack.z ?? 0);
     for (const x of S.screws) add('bottom', x, round(0.92, 40), 1, 0, 0.6);
@@ -177,7 +178,8 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
   function buildBack() {
     const C = P.camera, parts = [], barrels = [], pane = P.back.pane, metal = [], panel = paneOf(P, G, n(40, 10)), pw = pane?.w ?? W - 2 * G, ph = pane?.h ?? H - 2 * G, IN = backIn(P);
     const uv = unitUV(pw, ph, pane?.x ?? 0, pane?.y ?? 0), tile = (x, y) => [x / UV_TILE_MM, y / UV_TILE_MM], t = D / 2 - IN, soft = P.back.curve ?? 1.3; // panel origin = its inner face
-    const through = C.lenses.map((l) => ({ l, hole: move(round(l.r - 1.22, 96), l.x, C.y + (l.y ?? 0)) })), X = C.extras ?? {}, holes = pane ? [] : [...through.map((h) => h.hole), ...[[X.flash, 0.3], [X.mic, 0]].filter(([o]) => o?.flat).map(([o, gap]) => move(round(o.r + gap, 96), o.x, C.y + o.y))]; // flat: sits in the back glass, outside the island
+    const form = (l, d, seg) => (l.box ? roundRect(l.box[0] + 2 * d, l.box[1] + 2 * d, 2.4 + d, n(10, 4)) : round(l.r + d, seg)); // box: [w, h] = square window of a folded zoom lens
+    const through = C.lenses.map((l) => ({ l, hole: move(form(l, -1.22, 96), l.x, C.y + (l.y ?? 0)) })), X = C.extras ?? {}, holes = pane ? [] : [...through.map((h) => h.hole), ...[[X.flash, 0.3], [X.mic, 0]].filter(([o]) => o?.flat).map(([o, gap]) => move(round(o.r + gap, 96), o.x, C.y + o.y))]; // flat: sits in the back glass, outside the island
     const back = new Mesh().loft(panel, new Path(-0.05, 0).arc('d', 0, 0.05, 3).line(0, t * 0.44).arc('z', -soft, t, n(12, 4)), { uv });
     back.cap(offset(panel, -soft), holes, t, true, uv).cap(offset(panel, -0.05), holes, 0, false, uv);
     for (const h of holes) back.loft(h, new Path(0, t).line(0, 0), { uv });
@@ -188,13 +190,13 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
 
     const HI = C.high, top = -D / 2 - HI, edge = C.soft ?? 0.75, place = (x, y, flat) => ({ position: [-x, C.y + y, flat ? -D / 2 : top], rotation: FACE.back }); // origin on the bump's top face
     const shape = move(roundRect(C.w, C.h, C.r, n(40, 6), C.ramp ?? 0.35), C.x ?? 0, 0), wells = [
-      ...C.lenses.map((l) => ({ outline: move(round(l.r + 0.05, 112), l.x, l.y ?? 0), depth: HI - 0.25, l })),
+      ...C.lenses.map((l) => ({ outline: move(form(l, 0.05, 112), l.x, l.y ?? 0), depth: HI - 0.25, l })),
       ...(X.flash && !X.flash.flat ? [{ outline: move(round(X.flash.r + 0.3, 96), X.flash.x, X.flash.y), depth: 0.8 }] : []),
       ...(X.sensor ? [{ outline: move(round(X.sensor.r + 0.05, 80), X.sensor.x, X.sensor.y), depth: 0.8 }] : []),
       ...(X.mic && !X.mic.flat ? [{ outline: move(round(X.mic.r, 32), X.mic.x, X.mic.y), depth: 0.6 }] : []),
     ], topUV = pane ? tile : unitUV(C.w + 0.7, C.h + 0.7, C.x ?? 0), foot = C.foot ?? 0.35, own = pane ? metal : parts; // foot: radius of the hollow where the housing rises from the back
     const base = new Path(foot, -HI - 0.1).line(foot, -HI).arc('d', 0, -HI + foot, n(pane ? 12 : 6, 2)).line(0, -edge).arc('z', -edge, 0, n(12, 4)), bump = new Mesh().loft(shape, base, { uv: topUV });
-    const bores = C.lenses.map((l) => move(round(l.r - 1.22, 96), l.x, l.y ?? 0));
+    const bores = C.lenses.map((l) => move(form(l, -1.22, 96), l.x, l.y ?? 0));
     bump.cap(offset(shape, -edge), wells.map((h) => offset(h.outline, 0.06)), 0, true, topUV).cap(offset(shape, foot), bores, -HI - 0.1, false, topUV);
     wells.forEach((h, i) => {
       bump.pocket(h.outline, 0.06, h.depth, !h.l, topUV);
@@ -205,6 +207,15 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
 
     for (const l of C.lenses) {
       const rise = l.rise ?? 0, pose = place(l.x, l.y ?? 0), R = l.r, dz = HI + rise - 1.7 + 1.42; pose.position[2] -= rise; // dz = depth of the ring's foot; rise: a taller lens
+      if (l.box) { // steel frame, flat glass, a dark shaft and at its foot the slanted mirror that sends the light sideways
+        const [w, h] = l.box.map((v) => v - 2.5), o = form(l, 0, 0), low = -HI - rise - 1.3, shaft = form(l, -1.27, 0), uv = unitUV(w, h);
+        own.push(new Mesh().slab(o, -dz, 0.62, 0.22, { seg: n(8, 2), holes: [form(l, -1.24, 0)], uv: tile }).part(`lens_${l.name}_ring`, C.ringMaterial ?? 'lens_ring', pose));
+        own.push(new Mesh().slab(offset(shaft, 0.01), 0.3, 0.45, 0.04, { seg: 1, uv }).part(`lens_${l.name}_glass`, 'lens_glass', pose));
+        barrels.push(new Mesh().loft(shaft, new Path(0, low).line(0, 0.24).arc('z', -0.05, 0.28, 2).line(-0.5, 0.28).line(-0.5, -0.4).line(-0.8, -0.4).line(-0.8, low + 0.2), { uv }).cap(offset(shaft, -0.8), [], low + 0.2, true, uv).cap(shaft, [], low, false, uv).part(`lens_${l.name}_barrel`, 'display_border', pose));
+        const a = w / 2 - 0.9, z0 = low + 0.35, z1 = -0.7, L = Math.hypot(2 * a, z1 - z0), c = 2 * a / L, s = (z1 - z0) / L;
+        barrels.push(new Mesh().setBasis([0, 0, (z0 + z1) / 2], [c, 0, s], [0, 1, 0], [-s, 0, c]).slab(roundRect(L, h - 1.8, 0.2, 2), -0.1, 0, 0.02, { seg: 1, uv }).setBasis().part(`lens_${l.name}_element`, 'lens_glass', pose));
+        continue;
+      }
       own.push(ring(R, 112, new Path(-0.04, -dz).arc('d', 0, -dz + 0.04, 2).line(0, 0), (p) => p.line(0, 0.75).arc('z', -0.32, 1.05, n(10, 3))
         .line(-0.6, 1.05).arc('d', -0.95, 0.68, n(10, 3)).line(-0.95, 0.35).line(-1.25, 0.35), (p) => p.line(-1.25, -dz).line(-0.04, -dz)).part(`lens_${l.name}_ring`, C.ringMaterial ?? 'lens_ring', pose));
       own.push(dome(R - 0.97, 0.37, 0.62, 0.16, 112).part(`lens_${l.name}_glass`, 'lens_glass', pose));
@@ -215,6 +226,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
         .cap(round(r * 0.59, 96), [], -1, true, unitUV(2 * r, 2 * r)).cap(round(r, 96), [], -HI - rise - 1.3, false, unitUV(2 * r, 2 * r)).part(`lens_${l.name}_barrel`, 'display_border', pose));
       barrels.push(dome(r * 0.59 - 0.02, -1, -0.75, 0.35, 64).part(`lens_${l.name}_element`, 'lens_glass', pose));
     }
+    if (C.print) { const [x, y, w, h, label] = C.print; own.push(Object.assign(new Mesh().slab(roundRect(w, h, 0.2, 2), -0.01, 0.006, 0.002, { seg: 1, uv: printUV(label, w, h) }).part('plateau_print', atlasOf(label), place(x, y)), { tint: '#5a5a5a' })); } // dark, so only the letters show on the black glass
     if (X.flash) { // thin steel trim around a diffuser with moulded concentric ridges
       const R = X.flash.r, pose = place(X.flash.x, X.flash.y, X.flash.flat), flashUV = unitUV(2 * R, 2 * R);
       own.push(ring(R + 0.27, 96, new Path(0, -0.78).line(0, 0), (p) => p.arc('z', -0.12, 0.12, 5).arc('d', -0.25, -0.02, 5).line(-0.25, -0.1), (p) => p.line(-0.25, -0.78).line(0, -0.78)).part('flash_ring', 'lens_ring', pose));
@@ -241,11 +253,11 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
         .cap(offset(o, -0.5), [], high).cap(offset(o, -0.05), [], -1.2, false).part(b.name, S.buttonMaterial, { position: [right ? W / 2 : -W / 2, b.y, b.z ?? 0], rotation: right ? FACE.right : FACE.left })]));
     }
     if (S.sim) { // SIM tray: outer face with its eject hole, and the real drawer behind it with the opening for the card
-      const { len, w, side, y, z, lift = 0, deep = 17.6 } = S.sim, eject = move(round(0.45, 40), 0, -len / 2 + 1.7), face = roundRect(w, len, w / 2, n(24, 4)), tray = new Mesh();
+      const { len, w, side, y, z, lift = 0, deep = 17.6 } = S.sim, up = side === 'top', eject = up ? move(round(0.45, 40), -len / 2 + 1.7, 0) : move(round(0.45, 40), 0, -len / 2 + 1.7), face = up ? roundRect(len, w, w / 2, n(24, 4)) : roundRect(w, len, w / 2, n(24, 4)), tray = new Mesh();
       tray.loft(face, new Path(-0.05, -2.3).arc('d', 0, -2.25, 2).line(0, -0.1).arc('z', -0.1, 0, n(5, 2)));
       tray.cap(offset(face, -0.1), [offset(eject, 0.06)], 0).cap(offset(face, -0.05), [], -2.3, false).pocket(eject, 0.06, 2.1);
-      if (q > 0.2) tray.setBasis([side === 'right' ? -lift : lift, 0, -2.2 - deep / 2], [0, 1, 0], [0, 0, 1], [1, 0, 0]).slab(roundRect(13.4, deep, 0.8, 8), -0.4, 0.4, 0.06, { holes: [move(roundRect(9, 12.5, 0.7, 8), 0, 0.8 - (deep - 12.5) / 2)] }).setBasis(); // lift = the drawer sits off-centre, above the board; not seen on the far version
-      const pose = { left: { position: [-W / 2, y, z], rotation: FACE.left }, right: { position: [W / 2, y, z], rotation: FACE.right } }[side];
+      if (q > 0.2) tray.setBasis([up ? 0 : side === 'right' ? -lift : lift, up ? lift : 0, -2.2 - deep / 2], up ? [1, 0, 0] : [0, 1, 0], [0, 0, 1], up ? [0, -1, 0] : [1, 0, 0]).slab(roundRect(13.4, deep, 0.8, 8), -0.4, 0.4, 0.06, { holes: deep > 22 ? [move(roundRect(10.8, 11.2, 0.6, 8), 0, 4.6), move(roundRect(10.8, 8.6, 0.6, 8), 0, -6.4)] : [move(roundRect(9, 12.5, 0.7, 8), 0, 0.8 - (deep - 12.5) / 2)] }).setBasis(); // lift = the drawer sits off-centre, above the board; not seen on the far version
+      const pose = { left: { position: [-W / 2, y, z], rotation: FACE.left }, right: { position: [W / 2, y, z], rotation: FACE.right }, top: { position: [S.sim.x, H / 2, z], rotation: FACE.top } }[side];
       parts.push(...at({ slot: 'sim_tray' }, [tray.part('sim_tray', 'phone_tray', pose)]));
     }
     S.screws.forEach((x, i) => parts.push(...at({ hole: `bottom_${i + 1}` }, [pentalobe(0.4 + i * 0.65, S.screwMm ?? 4).part(`screw_bottom_${i + 1}`, 'screw_steel', { position: [x, -H / 2, 0], rotation: FACE.bottom })])));

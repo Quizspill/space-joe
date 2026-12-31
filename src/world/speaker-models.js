@@ -58,14 +58,14 @@ function fitted({ shell, inner, build, insides, FAULTS, slotOf, up, out }) {
 const slotFrom = (list) => (name) => list.find((p) => isPiece(name, p.name))?.sheetId ?? 'case';
 
 export const speakerModels = {
-  ...Object.fromEntries(Object.keys(names.companies.mango.devices).map((model) => [`phn_mango_${model}`, {
-    label: names.companies.mango.devices[model].short,
+  ...Object.fromEntries(['mango', 'samwich'].flatMap((maker) => Object.entries(names.companies[maker].devices).map(([model, named]) => [`phn_${maker}_${model}`, {
+    label: named.short,
     async load() {
       const [{ phoneWorldModel }, { spec }] = await Promise.all([import('../models/phones/repair-plan.js'), import(`../models/phones/specs/${model}.js`)]);
       const world = phoneWorldModel(spec); // mid: without solder crumbs too small to see, half the triangles
       return { ...world, build: (o) => world.build({ ...o, mid: true }), revisions: {}, spin: world.up[2] < 0 ? Math.PI : 0 }; // a phone that lies on its face has to be turned round // the bottom edge, with its two screws, towards him
     },
-  }])),
+  }]))),
   spk_nibble2: {
     label: names.companies.jabble.devices.nibble2.short,
     async load() {

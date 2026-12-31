@@ -1,4 +1,4 @@
-// Mango Pulse 13 Nectar (names.companies.mango.devices.pulse13nectar): two years older than the Pulse 15 Nectar. The sound box, motor and port at the bottom are the same
+// Mango Pulse 13 Pro (names.companies.mango.devices.pulse13nectar): two years older than the Pulse 15 Pro. The sound box, motor and port at the bottom are the same
 // kind of parts; its own: a notch, a steel cover over all three rear cameras, two covers on a shorter main board, an L-shaped battery and the old Pip port.
 // Views and signs as in pulse15nectar.js. Measured on repair photos of the real one.
 import { screwsOf, lengths } from '../resize.js';

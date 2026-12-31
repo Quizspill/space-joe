@@ -2,8 +2,11 @@
 import { noise, fbm, scratches, fill, orm, normalTex, paint, tex, smooth, clamp01, rng } from './tex.js';
 import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, paleplastic, metal, paper, foam, lumps, hazy } from './surfaces.js';
 import { names } from '../data/names.js';
-import { boardData, TINY_SIZE } from '../models/phones/board-data.js';
+import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as milkyway20ultra } from '../models/phones/specs/milkyway20ultra.js';
+import { spec as milkyway20plus } from '../models/phones/specs/milkyway20plus.js';
+import { spec as milkyway20 } from '../models/phones/specs/milkyway20.js';
 import { spec as pulse14 } from '../models/phones/specs/pulse14.js';
 import { spec as pulse14jumbo } from '../models/phones/specs/pulse14jumbo.js';
 import { spec as pulse15 } from '../models/phones/specs/pulse15.js';
@@ -15,8 +18,10 @@ import { spec as pulse17 } from '../models/phones/specs/pulse17.js';
 import { spec as pulse17slice } from '../models/phones/specs/pulse17slice.js';
 import { spec as pulse17peel } from '../models/phones/specs/pulse17peel.js';
 import { spec as pulse16nectarjumbo } from '../models/phones/specs/pulse16nectarjumbo.js';
+import { spec as pulse12bite } from '../models/phones/specs/pulse12bite.js';
 import { spec as pulse12 } from '../models/phones/specs/pulse12.js';
 import { spec as pulse12nectar } from '../models/phones/specs/pulse12nectar.js';
+import { spec as pulse12nectarjumbo } from '../models/phones/specs/pulse12nectarjumbo.js';
 import { spec as pulse13bite } from '../models/phones/specs/pulse13bite.js';
 import { spec as pulse13 } from '../models/phones/specs/pulse13.js';
 import { spec as pulse13nectar } from '../models/phones/specs/pulse13nectar.js';
@@ -73,16 +78,23 @@ function screen(P, bad, draw) {
   const maps = wiped();
   return { ...maps, baseColor: [0.004, 0.004, 0.005, 1], roughness: 0.25, emissive: [1, 1, 1], emissiveMap: tex(W, H, px, 'srgb', 'clamp'), emissiveIntensity: 1.3 };
 }
-function lock(c, w, h, { sky, folds, brand }) { // wallpaper, clock, status bar and the two shortcuts
+function petals(c, w, h, { colours, seed }) { // heaps of small paper petals that climb up the right side
+  const r = rng(seed), all = [];
+  for (let i = 0; i < 2600; i++) { const x = r() * w * 1.1 - w * 0.05, edge = h * (0.66 - 0.4 * smooth(0.45, 1, x / w) + 0.05 * Math.sin(x / 31)), y = edge + (h * 1.02 - edge) * r() ** 0.8; all.push([x, y, 9 + 13 * r(), r() * 6.3, Math.min(colours.length - 1, Math.floor((0.5 + 0.5 * Math.sin(x / 52 + 1.7 * Math.sin(y / 71))) * colours.length)), r()]); }
+  for (const [x, y, s, a, k, q] of all.sort((p, o) => p[1] - o[1])) { c.save(); c.translate(x, y); c.rotate(a); const g = c.createRadialGradient(0, -s * 0.2, 0, 0, 0, s); g.addColorStop(0, colours[k][0]); g.addColorStop(1, colours[k][1]); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 5; c.fillStyle = g; c.globalAlpha = 0.86 + 0.14 * q; c.beginPath(); c.ellipse(0, 0, s, s * 0.62, 0, 0, 7); c.fill(); c.restore(); }
+}
+function lock(c, w, h, { sky, folds = [], flowers, brand, right = 0 }) { // wallpaper, clock, status bar and the two shortcuts
   const g = c.createLinearGradient(0, 0, w * 0.3, h); sky.forEach((k, i) => g.addColorStop(i / (sky.length - 1), k)); c.fillStyle = g; c.fillRect(0, 0, w, h);
   folds.forEach(([y0, y1, y2, y3, top, low, rim]) => {
     const edge = () => { c.moveTo(0, y0 * h); c.bezierCurveTo(w * 0.35, y1 * h, w * 0.6, y2 * h, w, y3 * h); };
     c.beginPath(); edge(); c.lineTo(w, h); c.lineTo(0, h); c.closePath(); const q = c.createLinearGradient(0, Math.min(y0, y3) * h - 20, w * 0.35, h); q.addColorStop(0, top); q.addColorStop(1, low); c.fillStyle = q; c.fill(); c.beginPath(); edge(); c.strokeStyle = rim; c.lineWidth = 1.2; c.stroke();
   });
+  if (flowers) petals(c, w, h, flowers);
   c.fillStyle = c.strokeStyle = '#fff'; c.textAlign = 'center'; c.font = `500 21px ${FONT}`; c.fillText('Tuesday 14 October', w / 2, h * 0.147, 300); c.font = `600 98px ${FONT}`; c.fillText('10:24', w / 2, h * 0.258, 330);
   c.textAlign = 'left'; c.font = `600 14px ${FONT}`; c.fillText(brand, 34, 34, 90);
+  c.save(); c.translate(right, 0); // moves the signs clear of a wide notch
   for (let i = 0; i < 4; i++) { c.globalAlpha = i < 3 ? 1 : 0.4; c.beginPath(); c.roundRect(296 + i * 5, 31 - i * 2.6, 3.4, 3.4 + i * 2.6, 1); c.fill(); }
-  c.globalAlpha = 0.5; c.lineWidth = 1.1; c.beginPath(); c.roundRect(323, 22.5, 25, 12, 3.6); c.stroke(); c.beginPath(); c.roundRect(349.6, 26.4, 1.7, 4.2, 0.8); c.fill(); c.globalAlpha = 1; c.beginPath(); c.roundRect(325, 24.5, 16, 8, 2); c.fill();
+  c.globalAlpha = 0.5; c.lineWidth = 1.1; c.beginPath(); c.roundRect(323, 22.5, 25, 12, 3.6); c.stroke(); c.beginPath(); c.roundRect(349.6, 26.4, 1.7, 4.2, 0.8); c.fill(); c.globalAlpha = 1; c.beginPath(); c.roundRect(325, 24.5, 16, 8, 2); c.fill(); c.restore();
   const y = h - 67, k = w - 66; c.fillStyle = 'rgba(20,16,40,.55)'; for (const x of [66, k]) { c.beginPath(); c.arc(x, y, 25, 0, 7); c.fill(); }
   c.fillStyle = '#fff'; c.beginPath(); c.roundRect(60.5, y - 12, 11, 3.2, 1); c.fill(); c.beginPath(); c.moveTo(60.5, y - 7.4); c.lineTo(71.5, y - 7.4); c.lineTo(69, y - 2); c.lineTo(69, y + 12.5); c.lineTo(63, y + 12.5); c.lineTo(63, y - 2); c.closePath(); c.fill();
   c.beginPath(); c.roundRect(k - 11.5, y - 7.5, 23, 16, 3.6); c.fill(); c.beginPath(); c.roundRect(k - 5, y - 11, 10, 6, 2); c.fill(); c.strokeStyle = '#2a1c40'; c.lineWidth = 1.6; c.beginPath(); c.arc(k, y + 0.5, 4.6, 0, 7); c.stroke();
@@ -95,7 +107,7 @@ function battery(P, info) {
   const xs = P.inside.battery.outline.map((p) => p[0]), ys = P.inside.battery.outline.map((p) => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), W = near(w, 13), H = near(h, 13), left = info.x ?? 0, mid = left + (info.w ?? w) / 2;
   const { fine, cloud, hair } = wear(), px = paint(W, H, w, h, (c) => {
     c.fillStyle = c.strokeStyle = '#fff'; c.textAlign = 'center'; const line = (t, size, y, weight = 500) => { c.font = `${weight} ${size}px ${FONT}`; c.fillText(t, mid, y, (info.w ?? w) - 5); };
-    const fit = Math.min(1, (h - 5) / 84); c.translate(mid * (1 - fit), 0); c.scale(fit, fit); // short cells get a smaller label
+    const fit = Math.min(1, (h - 5) / 84, ((info.w ?? w) - 1) / 28.4); c.translate(mid * (1 - fit), 0); c.scale(fit, fit); // short or narrow cells get a smaller label
     line(info.brand, 4.4, 14, 700); line('Rechargeable Li-ion battery pack', 1.75, 18.4); line(`${info.volts} V  ${info.mah} mAh  ${(info.volts * info.mah / 1000).toFixed(1)} Wh`, 2.1, 22.4, 600); line(`Model ${info.model}    Limit ${info.limit} V`, 1.6, 25.6);
     c.lineWidth = 0.22; c.strokeRect(mid - 14, 29, 28, 15.5); c.beginPath(); c.moveTo(mid - 10.6, 41.4); c.lineTo(mid - 6.2, 33); c.lineTo(mid - 1.8, 41.4); c.closePath(); c.lineWidth = 0.7; c.stroke(); c.font = `800 5.4px ${FONT}`; c.fillText('!', mid - 6.2, 40.7);
     c.font = `500 1.25px ${FONT}`; c.textAlign = 'left'; ['Do not bend, pierce or heat.', 'Do not put in fire.', 'Trained repair only.', 'Recycle. Not for the bin.'].forEach((t, i) => c.fillText(t, mid - 0.2, 33.4 + i * 2.7, 13.4)); c.textAlign = 'center';
@@ -105,6 +117,8 @@ function battery(P, info) {
   });
   if (info.can) return { baseColor: [1, 1, 1, 1], normalMap: foil().normalMap, metallic: 1, roughness: 0.36, normalScale: 0.14, // cell in a bare metal can: grainy steel with dark print
     baseColorMap: fill(W, H, 'srgb', 'clamp', (i, x, y, c) => { const v = 128 + fine[at512(x, y)] * 14 + cloud[at512(x >> 1, y >> 1)] * 6 - hair[at512(x, y)] * 18 - px[i * 4] / 255 * 92; c[0] = c[1] = v; c[2] = v + 1; }) };
+  if (info.light) return { baseColor: [1, 1, 1, 1], metallic: 0, roughness: 1, normalScale: 0.3, ...foil(), // pale sticker on a silver pouch, bare foil at both ends
+    baseColorMap: fill(W, H, 'srgb', 'clamp', (i, x, y, c) => { const end = Math.min(y, H - 1 - y) / H * h < 3.4, n = fine[at512(x, y)] * 3 + cloud[at512(x >> 1, y >> 1)] * 4 - hair[at512(x, y)] * 14; const v = end ? 138 + n * 2 : 206 + n - px[i * 4] / 255 * 172; c[0] = v; c[1] = v + 1; c[2] = v + 5; }) };
   return { baseColor: [1, 1, 1, 1], metallic: 0, roughness: 1, normalScale: 0.5, baseColorMap: fill(W, H, 'srgb', 'clamp', (i, x, y, c) => { const k = px[i * 4] / 255 * 0.8, n = fine[at512(x, y)] * 2 + cloud[at512(x >> 1, y >> 1)] * 5 + hair[at512(x, y)] * 24; for (let q = 0; q < 3; q++) c[q] = [25, 25, 27][q] + n + ([206, 206, 203][q] - 25) * k; }),
     ...foil() };
 }
@@ -115,6 +129,7 @@ function board(P, side) {
   const D = boardData(P), [x0, y0, x1, y1] = D.bounds, w = x1 - x0, h = y1 - y0, F = D.faces[side], from = side === 'inner' || side === 'under' ? -1 : 1, W = near(w, 24), H = near(h, 24), px = (x) => (from > 0 ? x - x0 : x1 - x), py = (y) => y1 - y;
   const r = rng(P.board.seed * 13 + side.length), tiny = F?.tiny ?? [], chips = F?.chips ?? [], holes = P.board.holes;
   const pad = (c, x, y, a, b, turn = 0) => { c.save(); c.translate(px(x), py(y)); c.rotate(-from * turn * Math.PI / 180); c.beginPath(); c.roundRect(-a / 2, -b / 2, a, b, 0.05); c.fill(); c.restore(); };
+  const blue = P.board.colour === 'blue', ground = blue ? [8, 62, 88] : [19, 17, 17], lines = blue ? [10, 42, 46] : [31, 25, 21]; // colour of the lacquer, and what the copper under it adds
   const copper = paint(W, H, w, h, (c) => { // red = copper under the lacquer, green = bare pad, blue = drilled hole
     c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#a00'; c.fillStyle = '#500'; c.fillRect(0, 0, w, h);
     const ends = [...chips.map((q) => [q.x, q.y, q.w, q.h]), ...(F?.sockets ?? []).map((q) => [q.x, q.y, 4, 3])];
@@ -143,7 +158,7 @@ function board(P, side) {
   });
   const { fine, cloud } = wear(), s = (a, k, x, y) => a[(y * W + x) * 4 + k] / 255, hw = W / 2, hh = H / 2, height = new Float32Array(hw * hh).map((_, i) => { const x = i % hw * 2, y = (i / hw | 0) * 2; return s(copper, 0, x, y) * 1.4 + s(copper, 1, x, y) * 0.9 + s(silk, 0, x, y) * 0.4 + fine[at512(x, y)] * 0.05; });
   return { baseColor: [1, 1, 1, 1], metallic: 1, roughness: 1, normalScale: 0.5, normalMap: normalTex(height, hw, hh, 0.7, 'clamp'),
-    baseColorMap: fill(W, H, 'srgb', 'clamp', (i, x, y, c) => { const cu = copper[i * 4] / 255, p = copper[i * 4 + 1] / 255, k = silk[i * 4] / 255 * 0.8 * (1 - p), n = fine[at512(x, y)] * 2 + cloud[at512(x >> 1, y >> 1)] * 4; for (let q = 0; q < 3; q++) { let v = [19, 17, 17][q] + [31, 25, 21][q] * cu; v += ([196, 196, 190][q] - v) * k; c[q] = v + ([214, 172, 98][q] - v) * p + n; } }),
+    baseColorMap: fill(W, H, 'srgb', 'clamp', (i, x, y, c) => { const cu = copper[i * 4] / 255, p = copper[i * 4 + 1] / 255, k = silk[i * 4] / 255 * 0.8 * (1 - p), n = fine[at512(x, y)] * 2 + cloud[at512(x >> 1, y >> 1)] * 4; for (let q = 0; q < 3; q++) { let v = ground[q] + lines[q] * cu; v += ([196, 196, 190][q] - v) * k; c[q] = v + ([214, 172, 98][q] - v) * p + n; } }),
     ormMap: orm(hw, hh, 'clamp', (i, x, y, c) => { const p = s(copper, 1, x * 2, y * 2); c[0] = 1; c[1] = 0.4 + s(silk, 0, x * 2, y * 2) * 0.3 + fine[at512(x, y)] * 0.02 - p * 0.05 + smooth(0, 0.8, cloud[at512(x, y)]) * 0.12; c[2] = p; }) };
 }
 
@@ -151,7 +166,7 @@ function board(P, side) {
 function prints(atlas) {
   const S = 2048, px = paint(S, S, 8, 8, (c) => {
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    printsOn(atlas).forEach((p, i) => { if (!p) return; c.save(); c.translate(i % 8 + 0.5, 7.5 - (i >> 3)); const L = [p].flat(); L.forEach((t, k) => { c.font = `${k ? 500 : 700} ${k ? 0.1 : 0.125}px ${FONT}`; c.fillText(t, 0, (k - (L.length - 1) / 2) * 0.15, 0.72); }); c.beginPath(); c.arc(-0.36, -0.3, 0.02, 0, 7); c.fill(); c.restore(); });
+    printsOn(atlas).forEach((p, i) => { if (!p) return; c.save(); c.translate(i % 8 + 0.5, 7.5 - (i >> 3)); const L = [p].flat(); L.forEach((t, k) => { c.font = `${k ? 500 : 700} ${k ? 0.1 : L.length < 2 ? 0.24 : 0.125}px ${FONT}`; c.fillText(t, 0, (k - (L.length - 1) / 2) * 0.15, 0.72); }); c.beginPath(); c.arc(-0.36, -0.3, 0.02, 0, 7); c.fill(); c.restore(); });
   });
   const { fine, cloud } = wear(), m = moulded();
   return { baseColor: [1, 1, 1, 1], metallic: 0, roughness: 0.62, ormMap: m.ormMap, normalMap: m.normalMap, normalScale: FINE, baseColorMap: fill(S, S, 'srgb', 'repeat', (i, x, y, c) => { const k = px[i * 4] / 255 * (0.85 + cloud[at512(x, y)] * 0.2), t = fine[at512(x, y)] * 3 + cloud[at512(x, y)] * 4; for (let q = 0; q < 3; q++) c[q] = [31, 31, 34][q] + t + 112 * k; }) };
@@ -167,6 +182,9 @@ const SHARED = {
   phone_band: () => ({ ...paleplastic([0.9, 0.9, 0.9], 0.6), normalScale: FINE * 0.8 }), phone_tray: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.36, ...aluminium(), ...T32, normalScale: FINE * 0.35 }),
   phone_bump_glass: () => ({ ...wiped(), baseColor: [0.9, 0.9, 0.9, 1], roughness: 0.3, uvScale: [0.86, 0.36] }), display_off: () => ({ ...wiped(), baseColor: [0.006, 0.006, 0.0075, 1], roughness: 0.25 }),
   phone_adhesive: () => ({ ...paper([0.016, 0.016, 0.017], 0.7, 1), clearcoat: 0.3, clearcoatRoughness: 0.5 }), glass_crack: () => ({ ...hazy([0.85, 0.88, 0.9], 0.4, 0.85), ior: 1.5 }),
+  phone_frame_shiny: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.2, ...steel(), ...T32, normalScale: FINE * 0.5 }), lens_ring_dark: () => ({ ...metal([0.03, 0.03, 0.034], 0.34), metallic: 0.8 }),
+  coil_label: () => paleplastic([0.42, 0.2, 0.025], 0.42, 0.4), pcb_green: () => deepplastic([0.012, 0.055, 0.028], 0.38), tape_red: () => paleplastic([0.5, 0.05, 0.04], 0.6, 0.4),
+  pcb_blue: () => deepplastic([0.012, 0.075, 0.12], 0.5), cable_blue: () => paleplastic([0.02, 0.2, 0.42], 0.45, 0.4), phone_copper: () => ({ ...metal([0.78, 0.43, 0.3], 0.42), ...T32 }), aerial_print: () => ({ ...metal([0.56, 0.52, 0.44], 0.52), metallic: 0.55 }), speaker_plate: () => metal([0.82, 0.82, 0.8], 0.36), paper_blue: () => paper([0.5, 0.6, 0.76], 0.7, 0.5),
   switch_orange: () => paleplastic([0.85, 0.2, 0.02], 0.6), camera_steel: () => ({ ...metal([0.6, 0.57, 0.53], 0.4), ...T32 }),
   alu_inner: innerAlu, phone_plate: () => ({ ...innerAlu(), baseColor: [0.9, 0.9, 0.9, 1] }), cover_steel: () => ({ ...metal([0.035, 0.035, 0.038], 0.62), metallic: 0.5 }), display_steel: () => metal([0.2, 0.2, 0.21], 0.5),
   graphite_sheet: () => ({ ...paper([0.05, 0.05, 0.054], 0.55, 0.6), metallic: 0.35 }), stiffener_steel: () => metal([0.55, 0.55, 0.54], 0.44), sticker_black: () => paper([0.014, 0.014, 0.015], 0.75, 0.6),
@@ -180,16 +198,33 @@ const model = (P, { mark, wall, cell, shiny }) => {
   const id = `phone_${P.id}`;
   return {
     [`${id}_back`]: () => back(P, mark, shiny), [`${id}_screen`]: () => screen(P, false, wall), [`${id}_screen_bad`]: () => screen(P, true, wall), [`${id}_battery`]: () => battery(P, cell),
+    ...(P.inside.portFlex.board && { [`${id}_port_front`]: () => board(portBoard(P), 'front') }),
     [`${id}_board_front`]: () => board(P, 'front'), [`${id}_board_inner`]: () => board(P, 'inner'), ...(P.board.stack && { [`${id}_board_radio`]: () => board(P, 'radio'), [`${id}_board_under`]: () => board(P, 'under') }),
   };
 };
-const mango = names.companies.mango;
+const mango = names.companies.mango, samwich = names.companies.samwich;
 export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, in library.js
   const mangoBack = (dev, rating) => (c, w, h) => {
     c.save(); c.translate(w / 2, h / 2); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 1.75px ${FONT}`; c.fillText(mango.madeIn, w / 2, h - 15.4, 50); c.font = `400 1.45px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 12.7, 50);
   };
+  const samwichBack = (dev, rating) => (c, w, h) => { // company word low on the back, fine print under it
+    c.textAlign = 'center'; c.fillStyle = '#f00'; c.font = `800 4.3px ${FONT}`; c.letterSpacing = '0.35px'; c.fillText(samwich.name.toUpperCase(), w / 2, h * 0.805, 30); c.letterSpacing = '0px';
+    c.fillStyle = '#0f0'; c.font = `400 1.35px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 9.4, 46); c.fillText(samwich.madeIn, w / 2, h - 7.2, 46);
+  };
   return {
     ...SHARED,
+    ...model(milkyway20ultra, {
+      mark: samwichBack(samwich.devices.milkyway20ultra, '10 V 4.5 A'), shiny: true, cell: { brand: samwich.name, model: 'SB-20C', volts: 3.86, limit: 4.4, mah: 5000, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#1d1f26', '#474b57', '#8d8f98'], flowers: { seed: 22, colours: [['#e9e4dc', '#9a8f86'], ['#c9ccd6', '#666b7c'], ['#f0c9a8', '#a8643c'], ['#aeb4c8', '#4a5068']] } }),
+    }),
+    ...model(milkyway20plus, {
+      mark: samwichBack(samwich.devices.milkyway20plus, '9 V 2.77 A'), shiny: true, cell: { brand: samwich.name, model: 'SB-20B', volts: 3.86, limit: 4.4, mah: 4500, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#27364f', '#4f6c8e', '#a9bccb'], flowers: { seed: 21, colours: [['#7fd0e8', '#1f6f9c'], ['#4a7fd6', '#1d3a86'], ['#c8f0ee', '#4f9fa8'], ['#8f9df0', '#3f4aa8']] } }),
+    }),
+    ...model(milkyway20, {
+      mark: samwichBack(samwich.devices.milkyway20, '9 V 2.77 A'), shiny: true, cell: { brand: samwich.name, model: 'SB-20A', volts: 3.86, limit: 4.4, mah: 4000, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#8f9bb4', '#c9cbdc', '#eadfe8'], flowers: { seed: 20, colours: [['#ffb35c', '#d2542a'], ['#f28fb0', '#b5386c'], ['#c7a2e6', '#6d4aa8'], ['#f3c1d6', '#a85f94']] } }),
+    }),
     ...model(pulse14, {
       mark: mangoBack(mango.devices.pulse14, '5 V 2.4 A'), shiny: true, cell: { brand: mango.name, model: 'MB-14A', volts: 3.87, limit: 4.45, mah: 3279 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#0e1b3d', '#28408f', '#5f6fd0', '#b7a4e6', '#f3cfe0'], folds: [[0.58, 0.7, 0.5, 0.6, 'rgba(190,170,240,.9)', '#5a55b8', 'rgba(240,225,255,.6)'], [0.7, 0.62, 0.78, 0.7, 'rgba(96,110,214,.92)', '#26307c', 'rgba(190,195,255,.5)'], [0.88, 0.82, 0.92, 0.84, 'rgba(26,34,92,.95)', '#0b1030', 'rgba(130,145,235,.4)']] }),
@@ -254,6 +289,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
       mark: mangoBack(mango.devices.pulse16nectarjumbo, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-16NJ', volts: 3.88, limit: 4.5, mah: 4685, w: 44 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#120d0a', '#3b2a20', '#8a6a4e', '#cdb08c', '#f3e6d0'], folds: [[0.36, 0.56, 0.4, 0.5, 'rgba(176,138,102,.9)', '#33241a', 'rgba(255,226,180,.7)'], [0.6, 0.5, 0.68, 0.56, 'rgba(92,60,40,.92)', '#170d07', 'rgba(255,190,130,.6)'], [0.84, 0.92, 0.78, 0.84, 'rgba(24,14,10,.95)', '#060302', 'rgba(255,220,180,.45)']] }),
     }),
+    ...model(pulse12bite, {
+      mark: mangoBack(mango.devices.pulse12bite, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-12B', volts: 3.85, limit: 4.45, mah: 2227, x: 10.6, w: 23 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, right: 9, sky: ['#3a0d12', '#a02430', '#f0644e', '#ffb48a', '#fff0dc'], folds: [[0.4, 0.4, 0.52, 0.5, 'rgba(120,26,38,.9)', '#22060a', 'rgba(255,180,160,.9)'], [0.6, 0.66, 0.56, 0.62, 'rgba(240,104,82,.88)', '#7a1a28', 'rgba(255,230,206,.8)'], [0.84, 0.78, 0.88, 0.82, 'rgba(48,12,18,.95)', '#0f0305', 'rgba(250,140,120,.6)']] }),
+    }),
     ...model(pulse12, {
       mark: mangoBack(mango.devices.pulse12, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-12A', volts: 3.83, limit: 4.4, mah: 2815, x: 13.6, w: 26 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#141735', '#3a3f8c', '#7f86dc', '#c3c0f4', '#f2eefc'], folds: [[0.4, 0.4, 0.52, 0.5, 'rgba(40,44,110,.9)', '#0a0c22', 'rgba(200,204,255,.9)'], [0.6, 0.66, 0.56, 0.62, 'rgba(126,134,220,.88)', '#2a2e72', 'rgba(238,234,255,.8)'], [0.84, 0.78, 0.88, 0.82, 'rgba(18,20,52,.95)', '#05060f', 'rgba(160,166,240,.6)']] }),
@@ -261,6 +300,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
     ...model(pulse12nectar, {
       mark: mangoBack(mango.devices.pulse12nectar, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-12A', volts: 3.83, limit: 4.4, mah: 2815, x: 13.6, w: 26 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#101214', '#3d4247', '#8c9196', '#d9d3c6', '#f7efe0'], folds: [[0.4, 0.4, 0.52, 0.5, 'rgba(50,56,62,.9)', '#0b0d0f', 'rgba(236,226,200,.9)'], [0.6, 0.66, 0.56, 0.62, 'rgba(146,150,152,.88)', '#33383d', 'rgba(255,248,230,.8)'], [0.84, 0.78, 0.88, 0.82, 'rgba(18,20,23,.95)', '#040506', 'rgba(210,196,160,.6)']] }),
+    }),
+    ...model(pulse12nectarjumbo, {
+      mark: mangoBack(mango.devices.pulse12nectarjumbo, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-12NJ', volts: 3.83, limit: 4.45, mah: 3687, x: 33, w: 27 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#07161c', '#1d4a5a', '#5d97a3', '#c9d8c8', '#f6ead0'], folds: [[0.4, 0.4, 0.52, 0.5, 'rgba(22,64,78,.9)', '#04121a', 'rgba(190,226,226,.9)'], [0.6, 0.66, 0.56, 0.62, 'rgba(104,158,166,.88)', '#143c4a', 'rgba(250,240,214,.8)'], [0.84, 0.78, 0.88, 0.82, 'rgba(6,26,34,.95)', '#01080b', 'rgba(140,200,204,.6)']] }),
     }),
     ...model(pulse13bite, {
       mark: mangoBack(mango.devices.pulse13bite, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-13B', volts: 3.84, limit: 4.45, mah: 2438, x: 9.8, w: 22.6 },
