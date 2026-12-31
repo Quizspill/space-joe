@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as smallgrain17 } from '../../models/phones/specs/smallgrain17.js';
 import { spec as smallgrain15ultra } from '../../models/phones/specs/smallgrain15ultra.js';
 import { spec as smallgrain15 } from '../../models/phones/specs/smallgrain15.js';
 import { spec as smallgrain14ultra } from '../../models/phones/specs/smallgrain14ultra.js';
@@ -150,6 +151,23 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_smallgrain_smallgrain17', company: 'smallgrain', model: 'smallgrain17', spec: smallgrain17, year: 2026, weightG: 191, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 999, usedWorking: [620, 800], broken: [180, 320] }, chip: 'QUORK SD8E5', screen: { inches: 6.3, px: [1220, 2656], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '50 MP zoom', '50 MP ultrawide'], front: '50 MP' },
+    battery: { kind: 'Li-ion pouch', mAh: 6330, volts: 3.81, fullVolts: 4.55, connection: 'ribbon', heldBy: 'glue, with a dotted orange strip on both sides that pulls it out' },
+    colours: { black: 'Black', blue: 'Ice blue', green: 'Forest green', pink: 'Pale pink' },
+    own: {
+      battery: ['Very dense battery with two plugs and a groove down the middle', 'glue under it; the orange strips on both sides pull it out', 'ribbon', 'sell', [0.05, 0.1]], coil: ['Black cover of the main board with foam pads and the lamp on it; the charging coil hangs on it, with a long tail down one side', 'nine short silver screws', 'ribbon', 'sell', [0.02, 0.05]],
+      middle_cover: ['Narrow black bar that keeps the aerial plugs down', 'two silver screws', 'none', 'keep', [0.002, 0.006]],
+      sensor_cover: ['Small aerial board lying on the loudspeaker cover, at the end of the black wire', 'two short screws', 'ribbon', 'keep', [0.003, 0.01]], port: ['Small board with charge port, card reader, microphone and the plug of the screen', 'the screws of the loudspeaker cover', 'ribbon', 'sell', [0.02, 0.05]],
+      port_cable: ['One wide cable under the battery with two plugs at each end; one of them sits under the main board', 'light glue on the heat plate', 'ribbon', 'keep', [0.005, 0.015]], antenna_cable: ['Two thin aerial wires down the side, blue and black', 'clipped in, small round plugs', 'ribbon', 'keep', [0.003, 0.01]],
+      earpiece: ['Big steel ear speaker with a red film; it also plays music', 'light glue', 'contacts', 'sell', [0.01, 0.03]], loudspeaker: ['Black cover over the whole bottom with the loudspeaker under a steel plate', 'four short screws', 'contacts', 'sell', [0.01, 0.03]],
+      rear_camera: ['Three cameras: a big one with a green seal, a zoom one with a red seal and a small wide one with a yellow seal', 'three plugs on the main board', 'ribbon', 'sell', [0.14, 0.26]], front_camera: ['Small front camera in the middle', 'light glue; its plug sits under the main board', 'ribbon', 'sell', [0.03, 0.07]], board: ['Main board that wraps round the two bigger cameras and the ear speaker', 'under the cover, no screws of its own', 'ribbon', 'sell', [0.26, 0.48]],
+    },
+    look: 'A small phone with a flat screen and flat sides. Back, sides and camera island all have the same matte colour. The island swells softly out of the back; on it lies a flat glass plate with four tall equal metal rings. Three hold a lens, the fourth holds the lamp and a few dark sensors. The letters 50MP run upwards in the middle. The company word sits low on the back. Inside, one black cover with speckled foam pads hides the main board, and a dark coil sheet with a long tail hangs from it. The big camera has a green seal, the zoom one a red seal, the small wide one a yellow seal. The battery is black with a groove down the middle, a yellow tape at the top and an orange dotted strip on each side. Under it lies a big pale metal heat plate with a stamped code.',
+    unverified: { 'screen side of the main board': 'Only the back side was seen, in a drawing by the maker. The screen side is judged from the pads in the frame.', 'second plug of the wide cable': 'Shop photos show the plug, but not where it goes; we put it under the main board.', 'screen plug': 'The real screen plugs into the wide cable under the battery; ours plugs into the small board.', 'small aerial board': 'A shop photo shows a small aerial board, but not where it sits; ours follows the Smallgrain 15.', 'loudspeaker cover': 'Only its inner side was seen.', 'chips under the shields': 'Judged.', 'battery thickness': 'Ours is a little thinner than the real one must be; our floor plate takes some of its room.', 'screw lengths': 'Our guess.', price: 'START VALUE.' },
+    sources: { specs: ['S455', 'S456'], teardown: ['S457', 'S458'], battery: ['S457'], outside: ['S458'], cameras: ['S457', 'S458'], portBoard: ['S457', 'S458'], colours: ['S455', 'S458'] },
+  }),
   sheet({
     id: 'phn_smallgrain_smallgrain15ultra', company: 'smallgrain', model: 'smallgrain15ultra', spec: smallgrain15ultra, year: 2025, weightG: 226, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 1499, usedWorking: [760, 980], broken: [200, 370] }, chip: 'QUORK SD8E', screen: { inches: 6.73, px: [1440, 3200], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '50 MP ultrawide', '50 MP zoom', '200 MP folded long zoom'], front: '32 MP' },

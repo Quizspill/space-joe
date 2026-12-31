@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, portPiece, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as smallgrain17 } from '../models/phones/specs/smallgrain17.js';
 import { spec as smallgrain15ultra } from '../models/phones/specs/smallgrain15ultra.js';
 import { spec as smallgrain15 } from '../models/phones/specs/smallgrain15.js';
 import { spec as smallgrain14ultra } from '../models/phones/specs/smallgrain14ultra.js';
@@ -279,8 +280,8 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
     c.save(); c.translate(w / 2, h / 2 + at); c.scale(size, size); c.strokeStyle = '#f00'; c.lineWidth = 1.25; c.lineCap = 'round'; c.beginPath(); c.arc(0, -1.9, 2.5, Math.PI, Math.PI * 2.32); c.quadraticCurveTo(0, 1.2, 0, 2.1); c.stroke(); c.lineWidth = 0.75; c.beginPath(); c.arc(0, 4.5, 0.85, 0, 7); c.stroke(); c.restore();
     c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `400 1.35px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 11, 46); c.fillText(askalot.madeIn, w / 2, h - 8.8, 46);
   };
-  const smallgrainBack = (dev, rating, up) => (c, w, h) => { // three grains on a short stalk beside the company word, low on the back; up: [x, y] from the middle, the word runs upwards there
-    c.save(); if (up) { c.translate(w / 2 + up[0], h / 2 - up[1]); c.rotate(-Math.PI / 2); c.translate(-w / 2, -h * 0.845); }
+  const smallgrainBack = (dev, rating, up) => (c, w, h) => { // three grains on a short stalk beside the company word, low on the back; up: [x, y] from the middle, the word runs upwards there; a number lifts it by that many mm
+    c.save(); if (up > 0) c.translate(0, -up); else if (up) { c.translate(w / 2 + up[0], h / 2 - up[1]); c.rotate(-Math.PI / 2); c.translate(-w / 2, -h * 0.845); }
     c.save(); c.translate(w / 2 - 12.6, h * 0.845); c.fillStyle = c.strokeStyle = '#f00'; c.lineWidth = 0.4; c.beginPath(); c.moveTo(0, 3); c.lineTo(0, 0.4); c.stroke();
     for (const [x, y, a] of [[0, -1.7, 0], [-1.6, 0.5, -0.7], [1.6, 0.5, 0.7]]) { c.beginPath(); c.ellipse(x, y, 0.85, 1.75, a, 0, 7); c.fill(); }
     c.restore(); c.textAlign = 'left'; c.fillStyle = '#f00'; c.font = `600 3.9px ${FONT}`; c.fillText(smallgrain.name.toLowerCase(), w / 2 - 9, h * 0.845 + 1.3, 26); c.restore();
@@ -292,6 +293,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(smallgrain17, {
+      mark: smallgrainBack(smallgrain.devices.smallgrain17, '20 V 5 A', 5.4), cell: { brand: smallgrain.name, model: 'GB-17A', volts: 3.81, limit: 4.55, mah: 6330 },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 91, sky: ['#04140e', '#0c7a4c', '#9ff0a8'], folds: [[0.0, 0.42, 0.52, 0.72, '#3be06c', '#032417', 'rgba(210,255,215,.6)'], [0.5, 0.36, 0.98, 0.78, '#17b45c', '#02140d', 'rgba(210,255,215,.6)']] }),
+    }),
     ...model(smallgrain15ultra, {
       mark: smallgrainBack(smallgrain.devices.smallgrain15ultra, '20 V 4.5 A', [-26.2, -53.8]), cell: { brand: smallgrain.name, model: 'GB-15U', volts: 3.69, limit: 4.42, mah: 5410 },
       two: { from: 20.1, dark: 0.15, badge: (c, w, h) => { // silver version: small black plate with a red line high on the metal strip
