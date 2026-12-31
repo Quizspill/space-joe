@@ -13,10 +13,11 @@ const glass = ['back_glass'], open = [...glass, 'middle_cover', 'coil'], foot = 
 const wire = (material, pts) => ({ slot: 'antenna_cable', w: 0.72, round: true, material, pts }), coax = { n: 6, W: 2, coax: true };
 
 // '50MP' printed on the island, reading towards the top of the phone: every stroke [along, up, length, height] of a letter 1 mm wide
-const bar = (x, y, w, h) => [x, y, w, h], PRINT = [
+const bar = (x, y, w, h) => [x, y, w, h], GLYPHS = [
   [bar(0, 0.65, 1, 0.16), bar(0, 0.1, 1, 0.16), bar(0, -0.65, 1, 0.16), bar(-0.42, 0.38, 0.16, 0.7), bar(0.42, -0.28, 0.16, 0.9)], [bar(0, 0.65, 1, 0.16), bar(0, -0.65, 1, 0.16), bar(-0.42, 0, 0.16, 1.46), bar(0.42, 0, 0.16, 1.46)],
   [bar(-0.42, 0, 0.16, 1.46), bar(0.42, 0, 0.16, 1.46), bar(0, 0.2, 0.16, 0.9), bar(0, 0.65, 1, 0.16)], [bar(-0.42, 0, 0.16, 1.46), bar(0, 0.65, 1, 0.16), bar(0, 0, 1, 0.16), bar(0.42, 0.32, 0.16, 0.8)],
-].flatMap((letter, i) => letter.map(([u, v, w, h]) => [-10.9 - v, -17.9 + i * 1.45 + u, h, w]));
+];
+export const LETTERS = (x, y, k = 1) => GLYPHS.flatMap((letter, i) => letter.map(([u, v, w, h]) => [x - v * k, y + (i * 1.45 + u) * k, h * k, w * k]));
 
 export const spec = {
   ...base, id: 'smallgrain12',
@@ -26,7 +27,7 @@ export const spec = {
   back: { material: 'phone_smallgrain12_back', curve: 3 }, screenMaterial: 'phone_smallgrain12_screen', batteryMaterial: 'phone_smallgrain12_battery', boardMaterial: 'phone_smallgrain12_board',
   camera: {
     x: -16.9, y: 48.7, w: 22.8, h: 43.2, r: 6.4, ramp: 0.3, high: 1.7, soft: 0.4, line: 0.25, material: 'phone_bump_glass', ringMaterial: 'lens_ring_dark',
-    pills: [[-16.9, -0.7, 22, 0.3, 0.14, 'lens_ring_dark', 0.02], [-15.3, -11.2, 0.3, 20.6, 0.14, 'lens_ring_dark', 0.025], [-21.9, -10.6, 12.9, 0.3, 0.14, 'lens_ring_dark', 0.02], [-10.9, -5.8, 3.2, 6.6, 1.6, 'flash_lens', 0.04]], strokes: PRINT,
+    pills: [[-16.9, -0.7, 22, 0.3, 0.14, 'lens_ring_dark', 0.02], [-15.3, -11.2, 0.3, 20.6, 0.14, 'lens_ring_dark', 0.025], [-21.9, -10.6, 12.9, 0.3, 0.14, 'lens_ring_dark', 0.02], [-10.9, -5.8, 3.2, 6.6, 1.6, 'flash_lens', 0.04]], strokes: LETTERS(-10.9, -17.9),
     lenses: [{ name: 'main', x: LX, y: 10.6, r: 8.1, rise: 0.5, ring: 'lens_ring' }, { name: 'ultrawide', x: SX, y: -5.7, r: 3.6, rise: -0.7 }, { name: 'macro', x: SX, y: -15.4, r: 3.6, rise: -0.7 }], extras: {},
   },
   sides: {

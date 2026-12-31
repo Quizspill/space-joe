@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Smallgrain 12 Pro | 2021 | $999 | $190 to $290 | $45 to $110 | 74.6 x 163.6 x 8.16 mm | 4600 mAh | 256, 256 GB |
 | Smallgrain 12 | 2021 | $749 | $140 to $220 | $35 to $85 | 69.9 x 152.7 x 8.16 mm | 4500 mAh | 128, 256, 256 GB |
 | Smallgrain 11 Ultra | 2021 | $1199 | $220 to $340 | $55 to $130 | 74.6 x 164.3 x 8.38 mm | 5000 mAh | 256, 256, 512 GB |
 | Smallgrain 11 | 2021 | $749 | $150 to $230 | $35 to $85 | 74.6 x 164.3 x 8.06 mm | 4600 mAh | 128, 256, 256 GB |
@@ -121,6 +122,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Smallgrain 12 Pro (2021, model SG-12P)
+
+A large phone with a dull frosted back that curves at the sides and a screen that curves over its edges with a camera hole in the middle at the top. The flat camera island has the colour of the back; fine dark lines split it into fields, one for the very big lens with its bright ring and the others for two smaller lenses and the lamp. The island comes off together with the back. Inside, a silver heat plate on a black cover hides the main board, with a big square black coil sheet and a white code sticker below it. Under that sheet three black cables run side by side over the battery, the widest one from the charge port. Orange strips marked A and B lie down one side, a clear ribbed sleeve down the other, and one black cover with silver shields fills the bottom.
+
+- **Outside:** 74.6 x 163.6 x 8.16 mm, 205 g, USB-C, none. Colours: Grey, Light blue, Pale purple.
+- **Screen:** 6.73 inch OLED, 1440 x 3200, 120 Hz. **Cameras:** 50 MP main, 50 MP zoom, 50 MP ultrawide; front 32 MP.
+- **Chip:** QUORK SD8G1, 8 GB RAM. **Battery:** Li-ion pouch, 4600 mAh, 3.87 V (full 4.45 V), held by glue, with two orange pull strips marked A and B.
+- **Opens from:** the back. **Screws:** 4 x PH000 5.2 mm (black cover of the main board with a silver heat plate; the charging coil hangs on it); 8 x PH000 4 mm (black cover of the main board with a silver heat plate; the charging coil hangs on it); 7 x PH000 3.4 mm (black cover over the whole bottom with the loudspeaker in it).
+- **Parts:** Metal frame with middle plate $5.5-15; Screen with display $38-80; Screen seal $0-0; Back glass with camera housing $5.5-15; Small cap over the plug of the lamp $0-0.5; Tiny aerial board in the corner behind the loudspeaker, at the end of the red wire $0.5-2; Wide battery with two plugs $9.5-19; One very big and two smaller rear cameras $23-45.5; Small front camera in the middle $5.5-13.5; Large ear speaker in a steel box with a second small driver beside it; it also plays music $2-5.5; Black cover over the whole bottom with the loudspeaker in it $2-5.5; Round vibration motor $1-3; Charge port on its own very wide cable over the battery $4-9.5; Small board with card reader, microphone and the plugs of the screen $4-9.5; Long cable from the small board to the main board, along the side $1-3; Three thin aerial wires: white, blue and red $0.5-2; Second long cable; it carries the picture from the small board up $1-3; Black cover of the main board with a silver heat plate; the charging coil hangs on it $4-9.5; Right button strip $1-4; SIM tray $1-2; SIM reader $1-2; Main board $38-76; Steel shield over the main chips $0-1; Memory (RAM) chip $5.5-11.5; Storage chip $5.5-15; Power chip $2-5.5; Charging chip $1-3.
+- **UNVERIFIED:** screw lengths: The guide only says which screws are long and which are short; the lengths are our guess. wide cable: The wide middle part of the charge cable is built as a second layer. chips: The shields were not opened in the photos; the chips under them are the usual ones for this processor. vibration_motor: Place measured; its cable to the small board is not drawn. button contact: The side buttons touch the board with springs; here they get a small plug. sizes behind the back: Heights inside are judged from pictures. colours: Colour shades are judged from pictures. The special green edition is not made. price: START VALUE.
+- **Sources:** specs S427 S428; teardown S429; battery S429; outside S429 S427; board S429; colours S427
 
 ## Smallgrain 12 (2021, model SG-12A)
 
@@ -1382,3 +1395,6 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S424 | Small phone of late 2021 from the small-grain company: repair guide, screen: empty frame, back of the screen | https://www.ifixit.com/Guide/Xiaomi+12+Screen+Replacement/160783 |
 | S425 | Small phone of late 2021 from the small-grain company: repair guide, loudspeaker | https://www.ifixit.com/Guide/Xiaomi+12+Loudspeaker+Replacement/160781 |
 | S426 | Small phone of late 2021 from the small-grain company: step-by-step repair guide of the sister model with the same body: all parts, both sides of the board; measured | https://vrm24.com/instructions/how-to-disassemble-xiaomi-12x |
+| S427 | Large phone of late 2021 from the small-grain company: size, charging, colours, memory; read through a web search | https://www.mi.com/global/product/xiaomi-12-pro/specs |
+| S428 | Large phone of late 2021 from the small-grain company: size, weight, cameras, versions; read through a web search | https://androidauthority.com/xiaomi-12-2737874 |
+| S429 | Large phone of late 2021 from the small-grain company: step-by-step repair guide: outside, all parts, screws, both sides of the board; measured | https://vrm24.com/instructions/how-to-disassemble-xiaomi-12-pro |
