@@ -222,9 +222,20 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     const uv = unitUV(pw, ph, pane?.x ?? 0, pane?.y ?? 0), tile = (x, y) => [x / UV_TILE_MM, y / UV_TILE_MM], t = D / 2 - IN, soft = P.back.curve ?? 1.3; // panel origin = its inner face
     const form = (l, d, seg) => (l.box ? roundRect(l.box[0] + 2 * d, l.box[1] + 2 * d, 2.4 + d, n(10, 4)) : round(l.r + d, seg)); // box: [w, h] = square window of a folded zoom lens
     const wrap = C.wrap, through = C.lenses.map((l) => ({ l, hole: move(form(l, -1.22, 96), l.x, C.y + (l.y ?? 0)) })), X = C.extras ?? {}, split = P.back.split, holes = pane || split ? [] : [...(wrap ? [] : C.slot ? [move(roundRect(C.w + 0.16, C.h + 0.16, C.r + 0.08, n(40, 6), C.ramp ?? 0.35), C.x ?? 0, C.y)] : through.map((h) => h.hole)), ...[[X.flash, 0.3], [X.mic, 0]].filter(([o]) => o?.flat).map(([o, gap]) => move(round(o.r + gap, 96), o.x, C.y + o.y))]; // flat: sits in the back glass, outside the island
-    const side = new Path(-0.05, 0).arc('d', 0, 0.05, 3).line(0, t * 0.44).arc('z', -soft, t, n(12, 4)), back = wrap ? wrapped(...wrapArcs(wrap, G, 0.07), side, 0, t, uv, holes, holes) : new Mesh().loft(panel, side, { uv });
-    if (!wrap) back.cap(offset(panel, -soft), holes, t, true, uv).cap(offset(panel, -0.05), holes, 0, false, uv);
+    const hump = P.back.hump, levels = hump ? Array.from({ length: n(16, 5) + 1 }, (_, i) => hump[0] + (hump[1] - hump[0]) * i / n(16, 5)) : []; // hump: [from y, to y, height]: the back slopes up towards the camera
+    const bent = hump ? panel.flatMap((p, i) => { const o = panel[(i + 1) % panel.length]; return Math.abs(p.x - o.x) < 1e-6 && Math.abs(p.y - o.y) > hump[1] - hump[0] ? [p, ...(o.y > p.y ? levels : levels.toReversed()).map((y) => ({ ...p, y }))] : [p]; }) : panel;
+    const side = new Path(-0.05, 0).arc('d', 0, 0.05, 3).line(0, t * 0.44).arc('z', -soft, t, n(12, 4)), back = wrap ? wrapped(...wrapArcs(wrap, G, 0.07), side, 0, t, uv, holes, holes) : new Mesh().loft(bent, side, { uv }), face = offset(bent, -soft);
+    if (!wrap && !hump) back.cap(face, holes, t, true, uv);
+    if (hump) { // above, below, and the slope between them in strips
+      back.cap(face.filter((p) => p.y >= hump[1]), holes, t, true, uv).cap(face.filter((p) => p.y <= hump[0]), [], t, true, uv);
+      for (let i = 1; i < levels.length; i++) back.cap([[-1, 1], [1, 1], [1, 0], [-1, 0]].map(([s, k]) => face.find((p) => p.y === levels[i - k] && p.x * s > 0)), [], t, true, uv);
+    }
+    if (!wrap) back.cap(offset(bent, -0.05), holes, 0, false, uv);
     for (const h of holes) back.loft(h, new Path(0, t).line(0, 0), { uv });
+    if (hump) for (let j = 0; j < back.p.length; j += 3) {
+      const [y0, y1, high] = hump, k = Math.max(0, Math.min(1, (back.p[j + 1] - y0) / (y1 - y0))), w = back.p[j + 2] / t, N = [back.n[j], back.n[j + 1] - w * high * 6 * k * (1 - k) / (y1 - y0) * back.n[j + 2], back.n[j + 2]], l = Math.hypot(...N);
+      back.p[j + 2] += w * high * k * k * (3 - 2 * k); N.forEach((v, i) => { back.n[j + i] = v / l; });
+    }
     const cut = (o, y, up) => { const i = o.findIndex((p, j) => (up ? p.y > y && o.at(j - 1).y <= y : p.y < y && o.at(j - 1).y >= y)), l = [...o.slice(i), ...o.slice(0, i)].filter((p) => (up ? p.y > y : p.y < y)); return [{ x: l[0].x, y, nx: Math.sign(l[0].nx), ny: 0 }, ...l, { x: l.at(-1).x, y, nx: Math.sign(l.at(-1).nx), ny: 0 }]; }; // the part of a panel above or below a straight line
     const pieceOf = (o, z0, z1, p, d0, d1) => { // open: the straight cut edge gets its own flat wall
       const m = new Mesh().loft(o, p, { open: true, uv }).cap(offset(o, d1), [], z1, true, uv).cap(offset(o, d0), [], z0, false, uv), end = (q) => p.pts.map((v) => ({ x: Math.abs(q.x) + v.d, y: v.z })), f = Math.sign(o.at(-1).x);

@@ -77,6 +77,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 71. Smallgrain 13 | flat small phone, two cameras in one frame plugged in under the board, one wide cable with four plugs under the battery | `smallgrain13-*.jpg` | 488 | 503,630 / 305,358 / 16,940 |
 | 72. Smallgrain 13 Pro | ceramic back, three cameras in one steel frame, charge port on a very wide cable with a second cable crossing over it; dotted glue sheets (also on the 12 Pro and 13 now) | `smallgrain13pro-*.jpg` | 491 | 494,330 / 300,818 / 17,096 |
 | 73. Smallgrain 14 | small phone with silver sides and a two-step square camera island | `smallgrain14-*.jpg` | 510 | 531,066 / 318,594 / 18,468 |
+| 74. Smallgrain 13 Ultra | camera phone with a soft sloping back and a huge round island with four cameras | `smallgrain13ultra-*.jpg` | 506 | 533,408 / 313,984 / 18,462 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
