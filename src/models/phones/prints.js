@@ -52,6 +52,8 @@ export const PRINTS = [
   ['QUORK', 'SD8E', 'KD418GMZ', '101'],
   // Bitmap 5
   ['QUORK', 'SD76G', 'JE033GMW', '001'], ['RIMECO', 'LP4X 8GB', 'R8X-4266', '2034 KTB'], ['ASP-5', 'L 8R', '2036'], ['AVM-5', '0.12A'], ['AFR-5', '2033'],
+  // Bitmap 6
+  ['CRUNCH', 'G1', 'AQ1-21', '2131'], ['RIMECO', 'LP5 8GB', 'R8G-6400', '2129 KTB'], ['GAB 5G-1', 'M51', '2129'], ['WAVY', 'W6E+', 'WY2-20'], ['ASP-6', 'L 8R', '2140'], ['AVM-6', '0.17A'], ['PMX-G1', '7759'],
 ];
 function indexOf(print) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0;

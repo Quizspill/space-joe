@@ -221,10 +221,15 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     const C = P.camera, parts = [], barrels = [], pane = P.back.pane, metal = [], panel = paneOf(P, G, n(40, 10)), pw = pane?.w ?? W - 2 * G, ph = pane?.h ?? H - 2 * G, IN = backIn(P);
     const uv = unitUV(pw, ph, pane?.x ?? 0, pane?.y ?? 0), tile = (x, y) => [x / UV_TILE_MM, y / UV_TILE_MM], t = D / 2 - IN, soft = P.back.curve ?? 1.3; // panel origin = its inner face
     const form = (l, d, seg) => (l.box ? roundRect(l.box[0] + 2 * d, l.box[1] + 2 * d, 2.4 + d, n(10, 4)) : round(l.r + d, seg)); // box: [w, h] = square window of a folded zoom lens
-    const wrap = C.wrap, through = C.lenses.map((l) => ({ l, hole: move(form(l, -1.22, 96), l.x, C.y + (l.y ?? 0)) })), X = C.extras ?? {}, holes = pane ? [] : [...(wrap ? [] : through.map((h) => h.hole)), ...[[X.flash, 0.3], [X.mic, 0]].filter(([o]) => o?.flat).map(([o, gap]) => move(round(o.r + gap, 96), o.x, C.y + o.y))]; // flat: sits in the back glass, outside the island
+    const wrap = C.wrap, through = C.lenses.map((l) => ({ l, hole: move(form(l, -1.22, 96), l.x, C.y + (l.y ?? 0)) })), X = C.extras ?? {}, split = P.back.split, holes = pane || split ? [] : [...(wrap ? [] : through.map((h) => h.hole)), ...[[X.flash, 0.3], [X.mic, 0]].filter(([o]) => o?.flat).map(([o, gap]) => move(round(o.r + gap, 96), o.x, C.y + o.y))]; // flat: sits in the back glass, outside the island
     const side = new Path(-0.05, 0).arc('d', 0, 0.05, 3).line(0, t * 0.44).arc('z', -soft, t, n(12, 4)), back = wrap ? wrapped(...wrapArcs(wrap, G, 0.07), side, 0, t, uv, holes, holes) : new Mesh().loft(panel, side, { uv });
     if (!wrap) back.cap(offset(panel, -soft), holes, t, true, uv).cap(offset(panel, -0.05), holes, 0, false, uv);
     for (const h of holes) back.loft(h, new Path(0, t).line(0, 0), { uv });
+    const cut = (o, y, up) => { const i = o.findIndex((p, j) => (up ? p.y > y && o.at(j - 1).y <= y : p.y < y && o.at(j - 1).y >= y)), l = [...o.slice(i), ...o.slice(0, i)].filter((p) => (up ? p.y > y : p.y < y)); return [{ x: l[0].x, y, nx: Math.sign(l[0].nx), ny: 0 }, ...l, { x: l.at(-1).x, y, nx: Math.sign(l.at(-1).nx), ny: 0 }]; }; // the part of a panel above or below a straight line
+    const pieceOf = (o, z0, z1, p, d0, d1) => { // open: the straight cut edge gets its own flat wall
+      const m = new Mesh().loft(o, p, { open: true, uv }).cap(offset(o, d1), [], z1, true, uv).cap(offset(o, d0), [], z0, false, uv), end = (q) => p.pts.map((v) => ({ x: Math.abs(q.x) + v.d, y: v.z })), f = Math.sign(o.at(-1).x);
+      return m.setBasis([0, o[0].y, 0], [-f, 0, 0], [0, 0, 1], [0, f, 0]).cap([...end(o[0]), ...end(o.at(-1)).reverse().map((v) => ({ x: -v.x, y: v.y }))], [], 0).setBasis();
+    };
     const solid = P.back.solid, finger = P.inside.finger; // solid: the whole body with its back is one painted piece, no glass comes off; finger: a round fingerprint reader in a hole of that back
     if (solid) {
       metal.push(new Mesh().slab(offset(body(), -F.back.soft), F.shelf + 0.1 - D / 2, 0, 0.004, { holes: [...through.map((h) => h.hole), ...(finger ? [move(round(finger.r, 96), -finger.x, finger.y)] : [])], uv }).part('case_back', P.back.material, { position: [0, 0, -D / 2], rotation: FACE.back }));
@@ -233,11 +238,13 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
         m.loft(round(r - 0.24, 96), new Path(-0.02, -1.1).line(0, -1.08).line(0, -0.12).curve((v) => [-v * (r - 0.3), -0.12 - 0.42 * Math.sin(v * Math.PI / 2)], n(14, 4))).cap(round(0.06, 96), [], -0.54).cap(round(r - 0.26, 96), [], -1.1, false);
         parts.push(m.part('finger_dish', F.material, pose), ring(r, 96, new Path(0, -1).line(0, -0.1), (p) => p.arc('z', -0.05, -0.05, 3).line(-0.17, -0.05).arc('d', -0.22, -0.1, 3), (p) => p.line(-0.22, -1).line(0, -1)).part('finger_ring', 'phone_button', pose));
       }
+    } else if (split) for (const [y, up, name, m] of [[split[0], false, 'back_glass', P.back.material], [split[1], true, 'back_glass_top', 'phone_back_top']]) { // two glass panels, one below and one above a camera bar that runs from edge to edge
+      parts.push(pieceOf(cut(panel, y, up), 0, t, side, -0.05, -soft).part(name, m, { position: [0, 0, -IN], rotation: FACE.back }), pieceOf(cut(offset(panel, -0.5), y, up), -0.02, 0.004, new Path(0, -0.02).line(0, 0.004), 0, 0).part(`${name}_ink`, 'sticker_black', { position: [0, 0, -IN], rotation: FACE.back }));
     } else parts.push(back.part('back_glass', P.back.material, { position: [0, 0, -IN], rotation: FACE.back }));
     if (pane) metal.push(new Mesh().slab(offset(body(), -F.back.soft), F.shelf + 0.1 - D / 2, 0, 0.004, { holes: [offset(panel, 0.07), ...through.map((h) => h.hole)], uv: tile }).part('case_back', F.material, { position: [0, 0, -D / 2], rotation: FACE.back })); // the metal around the pane and under the cameras
 
     const wide = holes.map((h) => offset(h, 0.02));
-    if (!solid) parts.push((wrap ? holes.reduce((m, h) => m.loft(offset(h, 0.02), new Path(0, 0.004).line(0, -0.02), { uv: tile }), wrapped(...wrapArcs(wrap, G + 0.5, 0.5), new Path(0, -0.02).line(0, 0.004), -0.02, 0.004, tile, wide, wide)) : new Mesh().slab(offset(panel, -0.5), -0.02, 0.004, 0.004, { holes: wide, uv: tile })).part('back_glass_ink', 'sticker_black', { position: [0, 0, -IN], rotation: FACE.back })); // black print on the inside
+    if (!solid && !split) parts.push((wrap ? holes.reduce((m, h) => m.loft(offset(h, 0.02), new Path(0, 0.004).line(0, -0.02), { uv: tile }), wrapped(...wrapArcs(wrap, G + 0.5, 0.5), new Path(0, -0.02).line(0, 0.004), -0.02, 0.004, tile, wide, wide)) : new Mesh().slab(offset(panel, -0.5), -0.02, 0.004, 0.004, { holes: wide, uv: tile })).part('back_glass_ink', 'sticker_black', { position: [0, 0, -IN], rotation: FACE.back })); // black print on the inside
 
     const HI = C.high, top = -D / 2 - HI, edge = C.soft ?? 0.75, place = (x, y, flat) => ({ position: [-x, C.y + y, flat ? -D / 2 : top], rotation: FACE.back }); // origin on the bump's top face
     const onIsland = C.lenses.filter((l) => !l.flat); // flat: the lens stands in the back glass beside the island
@@ -247,11 +254,16 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
       ...(X.sensor ? [{ outline: move(round(X.sensor.r + 0.05, 80), X.sensor.x, X.sensor.y), depth: 0.8 }] : []),
       ...(X.mic && !X.mic.flat ? [{ outline: move(round(X.mic.r, 32), X.mic.x, X.mic.y), depth: 0.6 }] : []),
     ], topUV = pane || wrap ? tile : unitUV(C.w + 0.7, C.h + 0.7, C.x ?? 0), foot = C.foot ?? 0.35, own = pane || solid ? metal : parts; // foot: radius of the hollow where the housing rises from the back
-    const base = new Path(foot, -HI - 0.1).line(foot, -HI).arc('d', 0, -HI + foot, n(pane || solid ? 12 : 6, 2)).line(0, -edge).arc('z', -edge, 0, n(12, 4)), LOW = wrap ? -HI - t : -HI - 0.1;
+    const base = new Path(foot, -HI - 0.1).line(foot, -HI).arc('d', 0, -HI + foot, n(pane || solid ? 12 : 6, 2)).line(0, -edge).arc('z', -edge, 0, n(12, 4)), LIP = F.lip - D / 2 - HI + 0.04, LOW = wrap ? -HI - t : C.hug ? LIP : -HI - 0.1; // hug: a bar as wide as the phone whose short ends come down over the frame's rounded lip
     const rim = -D / 2 - HI + 0.04, hug = new Path(-G, LOW).line(-G, F.lip + rim).line(-F.inset, F.lip + rim).arc('d', 0, F.flat + rim, n(10, 3)).line(0, -edge).arc('z', -edge, 0, n(12, 4)); // wrapped: the edge lies on the frame's rounded lip, a plug fits inside it
+    const over = new Path(-F.inset, LIP).arc('d', 0, F.flat - F.lip + LIP, n(10, 3)).line(0, -edge).arc('z', -edge, 0, n(12, 4));
     const bores = onIsland.map((l) => move(form(l, -1.22, 96), l.x, l.y ?? 0));
-    const mouths = wells.map((h) => offset(h.outline, 0.06)), bump = wrap ? wrapped(...wrapArcs(wrap, 0).map((o) => move(o, 0, -C.y)), hug, LOW, 0, topUV, mouths, bores) : new Mesh().loft(shape, base, { uv: topUV });
-    if (!wrap && !C.bare) bump.cap(offset(shape, -edge), mouths, 0, true, topUV).cap(offset(shape, foot), bores, LOW, false, topUV);
+    const mouths = wells.map((h) => offset(h.outline, 0.06)), bump = wrap ? wrapped(...wrapArcs(wrap, 0).map((o) => move(o, 0, -C.y)), hug, LOW, 0, topUV, mouths, bores) : new Mesh().loft(shape, C.hug ? over : base, { uv: topUV });
+    if (C.hug) for (let j = 0; j < bump.p.length; j += 3) if (bump.p[j + 2] < LIP) { // only the ends reach down, the long sides stop in the glass
+      const s = Math.max(0.04, Math.min(1, (Math.abs(bump.p[j]) - W / 2 + F.inset) / F.inset)), N = [bump.n[j], bump.n[j + 1], bump.n[j + 2] / s], l = Math.hypot(...N);
+      bump.p[j + 2] = LIP + (bump.p[j + 2] - LIP) * s; N.forEach((v, i) => { bump.n[j + i] = v / l; });
+    }
+    if (!wrap && !C.bare) bump.cap(offset(shape, -edge), mouths, 0, true, topUV).cap(offset(shape, C.hug ? -F.inset : foot), bores, LOW, false, topUV);
     if (!C.bare) wells.forEach((h, i) => {
       bump.pocket(h.outline, 0.06, h.depth, !h.l, topUV);
       if (h.l) bump.cap(h.outline, [bores[i]], -h.depth, true, topUV).loft(bores[i], new Path(0, -h.depth).line(0, LOW), { uv: topUV });
