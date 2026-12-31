@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as milkyway23ultra } from '../../models/phones/specs/milkyway23ultra.js';
 import { spec as milkyway23plus } from '../../models/phones/specs/milkyway23plus.js';
 import { spec as milkyway23 } from '../../models/phones/specs/milkyway23.js';
 import { spec as milkyway22ultra } from '../../models/phones/specs/milkyway22ultra.js';
@@ -112,6 +113,15 @@ function sheet({ spec: P, colours, price, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_samwich_milkyway23ultra', company: 'samwich', model: 'milkyway23ultra', spec: milkyway23ultra, year: 2023, weightG: 234, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1199, usedWorking: [320, 480], broken: [80, 180] }, chip: 'QUORK SD8G2', screen: { inches: 6.8, px: [1440, 3088], hz: 120, kind: 'OLED' }, cameras: { rear: ['200 MP main', '12 MP ultrawide', '10 MP tele 3x', '10 MP folded tele 10x'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 5000, volts: 3.88, fullVolts: 4.47, connection: 'ribbon', heldBy: 'strong glue' },
+    colours: { black: 'Black', cream: 'Cream', green: 'Dark green', lavender: 'Lavender', graphite: 'Graphite', lime: 'Lime', sky: 'Sky blue', red: 'Red' },
+    look: 'A big slab with nearly square corners. Screen and back glass both bend round the long edges. There is no camera housing: five round lenses of two sizes stand straight out of the matte back glass, with a small lamp between them. A pen sits in a slot at the bottom, its push button flush with the rim. Under the back lie a steel plate with pale blue foil, a black heat sheet over the battery, and a plastic tube for the pen along one edge with the flat coil that charges it. The main board is two boards on top of each other; the ear speaker is part of the whole upper cover, and the laser that measures distance sits on the board itself.',
+    unverified: { 'screws.port': 'Drawn shorter than the real ones because they end in the middle plate.', vibration_motor: 'No source shows it; put in a free spot beside the port board.', 'battery.fullVolts': 'Taken over from the Milkyway 22.', pen: 'Slot and tube are measured; length, tip and side button of the pen are judged from pictures.', chips: 'Places are measured on photos of the opened board; what the smaller chips do is our reading.', 'camera height': 'How far the lenses stand out is judged from pictures.', colours: 'Colour shades are judged from pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S277', 'S278'], colours: ['S265'], battery: ['S279'], board: ['S280', 'S281'], portBoard: ['S282'], pen: ['S282'] },
+  }),
   sheet({
     id: 'phn_samwich_milkyway23plus', company: 'samwich', model: 'milkyway23plus', spec: milkyway23plus, year: 2023, weightG: 195, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 999, usedWorking: [240, 370], broken: [60, 135] }, chip: 'QUORK SD8G2', screen: { inches: 6.6, px: [1080, 2340], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide', '10 MP tele 3x'], front: '12 MP' },
