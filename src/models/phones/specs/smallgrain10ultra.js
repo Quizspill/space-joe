@@ -58,7 +58,7 @@ export const spec = {
       z: 1.9, square: true, material: 'stiffener_steel', field: [-13, 11.4, 0.8, 4], marks: [['strip_white', -10, 38, 2.4, 9, 0.12], ['strip_white', -10, 29, 2.4, 6, 0.12]],
       outline: [[-29.6, 10.2], [-18.4, 10.2], [-18.4, 4.2], [-14.4, 4.2], [-14.4, 8.6], [-8.9, 8.6], [-8.9, 53.6], [11.2, 53.6], [11.2, 57.4], [7.6, 57.4], [7.6, 72], [-34, 72.8 - 0.4], [-34, 62], [-31, 60], [-31, 44.6], [-32.6, 43.6], [-32.6, 23.6], [-29.6, 22]],
     },
-    frontCamera: { x: 26.5, y: 74.8, w: 8, h: 6.8, z: [-2.35], modules: [{ name: 'camera', x: 26.5, y: 74.8, w: 6.4, h: 6, z: 1.7 }] },
+    frontCamera: { x: -26.5, y: 74.8, w: 8, h: 6.8, z: [-2.35], modules: [{ name: 'camera', x: -26.5, y: 74.8, w: 6.4, h: 6, z: 1.7 }] },
     speakers: [
       { // black cover across the far top corner, with the ear speaker and printed aerials; the small aerial coil hangs on it
         ...I.speakers[0], outline: [[-7.2, 52, 0.8], [33.4, 52, 1], [33.4, 73, 3], [28.6, 78.2, 2], [-10.8, 78.2, 1], [-10.8, 73.4, 0.8], [-7.2, 73.4, 0.8]], z: [2.27, 2.86], mouth: [11, 77.4, 12, 0.8], deep: [[12, 64, 15, 9, 1.1]], contacts: [[16, 75.4], [30, 60]],

@@ -4,6 +4,8 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as smallgrain11ultra } from '../models/phones/specs/smallgrain11ultra.js';
+import { spec as smallgrain11 } from '../models/phones/specs/smallgrain11.js';
 import { spec as smallgrain10ultra } from '../models/phones/specs/smallgrain10ultra.js';
 import { spec as smallgrain10pro } from '../models/phones/specs/smallgrain10pro.js';
 import { spec as smallgrain10 } from '../models/phones/specs/smallgrain10.js';
@@ -138,6 +140,10 @@ function lock(c, w, h, { sky, folds = [], flowers, brand, right = 0, left = 34 }
 
 // ---------- battery label ----------
 const foil = once(() => { const { fine, cloud, hair, blot } = wear(); return { ormMap: orm(512, 512, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.5 + cloud[i] * 0.08 + hair[i] * 0.2 + fine[i] * 0.03; c[2] = 0; }), normalMap: normalTex(new Float32Array(512 * 512).map((_, i) => blot[i] * 4 + fine[i] * 0.1 - hair[i] * 0.5), 512, 512, 0.5) }; }); // shared by every battery
+// Small second screen on the back: a clock standing on its side, dim on black
+const mini = ({ w, h }) => ({ ...wiped(), baseColor: [0.004, 0.004, 0.005, 1], roughness: 0.25, emissive: [1, 1, 1], emissiveIntensity: 1, emissiveMap: tex(256, 512, paint(256, 512, w, h, (c) => {
+  c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.translate(w / 2, h / 2); c.rotate(Math.PI / 2); c.textAlign = 'center'; c.fillStyle = '#e8e4da'; c.font = `600 6.4px ${FONT}`; c.fillText('10:24', 0, 1.4); c.fillStyle = '#d98a3d'; c.font = `500 1.9px ${FONT}`; c.fillText('Tue 14 October', 0, 4.4);
+}), 'srgb', 'clamp') });
 function battery(P, info) {
   const xs = P.inside.battery.outline.map((p) => p[0]), ys = P.inside.battery.outline.map((p) => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), W = near(w, 13), H = near(h, 13), left = info.x ?? 0, mid = left + (info.w ?? w) / 2;
   const { fine, cloud, hair } = wear(), px = paint(W, H, w, h, (c) => {
@@ -235,6 +241,7 @@ const model = (P, { mark, wall, cell, shiny }) => {
   const id = `phone_${P.id}`;
   return {
     [`${id}_back`]: () => back(P, mark, shiny), [`${id}_screen`]: () => screen(P, false, wall), [`${id}_screen_bad`]: () => screen(P, true, wall), [`${id}_battery`]: () => battery(P, cell),
+    ...(P.camera.mini && { [`${id}_mini`]: () => mini(P.camera.mini) }),
     ...(P.inside.portFlex.board && { [`${id}_port_front`]: () => board(portBoard(P), 'front'), ...(P.inside.portFlex.board.faces.inner && { [`${id}_port_inner`]: () => board(portBoard(P), 'inner') }) }),
     [`${id}_board_front`]: () => board(P, 'front'), [`${id}_board_inner`]: () => board(P, 'inner'), ...(P.board.stack && { [`${id}_board_radio`]: () => board(P, 'radio'), [`${id}_board_under`]: () => board(P, 'under') }),
   };
@@ -260,6 +267,14 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(smallgrain11ultra, {
+      shiny: true, mark: smallgrainBack(smallgrain.devices.smallgrain11ultra, '11 V 6.1 A'), cell: { brand: smallgrain.name, model: 'GB-11U', volts: 3.87, limit: 4.45, mah: 5000 },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 84, sky: ['#120c0a', '#5a2f1c', '#e0a060'], folds: [[0.3, 0.38, 0.56, 0.6, '#ffd9a0', '#a8552a', 'rgba(255,255,255,.22)'], [0.72, 0.52, 0.84, 0.62, '#4a2418', '#0c0706', 'rgba(255,255,255,.12)']] }),
+    }),
+    ...model(smallgrain11, {
+      mark: smallgrainBack(smallgrain.devices.smallgrain11, '11 V 5.0 A'), cell: { brand: smallgrain.name, model: 'GB-11A', volts: 3.87, limit: 4.45, mah: 4600 },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 84, sky: ['#0a1420', '#2c5a78', '#e8c9a4'], folds: [[0.28, 0.4, 0.58, 0.58, '#f7e3c4', '#4f86a0', 'rgba(255,255,255,.24)'], [0.7, 0.54, 0.86, 0.6, '#1d3c55', '#060c14', 'rgba(255,255,255,.14)']] }),
+    }),
     ...model(smallgrain10ultra, {
       shiny: true, mark: smallgrainBack(smallgrain.devices.smallgrain10ultra, '20 V 6.0 A'), cell: { brand: smallgrain.name, model: 'GB-10U', volts: 3.87, limit: 4.45, mah: 4500 },
       wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 84, sky: ['#120f1c', '#6b3f63', '#f3a56b'], folds: [[0.28, 0.4, 0.58, 0.58, '#ffd9a8', '#a9525c', 'rgba(255,255,255,.24)'], [0.7, 0.54, 0.86, 0.6, '#4b2a55', '#0d0815', 'rgba(255,255,255,.14)']] }),

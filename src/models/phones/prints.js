@@ -60,7 +60,7 @@ export const PRINTS = [
   // Bitmap 10
   ['CRUNCH', 'G5', 'AQ5-25', '2526'], ['MGP113A', '1062', '2527'], ['ASP-10', 'L 8R', '2530'], ['MVB-10', '0.17A'],
   // Smallgrain 10 Ultra
-  ['ZOOM 120X'],
+  ['ZOOM 120X'], ['108MP OIS'],
 ];
 function indexOf(print) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0;
