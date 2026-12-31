@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as milkyway24plus } from '../../models/phones/specs/milkyway24plus.js';
 import { spec as milkyway24 } from '../../models/phones/specs/milkyway24.js';
 import { spec as milkyway23ultra } from '../../models/phones/specs/milkyway23ultra.js';
 import { spec as milkyway23plus } from '../../models/phones/specs/milkyway23plus.js';
@@ -114,6 +115,15 @@ function sheet({ spec: P, colours, price, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_samwich_milkyway24plus', company: 'samwich', model: 'milkyway24plus', spec: milkyway24plus, year: 2024, weightG: 196, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 999, usedWorking: [330, 480], broken: [80, 175] }, chip: 'QUORK SD8G3', screen: { inches: 6.7, px: [1440, 3120], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide', '10 MP tele 3x'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 4900, volts: 3.88, fullVolts: 4.47, connection: 'ribbon', heldBy: 'strong glue' },
+    colours: { black: 'Black', grey: 'Marble grey', violet: 'Dark violet', yellow: 'Pale yellow', green: 'Jade green', sapphire: 'Sapphire blue', orange: 'Sandstone orange' },
+    look: 'The Milkyway 24 in a bigger body: flat sides, nearly flat glass on both faces, very thin equal borders and a small round camera hole at the top middle of the screen. Three equal round lenses stand straight out of the matte back glass in a column, with a small lamp beside them. The bottom edge has one long loudspeaker slot. Under the back lies a steel plate under one large pale blue foil with a single small amber tag in its middle, and a black heat sheet that reaches down over the lower cover and is cut away round the aerial cable. The ear speaker is part of the whole upper cover. The main board is two boards on top of each other; two gold screw rings stand side by side at its upper edge, and its big shield has a bulge on one side.',
+    unverified: { 'screws.port': 'Drawn shorter than the real ones because they end in the middle plate.', 'battery.fullVolts': 'Taken over from the Milkyway 23.', 'camera height': 'How far the lenses stand out is judged from pictures.', board: 'Outline, plugs, the big shield and the parts beside it are measured; what lies under the shields and between the two boards is taken over from the Milkyway 23, because no source shows this board opened.', vibration_motor: 'No source shows it; place taken over from the Milkyway 23.', buttons_right: 'The real side keys touch the board with springs; ours has a small plug.', colours: 'Colour shades are judged from pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S288', 'S289'], colours: ['S284'], battery: ['S290'], board: ['S291', 'S292'], portBoard: ['S293'] },
+  }),
   sheet({
     id: 'phn_samwich_milkyway24', company: 'samwich', model: 'milkyway24', spec: milkyway24, year: 2024, weightG: 167, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 799, usedWorking: [270, 400], broken: [65, 145] }, chip: 'QUORK SD8G3', screen: { inches: 6.2, px: [1080, 2340], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide', '10 MP tele 3x'], front: '12 MP' },
