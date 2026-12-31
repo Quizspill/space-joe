@@ -167,3 +167,4 @@ Both hold the screen's 60 fps cap up to 16 phones; under heavy load three.js is 
 - 2026-12-31 (phones): Ledge 30 Ultra: the main board, the place of the second board and the lower cover are judged from shop photos of the frame and cover, because no photo shows them in place
 - 2026-12-31 (phones): Ledge 40 Pro: the vibration motor's place, the main board and the main cable's path are judged from the frame photo; the screen comes off only after the battery, because its cable runs beneath
 - 2026-12-31 (phones): Ledge 50 Ultra: the main board, cover, coil and vibration motor are judged from the frame photo; the glossy camera plate stops just short of the edge instead of flowing over it
+- 2026-12-31 (phones): Ledge 60 Pro: new woven cloth material; processor maker is called MEDLEY; frame, main board, cover and plug places are judged from the glue sheets, cables and boards

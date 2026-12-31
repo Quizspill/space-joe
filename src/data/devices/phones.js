@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as ledge60pro } from '../../models/phones/specs/ledge60pro.js';
 import { spec as ledge50ultra } from '../../models/phones/specs/ledge50ultra.js';
 import { spec as ledge40pro } from '../../models/phones/specs/ledge40pro.js';
 import { spec as ledge30ultra } from '../../models/phones/specs/ledge30ultra.js';
@@ -158,6 +159,22 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_motormoth_ledge60pro', company: 'motormoth', model: 'ledge60pro', spec: ledge60pro, year: 2025, weightG: 186, chargePort: 'USB-C', waterproof: 'IP69',
+    price: { new: 600, usedWorking: [290, 400], broken: [65, 145] }, chip: 'MEDLEY T8350X', screen: { inches: 6.7, px: [1220, 2712], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '50 MP ultrawide', '10 MP 3x zoom'], front: '50 MP' },
+    battery: { kind: 'Li-ion pouch', mAh: 6000, volts: 3.88, fullVolts: 4.53, connection: 'ribbon', heldBy: 'two shaped glue pads, no pull strip' },
+    colours: { blue: 'Bright blue woven back', grey: 'Grey-green woven back', grape: 'Grape, soft leather-like back' },
+    own: {
+      battery: ['Very large silver battery with black ends', 'two shaped glue pads under it with a clear lane between them for the cables; needs alcohol or gentle heat and a flat tool', 'ribbon', 'sell', [0.06, 0.12]], coil: ['Dark cover over the main board with printed aerials; the charging coil hangs from it in a long black sheet', 'ten screws', 'contacts', 'sell', [0.02, 0.05]],
+      lower_cover: ['Dark cover over the two small boards, with printed aerials', 'six screws', 'contacts', 'keep', [0.003, 0.01]], loudspeaker: ['Loudspeaker box with a silver lid and contact pads', 'two screws', 'contacts', 'sell', [0.01, 0.03]], sensor_cover: ['Light sensor with two small windows and its thin cable', 'light glue', 'ribbon', 'keep', [0.003, 0.01]],
+      port_cable: ['Wide amber cable from the main board to both small boards', 'light glue, two plugs at the top and three at the bottom; the battery must come out first', 'ribbon', 'keep', [0.005, 0.015]], antenna_cable: ['Thin black aerial wire', 'clipped in beside the battery, small round plugs', 'ribbon', 'keep', [0.003, 0.01]],
+      earpiece: ['Large ear speaker with four mesh windows in a steel lid; it also plays music', 'light glue', 'contacts', 'sell', [0.01, 0.03]], port: ['Wide small board with the charge port, spring contacts and a microphone', 'the screws of its cover', 'ribbon', 'sell', [0.03, 0.06]], port_board: ['Small board with a round corner and the card reader', 'the screws of its cover', 'ribbon', 'sell', [0.01, 0.03]],
+      rear_camera: ['Three rear cameras: a big main one, a wide-angle one below it and a small zoom beside it', 'glue; three plugs', 'ribbon', 'sell', [0.07, 0.15]], front_camera: ['Front camera in the middle with a short cable', 'light glue', 'ribbon', 'sell', [0.02, 0.05]], buttons_left: ['Cable of the helper key', 'light glue', 'ribbon', 'keep', [0.003, 0.01]],
+    },
+    look: 'A slim, light phone with a screen that curves down on all sides. Its back feels like woven cloth in bright blue or grey-green, or like soft leather in grape, with a moth in a ring above the middle. At the top left the back swells out softly, and four equal black rings stand on it in a square: three hold lenses, the fourth holds a lamp and a small sensor window. The volume and power buttons sit on the right, a helper key high on the left, two long speaker slots at the bottom. Inside, a dark cover carries the charging coil in a long black sheet over a very large silver battery with black ends. Under the battery run a wide amber cable with two plugs at the top and three at the bottom, and the amber screen cable, between two shaped glue pads. At the bottom are the loudspeaker with a silver lid, a wide port board with three plugs, and a card reader board.',
+    unverified: { 'main board': 'Not seen; laid out by us in the space the cameras and the battery leave.', frame: 'Not seen from the inside; its floor, screw places and copper plate are judged from the glue sheets and from the Ledge 50 Ultra.', 'top cover and coil': 'Not seen; made in the style of the Ledge 40 Pro.', 'plugs': 'The number of plugs on the main cable and the port board was seen, their exact places are judged; it is also judged that they lie on the side you see.', 'screen cable': 'Not seen; the clear lane between the glue pads shows roughly where cables run.', 'camera order': 'Which ring holds which lens is judged.', 'front camera and motor': 'Not seen.', colours: 'Colour shades are judged from pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S485', 'S486'], teardown: ['S487'], battery: ['S487'], outside: ['S487'], cameras: ['S486', 'S487'], board: ['S487'], portBoard: ['S487'], colours: ['S487'] },
+  }),
   sheet({
     id: 'phn_motormoth_ledge50ultra', company: 'motormoth', model: 'ledge50ultra', spec: ledge50ultra, year: 2024, weightG: 197, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 999, usedWorking: [360, 500], broken: [80, 175] }, chip: 'QUORK SD8SG3', screen: { inches: 6.7, px: [1220, 2712], hz: 144, kind: 'OLED' }, cameras: { rear: ['50 MP main', '50 MP ultrawide', '64 MP 3x folded zoom'], front: '50 MP' },

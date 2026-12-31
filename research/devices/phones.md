@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Motormoth Ledge 60 Pro | 2025 | $600 | $290 to $400 | $65 to $145 | 73.1 x 160.7 x 8.2 mm | 6000 mAh | 256, 256, 512, 512 GB |
 | Motormoth Ledge 50 Ultra | 2024 | $999 | $360 to $500 | $80 to $175 | 72.4 x 161.1 x 8.59 mm | 4500 mAh | 512, 1024 GB |
 | Motormoth Ledge 40 Pro | 2023 | $899 | $270 to $380 | $60 to $135 | 74 x 161.16 x 8.59 mm | 4600 mAh | 256 GB |
 | Motormoth Ledge 30 Ultra | 2022 | $899 | $230 to $330 | $50 to $115 | 73.5 x 161.76 x 8.39 mm | 4610 mAh | 128, 256, 512 GB |
@@ -137,6 +138,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Motormoth Ledge 60 Pro (2025, model MM-60P)
+
+A slim, light phone with a screen that curves down on all sides. Its back feels like woven cloth in bright blue or grey-green, or like soft leather in grape, with a moth in a ring above the middle. At the top left the back swells out softly, and four equal black rings stand on it in a square: three hold lenses, the fourth holds a lamp and a small sensor window. The volume and power buttons sit on the right, a helper key high on the left, two long speaker slots at the bottom. Inside, a dark cover carries the charging coil in a long black sheet over a very large silver battery with black ends. Under the battery run a wide amber cable with two plugs at the top and three at the bottom, and the amber screen cable, between two shaped glue pads. At the bottom are the loudspeaker with a silver lid, a wide port board with three plugs, and a card reader board.
+
+- **Outside:** 73.1 x 160.7 x 8.2 mm, 186 g, USB-C, IP69. Colours: Bright blue woven back, Grey-green woven back, Grape, soft leather-like back.
+- **Screen:** 6.7 inch OLED, 1220 x 2712, 120 Hz. **Cameras:** 50 MP main, 50 MP ultrawide, 10 MP 3x zoom; front 50 MP.
+- **Chip:** MEDLEY T8350X, 8 GB RAM. **Battery:** Li-ion pouch, 6000 mAh, 3.88 V (full 4.53 V), held by two shaped glue pads, no pull strip.
+- **Opens from:** the back. **Screws:** 10 x PH000 4.2 mm (dark cover over the main board with printed aerials; the charging coil hangs from it in a long black sheet); 6 x PH000 4 mm (dark cover over the two small boards, with printed aerials); 2 x PH000 3.4 mm (loudspeaker box with a silver lid and contact pads).
+- **Parts:** Metal frame with middle plate $8.5-23; Screen with display $58-122; Screen seal $0-0; Back glass with camera housing $8.5-23; Dark cover over the two small boards, with printed aerials $1-3; Light sensor with two small windows and its thin cable $1-3; Very large silver battery with black ends $17.5-35; Three rear cameras: a big main one, a wide-angle one below it and a small zoom beside it $20.5-43.5; Front camera in the middle with a short cable $6-14.5; Large ear speaker with four mesh windows in a steel lid; it also plays music $3-8.5; Loudspeaker box with a silver lid and contact pads $3-8.5; Round vibration motor $1.5-4.5; Wide small board with the charge port, spring contacts and a microphone $8.5-17.5; Small board with a round corner and the card reader $3-8.5; Wide amber cable from the main board to both small boards $1.5-4.5; Thin black aerial wire $1-3; Dark cover over the main board with printed aerials; the charging coil hangs from it in a long black sheet $6-14.5; Cable of the helper key $1-3; Right button strip $1.5-6; SIM tray $1.5-3; SIM reader $1-3; Main board $58-116; Steel shield over the main chips $0-1; Memory (RAM) chip $8.5-17.5; Storage chip $8.5-23; Power chip $3-8.5; Charging chip $1.5-4.5.
+- **UNVERIFIED:** main board: Not seen; laid out by us in the space the cameras and the battery leave. frame: Not seen from the inside; its floor, screw places and copper plate are judged from the glue sheets and from the Ledge 50 Ultra. top cover and coil: Not seen; made in the style of the Ledge 40 Pro. plugs: The number of plugs on the main cable and the port board was seen, their exact places are judged; it is also judged that they lie on the side you see. screen cable: Not seen; the clear lane between the glue pads shows roughly where cables run. camera order: Which ring holds which lens is judged. front camera and motor: Not seen. colours: Colour shades are judged from pictures. price: START VALUE.
+- **Sources:** specs S485 S486; teardown S487; battery S487; outside S487; cameras S486 S487; board S487; portBoard S487; colours S487
 
 ## Motormoth Ledge 50 Ultra (2024, model MM-50U)
 
@@ -1648,3 +1661,6 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S482 | Top phone of the moth company, 2024: size, weight, water rating, battery, charging, memory, screen; read through a web search | https://m.gsmarena.com/motorola_edge_50_ultra-12919.php |
 | S483 | Top phone of the moth company, 2024: hands-on: size, folded zoom, frame, charging; read through a web search | https://www.gsmarena.com/motorola_edge_50_ultra_handson-review-2691.php |
 | S484 | Top phone of the moth company, 2024: shop photos of 10 parts: frame from behind (nearly straight on, measured: screw posts, pockets, copper plate, screen cable, ear speaker), three backs, port board, battery with label, loudspeaker, bottom edge | https://2repair.parts/category/motorola-xt2401-edge-50-ultra-1704 |
+| S485 | Phone of the moth company, 2025: size and weight; read through a web search | https://m.gsmarena.com/motorola_edge_60_pro-review-2829.php |
+| S486 | Phone of the moth company, 2025: chip, memory, storage, cameras; read through a web search | https://m.gsmarena.com/motorola_edge_60_pro-13815.php |
+| S487 | Phone of the moth company, 2025: shop photos of 14 parts: three backs, glue sheets of back and battery, screen in its frame, battery with label, main cable, port board, card reader board, both speakers | https://2repair.parts/category/motorola-xt2507-edge-60-pro-1871 |
