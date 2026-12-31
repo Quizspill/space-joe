@@ -76,3 +76,21 @@ for (const sheet of Object.keys(sheets).filter((id) => id.startsWith('phn_'))) {
   console.log(`${sheet}: ${Object.keys(plan.parts).length} parts apart and together again`);
 }
 console.log('ok: practice phones');
+
+// A plug left out under a part that is already screwed down: the hints take the part off again, not round in circles.
+{
+  const { game, repair } = setup(1), r = () => game.state.repair;
+  repair.newGame(1);
+  assert.ok(repair.phoneJob('phn_samwich_milkyway26ultra', []));
+  repair.toBench('phone');
+  r().devices.phone.joints.port_usb.seat = 0;
+  const hand = createHand(repair, r);
+  for (let i = 0; i < 100 && !nextStep(r(), repair.tuning).job; i++) {
+    const step = nextStep(r(), repair.tuning);
+    assert.ok(hand.start(step.thing, step.flow).ok, step.say);
+    for (let t = 0; t < 900 && hand.now; t++) { game.step(1 / 30); if (hand.update(1 / 30).tint > 0.1) hand.letGo(); }
+    hand.stop();
+  }
+  assert.ok(nextStep(r(), repair.tuning).job && r().devices.phone.joints.port_usb.seat >= 1, `plug under a screwed part: ${nextStep(r(), repair.tuning).say}`);
+  console.log('ok: forgotten plug under a screwed part');
+}
