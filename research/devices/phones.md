@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Samwich Milkyway 26 | 2026 | $900 | $480 to $640 | $130 to $260 | 71.7 x 149.6 x 7.2 mm | 4300 mAh | 128, 256 GB |
 | Samwich Milkyway 25 Ultra | 2025 | $1299 | $620 to $860 | $150 to $320 | 77.6 x 162.8 x 8.2 mm | 5000 mAh | 256, 512, 1024 GB |
 | Samwich Milkyway 25 Edge | 2025 | $1099 | $430 to $620 | $120 to $240 | 75.6 x 158.2 x 5.8 mm | 3900 mAh | 256, 512 GB |
 | Samwich Milkyway 25 Plus | 2025 | $999 | $440 to $620 | $120 to $240 | 75.8 x 158.4 x 7.3 mm | 4900 mAh | 256, 512 GB |
@@ -99,6 +100,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Samwich Milkyway 26 (2026, model SW-26A)
+
+The small one of the 2026 family: flat metal sides with rounder corners, flat glass on both faces, and three equal lenses with dark rings on a raised pill of glass, the lamp beside it. Under the back lie a black heat sheet with four fan-shaped windows that show the copper coil, dark pressed fields below it, and black films with violet-grey aerial strips over the main board. A black upper cover holds the ear speaker under a steel plate, a lower cover carries the loudspeaker and three steel plates. Every rear camera sits in its own housing with its own screws. The main board is two boards on top of each other, with an L-shaped shield on the back. A black charging cable forks to two plugs on the port board, a narrow one feeds the aerials, and a wide flat motor lies in the frame above the port.
+
+- **Outside:** 71.7 x 149.6 x 7.2 mm, 167 g, USB-C, IP68. Colours: Cobalt violet, Sky blue, Black, White, Silver shadow, Pink gold.
+- **Screen:** 6.3 inch OLED, 1080 x 2340, 120 Hz. **Cameras:** 50 MP main, 12 MP ultrawide, 10 MP tele 3x; front 12 MP.
+- **Chip:** QUORK SD8E, 12 GB RAM. **Battery:** Li-ion pouch, 4300 mAh, 3.9 V (full 4.5 V), held by a wrap with pull tabs.
+- **Opens from:** the back. **Screws:** 6 x PH000 3.5 mm (charging coil with its steel plate); 5 x PH000 3.5 mm (ear speaker); 6 x PH000 3.5 mm (loudspeaker with the lower cover); 3 x PH000 3.5 mm (main board); 2 x PH000 1.9 mm (small board with the charge port).
+- **Parts:** Metal frame with middle plate $14.5-38.5; Screen with display $96-201.5; Screen seal $0-0; Back glass with camera housing $14.5-38.5; Battery $19-48; Rear cameras $38.5-86.5; Front camera $14.5-33.5; Ear speaker $5-14.5; Loudspeaker with the lower cover $5-14.5; Round vibration motor $2.5-7; Small board with the charge port $9.5-24; Long cable to the charge port $2.5-9.5; Long aerial cable $2.5-9.5; Charging coil with its steel plate $5-14.5; Right button strip $2.5-9.5; SIM tray $2.5-5; SIM reader $2-5; Main board $96-192; Radio board $14.5-38.5; Steel shield over the main chips $0-2; Memory (RAM) chip $14.5-29; Storage chip $14.5-38.5; Power chip $5-14.5; Charging chip $2.5-7.
+- **UNVERIFIED:** screws.port: Drawn shorter than the real ones because they end in the middle plate. board: The back face is measured, apart from a small part of its lower edge that a thumb hides in the photo; the screen side, the chips under the shields and the layout between the two boards are taken over from the Milkyway 25. chip: The real phone has a newer chip of the same maker; ours carries the same label as the 2025 family. cables: Which leg of the forked cable carries what, and where hidden cables run, is our reading. buttons_right: The real side keys touch the board with springs; ours has a small plug. camera height: How far the lens island stands out is judged from pictures. colours: Colour shades are judged from descriptions and pictures. price: START VALUE.
+- **Sources:** specs S326 S327; colours S327; battery S329; board S328; portBoard S329; cameras S329; outside S329
 
 ## Samwich Milkyway 25 Ultra (2025, model SW-25D)
 
@@ -995,3 +1008,7 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S323 | big pen model of 2025 from the big rival: port board, bottom edge; photos, straightened and measured | https://www.ifixit.com/Guide/Guide/204766 |
 | S324 | big pen model of 2025 from the big rival: four cameras and their plugs; photos | https://www.ifixit.com/Guide/Guide/204797 |
 | S325 | big pen model of 2025 from the big rival: back cover; photos | https://www.ifixit.com/Guide/Guide/204688 |
+| S326 | small top model of 2026 from the big rival: size, weight, price, battery, cameras, compared with its two bigger sisters; read through a web search | https://www.engadget.com/mobile/smartphones/samsung-galaxy-s26-vs-s26-vs-s26-ultra-comparing-the-three-new-phones-181047172.html |
+| S327 | small top model of 2026 from the big rival: spec sheet, memory, colours; read through a web search | https://fi.google.com/about/phones/samsung-galaxy-s26-specs |
+| S328 | small top model of 2026 from the big rival: back face of the main board; photo, straightened and measured | https://www.notebookcheck.net/The-Galaxy-S26-might-be-more-repairable-than-iPhone-17-shows-YouTube-teardown.1256905.0.html |
+| S329 | small top model of 2026 from the big rival: spare parts one by one: coil with heat sheet, both covers, port board, cables, cameras, battery label, frame, back cover; photos, straightened and measured | https://2repair.parts/category/samsung-sm-s942-galaxy-s26-2080 |
