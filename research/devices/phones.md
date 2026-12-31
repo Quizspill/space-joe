@@ -32,6 +32,8 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Mango Pulse 16 | 2024 | $799 | $380 to $490 | $110 to $200 | 71.6 x 147.6 x 7.8 mm | 3561 mAh | 128, 256, 512 GB |
 | Mango Pulse 16 Jumbo | 2024 | $899 | $440 to $560 | $130 to $230 | 77.8 x 160.9 x 7.8 mm | 4674 mAh | 128, 256, 512 GB |
 | Mango Pulse 16 Slice | 2025 | $599 | $300 to $390 | $80 to $160 | 71.5 x 146.7 x 7.8 mm | 4005 mAh | 128, 256, 512 GB |
+| Mango Pulse 17 | 2025 | $799 | $520 to $640 | $160 to $280 | 71.5 x 149.6 x 8 mm | 3692 mAh | 256, 512 GB |
+| Mango Pulse 17 Slice | 2026 | $599 | $400 to $500 | $110 to $210 | 71.5 x 146.7 x 7.8 mm | 4005 mAh | 256, 512 GB |
 | Mango Pulse 15 Nectar | 2023 | $999 | $330 to $450 | $90 to $190 | 71.5 x 147 x 8.3 mm | 3274 mAh | 128, 256, 512, 1024 GB |
 | Mango Pulse 15 Nectar Jumbo | 2023 | $1199 | $430 to $560 | $120 to $240 | 76.7 x 159.9 x 8.3 mm | 4440 mAh | 256, 512, 1024 GB |
 
@@ -146,6 +148,30 @@ The plain, cheaper one: black or white, flat metal sides, matte glass back with 
 - **UNVERIFIED:** screws.board: The real ones are hexagon standoffs; ours are cross screws of 2.4 mm. battery.heldBy: The glue of the real one lets go when a small current runs through it for a minute; ours is pulled out by its tab. screws.rear_camera: The real one has a fourth screw for a spacer under the camera cable. screws.loudspeaker: The real one also has a three-point screw. sim: Place of the SIM tray and its reader is an estimate. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
 - **Sources:** specs S62; opening S63 S64; battery S65; board S66; cameras S66; speakers S67 S68; motor S69
 
+## Mango Pulse 17 (2025, model MP17-A)
+
+Soft colours and a picture that nearly fills the front: matte glass back, metal sides in the same colour, and a darker upright pill in the top left corner with two ringed lenses above each other. The round lamp sits beside the pill in the glass. Power button and a flat touch key for the camera on the right; a small action button, two volume buttons and the SIM tray on the left. It opens from the back.
+
+- **Outside:** 71.5 x 149.6 x 8 mm, 177 g, USB-C, IP68. Colours: Lavender, Mist blue, Sage, White, Black.
+- **Screen:** 6.3 inch OLED, 1206 x 2622, 120 Hz. **Cameras:** 48 MP main, 48 MP ultrawide; front 18 MP.
+- **Chip:** PIT-19, 8 GB RAM. **Battery:** Li-ion pouch, 3692 mAh, 3.88 V (full 4.5 V), held by one glue sheet with a silver tab.
+- **Opens from:** the back. **Screws:** 2 x P2 7.7 mm (back glass with camera housing); 4 x PH000 3.5/1.4/1 mm (board cover); 2 x TRI0 1 mm (middle cover); 2 x TRI0 1.3 mm (lower cover); 1 x TRI0 0.9 mm (sensor plug cover); 1 x TRI0 0.9 mm (screen plug cover); 5 x PH000 2.9 mm (main board); 3 x PH000 2.3/4.7/3.2 mm (rear cameras); 5 x PH000 2/1.4 mm (ear speaker); 4 x PH000 1.5/2/2.9 mm (loudspeaker); 4 x PH000 1.8/2.2/1.7 mm (vibration motor); 2 x PH000 1 mm (charge port with cable board).
+- **Parts:** Metal frame with middle plate $15.5-41.5; Screen with display $104-218.5; Screen seal $0-0; Back glass with camera housing $15.5-41.5; Board cover $1-3; Middle cover $1-3; Lower cover $1-3; Screen plug cover $1-3; Sensor plug cover $1-3; Battery pull strip $0-0; Battery $21-52; Rear cameras $41.5-93.5; Front camera $15.5-36.5; Ear speaker $5-15.5; Loudspeaker $5-15.5; Vibration motor $5-10.5; Charge port with cable board $10.5-26; Wireless charging coil $5-15.5; Left button strip $2.5-10.5; Right button strip $2.5-10.5; SIM tray $2.5-5; SIM reader $2-5; Main board $104-208; Radio board $15.5-41.5; Memory (RAM) chip $15.5-31; Storage chip $15.5-41.5; Power chip $5-15.5; Charging chip $2.5-8.
+- **UNVERIFIED:** screws.board: The real ones are hexagon standoffs; ours are cross screws of 2.9 mm. battery.heldBy: The glue of the real one lets go when a small current runs through it for a minute; ours is pulled out by its tab. screws.earpiece: The real one has a sixth screw. sim: Height of the SIM tray on the side is an estimate. positions: Only the outside, opening, battery and screen guides exist for the real one; the rest is taken over from the year before. price: START VALUE.
+- **Sources:** specs S70; opening S71 S72; battery S73; board S52; cameras S52; speakers S53 S54; motor S55; chips S52
+
+## Mango Pulse 17 Slice (2026, model MP17-S)
+
+The plain, cheaper one: soft pink, white or black, flat metal sides, matte glass back with a single big ringed lens alone in the top left corner, a tiny microphone hole and a small lamp beside it. A notch at the top of the picture. Power button on the right; a small action button, two volume buttons and the SIM tray on the left. It opens from the back: a long battery, a narrow board on the right, one camera in the corner, a ring of magnets in the back glass.
+
+- **Outside:** 71.5 x 146.7 x 7.8 mm, 169 g, USB-C, IP68. Colours: Soft pink, White, Black.
+- **Screen:** 6.1 inch OLED, 1170 x 2532, 60 Hz. **Cameras:** 48 MP main; front 12 MP.
+- **Chip:** PIT-19, 8 GB RAM. **Battery:** Li-ion pouch, 4005 mAh, 3.88 V (full 4.5 V), held by one glue sheet with a silver tab.
+- **Opens from:** the back. **Screws:** 2 x P2 7.8 mm (back glass with camera housing); 2 x TRI0 1.3/1 mm (board cover); 1 x TRI0 1 mm (middle cover); 2 x TRI0 1.3 mm (lower cover); 1 x TRI0 0.9 mm (sensor plug cover); 1 x TRI0 0.9 mm (screen plug cover); 2 x PH000 1.5/1 mm (charge port with cable board); 5 x PH000 2.4 mm (main board); 3 x PH000 2.3/2.5 mm (rear cameras); 4 x PH000 1.5/1.6 mm (ear speaker); 4 x PH000 1.4/1.7 mm (loudspeaker); 3 x PH000 2.2/2.1 mm (vibration motor).
+- **Parts:** Metal frame with middle plate $12-32; Screen with display $80-168; Screen seal $0-0; Back glass with camera housing $12-32; Board cover $1-2.5; Middle cover $1-2.5; Lower cover $1-2.5; Screen plug cover $1-2.5; Sensor plug cover $1-2.5; Battery pull strip $0-0; Battery $16-40; Rear cameras $32-72; Front camera $12-28; Ear speaker $4-12; Loudspeaker $4-12; Vibration motor $4-8; Charge port with cable board $8-20; Wireless charging coil $4-12; Left button strip $2-8; Right button strip $2-8; SIM tray $2-4; SIM reader $1.5-4; Main board $80-160; Radio board $12-32; Memory (RAM) chip $12-24; Storage chip $12-32; Power chip $4-12; Charging chip $2-6.
+- **UNVERIFIED:** screws.board: The real ones are hexagon standoffs; ours are cross screws of 2.4 mm. battery.heldBy: The glue of the real one lets go when a small current runs through it for a minute; ours is pulled out by its tab. screws.rear_camera: The real one has a fourth screw for a spacer under the camera cable. screws.loudspeaker: The real one also has a three-point screw. sim: Place of the SIM tray and its reader is an estimate. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
+- **Sources:** specs S74; opening S75 S76; battery S77; board S78; cameras S78; speakers S79 S80; motor S81
+
 ## Mango Pulse 15 Nectar (2023, model MP15-N)
 
 Flat screen and flat matte metal sides with round corners. Matte glass back in one soft colour with a shiny mango mark in the middle. A raised square camera island in the top left corner with three big ringed lenses in a triangle, a round lamp above the third one and a dark depth sensor below it. Power button on the right; a short action button, two volume buttons and the SIM tray on the left.
@@ -245,3 +271,15 @@ The Pulse 15 Nectar grown by 5 mm in width and 13 mm in height, with the same fl
 | S67 | cheaper model of 2025: ear speaker, screws of 1.1 to 1.6 mm | https://www.ifixit.com/Guide/Guide/186616 |
 | S68 | cheaper model of 2025: loudspeaker, screws of 1.3 to 1.7 mm | https://www.ifixit.com/Guide/Guide/186618 |
 | S69 | cheaper model of 2025: vibration motor, screws of 2.1 and 2.2 mm | https://www.ifixit.com/Guide/Guide/186673 |
+| S70 | base model of 2025: size, weight, screen, memory versions, battery, cameras, colours | https://www.gsmarena.com/apple_iphone_17-14050.php |
+| S71 | base model of 2025: back glass, plug cover | https://www.ifixit.com/Guide/Guide/196399 |
+| S72 | base model of 2025: screen, plug covers with screws of 0.9 mm | https://www.ifixit.com/Guide/Guide/196400 |
+| S73 | base model of 2025: battery | https://www.ifixit.com/Guide/Guide/196398 |
+| S74 | cheaper model of 2026: size, weight, memory versions, colours | https://www.gsmarena.com/apple_iphone_17e-14487.php |
+| S75 | cheaper model of 2026: back glass, plug covers | https://www.ifixit.com/Guide/Guide/212406 |
+| S76 | cheaper model of 2026: screen | https://www.ifixit.com/Guide/Guide/212404 |
+| S77 | cheaper model of 2026: battery | https://www.ifixit.com/Guide/Guide/212408 |
+| S78 | cheaper model of 2026: rear camera, board top | https://www.ifixit.com/Guide/Guide/212446 |
+| S79 | cheaper model of 2026: ear speaker | https://www.ifixit.com/Guide/Guide/212434 |
+| S80 | cheaper model of 2026: loudspeaker | https://www.ifixit.com/Guide/Guide/212443 |
+| S81 | cheaper model of 2026: vibration motor | https://www.ifixit.com/Guide/Guide/212447 |

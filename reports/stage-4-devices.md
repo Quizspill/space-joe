@@ -13,6 +13,8 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 7. Mango Pulse 16 | 2024 base model | `pulse16-*.jpg` | 353 | 524,556 / 297,484 / 18,520 |
 | 8. Mango Pulse 16 Jumbo | big 2024 base model | `pulse16jumbo-*.jpg` | 353 | 525,612 / 298,540 / 18,520 |
 | 9. Mango Pulse 16 Slice | cheaper model of early 2025 | `pulse16slice-*.jpg` | 325 | 427,808 / 246,816 / 17,614 |
+| 10. Mango Pulse 17 | 2025 base model | `pulse17-*.jpg` | 353 | 524,628 / 297,556 / 18,520 |
+| 11. Mango Pulse 17 Slice | cheaper model of early 2026 | `pulse17slice-*.jpg` | 326 | 428,216 / 247,224 / 17,614 |
 
 **Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB). The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
 
@@ -48,6 +50,12 @@ All phones:
 ### Pulse 16 Slice
 
 - Own: one big lens standing alone in the glass (no camera island), notch, narrow board along the right edge with its own modem chips, long battery, no ring of magnets, black and white only.
+
+### Pulse 17 and 17 Slice
+
+- Pulse 17: taller and 0.2 mm thicker body, larger picture in thin black edges, two 48 MP cameras, newer processor, five soft colours, 256 or 512 GB. Its insides follow the Pulse 16: for the real one only opening, battery and screen guides exist.
+- Pulse 17 Slice: the 16 Slice with a magnet ring in the back, newer processor, soft pink as a third colour.
+- Corrected at the same time: the black edge around the picture of the Pulse 15 and 16 pairs is now 3.25 mm (was 2.6), worked out from the real screen size.
 
 ### For the repair table
 

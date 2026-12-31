@@ -20,6 +20,8 @@ export const PRINTS = [
   ['PIT-18', 'MGA1801', 'L09KW511', '2424'], ['QUORK', 'SD71M', 'JE420GMW', '002'], ['MCM-48F', 'F1.6', '24270391'], ['MSP-16', 'L 8R', '2425'], ['MVB-16', '0.17A'], ['MSP-16J', 'L 8R', '2426'], ['MVB-16J', '0.19A'],
   // Pulse 16 Slice
   ['MGC4020', 'MGA1C02', 'N4KW502'], ['MGC4080', '2501'], ['MCM-48S', 'F1.6', '24480117'], ['MSP-16S', 'L 8R', '2502'], ['MVB-16S', '0.17A'],
+  // Pulse 17
+  ['PIT-19', 'MGA1901', 'L08KW526', '2525'], ['MCM-48V', 'F2.2', '25270418'],
 ];
 export function printUV(print, w, h) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0, s = Math.max(w, h);
