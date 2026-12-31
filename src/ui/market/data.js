@@ -3,11 +3,16 @@
 import { rng } from '../../materials/tex.js';
 import { bluetoothSpeakers } from '../../data/devices/bluetooth-speakers.js';
 import { readySpeakers } from '../../world/speaker-models.js';
+import { phones } from '../../data/devices/phones.js';
+import { phoneFaultsFor } from '../../repair/repair.js';
 
 export const CONDITIONS = ['New', 'Used, like new', 'Used, good', 'Used, fair', 'For parts or not working'];
 export const BROKEN = CONDITIONS[4];
 export const AUCTION_DAYS = [1, 3, 5, 7];
-const DAY = 1440, SHIP = { speaker: 6, thing: 9 };
+const DAY = 1440, SHIP = { speaker: 6, thing: 9, phone: 6, part: 4 };
+const TABLE_ROOM = 5; // as many as the table and shelf have places for (src/world/table.js, FREE)
+// Phone parts that can be fitted (src/repair/guide.js PHONE_PARTS)
+const PARTS = { screen: 'screen', back_glass: 'back glass', battery: 'battery', rear_camera: 'camera', loudspeaker: 'loudspeaker', port: 'charging port', buttons_right: 'button strip' };
 
 // STAND-IN second-hand gear besides speakers: things that have a 3D model, so their photos can be taken.
 const THINGS = [
@@ -80,11 +85,28 @@ export function createMarket(game) {
 
   const speakerName = (s) => game.names.companies[s.company].devices[s.model].name;
 
-  /** One stand-in listing. */
-  function listing(market, age = random() * 3 * DAY) {
-    const r = random, seller = person(market), speaker = r() < 0.72;
+  const phoneName = (s) => game.names.companies[s.company].devices[s.model].short;
+  const phoneSheet = (id) => phones.find((s) => s.id === id);
+
+  /** One stand-in listing. want: { sheet, slot } makes a phone part listing for that slot. */
+  function listing(market, age = random() * 3 * DAY, want = null) {
+    const r = random, seller = person(market), roll = want ? 0.8 : r();
     let item, value, condition, description, category = 'Electronics';
-    if (speaker) {
+    if (roll >= 0.5 && roll < 0.75) {
+      const sheet = pickOf(r, phones), broken = r() < 0.6, colour = pickOf(r, sheet.variants.filter((v) => v.kind === 'colour'));
+      const fault = broken ? pickOf(r, phoneFaultsFor(sheet.id)) : null, [lo, hi] = broken ? sheet.price.broken : sheet.price.usedWorking;
+      value = lo + (hi - lo) * r();
+      condition = broken ? BROKEN : pickOf(r, CONDITIONS.slice(1, 4));
+      item = { kind: 'phone', sheet: sheet.id, colour: colour.id, faults: fault ? [fault.type] : [], name: `${game.names.companies[sheet.company].devices[sheet.model].name}, ${colour.label}` };
+      description = fault ? fault.says : 'Works fine. Reset and ready to use.';
+    } else if (roll >= 0.75 && roll < 0.85) {
+      const sheet = want ? phoneSheet(want.sheet) : pickOf(r, phones), slot = want?.slot ?? pickOf(r, Object.keys(PARTS));
+      const [lo, hi] = sheet.parts.find((p) => p.id === slot).value;
+      value = Math.max(2, lo + (hi - lo) * r());
+      condition = CONDITIONS[1];
+      item = { kind: 'part', sheet: sheet.id, slot, name: `New ${PARTS[slot]} for ${phoneName(sheet)}` };
+      description = 'Spare part, never fitted. Fits this model only.';
+    } else if (roll < 0.5) {
       const sheet = pickOf(r, bluetoothSpeakers.filter((s) => readySpeakers.includes(s.id))), broken = r() < 0.45;
       const colour = pickOf(r, sheet.variants.filter((v) => v.kind === 'colour'));
       const [lo, hi] = broken ? sheet.price.broken : sheet.price.usedWorking;
@@ -138,7 +160,71 @@ export function createMarket(game) {
     const item = { id: newId('i'), seed: l.id, ...l.item, title: l.item.name, category: l.category, condition: l.condition, paid: price, from, day: game.clock.day, value: l.value, listed: null };
     inventory().push(item);
     l.sold = true;
+    if (item.kind === 'speaker' || item.kind === 'phone') { build(item, l.description); if (item.dev && room()) game.repair.shelve(item.dev, false); }
+    stockParts();
     return item;
+  }
+
+  // ---- the things that can be repaired ----
+  const devices = () => game.state.repair?.devices;
+  const room = () => Object.values(devices() ?? {}).filter((d) => !d.stored && d.done !== 'return').length < TABLE_ROOM;
+
+  /** Makes the real device of a bought phone or speaker, put away. */
+  function build(item, story = '') {
+    const made = game.repair?.stockDevice({ sheet: item.sheet, colour: item.colour, faults: item.faults, broken: item.condition === BROKEN, story });
+    if (made) item.dev = made.id;
+  }
+
+  /** What it is worth and what a buyer would find, after whatever was done to it on the table. */
+  function refresh(item) {
+    if (!game.repair || !devices()?.[item.dev]) return item;
+    const { works, whole } = game.repair.appraise(item.dev), good = works && whole;
+    const sheet = phoneSheet(item.sheet) ?? bluetoothSpeakers.find((s) => s.id === item.sheet);
+    const [lo, hi] = good ? sheet.price.usedWorking : sheet.price.broken;
+    item.condition = good ? (item.condition === BROKEN ? CONDITIONS[2] : item.condition) : BROKEN;
+    item.value = cents((lo + hi) / 2);
+    return item;
+  }
+
+  /** Joe's own devices on the table are his to sell too. */
+  function sync() {
+    for (const [id, d] of Object.entries(devices() ?? {})) {
+      if (d.role !== 'own' || inventory().some((i) => i.dev === id)) continue;
+      const phone = phoneSheet(d.sheet), sheet = phone ?? bluetoothSpeakers.find((s) => s.id === d.sheet);
+      const name = phone ? game.names.companies[sheet.company].devices[sheet.model].name : `${speakerName(sheet)} speaker`;
+      const title = `${name}, ${sheet.variants.find((v) => v.id === d.colour)?.label ?? ''}`;
+      inventory().push({ id: newId('i'), dev: id, kind: phone ? 'phone' : 'speaker', sheet: d.sheet, colour: d.colour, name: title, title, category: 'Electronics', condition: CONDITIONS[2], paid: 0, from: 'yours', day: game.clock.day, value: 0, listed: null });
+    }
+  }
+  const owned = () => { sync(); inventory().forEach(refresh); return inventory(); };
+
+  /** Gets a thing out onto the table, or puts it away. */
+  function place(itemId) {
+    const item = find(inventory(), itemId);
+    if (!item || item.listed || (item.kind !== 'phone' && item.kind !== 'speaker')) return fail('That cannot go on the table.');
+    if (!devices()?.[item.dev]) build(item);
+    if (!devices()?.[item.dev]) return fail('Start repairing first.');
+    const stored = devices()[item.dev].stored;
+    if (stored && !room()) return fail('The table is full. Put something away first.');
+    if (game.state.world?.places?.[item.dev] === 'hands') return fail('Put it down first.');
+    game.repair.shelve(item.dev, !stored);
+    persist();
+    return { ok: true, stored: !stored };
+  }
+  const onTable = (item) => !!devices()?.[item.dev] && !devices()[item.dev].stored;
+
+  /** A bought phone that needs a part must always be able to get one. */
+  function stockParts() {
+    for (const item of inventory()) {
+      const d = item.kind === 'phone' && devices()?.[item.dev];
+      if (!d) continue;
+      for (const slot of new Set([...d.truth.filter((f) => f.swap).map((f) => f.at), ...d.damage.map((x) => x.at)])) {
+        const same = (x) => x.kind === 'part' && x.sheet === d.sheet && x.slot === slot;
+        if (!PARTS[slot] || inventory().some(same) || M().listings.some((l) => l.market === 'ebuy' && !l.sold && !l.auction && same(l.item))) continue;
+        const l = listing('ebuy', 0, { sheet: d.sheet, slot });
+        delete l.auction;
+      }
+    }
   }
 
   function order(l, price, shipping, status) {
@@ -257,15 +343,18 @@ export function createMarket(game) {
 
   /** draft: { market, itemId, title, price, condition, description, firm, mode: 'fixed'|'auction', days, reserve, freeShipping } */
   function publish(draft) {
+    sync();
     const item = find(inventory(), draft.itemId);
     if (!item || item.listed) return fail('Choose something you own that is not listed yet.');
+    if (game.state.world?.places?.[item.dev] === 'hands') return fail('Put it down first.');
+    refresh(item);
     const price = Number(draft.price);
     if (!(price >= 1 && price <= 100000)) return fail('Set a price of $1 or more.');
     const title = String(draft.title ?? '').trim().slice(0, 80);
     if (!title) return fail('Give it a title.');
     const ebuy = draft.market === 'ebuy', auction = ebuy && draft.mode === 'auction';
     const l = {
-      id: newId('m'), market: draft.market, itemId: item.id, seed: item.seed, item: { kind: item.kind, sheet: item.sheet, colour: item.colour, key: item.key }, was: item.condition, title, price: cents(price), condition: CONDITIONS.includes(draft.condition) ? draft.condition : item.condition,
+      id: newId('m'), market: draft.market, itemId: item.id, seed: item.seed, item: { kind: item.kind, sheet: item.sheet, colour: item.colour, key: item.key, slot: item.slot }, was: item.condition, title, price: cents(price), condition: CONDITIONS.includes(draft.condition) ? draft.condition : item.condition,
       description: String(draft.description ?? '').trim().slice(0, 400), firm: !!draft.firm, photos: [], postedAt: now(game), status: 'active', views: 0, value: item.value,
       shipping: ebuy ? (draft.freeShipping ? 0 : SHIP[item.kind]) : null, shipCost: ebuy ? SHIP[item.kind] : 0, honest: !(item.condition === BROKEN && draft.condition !== BROKEN),
     };
@@ -274,6 +363,7 @@ export function createMarket(game) {
       l.auction = { endsAt: now(game) + days * DAY, bid: l.price, bids: 0, reserve: cents(Math.max(0, Number(draft.reserve) || 0)) };
     }
     item.listed = l.id;
+    if (onTable(item)) game.repair.shelve(item.dev, true); // it waits by the door for its buyer
     M().mine.unshift(l);
     schedule(l);
     persist();
@@ -285,11 +375,18 @@ export function createMarket(game) {
     if (l?.status !== 'active') return fail('That listing is not live.');
     if (l.auction?.bids) return fail('An auction with bids cannot be ended.');
     l.status = 'ended';
-    const item = find(inventory(), l.itemId);
-    if (item) item.listed = null;
+    back(l);
     M().convos.filter((c) => c.listingId === id).forEach((c) => { c.closed = true; });
     persist();
     return { ok: true };
+  }
+
+  /** A listing ended without a sale: the thing comes back, onto the table if there is room. */
+  function back(l) {
+    const item = find(inventory(), l.itemId);
+    if (!item) return;
+    item.listed = null;
+    if (devices()?.[item.dev] && room()) game.repair.shelve(item.dev, false);
   }
 
   function finishSale(l, price, buyerId, shippingPaid) {
@@ -297,7 +394,7 @@ export function createMarket(game) {
     const payout = cents(price + shippingPaid - fee - l.shipCost);
     game.changeMoney(Math.max(0, payout), `Sold ${l.title} (${ebuy ? game.names.apps.nationalMarket : game.names.apps.localMarket})`);
     const item = find(inventory(), l.itemId);
-    if (item) inventory().splice(inventory().indexOf(item), 1);
+    if (item) { inventory().splice(inventory().indexOf(item), 1); if (item.dev) game.repair?.discard(item.dev); }
     Object.assign(l, { status: 'sold', soldFor: price, fee, payout, buyerId, soldAt: now(game), profit: cents(payout - (item?.paid ?? 0)), toShip: ebuy });
     const [stars, text] = l.honest ? pickOf(random, [[5, 'Great seller, exactly as described.'], [5, 'Smooth and friendly.'], [4, 'All good.'], [3, 'Fine, a bit slow to reply.']]) : [1, 'Not what the listing said. Disappointed.'];
     M().rep[l.market].reviews.unshift({ stars, text, from: M().people[buyerId]?.name ?? 'Buyer', at: now(game), reply: null });
@@ -402,6 +499,7 @@ export function createMarket(game) {
       m.listings = m.listings.filter((l) => !gone(l) || keep.has(l.id));
       changed = true;
     }
+    stockParts();
     for (const l of m.listings) {
       const a = l.auction;
       if (!a || l.sold || a.endsAt > at) continue;
@@ -434,7 +532,7 @@ export function createMarket(game) {
       if (l.auction && l.auction.endsAt <= at && l.status === 'active') {
         changed = true;
         if (l.auction.bids && l.auction.bid >= l.auction.reserve) finishSale(l, l.auction.bid, l.buyerId, l.shipping);
-        else { l.status = 'ended'; const item = find(inventory(), l.itemId); if (item) item.listed = null; }
+        else { l.status = 'ended'; back(l); }
       }
     }
     for (const o of m.orders) {
@@ -455,7 +553,7 @@ export function createMarket(game) {
   return {
     game,
     get state() { return M(); },
-    inventory, update, search, buy, bid, watch, convo, choices, reply, publish, unlist, ship, replyReview, saveSearch, alerts, seeSearch, dropSearch, feedback, dispute, rating, unread,
+    inventory: owned, place, onTable, update, search, buy, bid, watch, convo, choices, reply, publish, unlist, ship, replyReview, saveSearch, alerts, seeSearch, dropSearch, feedback, dispute, rating, unread,
     listing: (id) => find(M().listings, id),
     mine: (id) => find(M().mine, id),
     order: (id) => find(M().orders, id),

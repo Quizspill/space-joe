@@ -166,11 +166,10 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   // ---------- speakers ----------
   let speakers = {};
   const missing = (id) => !speakers[id];
-  /** After a new game or a loaded save. */
   /** Sets a device down on a free place. */
   function setDown(id, dev, taken) {
     const w = world();
-    if (dev.done === 'return') return; // the neighbour has it back
+    if (dev.done === 'return' || dev.stored) return; // the neighbour has it back, or it is put away
     if (!models[dev.sheet]) { console.warn(`No 3D model yet for ${dev.sheet}`); return; }
     speakers[id] = createSpeaker(id, models[dev.sheet].revisions[dev.revision] ?? models[dev.sheet], kit, lamps, R);
     frame.add(speakers[id].root);
@@ -189,6 +188,23 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     setDown('phone', R().devices.phone, new Set(Object.keys(speakers).map((id) => world().places[id])));
     shapeBits();
   }
+  /** Something was bought, sold, put away or got out. */
+  function restock() { // something was bought, sold, put away or got out
+    const w = world(), devices = R().devices ?? {};
+    for (const [id, s] of Object.entries(speakers)) {
+      if (devices[id] && !devices[id].stored) continue;
+      frame.remove(s.root);
+      delete speakers[id];
+      filed.delete(id);
+      delete w.places[id];
+      delete w.turns[id];
+    }
+    for (const [id, dev] of Object.entries(devices)) if (!speakers[id]) setDown(id, dev, new Set(Object.keys(speakers).map((other) => w.places[other])));
+    drop();
+    shapeBits();
+  }
+  game.events.addEventListener('stock', () => { if (game.isPlaying) restock(); });
+  /** After a new game or a loaded save. */
   function enter() {
     for (const s of Object.values(speakers)) frame.remove(s.root);
     speakers = {};
@@ -402,7 +418,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     shine(piece);
     BOX.visible = !!dragging;
     const f = hand.now, ring = f && { ...mouse, share: f.share };
-    const detail = { say: step?.say ?? '', button: step?.job ? 'job' : step?.fresh ? `new:${step.fresh}` : step?.bench ? step.bench : null, name: step?.fresh ? step.name : step?.bench ? (R().devices[step.bench].sheet.startsWith('phn_') ? 'the neighbour’s phone' : { customer: 'the neighbour’s speaker', donor: 'the cracked speaker' }[R().devices[step.bench].role] ?? 'Joe’s speaker') : '', spot, ring };
+    const detail = { say: step?.say ?? '', button: step?.job ? 'job' : step?.fresh ? `new:${step.fresh}` : step?.bench ? step.bench : null, name: step?.fresh ? step.name : step?.bench ? (R().devices[step.bench].sheet.startsWith('phn_') ? (R().devices[step.bench].role === 'customer' ? 'the neighbour’s phone' : 'your phone') : { customer: 'the neighbour’s speaker', donor: 'the cracked speaker' }[R().devices[step.bench].role] ?? 'Joe’s speaker') : '', spot, ring };
     const text = JSON.stringify(detail);
     if (text !== shownGuide) { shownGuide = text; game.events.dispatchEvent(new CustomEvent('guide', { detail })); }
   }
@@ -487,7 +503,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   addEventListener('blur', () => { if (game.repair) stopHold(); turning = dragging = null; });
   addEventListener('contextmenu', (e) => { if (active() && !onUI(e)) e.preventDefault(); });
   addEventListener('wheel', (e) => { if (active() && !onUI(e)) zoom = Math.min(1, Math.max(-1, zoom - Math.sign(e.deltaY) * 0.15)); }, { passive: true });
-  game.events.addEventListener('fetch', ({ detail }) => { if (!active()) return; if (detail.id.startsWith('new:')) { game.repair.freshPart(detail.id.slice(4)); for (const s of Object.values(speakers)) s.build(); } else toWork(detail.id); }); // the button in the hint
+  game.events.addEventListener('fetch', ({ detail }) => { if (!active()) return; if (detail.id.startsWith('new:')) { const got = game.repair.freshPart(detail.id.slice(4)); if (!got.ok) say(got.say); for (const s of Object.values(speakers)) s.build(); } else toWork(detail.id); }); // the button in the hint
 
   // ---------- from across the room ----------
   function acrossTheRoom(on) {

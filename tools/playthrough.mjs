@@ -4,6 +4,7 @@
 //   node tools/playthrough.mjs --speaker spk_big_puck --games 1,2,3
 //   node tools/playthrough.mjs --own                            Joe's own old speaker, with parts from the donor
 //   node tools/playthrough.mjs --phone pulse15:cracked_screen           the neighbour's phone job with that fault
+//   node tools/playthrough.mjs --market                        buys a broken phone and its part on e-Buy, repairs it, sells it
 //   node tools/playthrough.mjs --pictures DIR                   also saves pictures
 // --games = seeds. Loading takes a minute, a repair 1 to 3.
 import { createRequire } from 'node:module';
@@ -14,8 +15,8 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const { values: args } = parseArgs({ options: { speaker: { type: 'string' }, games: { type: 'string', default: '1' }, own: { type: 'boolean', default: false }, phone: { type: 'string' }, both: { type: 'boolean', default: false }, pictures: { type: 'string' } } });
-const folder = args.pictures, role = args.phone ? 'phone' : args.own ? 'own' : 'neighbour', jobs = args.games.split(',').flatMap((seed) => (args.both ? [{ seed: Number(seed), role: 'neighbour' }, { seed: Number(seed), role: 'own', carry: true }] : [{ seed: Number(seed), role }]));
+const { values: args } = parseArgs({ options: { speaker: { type: 'string' }, games: { type: 'string', default: '1' }, own: { type: 'boolean', default: false }, phone: { type: 'string' }, both: { type: 'boolean', default: false }, market: { type: 'boolean', default: false }, pictures: { type: 'string' } } });
+const folder = args.pictures, role = args.market ? 'b1' : args.phone ? 'phone' : args.own ? 'own' : 'neighbour', jobs = args.games.split(',').flatMap((seed) => (args.both ? [{ seed: Number(seed), role: 'neighbour' }, { seed: Number(seed), role: 'own', carry: true }] : [{ seed: Number(seed), role }]));
 const SHEETS = ['spk_square_loop', 'spk_nibble2', 'spk_loudbar_pint', 'spk_big_puck'];
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch { playwright = createRequire(`${execSync('npm root -g').toString().trim()}/`)('playwright'); }
@@ -65,6 +66,48 @@ await page.waitForFunction(() => globalThis.game?.world, null, { timeout: 200000
 await page.click('[data-do=new]:visible', { timeout: 30000 });
 await page.waitForFunction(() => globalThis.game.isPlaying);
 
+// ---- the phone in his pocket: clicks as a player, but straight to the screen wanted ----
+const goTo = (view, arg = '') => page.evaluate(([view, arg]) => { const b = document.createElement('button'); b.dataset.go = view; b.dataset.arg = arg; document.querySelector('.phone').append(b); b.click(); b.remove(); }, [view, arg]);
+const openEbuy = async () => { await page.keyboard.press('KeyP'); await page.click('.phone [data-do=open][data-arg=ebuy]'); };
+/** A broken phone (cracked screen) and the screen for it, both bought at the checkout. */
+async function buy() {
+  await openEbuy();
+  const id = await page.evaluate(() => {
+    const m = globalThis.game.state.market, l = m.listings.find((x) => x.market === 'ebuy' && !x.sold && !x.auction);
+    Object.assign(l, { title: 'Mango Pulse 15, Black', item: { kind: 'phone', sheet: 'phn_mango_pulse15', colour: 'black', faults: ['cracked_screen'], name: 'Mango Pulse 15, Black' }, condition: 'For parts or not working', price: 40, value: 110 });
+    globalThis.game.changeMoney(200, 'playthrough');
+    return l.id;
+  });
+  const pay = async (listing) => { await goTo('checkout', listing); await page.click('.phone [data-do=buy]'); await sleep(600); };
+  await pay(id);
+  await pay(await page.evaluate(() => globalThis.game.state.market.listings.find((x) => !x.sold && x.item.kind === 'part' && x.item.sheet === 'phn_mango_pulse15' && x.item.slot === 'screen').id));
+  if (folder) await page.screenshot({ path: join(folder, 'market-bought.jpg'), type: 'jpeg', quality: 70 });
+  await page.click('.phone [data-do=close]');
+  note(await page.evaluate(() => `bought: $${globalThis.game.state.money} left, ${globalThis.game.state.hooks.inventory.map((i) => `${i.kind} ${i.title}`).join('; ')}`));
+}
+/** Lists the repaired phone on e-Buy and waits for the buyer. */
+async function sell(id, seed) {
+  await page.evaluate(() => { if (globalThis.game.world.mode === 'bench') globalThis.game.world.stand(); });
+  await sleep(1500); // the job card is still leaving
+  await openEbuy();
+  await goTo('sell');
+  await page.click(`.phone [data-do=pick][data-arg="${await page.evaluate((id) => globalThis.game.state.hooks.inventory.find((i) => i.dev === id).id, id)}"]`);
+  await page.fill('.phone [name=price]', '250');
+  if (folder) await page.screenshot({ path: join(folder, 'market-selling.jpg'), type: 'jpeg', quality: 70 });
+  await page.click('.phone [data-form=publish] button.btn');
+  await sleep(600);
+  const before = await page.evaluate(() => globalThis.game.state.money);
+  await page.click('.phone [data-do=close]');
+  for (let i = 0; i < 40; i++) await page.evaluate(() => { const g = globalThis.game; g.clock.advance(30); if (g.clock.isExhausted) g.clock.passNight(); });
+  await openEbuy(); // the market catches up when the phone comes out
+  await sleep(600);
+  const after = await page.evaluate((id) => ({ money: globalThis.game.state.money, left: !!globalThis.game.state.repair.devices[id], listing: globalThis.game.state.market.mine[0] }), id);
+  await page.click('.phone [data-do=close]');
+  note(`sold: ${after.listing.status} for $${after.listing.soldFor}, $${before} -> $${after.money}`);
+  await shot('sold', { seed, role: id });
+  return after.money > before && !after.left ? '' : 'The phone did not sell';
+}
+
 /** -> '' or where he got stuck */
 async function play({ seed, role, carry }) { // carry: straight on from the game before, as a player would
   if (!carry) {
@@ -80,12 +123,13 @@ async function play({ seed, role, carry }) { // carry: straight on from the game
     game.events.dispatchEvent(new CustomEvent('loaded'));
   }, { seed, sheets: args.speaker ? [args.speaker] : SHEETS, role, phone: args.phone });
   await sleep(500);
+  if (args.market) await buy();
   for (let i = 0; i < 6 && await page.evaluate(() => globalThis.game.world.mode !== 'bench'); i++) { await page.keyboard.press('KeyE'); await sleep(3000); }
   await page.waitForFunction(() => globalThis.game.world.mode === 'bench', null, { timeout: 30000 });
   await sleep(1800);
   if (args.phone) await shot('table', { seed, role });
   // the neighbour's phone is on the table too: take up the one to repair, as a click on it does
-  if (args.phone || role === 'own') { await page.evaluate((id) => globalThis.game.events.dispatchEvent(new CustomEvent('fetch', { detail: { id } })), args.phone ? 'phone' : 'own'); await sleep(2500); }
+  if (args.phone || role !== 'neighbour') { await page.evaluate((id) => globalThis.game.events.dispatchEvent(new CustomEvent('fetch', { detail: { id } })), role); await sleep(2500); }
   }
   note(await page.evaluate((r) => { const d = globalThis.game.state.repair.devices[r]; return `${d.sheet}: ${(d.truth ?? []).map((t) => t.type).join(', ')}`; }, role));
 
@@ -134,7 +178,7 @@ async function play({ seed, role, carry }) { // carry: straight on from the game
     const card = await page.innerText('.paper');
     note(card.replace(/\n+/g, ' / '));
     const on = await page.evaluate((id) => globalThis.game.state.repair.devices[id].on, role);
-    await page.click(`.paper [data-do=${role === 'own' ? 'keep' : 'return'}]`);
+    await page.click(`.paper [data-do=${role === 'neighbour' || role === 'phone' ? 'return' : 'keep'}]`);
     await page.click('[data-do=yes]:visible');
     await sleep(400);
     note((await page.evaluate(() => `$${globalThis.game.state.money}. ${[...document.querySelectorAll('.screen')].at(-1)?.innerText ?? ''}`)).replace(/\n+/g, ' / '));
@@ -152,6 +196,7 @@ async function play({ seed, role, carry }) { // carry: straight on from the game
       await shot('next', { seed, role });
     }
   }
+  if (args.market && !stuck) stuck = await sell(role, seed);
   if (stuck) await shot('stuck', { seed, role }).catch(() => {});
   return stuck;
 }

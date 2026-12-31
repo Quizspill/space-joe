@@ -215,6 +215,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   addEventListener('blur', () => { fast = false; });
 
   game.events.addEventListener('loaded', enter);
+  game.events.addEventListener('stock', () => { if (holding && !table.ids().includes(holding)) holding = null; });
   game.events.addEventListener('newday', findTarget);
   game.events.addEventListener('pausechange', ({ detail }) => {
     if (detail.paused) { controls.release(); speed = 0; }

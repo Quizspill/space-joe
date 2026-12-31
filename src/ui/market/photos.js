@@ -14,7 +14,7 @@ import { buildCharger } from '../../models/tools/charger.js';
 import { rng } from '../../materials/tex.js';
 import { SETTINGS, buildSetting } from './photo-sets.js';
 
-const SIZE = 512, VERSION = 'v3'; // change VERSION when the pictures would come out differently
+const SIZE = 512, VERSION = 'v4'; // change VERSION when the pictures would come out differently
 const PROPS = { deskLamp: buildLamp, multimeter: () => buildMultimeter('off'), screwdriverSet: () => buildDriver(), charger: buildCharger };
 
 const hash = (text) => [...String(text)].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
@@ -100,7 +100,8 @@ async function itemModel(s, item, condition, random) {
   }
   if (!s.models.has(item.sheet)) s.models.set(item.sheet, await speakerModels[item.sheet].load());
   const model = s.models.get(item.sheet), wear = wearOf(condition, model.faults, random);
-  return { group: fixedParts(model.build({ faults: wear.faults, colour: item.colour }), s.kit, s.lamps), wear };
+  const built = model.build({ faults: wear.faults, colour: item.colour });
+  return { group: fixedParts(item.kind === 'part' ? built.filter((p) => model.belongs(p)?.slot === item.slot) : built, s.kit, s.lamps), wear };
 }
 
 /** Lays the left hand palm up with `spot` resting on it, fingers pointing away and to the right. */
@@ -123,7 +124,7 @@ function holdOnPalm(hands, spot) {
 
 /** The item with its wear, its middle at zero. Kept for the listing's other photos, so it is only built once. */
 async function wornItem(s, key, item, condition) {
-  const id = `${key}:${item.sheet ?? item.key}:${item.colour}:${condition}`;
+  const id = `${key}:${item.sheet ?? item.key}:${item.slot}:${item.colour}:${condition}`;
   if (!s.items.has(id)) {
     const { group, wear } = await itemModel(s, item, condition, rng(hash(`${key}:wear`)));
     const layer = marks(group, rng(hash(`${key}:marks`)), wear), box = new THREE.Box3().setFromObject(group), mid = box.getCenter(new THREE.Vector3());
@@ -163,11 +164,11 @@ function framed(camera, box) {
 async function shoot(s, key, { item, condition }, n) {
   const random = rng(hash(`${key}:${n}`)), home = rng(hash(key));
   // one seller's photos are taken in one or two places
-  const small = item.kind === 'speaker' || item.key === 'charger';
+  const small = item.kind !== 'thing' || item.key === 'charger';
   const places = Object.keys(SETTINGS).filter((x) => (small || x !== 'hand') && (item.key !== 'deskLamp' || ['coffee', 'table', 'carpet', 'bench'].includes(x)));
   const first = Math.floor(home() * places.length), name = places[(first + (n >= 2 && home() < 0.6 ? 1 : 0)) % places.length];
   const set = setting(s, name), { thing, size } = await wornItem(s, key, item, condition);
-  const inHand = name === 'hand', lying = item.kind === 'speaker' ? n === 3 && random() < 0.5 : item.key === 'multimeter' || item.key === 'screwdriverSet';
+  const inHand = name === 'hand', lying = item.kind === 'part' || (item.kind === 'phone' && n === 2) ? true : item.kind === 'speaker' ? n === 3 && random() < 0.5 : item.key === 'multimeter' || item.key === 'screwdriverSet';
   const long = item.key === 'deskLamp' || item.key === 'screwdriverSet'; // shown side-on, long way across the picture
   thing.rotation.set(lying ? -Math.PI / 2 : 0, 0, 0, 'YXZ'); // tipped over first, then turned on the spot
   thing.rotation.y = (long && !lying && size.z > size.x ? Math.PI / 2 : 0) + (long && lying ? Math.PI / 2 : 0) + (random() - 0.5) * 0.3 + [0, 0.6, -0.8, Math.PI, 1.5][n % 5]; // 0 = the front
@@ -272,7 +273,7 @@ async function keep(id, blob) {
 
 const done = new Map(), wanted = new Map(), asked = new Map();
 let busy = false;
-const idOf = (key, { item, condition }, n) => [VERSION, key, item.sheet ?? item.key, item.colour ?? '', condition, n].join(':');
+const idOf = (key, { item, condition }, n) => [VERSION, key, item.sheet ?? item.key, item.slot ?? '', item.colour ?? '', condition, n].join(':');
 
 /** The photo's address if it is at hand already. */
 export const readyPhoto = (key, subject, n) => done.get(idOf(key, subject, n));

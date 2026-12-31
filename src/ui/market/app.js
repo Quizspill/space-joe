@@ -115,7 +115,7 @@ const views = {
       body: `<div class="line">${avatar({ name: ctx.game.names.character.full, hue: 150 }, 'big')}<span><b>${esc(ctx.game.names.character.full)}</b><small>Joined ${esc(m.state.joined.slice(0, 4))}</small><span>${stars(rating)} <small class="dim">${m.state.rep.marketplace.reviews.length} ratings</small></span></span></div>
         <div class="two"><button class="btn" data-go="selling">${mine.filter((l) => l.status === 'active').length} active listings</button><button class="btn" data-go="alerts">Saved</button></div>
         <h3>Things you own</h3>
-        ${m.inventory().length ? `<ul class="list">${m.inventory().map((i) => `<li class="line">${photo(i, 'tiny')}<span><b>${esc(i.title)}</b><small>${esc(i.condition)} · paid ${money(i.paid)}${i.listed ? ' · listed' : ''}</small></span></li>`).join('')}</ul>` : '<p class="empty">Nothing yet.</p>'}
+        ${m.inventory().length ? `<ul class="list">${m.inventory().map((i) => `<li class="line">${photo(i, 'tiny')}<span><b>${esc(i.title)}</b><small>${esc(i.condition)} · paid ${money(i.paid)}${i.listed ? ' · listed' : ''}</small></span>${!i.listed && (i.kind === 'phone' || i.kind === 'speaker') ? `<button class="chip" data-do="place" data-arg="${esc(i.id)}">${m.onTable(i) ? 'Put away' : 'Put on the table'}</button>` : ''}</li>`).join('')}</ul>` : '<p class="empty">Nothing yet.</p>'}
         <h3>Reviews of you</h3>${reviews(m.state.rep.marketplace.reviews, PLACE, true)}`,
     };
   },
@@ -124,6 +124,7 @@ const views = {
 const actions = {
   ...shared,
   chip(ctx, v) { ctx.local.chip = v; },
+  place(ctx, id) { const r = ctx.market.place(id); ctx.check(r, r.stored ? 'Put away.' : 'It is on the table.'); },
   search(ctx, form) { ctx.local.filters = form; },
   saveSearch(ctx) {
     ctx.local.filters = Object.fromEntries(new FormData(document.querySelector('.phone form[data-form=search]')));
