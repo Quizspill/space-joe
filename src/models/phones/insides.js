@@ -95,7 +95,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
       if ((BACK || PANE) && !C) { if (IN.magnets) magnets(k, { x: 0, y: 0 }, 0.02); k.m('sticker_black').slab(circle((IN.magnets?.r ?? r - 0.6) + 1.8, 72), -0.05, 0.02, 0.02, { seg: 1 }); } // stuck to the back glass: magnets and coil under black film
       k.m('flex_black').slab(circle(r, 72), 0, 0.1, 0.02, { seg: 1, uv: (u, v) => [0.5 + u / 200, v / UV_TILE_MM] });
       k.m('ferrite_bead').slab(circle(r - 1, 64), 0.1, 0.2, 0.02, { seg: 1, holes: [circle(r * 0.36, 40)] });
-      const pts = [], turns = 9, a0 = r * 0.42, a1 = r - 2.2, N = turns * 40;
+      const pts = [], turns = 9, a0 = r * 0.42, a1 = r - 2.2, N = turns * (coarse ? 24 : 40);
       for (let i = 0; i <= N; i++) { const t = i / N, a = t * turns * 2 * Math.PI, R = a0 + (a1 - a0) * t; pts.push([R * Math.cos(a), R * Math.sin(a), 0.255]); }
       k.sweep('copper_enamel', pts, roundRect(0.1, (a1 - a0) / turns * 0.78, 0.03, 2), { up: [0, 0, 1] });
       k.sweep('copper_enamel', Array.from({ length: 81 }, (_, i) => [Math.cos(i / 80 * 6.1) * (r - 1.2), Math.sin(i / 80 * 6.1) * (r - 1.2), 0.24]), roundRect(0.06, 0.5, 0.02, 2), { up: [0, 0, 1] });
@@ -173,7 +173,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     k.as('body', () => { k.m(material).slab(o, z0, z1 - 0.25, 0.15, { seg: 2, holes }).slab(offset(o, -0.7), z1 - 0.3, z1 - 0.1, 0.06, { seg: 1, holes }); });
     if (!b.window) k.as('lid', () => k.m('stiffener_steel').slab(offset(o, -1.5), z1 - 0.12, z1, 0.04, { seg: 1 }));
     else k.as('lid', () => { const [x, y, w, h, plate = 'speaker_plate'] = b.window; for (const [X, Y, u, v, low] of b.deep) k.box(material, u, v, low, z0 + 0.1, { cx: X, cy: Y, e: 0.15, r: 1 }); if (plate) k.m('foam_tape').slab(move(roundRect(w + 2.4, h + 2.4, 1.6, 6), x, y), z1 - 0.12, z1 + 0.06, 0.04, { seg: 1, holes: [move(roundRect(w, h, 0.8, 6), x, y)] }); if (plate) k.box(plate, w + 0.2, h + 0.2, z1 - 0.2, z1 - 0.04, { cx: x, cy: y, e: 0.03, r: 0.8 }); });
-    if (b.steel) k.as('steel', () => { for (const s of b.steel.plates) { const xs = s.map((p) => p[0]), cut = b.steel.holes.filter(([x]) => x > Math.min(...xs) && x < Math.max(...xs)).map(([x, y, w, h]) => move(roundRect(w, h, Math.min(0.8, h * 0.4, w * 0.4), 6), x, y)); k.m('camera_steel').slab(roundPoly(s, 0.6, 4), z1 - 0.12, z1 + 0.03, 0.03, { seg: 1, holes: cut }); } }); // steel plates let into the plastic
+    if (b.steel) k.as('steel', () => { for (const s of b.steel.plates) { const xs = s.map((p) => p[0]), ys = s.map((p) => p[1]), cut = b.steel.holes.filter(([x, y]) => x > Math.min(...xs) && x < Math.max(...xs) && y > Math.min(...ys) && y < Math.max(...ys)).map(([x, y, w, h]) => move(roundRect(w, h, Math.min(0.8, h * 0.4, w * 0.4), 6), x, y)); k.m('camera_steel').slab(roundPoly(s, 0.6, 4), z1 - 0.12, z1 + 0.03, 0.03, { seg: 1, holes: cut }); } }); // steel plates let into the plastic
     if (b.boxes) k.as('mounted', () => { for (const [m, x, y, w, h, a, c] of b.boxes) k.box(m, w, h, a, c, { cx: x, cy: y, e: 0.04, r: Math.min(0.6, w * 0.4, h * 0.4) }); });
     if (b.aerials) aerials(k, z1 - 0.1, b.aerials);
     k.as('ears', () => { for (const s of IN.screws.filter((v) => v.part === b.slot).map((v) => (b.on === 'screen' ? { ...v, x: -v.x, z: -v.z } : v))) k.m('stiffener_steel').slab(move(circle(1.35, 20), s.x, s.y), s.z - 0.3, s.z, 0.05, { seg: 1, holes: [move(circle(0.72, 14), s.x, s.y)] }); });
@@ -215,6 +215,11 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
       if (has('corrosion')) k.as('crust', () => { for (const s of old ? [-wall] : [-1, 1]) k.in([0, old ? low - wall * 0.26 : s * 0.42, -2.8], { rx: s > 0 ? -90 : 90 }, () => crustOn(k, 5.6, 2.6, 7, 3 + s)); });
     });
     const F = IN.portFlex;
+    if (F.own) { // the port is a piece of its own on its own cable: plastic foot behind it under a steel strap with two screw ears
+      const { x, y, w, h, z: [z0, z1] } = F.own, S = IN.screws.filter((s) => s.part === 'port');
+      k.as('foot', () => k.box('port_insert', w, h, z0, z1, { cx: x, cy: y, e: 0.1, r: 0.5 }));
+      k.as('strap', () => k.m('stiffener_steel').slab(move(roundRect(Math.abs(S[1].x - S[0].x) + 3, 2.8, 1.35, 8), (S[0].x + S[1].x) / 2, S[0].y), z1 - 0.02, S[0].z, 0.03, { seg: 1, holes: S.map((s) => move(circle(0.72, 14), s.x, s.y)) }));
+    }
     if (F.board) return k.as('can', () => { k.box('stiffener_steel', p.w + 0.5, 4.4, (p.z ?? 0) * -1 + p.h / 2 - 0.1, -(p.z ?? 0) + p.h / 2 + 0.12, { cy: y0 + p.deep - 1.6, e: 0.06, r: 0.5 }); });
     k.as('flex', () => { k.m('flex_black').slab(roundPoly(F.outline, 0.7, 4), F.z, F.z + 0.16, 0.03, { seg: 1, uv: (x, y) => [0.5 + x / 80, y / UV_TILE_MM] }); });
     k.as('stiffener', () => { for (const [x, y, w, h] of F.plates) k.box('stiffener_steel', w, h, F.z + 0.15, F.z + 0.32, { cx: x, cy: y, e: 0.03, r: 0.4 }); });
@@ -239,7 +244,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
   });
 
   buildBoard(P, { unit, has, variant });
-  if (IN.portFlex.board) buildBoard(portBoard(P), { unit, has, variant }, 'port');
+  if (IN.portFlex.board) buildBoard(portBoard(P), { unit, has, variant }, IN.portFlex.own ? 'port_board' : 'port');
   for (const w of IN.waves ?? []) unit({ slot: w.slot }, (k) => { // small aerial for very fast radio: steel box with four patches on its open face; at the rim it stands on edge between two screws, or lies flat on the board
     const [z0, z1] = w.z, long = w.h > w.w, L = Math.max(w.w, w.h), S = Math.min(w.w, w.h), flat = w.flat; k.in([w.x, w.y, 0], { rz: long ? 90 : 0 }, () => {
       k.as('box', () => { k.box(flat ? 'pcb_green' : 'shield_can', L, S, z0, z1, { e: 0.08, r: 0.3, n: 4 }); if (!flat) k.box('pcb_green', L - 0.6, 0.3, z0 + 0.3, z1 - 0.3, { cy: (w.x < 0 ? 1 : -1) * (S / 2 + 0.05), e: 0.04 }); });
@@ -336,7 +341,7 @@ function buildBoard(P, { unit, has, variant }, slot = 'board') {
       const memory = c.slot === 'storage' ? spare.storage : c.slot === 'ram' ? spare.ram : null;
       on(k, c.x, c.y, c.a ?? 0, () => k.in([0, 0, c.lift ?? 0], {}, () => bga(k, { ...c, print: memory?.print ?? c.print, damage: damageFor(c.slot, has) })));
     }, `chip_${c.slot}`);
-    for (const c of f.cans ?? []) unit(c.slot ? { slot: c.slot } : home, (k) => { on(k, c.x, c.y, 0, () => can(k, c)); if (c.tape) k.as('tape', () => on(k, c.x, c.y, 0, () => { const [x, y, w, h] = c.tape; k.box('coil_label', w, h, c.t - 0.01, c.t + 0.05, { cx: x, cy: y, e: 0.01, r: 0.4 }); })); }, c.slot ?? `${side}_can_${c.id}`);
+    for (const c of f.cans ?? []) unit(c.slot ? { slot: c.slot } : home, (k) => { on(k, c.x, c.y, 0, () => can(k, c)); if (c.tape) k.as('tape', () => on(k, c.x, c.y, 0, () => { const [x, y, w, h, m = 'coil_label'] = c.tape; k.box(m, w, h, c.t - 0.01, c.t + 0.05, { cx: x, cy: y, e: 0.01, r: 0.4 }); })); }, c.slot ?? `${side}_can_${c.id}`);
   };
   const stack = B.stack;
   unit({ slot }, (k) => {
