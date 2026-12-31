@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Askalot Bitmap 9 Pro | 2024 | $999 | $420 to $580 | $120 to $230 | 72 x 152.8 x 8.5 mm | 4700 mAh | 128, 256, 512, 1024 GB |
 | Askalot Bitmap 9 | 2024 | $799 | $320 to $450 | $95 to $180 | 72 x 152.8 x 8.5 mm | 4700 mAh | 128, 256 GB |
 | Askalot Bitmap 8 Pro | 2023 | $999 | $290 to $420 | $85 to $170 | 76.5 x 162.6 x 8.8 mm | 5050 mAh | 128, 256, 512, 1024 GB |
 | Askalot Bitmap 8 | 2023 | $699 | $200 to $290 | $60 to $115 | 70.8 x 150.5 x 8.9 mm | 4575 mAh | 128, 256 GB |
@@ -110,6 +111,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Askalot Bitmap 9 Pro (2024, model AB-09P)
+
+The same small shape as the plain model, but with a polished metal frame and a dull back glass. A wide metal pill sits high on the back; a black glass pill in it holds two round lenses and the square opening of the folded zoom, and beside it sit a round lamp above a small round heat sensor. Under the back glass three big cameras fill the whole width in one light metal holder, and a flat black cable ties the back glass to the board. A dark heat sheet with the charging coil covers the middle down to the battery. Under it a long steel cover hides a row of plugs. The main board is black and runs around the cameras on the right; its biggest shield wears a black sheet, and on the hidden side eight shields sit side by side, the largest with a grey heat pad.
+
+- **Outside:** 72 x 152.8 x 8.5 mm, 199 g, USB-C, IP68. Colours: Glass black, Porcelain, Hazel grey, Rose stone.
+- **Screen:** 6.3 inch OLED, 1280 x 2856, 120 Hz. **Cameras:** 50 MP main, 48 MP ultrawide, 48 MP folded 5x zoom; front 42 MP.
+- **Chip:** CRUNCH G4, 16 GB RAM. **Battery:** Li-ion pouch, 4700 mAh, 3.89 V (full 4.48 V), held by glue, with two pull tabs and a black band around the lower end.
+- **Opens from:** the back. **Screws:** 5 x PH000 5.4/2.3 mm (heat sheet with the wireless charging coil); 2 x PH000 5.4/2.3 mm (long steel cover over the plugs); 1 x PH000 5.4 mm (steel cover over the top aerial); 1 x PH000 4.3 mm (fast-radio aerial at the top edge); 1 x PH000 5.4 mm (small steel plate over the corner board); 2 x PH000 2.5 mm (narrow second cable with an aerial foot); 2 x PH000 2.5 mm (port board with charge port and card reader); 2 x PH000 4.3 mm (steel cover over the port board).
+- **Parts:** Metal frame with middle plate $12.5-33.5; Flat screen with fingerprint reader behind it $105-201.5; Screen seal $0-0; Matte back glass with metal camera pill, lamp and heat sensor $25-54.5; Long steel cover over the plugs $1-2.5; Small steel plate over the corner board $0.5-1.5; Steel cover over the port board $1-2.5; Clip over the screen plug $0.5-1.5; Small corner board with a microphone $4-12.5; Steel cover over the top aerial $1-2.5; Battery $17-42; Three rear cameras in one metal holder $42-92.5; Front camera $17-38; Ear speaker in a steel box $4-12.5; Loudspeaker $4-12.5; Round vibration motor $2-6.5; Port board with charge port and card reader $12.5-29.5; Wide main cable with four plugs $4-8.5; Narrow second cable with an aerial foot $2.5-6.5; Fast-radio aerial at the top edge $4-12.5; Heat sheet with the wireless charging coil $8.5-21; Right button strip $2-8.5; SIM tray $2-4; SIM reader $1.5-4; Main board $84-168; Steel shield over the main chips $0-1.5; Memory (RAM) chip $12.5-25; Storage chip $12.5-33.5; Power chip $4-12.5; Charging chip $2-6.5.
+- **UNVERIFIED:** board chips: The shields on both sides of the main board are measured from photos; which chip sits under which shield is partly read from the bigger sister model. port board: The front side is compared with photos; the hidden side is taken from the plain model. thin aerial wires: The thin round aerial wires are left out; their plugs are drawn as gold pads. pull tabs: The two pull tabs of the battery are drawn as one black band. storage shield: We made the storage shield come off together with the processor shield. motor: We read the steel block above the charge port as the vibration motor. battery: The voltage is from memory. colours: Colour shades are judged from pictures. price: START VALUE.
+- **Sources:** specs S371; teardown S372 S373 S374; parts S375; outside S371 S372; board S372 S373 S376
 
 ## Askalot Bitmap 9 (2024, model AB-09A)
 
@@ -1183,3 +1196,9 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S368 | base model of 2024 from the search company: battery repair guide: covers, both long cables, port board and lower end; photos measured | https://www.ifixit.com/Guide/Google+Pixel+9+Battery+Replacement/175889 |
 | S369 | base model of 2024 from the search company: screen repair guide: the screen comes off from the front, its plug sits on the hidden side of the port board | https://www.ifixit.com/Guide/Google+Pixel+9+Screen+Replacement/175887 |
 | S370 | base model of 2024 from the search company: spare parts one by one: back glass, body, port board from both sides, cables, cameras, lamp, corner board; photos | https://2repair.parts/product/google-pixel-9-charging-port-flex-sim-card-reader-40727 |
+| S371 | smaller pro model of 2024 from the search company: size, weight, screen, battery, cameras, memory, colours; read through a web search | https://store.google.com/gb/product/pixel_9_pro_specs?hl=en-UK |
+| S372 | smaller pro model of 2024 from the search company: battery repair guide: the whole order of taking apart, every screw, straight views of the upper and lower end; photos measured | https://www.ifixit.com/Guide/Google+Pixel+9+Pro+Battery+Replacement/176343 |
+| S373 | smaller pro model of 2024 from the search company: rear camera repair guide: main board from both sides, the three camera plugs; photos measured | https://www.ifixit.com/Guide/Google+Pixel+9+Pro+Rear+Cameras+Replacement/175813 |
+| S374 | smaller pro model of 2024 from the search company: screen repair guide: the screen comes off from the front, a small bracket holds its plug | https://www.ifixit.com/Guide/Google+Pixel+9+Pro+Screen+Replacement/176109 |
+| S375 | smaller pro model of 2024 from the search company: spare parts one by one: back glass, body, port board, cables, cameras, screen; photos | https://2repair.parts/product/google-pixel-9-pro-charging-port-flex-sim-card-reader-40725 |
+| S376 | smaller pro model of 2024 from the search company: chip photos of the bigger sister model: which chip sits where | https://www.ifixit.com/Guide/Google+Pixel+9+Pro+XL+Chip+ID/176196 |

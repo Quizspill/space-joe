@@ -56,7 +56,7 @@ export const PRINTS = [
   ['CRUNCH', 'G1', 'AQ1-21', '2131'], ['RIMECO', 'LP5 8GB', 'R8G-6400', '2129 KTB'], ['GAB 5G-1', 'M51', '2129'], ['WAVY', 'W6E+', 'WY2-20'], ['ASP-6', 'L 8R', '2140'], ['AVM-6', '0.17A'], ['PMX-G1', '7759'], ['CRUNCH', 'G2', 'AQ2-22', '2224'], ['GAB 5G-2', 'M53', '2225'], ['MGP110A', '1030', '2226'], ['ASP-7', 'L 8R', '2230'], ['AVM-7', '0.17A'],
   // Bitmap 8
   ['CRUNCH', 'G3', 'AQ3-23', '2324'], ['GAB 5G-3', 'M54', '2325'], ['MGP111A', '1041', '2326'], ['ASP-8', 'L 8R', '2330'], ['AVM-8', '0.17A'],
-  ['CRUNCH', 'G4', 'AQ4-24', '2424'], ['GAB 5G-4', 'M54', '2423'], ['MGP112A', '1051', '2425'], ['ASP-9', 'L 8R', '2428'], ['MVB-9', '0.17A'],
+  ['CRUNCH', 'G4', 'AQ4-24', '2424'], ['GAB 5G-4', 'M54', '2423'], ['MGP112A', '1051', '2425'], ['ASP-9', 'L 8R', '2428'], ['MVB-9', '0.17A'], ['RIMECO', 'LP5X 16GB', 'R16G-8533', '2424 KTB'], ['MGS742', '00B1', '2425'],
 ];
 function indexOf(print) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0;

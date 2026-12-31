@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as bitmap9pro } from '../../models/phones/specs/bitmap9pro.js';
 import { spec as bitmap9 } from '../../models/phones/specs/bitmap9.js';
 import { spec as bitmap8pro } from '../../models/phones/specs/bitmap8pro.js';
 import { spec as bitmap8 } from '../../models/phones/specs/bitmap8.js';
@@ -131,6 +132,20 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_askalot_bitmap9pro', company: 'askalot', model: 'bitmap9pro', spec: bitmap9pro, year: 2024, weightG: 199, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 999, usedWorking: [420, 580], broken: [120, 230] }, chip: 'CRUNCH G4', screen: { inches: 6.3, px: [1280, 2856], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '48 MP ultrawide', '48 MP folded 5x zoom'], front: '42 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 4700, volts: 3.89, fullVolts: 4.48, connection: 'ribbon', heldBy: 'glue, with two pull tabs and a black band around the lower end' },
+    colours: { black: 'Glass black', porcelain: 'Porcelain', hazel: 'Hazel grey', rose: 'Rose stone' },
+    own: {
+      back_glass: ['Matte back glass with metal camera pill, lamp and heat sensor', 'glue all around and one flat cable', 'ribbon', 'sell', [0.06, 0.13]], screen: ['Flat screen with fingerprint reader behind it', 'glue all around, comes off from the front by itself', 'ribbon', 'sell', [0.25, 0.48]], screen_cover: ['Clip over the screen plug', 'snaps on, no screw', 'none', 'keep', [0.001, 0.003]], coil: ['Heat sheet with the wireless charging coil', 'five screws', 'contacts', 'sell', [0.02, 0.05]], board_cover: ['Long steel cover over the plugs', 'two screws', 'none', 'keep', [0.002, 0.006]],
+      camera_cover: ['Steel cover over the top aerial', 'one screw and two clips', 'none', 'keep', [0.002, 0.006]], lower_cover: ['Steel cover over the port board', 'two screws', 'none', 'keep', [0.002, 0.006]], middle_cover: ['Small steel plate over the corner board', 'one screw', 'none', 'keep', [0.001, 0.003]], sensor_cover: ['Small corner board with a microphone', 'one screw through its plate', 'contacts', 'keep', [0.01, 0.03]], port_cable: ['Wide main cable with four plugs', 'light glue', 'ribbon', 'keep', [0.01, 0.02]], antenna_cable: ['Narrow second cable with an aerial foot', 'two screws and two plugs', 'ribbon', 'keep', [0.006, 0.015]],
+      wave_top: ['Fast-radio aerial at the top edge', 'one screw', 'ribbon', 'keep', [0.01, 0.03]], port: ['Port board with charge port and card reader', 'two screws', 'ribbon', 'sell', [0.03, 0.07]], earpiece: ['Ear speaker in a steel box', 'light glue', 'contacts', 'keep', [0.01, 0.03]], loudspeaker: ['Loudspeaker', 'light glue', 'contacts', 'keep', [0.01, 0.03]], front_camera: ['Front camera', 'light glue', 'ribbon', 'sell', [0.04, 0.09]], rear_camera: ['Three rear cameras in one metal holder', 'three plugs on the hidden side of the main board', 'ribbon', 'sell', [0.1, 0.22]],
+    },
+    look: 'The same small shape as the plain model, but with a polished metal frame and a dull back glass. A wide metal pill sits high on the back; a black glass pill in it holds two round lenses and the square opening of the folded zoom, and beside it sit a round lamp above a small round heat sensor. Under the back glass three big cameras fill the whole width in one light metal holder, and a flat black cable ties the back glass to the board. A dark heat sheet with the charging coil covers the middle down to the battery. Under it a long steel cover hides a row of plugs. The main board is black and runs around the cameras on the right; its biggest shield wears a black sheet, and on the hidden side eight shields sit side by side, the largest with a grey heat pad.',
+    unverified: { 'board chips': 'The shields on both sides of the main board are measured from photos; which chip sits under which shield is partly read from the bigger sister model.', 'port board': 'The front side is compared with photos; the hidden side is taken from the plain model.', 'thin aerial wires': 'The thin round aerial wires are left out; their plugs are drawn as gold pads.', 'pull tabs': 'The two pull tabs of the battery are drawn as one black band.', 'storage shield': 'We made the storage shield come off together with the processor shield.', motor: 'We read the steel block above the charge port as the vibration motor.', battery: 'The voltage is from memory.', colours: 'Colour shades are judged from pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S371'], teardown: ['S372', 'S373', 'S374'], parts: ['S375'], outside: ['S371', 'S372'], board: ['S372', 'S373', 'S376'] },
+  }),
   sheet({
     id: 'phn_askalot_bitmap9', company: 'askalot', model: 'bitmap9', spec: bitmap9, year: 2024, weightG: 198, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 799, usedWorking: [320, 450], broken: [95, 180] }, chip: 'CRUNCH G4', screen: { inches: 6.3, px: [1080, 2424], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '48 MP ultrawide'], front: '10.5 MP' },

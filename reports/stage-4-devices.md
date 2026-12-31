@@ -62,6 +62,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 56. Askalot Bitmap 8 | small rounded phone: metal camera bar with one long glass pill, aerial cable over a large silver cover, one board with the charge port, clear yellow card reader | `bitmap8-*.jpg` | 321 | 508,480 / 282,480 / 13,556 |
 | 57. Askalot Bitmap 8 Pro | big phone: metal camera bar with one long glass pill over three lenses, aerial cable over a silver cover, board measured from both sides | `bitmap8pro-*.jpg` | 366 | 481,532 / 275,124 / 14,680 |
 | 58. Askalot Bitmap 9 | Opens from the back; metal camera pill on the glass; screen comes off from the front alone; port board under a steel cover, two long cables over the battery | `bitmap9-*.jpg` | 460 | 437,864 / 259,084 / 13,828 |
+| 59. Askalot Bitmap 9 Pro | Three cameras in one light metal holder; lamp and heat sensor sit on the back glass and plug into the main board; two shields on the hidden side come off for memory and storage | `bitmap9pro-*.jpg` | 495 | 442,404 / 271,224 / 15,416 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
