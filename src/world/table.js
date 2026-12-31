@@ -37,11 +37,7 @@ const GRIP = { pry: 'pry', toothpick: 'probe', swab: 'probe', glue: 'pinch', cab
 const NAMES = { driver: 'Screwdriver', pry: 'Pry tool', meter: 'Multimeter', toothpick: 'Toothpick', swab: 'Cotton swab with alcohol', glue: 'Glue', cable: 'Charging cable' };
 
 /** Loads the models the game's speakers need. A speaker without a finished model is left out (readySpeakers keeps those out of new games). */
-/** ?phone=pulse15 (or another model) in the address puts a phone with a swollen battery on the table, &fault=back cracks its back too. */
-const PRACTICE = typeof location === 'object' ? new URLSearchParams(location.search).get('phone') : null;
-const practiceSheet = speakerModels[`phn_mango_${PRACTICE}`] ? `phn_mango_${PRACTICE}` : null;
-
-export async function loadSpeakerModels(ids = Object.keys(speakerModels).filter((id) => !id.startsWith('phn_') || id === practiceSheet)) {
+export async function loadSpeakerModels(ids = Object.keys(speakerModels)) {
   return Object.fromEntries(await Promise.all(ids.filter((id) => speakerModels[id]).map(async (id) => {
     const model = await speakerModels[id].load(), more = { label: speakerModels[id].label, plan: planFor };
     return [id, { ...model, ...more, revisions: Object.fromEntries(Object.entries(model.revisions ?? {}).map(([k, m]) => [k, { ...m, ...more }])) }];
@@ -171,28 +167,37 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   let speakers = {};
   const missing = (id) => !speakers[id];
   /** After a new game or a loaded save. */
+  /** Sets a device down on a free place. */
+  function setDown(id, dev, taken) {
+    const w = world();
+    if (dev.done === 'return') return; // the neighbour has it back
+    if (!models[dev.sheet]) { console.warn(`No 3D model yet for ${dev.sheet}`); return; }
+    speakers[id] = createSpeaker(id, models[dev.sheet].revisions[dev.revision] ?? models[dev.sheet], kit, lamps, R);
+    frame.add(speakers[id].root);
+    const wanted = R().benchDevice === id ? 'work' : w.places[id];
+    const ok = (p) => ['work', 'hands', ...FREE].includes(p) && !taken.has(p);
+    w.places[id] = ok(wanted) && (wanted !== 'work' || R().benchDevice === id) ? wanted : [FIRST_PLACE[dev.role], ...FREE].find(ok);
+    taken.add(w.places[id]);
+    if (!Array.isArray(w.turns[id]) || w.turns[id].length !== 4 || !w.turns[id].every(Number.isFinite) || Math.hypot(...w.turns[id]) < 0.5) w.turns[id] = facingUp(speakers[id]);
+  }
+  /** The next neighbour's phone takes the place of the one that went back. */
+  function arrive() {
+    if (speakers.phone) frame.remove(speakers.phone.root);
+    delete speakers.phone;
+    delete world().places.phone;
+    delete world().turns.phone;
+    setDown('phone', R().devices.phone, new Set(Object.keys(speakers).map((id) => world().places[id])));
+    shapeBits();
+  }
   function enter() {
     for (const s of Object.values(speakers)) frame.remove(s.root);
     speakers = {};
     const w = world(), isMap = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
     if (!isMap(w.places)) w.places = {};
     if (!isMap(w.turns)) w.turns = {};
-    if (practiceSheet && R().devices) {
-      game.repair.addPractice(practiceSheet, ['battery', ...new URLSearchParams(location.search).getAll('fault')]);
-      R().benchDevice ??= 'practice'; // the phone he asked for is in front of him
-    }
+    game.repair.phoneJob(); // a neighbour's phone, also into a save from before there were phones
     const taken = new Set();
-    for (const [id, dev] of Object.entries(R().devices ?? {})) {
-      if (dev.done === 'return') continue; // the neighbour has it back
-      if (!models[dev.sheet]) { console.warn(`No 3D model yet for ${dev.sheet}`); continue; }
-      speakers[id] = createSpeaker(id, models[dev.sheet].revisions[dev.revision] ?? models[dev.sheet], kit, lamps, R);
-      frame.add(speakers[id].root);
-      const wanted = R().benchDevice === id ? 'work' : w.places[id];
-      const ok = (p) => ['work', 'hands', ...FREE].includes(p) && !taken.has(p);
-      w.places[id] = ok(wanted) && (wanted !== 'work' || R().benchDevice === id) ? wanted : [id === 'practice' ? 'table_drop_2' : FIRST_PLACE[dev.role], ...FREE].find(ok);
-      taken.add(w.places[id]);
-      if (!Array.isArray(w.turns[id]) || w.turns[id].length !== 4 || !w.turns[id].every(Number.isFinite) || Math.hypot(...w.turns[id]) < 0.5) w.turns[id] = facingUp(speakers[id]);
-    }
+    for (const [id, dev] of Object.entries(R().devices ?? {})) setDown(id, dev, taken);
     drop();
     shapeBits();
   }
@@ -375,7 +380,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     const c = current();
     step = nextStep(R(), game.repair.tuning);
     const key = step ? JSON.stringify([step.thing, step.bench, step.swap, step.job, step.fresh]) : '';
-    const lit = c?.id === 'practice' && R().devices.practice.on;
+    const lit = !!c && R().devices[c.id].sheet.startsWith('phn_') && R().devices[c.id].on;
     if (lit && !wasLit) { world().turns[c.id] = showing(c, [0, 0, 1]).toArray(); settle = 1; } // it switched on: its screen turns up
     wasLit = lit;
     stepFor = key === stepKey ? stepFor + dt : 0;
@@ -397,7 +402,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     shine(piece);
     BOX.visible = !!dragging;
     const f = hand.now, ring = f && { ...mouse, share: f.share };
-    const detail = { say: step?.say ?? '', button: step?.job ? 'job' : step?.fresh ? `new:${step.fresh}` : step?.bench ? step.bench : null, name: step?.fresh ? step.name : step?.bench ? { customer: 'the neighbour’s speaker', donor: 'the cracked speaker' }[R().devices[step.bench].role] ?? 'Joe’s speaker' : '', spot, ring };
+    const detail = { say: step?.say ?? '', button: step?.job ? 'job' : step?.fresh ? `new:${step.fresh}` : step?.bench ? step.bench : null, name: step?.fresh ? step.name : step?.bench ? (R().devices[step.bench].sheet.startsWith('phn_') ? 'the neighbour’s phone' : { customer: 'the neighbour’s speaker', donor: 'the cracked speaker' }[R().devices[step.bench].role] ?? 'Joe’s speaker') : '', spot, ring };
     const text = JSON.stringify(detail);
     if (text !== shownGuide) { shownGuide = text; game.events.dispatchEvent(new CustomEvent('guide', { detail })); }
   }
@@ -747,6 +752,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
         if (sitting) guide(dt);
         if (f.reading) reading = f.reading;
         if (f.events.some((e) => ['part_cracked', 'battery_punctured', 'wire_torn', 'cleaned', 'finished', 'power_on', 'power_off'].includes(e.type))) for (const s of Object.values(speakers)) s.build();
+        if (f.events.some((x) => x.type === 'finished') && game.repair.phoneJob()) arrive(); // the next neighbour is at the door
         if (probing || hand.now || f.tint > 0 || tinted) feel({ tint: f.tint, risk: f.risk, reading });
         tinted = f.tint > 0;
         if (sitting) inspect(dt);

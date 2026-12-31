@@ -78,6 +78,7 @@ export const repairTuning = {
   lost: { rollsAway: 0.12 },    // chance that a screw left on the bare mat rolls off when a part is moved
   jobs: {
     pay: 25,                    // the neighbour's job. jobs/01 section 3.10: simple jobs pay $15 to $120
+    phonePay: 60,               // a neighbour's phone. START VALUE, inside the same $15 to $120
     damageCut: 0.4,             // share of the pay lost for a crack Joe made
     secondFault: 0.35,          // chance of a hidden second fault
     needsSolder: 0.15,          // chance that Joe's own speaker also has a fault that has to wait for a soldering iron

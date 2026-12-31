@@ -4,10 +4,11 @@ import { capital, esc, money } from './format.js';
 import { readingPlace, testWords } from './words.js';
 import { ask, wire } from './menus.js';
 import { bluetoothSpeakers, faultTypes } from '../data/devices/bluetooth-speakers.js';
+import { phones } from '../data/devices/phones.js';
 
 /** "Jabble Nibble 2", "Coal black" for one device on the table. */
 export function describe(game, id) {
-  const d = game.state.repair.devices[id], sheet = bluetoothSpeakers.find((s) => s.id === d.sheet);
+  const d = game.state.repair.devices[id], sheet = [...bluetoothSpeakers, ...phones].find((s) => s.id === d.sheet);
   return {
     role: d.role,
     name: game.names.companies[sheet.company].devices[sheet.model].name,
@@ -15,6 +16,7 @@ export function describe(game, id) {
   };
 }
 
+const thing = (game, id) => (game.state.repair.devices[id].sheet.startsWith('phn_') ? 'phone' : 'speaker');
 const lines = (list) => [list ?? []].flat().filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join('');
 const when = ({ day, time }) => `Day ${Number(day)}, ${esc(time)}`;
 
@@ -114,11 +116,12 @@ const ABOUT = {
   donor: 'A cracked speaker of the same model. Its parts can go into another one.',
 };
 /** Only what Joe can know: a fault he missed stays hidden here. */
-function outcome({ how, works, paid, damage }) {
+function outcome({ how, works, paid, damage, device }) {
+  const word = device.startsWith('phn_') ? 'phone' : 'speaker';
   if (how !== 'return') return lines(how === 'keep' ? 'The speaker is on the shelf.' : 'The speaker is with the parts now.');
   if (!works) return lines('It still does not work right, so the neighbour does not pay.');
   const cut = damage.some((d) => ['part_cracked', 'overtightened', 'long_screw_damage'].includes(d));
-  return `${lines(cut ? ['The speaker works again.', 'The case has new damage, so the neighbour pays less.'] : 'The speaker works again. The neighbour is happy.')}
+  return `${lines(cut ? [`The ${word} works again.`, 'The case has new damage, so the neighbour pays less.'] : `The ${word} works again. The neighbour is happy.`)}
     <dl class="facts"><dt>Paid</dt><dd class="num good">${money(paid)}</dd></dl>`;
 }
 const OFFERED = { customer: ['return'], own: ['keep', 'parts'], donor: ['parts', 'keep'] };
@@ -128,9 +131,9 @@ export function openJob(ui, id) {
   const { role, name, colour } = describe(game, id), story = game.state.repair.devices[id].complaint;
   const screen = openSheet(ui, 'Job card', 'J', `
     <header><h2>${esc(name)}</h2><p>${esc(colour)}</p></header>
-    <p>${ABOUT[role]}</p>
+    <p>${ABOUT[role].replace('speaker', thing(game, id))}</p>
     ${role !== 'donor' ? `<blockquote class="note-paper">${lines(story)}</blockquote>` : ''}
-    ${role === 'customer' ? `<dl class="facts"><dt>Pays when it works</dt><dd class="num good">${money(repair.tuning.jobs.pay)}</dd></dl>` : ''}
+    ${role === 'customer' ? `<dl class="facts"><dt>Pays when it works</dt><dd class="num good">${money(thing(game, id) === 'phone' ? repair.tuning.jobs.phonePay : repair.tuning.jobs.pay)}</dd></dl>` : ''}
     <div class="buttons">${OFFERED[role].map((o) => `<button class="btn" data-do="${o}">${CHOICES[o].label}</button>`).join('')}</div>
     <p class="sr" role="status"></p>
     <button class="btn back" data-do="back" data-focus>${icon('back')}Back to the table</button>`);

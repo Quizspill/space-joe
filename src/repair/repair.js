@@ -13,6 +13,23 @@ import { repairTuning } from './tuning.js';
 const no = (reason, say) => ({ ok: false, reason, say });
 const RISK_FREE = { danger: 0, tint: 0, risk: null, feel: null, progress: 0, drift: { x: 0, y: 0 }, events: [] };
 
+// What can be wrong with a neighbour's phone, and what they say about it. swap: only a new part cures it.
+const part = (slot, says, apply = () => {}) => ({ at: slot, says, swap: true, fits: (unit) => !!unit(slot), apply: (dev, unit) => apply(unit(slot)) });
+const PHONE_JOBS = {
+  swollen_battery: part('battery', ['It does not close properly any more. Is that bad?', 'The back is bulging.'], (u) => Object.assign(u, { swollen: 0.7, health: 0.4 })),
+  dead_battery: part('battery', ['It is flat by lunch, even after a whole night on the charger.'], (u) => { u.health = 0.3; }),
+  cracked_back: part('back_glass', ['I dropped it on the drive. The back is all cracked.'], (u) => { u.cracks = 2; }),
+  cracked_screen: part('screen', ['It slid off the table. The screen is cracked.'], (u) => { u.cracks = 2; }),
+  bad_display: part('screen', ['There are lines across the screen since it fell.']),
+  dead_display: part('screen', ['It rings, but the screen stays black.']),
+  cracked_lens: part('rear_camera', ['My photos have a blur right through them.']),
+  blown_speaker: part('loudspeaker', ['Music crackles. It sounds awful.']),
+  bad_port: part('port', ['It only charges if I hold the cable just so.']),
+  worn_buttons: part('buttons_right', ['The button on the side does nothing.']),
+  port_dirt: { at: 'port', says: ['It will not charge. The cable does not go in properly.'], fits: (unit) => !!unit('port'), apply: (dev, unit) => { unit('port').dirt = 0.8; } },
+  loose_plug: { at: 'battery', says: ['I dropped it and now it will not switch on.'], fits: () => true, apply: (dev) => { dev.joints.battery.seat = 0.3; } },
+};
+
 export function createRepair({ game, tuning: T = repairTuning }) {
   let session = null, heldState = null, seconds = 0, judged = new Set(), events = [], strain = {}, shown = { danger: 0, risk: null }, lastReading = null;
   const R = () => game.state.repair;
@@ -156,28 +173,39 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       return Object.keys(r.devices);
     },
 
-    /** A phone with no job, to take apart and put together again. faults: 'battery' (swollen) and 'back' (cracked back glass). */
-    addPractice(sheet, faults = []) {
-      const r = R(), id = 'practice';
-      if (!r.devices[id]) {
-        Object.assign(buildDevice(r, id, sheet, null, sheets[sheet].variants.find((v) => v.kind === 'colour').id), { role: 'donor' });
-        const dev = r.devices[id], unit = (slot) => dev.slots[slot] && r.units[dev.slots[slot].unit];
-        if (faults.includes('battery')) { Object.assign(unit('battery'), { swollen: 0.7, health: 0.4 }); dev.truth.push({ type: 'swollen_battery', at: 'battery' }); }
-        if (faults.includes('back') && unit('back_glass')) { unit('back_glass').cracks = 2; dev.truth.push({ type: 'cracked_back', at: 'back_glass' }); }
+    /**
+     * The neighbour's phone: there is always one to do, on a new game and on an old save, and the next one comes when he has had it back.
+     * -> true if a phone arrived just now. sheet and faults are chosen by chance unless given (tests).
+     */
+    phoneJob(sheet, faults) {
+      const r = R(), id = 'phone';
+      if (!r?.devices || (!sheet && r.devices[id] && r.devices[id].done !== 'return')) return false;
+      for (const map of [r.units, r.screws]) for (const key of Object.keys(map)) if (key.startsWith(`${id}.`)) delete map[key]; // the last one is gone
+      const random = rng((r.seed ^ 0x2f6b9d) + r.rolls++), pick = (list) => list[Math.floor(random() * list.length)];
+      sheet ??= pick(Object.keys(sheets).filter((s) => s.startsWith('phn_')));
+      const dev = buildDevice(r, id, sheet, null, pick(sheets[sheet].variants.filter((v) => v.kind === 'colour')).id);
+      dev.role = 'customer';
+      const unit = (slot) => dev.slots[slot] && r.units[dev.slots[slot].unit];
+      faults ??= [pick(Object.keys(PHONE_JOBS).filter((f) => PHONE_JOBS[f].fits(unit)))];
+      for (const type of faults) {
+        const { at, swap, apply } = PHONE_JOBS[type];
+        apply(dev, unit);
+        dev.truth.push({ type, at, ...(swap && { swap }) });
       }
-      return id;
+      dev.complaint = pick(PHONE_JOBS[faults[0]]?.says ?? ['']);
+      return true;
     },
 
-    /** A new part out of its box for the one that was taken out of the practice phone. */
+    /** A new part out of its box for the one that was taken out of a phone. */
     freshPart(slot) {
       const r = R(), dev = bench(), s = dev?.slots[slot];
-      if (!s || dev.id !== 'practice' || s.state !== 'removed') return no('nothing', 'Take the old one out first.');
+      if (!s || !dev.sheet.startsWith('phn_') || s.state !== 'removed') return no('nothing', 'Take the old one out first.');
       repair.release();
       const old = r.units[s.unit];
       r.units[s.unit] = newUnit(old.type, old.sheet, old.revision, 'shop');
       s.broken.fill(false);
-      dev.truth = dev.truth.filter((f) => f.at !== slot);
-      dev.repaired = true;
+      dev.truth = dev.truth.filter((f) => !(f.swap && f.at === slot));
+      dev.damage = dev.damage.filter((d) => d.at !== slot); // what he broke on the old part left with it
       return { ok: true };
     },
 
@@ -385,7 +413,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       if (R().benchDevice === id) { repair.release(); repair.unplugCable(); }
       const ok = works(r, dev, T), left = problems(r, dev, T), { diagnosis } = r.notes[id], truth = dev.truth.map((f) => f.type);
       const cracked = dev.damage.some((d) => ['part_cracked', 'overtightened', 'long_screw_damage'].includes(d.type));
-      const paid = how === 'return' && ok ? Math.round(T.jobs.pay * (cracked ? 1 - T.jobs.damageCut : 1)) : 0;
+      const phone = dev.sheet.startsWith('phn_'), paid = how === 'return' && ok ? Math.round((phone ? T.jobs.phonePay : T.jobs.pay) * (cracked ? 1 - T.jobs.damageCut : 1)) : 0;
       const record = {
         device: dev.sheet, id, role: dev.role, how, ...stamp(), works: ok, faults: truth, diagnosis: [...diagnosis],
         diagnosisRight: truth.length > 0 && truth.every((t) => diagnosis.includes(t)) && diagnosis.every((t) => truth.includes(t)),
@@ -398,7 +426,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       dev.on = false;
       if (how === 'return') r.benchDevice = r.benchDevice === id ? null : r.benchDevice;
       game.state.hooks.electronics_skill.repair_history.push(record); // FUTURE HOOK: electronics_skill
-      if (paid) game.changeMoney(paid, 'Speaker repair for a neighbour');
+      if (paid) game.changeMoney(paid, `${phone ? 'Phone' : 'Speaker'} repair for a neighbour`);
       event('finished', { device: id, record });
       return { ok: true, record };
     },

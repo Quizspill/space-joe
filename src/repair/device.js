@@ -205,8 +205,8 @@ export function problems(r, dev, T) {
 export function works(r, dev, T) {
   const whole = isWhole(dev), test = { ...dev, port: { cable: true, side: 0 } }, power = powerOf(r, test, T), plan = planFor(dev);
   const batteryRuns = slotsOfType(plan, 'battery').every((s) => { const u = unitIn(r, dev, s); return u && contact(r, dev, s, T) === 1 && u.health >= T.power.goodHealth && !u.asleep && u.swollen <= 0.2; });
-  const sound = behaviour(r, { ...test, on: true }, T).sound;
-  return whole && power.board && power.cable === 1 && batteryRuns && sound === 'clean' && lightJoined(r, dev, T) && Object.values(buttonsOf(r, dev, T)).every((b) => b === 'ok');
+  const sound = plan.sheet.id.startsWith('phn_') ? 'clean' : behaviour(r, { ...test, on: true }, T).sound; // shortcut: a phone's speakers are not judged until it has sound faults
+  return whole && !dev.truth.some((f) => f.swap) && power.board && power.cable === 1 && batteryRuns && sound === 'clean' && lightJoined(r, dev, T) && Object.values(buttonsOf(r, dev, T)).every((b) => b === 'ok');
 }
 
 /** Can the part be swapped without a soldering iron? */
