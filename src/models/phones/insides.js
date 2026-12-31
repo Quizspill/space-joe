@@ -386,6 +386,7 @@ function buildBoard(P, { unit, has, variant }, slot = 'board') {
   const drill = (low) => B.holes.filter((h) => !(low ? h.top : h.low)).map((h) => move(circle(h.r, 28), h.x, h.y)).concat((B.openings ?? []).map((o) => roundPoly(o, 0.8, 4))), spare = P.variants.find((v) => v.id === variant) ?? P.variants[0];
   const pcb = (k, zTop, zLow, up, down, { outline, bounds: [x0, y0, x1, y1] } = data) => {
     const holes = drill(outline === data.lower.outline && outline !== data.outline); // top: a hole through the upper board only, low: through the lower one only
+    if (B.fold) { const low = outline.filter((p) => p.y < B.fold.y).map((p) => p.x - B.fold.dx); if (Math.min(...low) < x0 || Math.max(...low) > x1) throw new Error('board fold: the lower part leaves the picture'); }
     const uv = (x, y) => [(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)], back = (x, y) => [(x1 - x) / (x1 - x0), (y - y0) / (y1 - y0)];
     k.m(B.edge ?? 'pcb_black').slab(outline, zLow, zTop, 0.02, { holes, seg: 1 });
     if (B.fold) { // a very long board: its lower part has its picture beside the upper part, so the print stays sharp

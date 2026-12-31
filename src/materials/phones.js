@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, portPiece, sideBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as slabpro11b } from '../models/phones/specs/slabpro11b.js';
 import { spec as slabpro11a } from '../models/phones/specs/slabpro11a.js';
 import { spec as slabair5 } from '../models/phones/specs/slabair5.js';
 import { spec as slabair4 } from '../models/phones/specs/slabair4.js';
@@ -304,7 +305,7 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
     c.save(); c.translate(w / 2, h / 2); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 1.75px ${FONT}`; c.fillText(mango.madeIn, w / 2, h - 15.4, 50); c.font = `400 1.45px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 12.7, 50);
   };
   const slabBack = (dev, rating) => (c, w, h) => { // tablet: the brand mark twice as big, the line's own word and fine print near the lower edge
-    c.save(); c.translate(w / 2, h / 2); c.scale(1.9, 1.9); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 9px ${FONT}`; c.fillText(dev.short.replace(/ \d+$/, ''), w / 2, h - 31, 60);
+    c.save(); c.translate(w / 2, h / 2); c.scale(1.9, 1.9); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 9px ${FONT}`; c.fillText(dev.short.replace(/ \d+( \(\d+\))?$/, ''), w / 2, h - 31, 60);
     c.font = `500 2.2px ${FONT}`; c.fillText(`${mango.madeIn}   Model ${dev.modelNumber}`, w / 2, h - 23.4, 90); c.fillText(`Rated ${rating}   Serial ${dev.modelNumber.replace('-', '')}F9Q7K2`, w / 2, h - 20, 90);
   };
   const askalotBack = (dev, rating, at = 36, size = 1) => (c, w, h) => { // question mark whose dot is an open ring; at = how far below the middle of the back
@@ -342,6 +343,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(slabpro11b, {
+      metal: true, mark: slabBack(mango.devices.slabpro11b, '9 V 2 A'), cell: { brand: mango.name, model: 'MB-SP11B', volts: 3.78, limit: 4.35, mah: 7680 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, right: 210, sky: ['#05060f', '#101a4a', '#2f3fb0', '#8a3fc4', '#f06aa8'], folds: [[0.2, 0.56, 0.3, 0.5, 'rgba(60,110,255,.85)', '#141f6e', 'rgba(190,220,255,.8)'], [0.56, 0.3, 0.6, 0.44, 'rgba(236,60,150,.9)', '#4a0f5c', 'rgba(255,190,225,.75)'], [0.84, 0.92, 0.76, 0.86, 'rgba(10,12,40,.95)', '#02030c', 'rgba(120,150,255,.5)']] }),
+    }),
     ...model(slabpro11a, {
       metal: true, mark: slabBack(mango.devices.slabpro11a, '9 V 2 A'), cell: { brand: mango.name, model: 'MB-SP11', volts: 3.81, limit: 4.35, mah: 7540 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, right: 210, sky: ['#33285e', '#7a3f7a', '#d9586a', '#f59a4c', '#ffd98a'], folds: [[0.24, 0.5, 0.2, 0.42, 'rgba(255,176,70,.92)', '#c2452f', 'rgba(255,240,190,.8)'], [0.5, 0.3, 0.62, 0.4, 'rgba(214,70,130,.92)', '#5a1e5c', 'rgba(255,200,220,.7)'], [0.8, 0.9, 0.7, 0.84, 'rgba(50,34,96,.95)', '#120a2a', 'rgba(200,170,250,.5)']] }),

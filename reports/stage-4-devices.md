@@ -97,6 +97,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 91. Mango Slab Air 4 | first thin tablet: flat sides, screen in one piece that opens like a book, no round key, two glued cells, board with an arm along the top, two loudspeaker boxes, keyboard contacts on the back | `slabair4-*.jpg` | 268 | 623,492 / 299,364 / 16,866 |
 | 92. Mango Slab Air 5 | same body and inside layout as the Slab Air 4; computer chip under a bright lid with heat paste and two memory chips beside it, bigger front camera, five new colours | `slabair5-*.jpg` | 271 | 607,648 / 293,468 / 16,866 |
 | 93. Mango Slab Pro 11 (2020) | Four variants, two colours; opens to the left, long main board in the middle between two cells, eight loudspeaker boxes, face reader, two rear cameras and a depth sensor | `slabpro11a-*.jpg` | 391 | 757,460 / 394,384 / 20,808 |
+| 94. Mango Slab Pro 11 (2021) | Five variants, two colours; body and cells of the 2020 one, computer chip STONE 1 on a redrawn board, two big steel plates, wide port cable, six screws at the cameras. Also: lower half of the 2020 board had the wrong picture, fixed | `slabpro11b-*.jpg` | 399 | 781,648 / 412,416 / 20,808 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
