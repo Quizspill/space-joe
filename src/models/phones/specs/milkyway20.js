@@ -52,7 +52,7 @@ export const spec = {
     cameraBars: [],
     frontCamera: { x: 0, y: 69, w: 10.2, h: 8.6, z: [-1.6], modules: [{ name: 'camera', x: 0, y: 70.5, w: 5.4, h: 5.4, z: 1.8 }, { name: 'sensor', x: -3.6, y: 66.4, w: 2.4, h: 2.2, z: 1, window: 1.6 }] },
     speakers: [
-      { slot: 'earpiece', outline: [[-6, 48.6], [6, 48.6], [6, 63.4], [-6, 63.4]], z: [-1.85, 1.2], mouth: [0, 63.7, 6, 0.8], vent: [0, 56], contacts: [] },
+      { slot: 'earpiece', outline: [[-6, 48.6], [6, 48.6], [6, 63.4], [-6, 63.4]], z: [-1.55, 1.2], mouth: [0, 63.7, 6, 0.8], vent: [0, 56], contacts: [] },
       { // the whole lower cover: speaker box in the corner, printed aerials on the rest
         slot: 'loudspeaker', outline: [[-31.2, -72.8, 6.4], [31.2, -72.8, 6.4], [31.2, -51.4], [-1, -51.4], [-4.4, -52.4], [-17.6, -52.4], [-21.4, -51.2], [-29.6, -51.2], [-31.2, -53]], z: [1.65, 2.35], mouth: [-17.4, -73, 11, 1.2],
         window: [-22.6, -57.2, 9.6, 7.6], deep: [[-19, -67.4, 13, 9.6, -1.85]], contacts: [[2, -70.4], [22, -70.4]],

@@ -87,7 +87,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
       const holes = IN.screws.filter((s) => s.part === 'coil').map((s) => move(circle(0.75, 16), s.x, s.y)), inside = (o) => holes.filter((h) => { const b = [0, 1].map((i) => o.map((p) => p[i])); return h.every((q) => q.x > Math.min(...b[0]) && q.x < Math.max(...b[0]) && q.y > Math.min(...b[1]) && q.y < Math.max(...b[1])); });
       k.as('plates', () => { for (const o of C.plates) k.m('stiffener_steel').slab(roundPoly(o, 0.5, 4), C.z, C.z + 0.15, 0.04, { seg: 1, holes: inside(o) }); });
       k.as('sheets', () => { k.m('graphite_sheet').slab(roundPoly(C.sheet, 1, 5), z, z + 0.08, 0.02, { seg: 1 }); for (const o of C.films) k.m('graphite_sheet').slab(roundPoly(o, 1, 5), C.z + 0.14, C.z + 0.22, 0.02, { seg: 1 }); });
-      k.as('paper', () => { const [px, py, w, h, hx, hy] = C.paper; k.m(C.paperMaterial ?? 'paper_blue').slab(move(roundRect(w, h, 1.6, 6), px, py), z + 0.07, z + 0.12, 0.01, { seg: 1, holes: hx === undefined ? [] : [move(roundRect(4.4, 3, 0.8, 6), hx, hy)] }); });
+      k.as('paper', () => { if (Array.isArray(C.paper[0])) { k.m(C.paperMaterial ?? 'paper_blue').slab(roundPoly(C.paper, 0.4, 3), z + 0.07, z + 0.12, 0.01, { seg: 1 }); if (C.tag) { const [u, v, w, h, print] = C.tag; k.box(atlasOf(print), w, h, z + 0.07, z + 0.12, { cx: u, cy: v, e: 0.01, r: 0.8, uv: (a, b) => printUV(print, w, h)(a - u, b - v) }); } return; } const [px, py, w, h, hx, hy] = C.paper; k.m(C.paperMaterial ?? 'paper_blue').slab(move(roundRect(w, h, 1.6, 6), px, py), z + 0.07, z + 0.12, 0.01, { seg: 1, holes: hx === undefined ? [] : [move(roundRect(4.4, 3, 0.8, 6), hx, hy)] }); });
       k.as('springs', () => { for (const [u, v] of C.springs) k.in([u, v, C.z], { ry: 180 }, () => finger(k, 90, { h: 0.5, L: 1.8 })); });
     }
     k.in([x, y, z], C ? { rx: 180 } : {}, () => {
@@ -138,7 +138,11 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
         k.box(c.face ?? (c.print ? atlasOf(c.print) : 'sticker_black'), w - 1.6, h - 1.6, z[1] - 0.13, z[1] - 0.03, { e: 0.03, r: Math.max(0.7, r0 - 0.8), n: corner, ...(c.print && !c.face && { uv: printUV(c.print, w - 1.6, h - 1.6) }) });
         for (let i = 0; i < c.comb; i++) k.in([0, 0, 0], { rz: c.combA ?? 0 }, () => { brick(k.m('copper_strand'), (i - (c.comb - 1) / 2) * 1.05, -h / 2 + 1.0, 0.55, 1.1, z[1] - 0.1, z[1]); });
         for (const [u, v] of c.cut ? [] : [[-1, -1], [1, 1]]) k.in([u * (w / 2 - 0.9), v * (h / 2 - 0.9), z[1] - 0.14], {}, () => k.turn('solder', [[0, 0], [0.42, 0], [0.3, 0.12], [0, 0.15]], 10));
-        if (c.lensR && IN.cameraPlate?.square) k.box('shield_can', w, h, z[0] - 0.1, z[0] + 0.6, { e: 0.2, r: r0, n: corner, seg: 2 }); // every module shows its own steel face
+        if ((c.lensR || c.fold) && IN.cameraPlate?.square) k.box('shield_can', w, h, z[0] - 0.1, z[0] + 0.6, { e: 0.2, r: r0, n: corner, seg: 2 }); // every module shows its own steel face
+        if (c.fold) { // folded zoom: a long steel box with a window over the mirror at one end and the picture chip at the other (coordinates seen from behind)
+          const [wx, wy, ww, wh] = c.fold, end = z[0] - 0.02; k.box('sticker_black', ww + 0.2, wh + 0.2, end - 0.1, end + 0.05, { cx: -wx, cy: wy, e: 0.02, r: 1 }).box('lens_glass', ww - 2.2, wh - 2.4, end - 0.16, end - 0.09, { cx: -wx, cy: wy, e: 0.03, r: 0.6 });
+          k.box('port_insert', 2.6, h - 0.4, z[0] - 0.12, z[0] + 0.4, { cx: -w / 2 + 1.7, e: 0.08, r: 0.3 }); for (const v of [-0.32, 0.32]) k.box('stiffener_steel', 0.5, 2.2, z[0] - 0.18, z[0] - 0.1, { cx: -w / 2 + 1.5, cy: v * h, e: 0.02 });
+        }
         if (c.lensR) k.in([c.lens?.[0] ?? 0, c.lens?.[1] ?? 0, 0], {}, () => k.turn('port_insert', [[0, z[0] - 0.5], [c.lensR, z[0] - 0.5], [c.lensR, z[0] + 0.3], [0, z[0] + 0.3]], 40)); // lens: [x, y] from the middle of the module
       });
     });

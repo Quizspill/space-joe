@@ -39,6 +39,8 @@ export const PRINTS = [
   ['MSP-12J', 'L 8R', '2038'], ['MVB-12J', '0.2A'],
   // Milkyway 20 family
   ['QUORK', 'SD65G', 'JE008GMW', '001'], ['RIMECO', 'LP5 12GB', 'R12-5500', '2004 KTB'], ['SPM981', 'A2', '2003'], ['SCP77', '2003'], ['S50'], ['MAIN \u25b2'], ['SUB \u25bc'], ['UMF20', 'V42 A'], ['SDD790', '2002 A', 'S6BK1'],
+  // Milkyway 20 Ultra
+  ['RIMECO', 'LP5 16GB', 'R16G-5500', '2004 KTB'], ['ZOOM 100X'], ['COIL R05'],
 ];
 function indexOf(print) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0;

@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Samwich Milkyway 20 Ultra | 2020 | $1399 | $160 to $260 | $40 to $100 | 76 x 166.9 x 8.8 mm | 5000 mAh | 128, 256, 512 GB |
 | Samwich Milkyway 20 Plus | 2020 | $1199 | $130 to $210 | $30 to $80 | 73.7 x 161.9 x 7.8 mm | 4500 mAh | 128, 128, 256 GB |
 | Samwich Milkyway 20 | 2020 | $999 | $110 to $180 | $25 to $70 | 69.1 x 151.7 x 7.9 mm | 4000 mAh | 128, 128 GB |
 | Mango Pulse 14 | 2022 | $799 | $200 to $290 | $50 to $115 | 71.5 x 146.7 x 7.8 mm | 3279 mAh | 128, 256, 512 GB |
@@ -82,6 +83,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Samwich Milkyway 20 Ultra (2020, model SW-20C)
+
+The biggest and thickest of its year. Glass that curves into a thin polished metal rim, small round camera hole at the top middle of the screen. A very large black glass island on the back stands far out: two round lenses above each other, a square window with a steel frame under them for the folded zoom camera, the words ZOOM 100X, and beside them a lamp, a small sender window and a lens that measures distance. Inside a steel plate with a black heat sheet and the charging coil, two black plastic covers with printed aerials, a wide steel camera frame, a blue main board with its processor on the screen side, and a very big silver battery.
+
+- **Outside:** 76 x 166.9 x 8.8 mm, 222 g, USB-C, IP68. Colours: Grey, Black.
+- **Screen:** 6.9 inch OLED, 1440 x 3200, 120 Hz. **Cameras:** 108 MP main, 48 MP folded zoom, 12 MP ultrawide, distance camera; front 40 MP.
+- **Chip:** QUORK SD65G, 12 GB RAM. **Battery:** Li-ion pouch, 5000 mAh, 3.86 V (full 4.4 V), held by strong glue.
+- **Opens from:** the back. **Screws:** 5 x PH000 3.9 mm (charging coil with its steel plate); 4 x PH000 3.9 mm (upper cover with aerials); 5 x PH000 3.9 mm (loudspeaker with the lower cover); 2 x PH000 3.9 mm (fast-radio aerial, left side); 2 x PH000 3.9 mm (fast-radio aerial, right side); 2 x PH000 3.9 mm (main board); 3 x PH000 2.1 mm (small board with the charge port).
+- **Parts:** Metal frame with middle plate $5-13; Screen with display $32-67; Screen seal $0-0; Back glass with camera housing $5-13; Upper cover with aerials $1-2.5; Battery $6.5-16; Rear cameras $13-29; Front camera $5-11; Ear speaker $1.5-5; Loudspeaker with the lower cover $1.5-5; Round vibration motor $1-2.5; Small board with the charge port $3-8; Long cable to the charge port $1-3; Long aerial cable $1-3; Fast-radio aerial, left side $1-3; Fast-radio aerial, right side $1-3; Fast-radio aerial on the main board $1-3; Charging coil with its steel plate $1.5-5; Right button strip $1-3; SIM tray $1-1.5; SIM reader $0.5-1.5; Main board $32-64; Steel shield over the main chips $0-0.5; Memory (RAM) chip $5-9.5; Storage chip $5-13; Power chip $1.5-5; Charging chip $1-2.5.
+- **UNVERIFIED:** screws.port: The real ones are 3.4 mm long; ours are drawn shorter because they end in the middle plate. screws.wave_left: Length of the side aerial screws is a guess. screws.wave_right: Length of the side aerial screws is a guess. camera height: How far the island stands out is judged from pictures. board: The real board is a stack of two soldered together; ours is one board with parts on both sides. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
+- **Sources:** specs S219 S220; board S221 S222; portBoard S223
 
 ## Samwich Milkyway 20 Plus (2020, model SW-20B)
 
@@ -667,3 +680,8 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S216 | middle top model of 2020 from the big rival: battery | https://www.ifixit.com/Guide/Guide/136348 |
 | S217 | middle top model of 2020 from the big rival: port board; three straight photos, measured | https://www.ifixit.com/Guide/Guide/151723 |
 | S218 | middle top model of 2020 from the big rival: ear speaker | https://www.ifixit.com/Guide/Guide/136354 |
+| S219 | big top model of 2020 from the big rival: size, weight, battery; read through a web search | https://m.gsmarena.com/samsung_galaxy_s20_ultra_5g-10040.php |
+| S220 | big top model of 2020 from the big rival: cameras, screen, memory versions; read through a web search | https://androidauthority.com/samsung-galaxy-s20-specs-1075697 |
+| S221 | big top model of 2020 from the big rival: board, covers, cables and fast-radio aerials, step by step; four straight photos, measured | https://www.ifixit.com/Guide/Guide/135444 |
+| S222 | big top model of 2020 from the big rival: teardown: chips on both sides of the board, folded zoom camera, battery | https://www.ifixit.com/Teardown/Teardown/131607 |
+| S223 | big top model of 2020 from the big rival: port board; three straight photos, measured | https://www.ifixit.com/Guide/Guide/151725 |

@@ -34,6 +34,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 28. Mango Pulse 12 mini | small body, wide notch, two lenses above each other, SIM reader soldered to the board | `pulse12bite-*.jpg` | 331 | 445,464 / 240,804 / 16,968 |
 | 29. Milkyway 20 | The small one of its year from the second maker, two boards, two memory versions, five colours | `milkyway20-*.jpg` | 304 | 476,064 / 265,980 / 15,470 |
 | 30. Milkyway 20 Plus | The middle one of its year, own board, distance camera, fast-radio aerials, three memory versions, six colours | `milkyway20plus-*.jpg` | 364 | 501,532 / 286,308 / 17,012 |
+| 31. Milkyway 20 Ultra | The big one of its year, folded zoom camera, 5000 mAh battery, three memory versions, two colours | `milkyway20ultra-*.jpg` | 376 | 495,508 / 289,100 / 17,362 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
@@ -134,6 +135,9 @@ The first phone of the second maker (Samwich). It comes apart in another order: 
 
 ### Milkyway 20 Plus: more than a bigger copy
 Same order of taking apart as the Milkyway 20, but its own main board, a fourth camera that measures distance, a coil with its own plug, and three small aerials for fast radio (two on the sides behind screws, one glued on the board). Measured from five straightened repair photos. One screw of the lower cover sits 1.5 mm lower than in the real one, so the cover does not touch the battery.
+
+### Milkyway 20 Ultra: the first folded zoom camera
+Its zoom camera lies on its side in the phone. New in the builder: a square window with a frame, a dark shaft and a slanted mirror under it, and the long steel camera box inside. The processor, memory and storage sit on the screen side of the board under one steel shield, so the board has to come out first. Measured from five straightened repair photos. The real board is a stack of two soldered together; ours is one board with parts on both sides.
 
 ### For the repair table
 

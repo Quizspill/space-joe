@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as milkyway20ultra } from '../../models/phones/specs/milkyway20ultra.js';
 import { spec as milkyway20plus } from '../../models/phones/specs/milkyway20plus.js';
 import { spec as milkyway20 } from '../../models/phones/specs/milkyway20.js';
 import { spec as pulse14 } from '../../models/phones/specs/pulse14.js';
@@ -103,6 +104,15 @@ function sheet({ spec: P, colours, price, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_samwich_milkyway20ultra', company: 'samwich', model: 'milkyway20ultra', spec: milkyway20ultra, year: 2020, weightG: 222, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1399, usedWorking: [160, 260], broken: [40, 100] }, chip: 'QUORK SD65G', screen: { inches: 6.9, px: [1440, 3200], hz: 120, kind: 'OLED' }, cameras: { rear: ['108 MP main', '48 MP folded zoom', '12 MP ultrawide', 'distance camera'], front: '40 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 5000, volts: 3.86, fullVolts: 4.4, connection: 'ribbon', heldBy: 'strong glue' },
+    colours: { grey: 'Grey', black: 'Black' },
+    look: 'The biggest and thickest of its year. Glass that curves into a thin polished metal rim, small round camera hole at the top middle of the screen. A very large black glass island on the back stands far out: two round lenses above each other, a square window with a steel frame under them for the folded zoom camera, the words ZOOM 100X, and beside them a lamp, a small sender window and a lens that measures distance. Inside a steel plate with a black heat sheet and the charging coil, two black plastic covers with printed aerials, a wide steel camera frame, a blue main board with its processor on the screen side, and a very big silver battery.',
+    unverified: { 'screws.port': 'The real ones are 3.4 mm long; ours are drawn shorter because they end in the middle plate.', 'screws.wave_left': 'Length of the side aerial screws is a guess.', 'screws.wave_right': 'Length of the side aerial screws is a guess.', 'camera height': 'How far the island stands out is judged from pictures.', board: 'The real board is a stack of two soldered together; ours is one board with parts on both sides.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
+    sources: { specs: ['S219', 'S220'], board: ['S221', 'S222'], portBoard: ['S223'] },
+  }),
   sheet({
     id: 'phn_samwich_milkyway20plus', company: 'samwich', model: 'milkyway20plus', spec: milkyway20plus, year: 2020, weightG: 188, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 1199, usedWorking: [130, 210], broken: [30, 80] }, chip: 'QUORK SD65G', screen: { inches: 6.7, px: [1440, 3200], hz: 120, kind: 'OLED' }, cameras: { rear: ['12 MP main', '64 MP tele', '12 MP ultrawide', 'distance camera'], front: '10 MP' },

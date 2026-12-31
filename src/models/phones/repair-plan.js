@@ -6,7 +6,7 @@ const CHIPS = ['ram', 'storage', 'power_chip', 'charge_chip'];
 const has = (P, slot) => ({
   battery_strip: !!P.inside.battery.strips?.length, coil: !!P.inside.coil, sim_tray: !!P.sides.sim, sim_reader: !!P.sides.sim, radio_board: !!P.board.stack,
   ...Object.fromEntries(['wave_left', 'wave_right', 'wave_top'].map((s) => [s, !!P.inside.waves?.some((w) => w.slot === s)])),
-  port_cable: !!P.inside.leads?.some((c) => c.slot === 'port_cable'), antenna_cable: !!P.inside.leads?.some((c) => c.slot === 'antenna_cable'), board_shield: P.board.faces.front.cans?.some((c) => c.slot === 'board_shield') ?? false,
+  port_cable: !!P.inside.leads?.some((c) => c.slot === 'port_cable'), antenna_cable: !!P.inside.leads?.some((c) => c.slot === 'antenna_cable'), board_shield: Object.values(P.board.faces).some((f) => f.cans?.some((c) => c.slot === 'board_shield')),
   buttons_left: P.inside.buttonStrips.some((s) => s.slot === 'buttons_left'), buttons_right: P.inside.buttonStrips.some((s) => s.slot === 'buttons_right'),
 }[slot] ?? (P.inside.covers.some((c) => c.slot === slot) || P.inside.speakers.some((s) => s.slot === slot) || !/cover|earpiece|loudspeaker/.test(slot)));
 export const SLOTS = ['case', 'screen', 'screen_seal', 'back_glass', 'board_cover', 'middle_cover', 'lower_cover', 'screen_cover', 'sensor_cover', 'coil_cover', 'camera_cover', 'battery_strip', 'battery', 'rear_camera', 'front_camera', 'earpiece', 'loudspeaker', 'vibration_motor', 'port', 'port_cable', 'antenna_cable', 'wave_left', 'wave_right', 'wave_top', 'coil', 'buttons_left', 'buttons_right', 'sim_tray', 'sim_reader', 'board', 'radio_board', 'board_shield', ...CHIPS];
