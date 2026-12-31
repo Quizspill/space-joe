@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as smallgrain11ultra } from '../../models/phones/specs/smallgrain11ultra.js';
 import { spec as smallgrain11 } from '../../models/phones/specs/smallgrain11.js';
 import { spec as smallgrain10ultra } from '../../models/phones/specs/smallgrain10ultra.js';
 import { spec as smallgrain10pro } from '../../models/phones/specs/smallgrain10pro.js';
@@ -140,6 +141,23 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_smallgrain_smallgrain11ultra', company: 'smallgrain', model: 'smallgrain11ultra', spec: smallgrain11ultra, year: 2021, weightG: 234, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1199, usedWorking: [220, 340], broken: [55, 130] }, chip: 'QUORK SD88G', screen: { inches: 6.81, px: [1440, 3200], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '48 MP ultrawide', '48 MP folded zoom'], front: '20 MP' },
+    battery: { kind: 'Li-ion pouch', mAh: 5000, volts: 3.87, fullVolts: 4.45, connection: 'ribbon', heldBy: 'glue, with two orange pull strips marked A and B' },
+    colours: { black: 'Ceramic black', white: 'Ceramic white' },
+    own: {
+      back_glass: ['Ceramic back with the wide camera island and a small second screen', 'glue; the cable of the small screen plugs into the main board, so open it slowly', 'ribbon', 'sell', [0.06, 0.14]],
+      battery: ['Wide battery with two plugs', 'glue under it; the orange strips marked A and B pull it out', 'ribbon', 'sell', [0.05, 0.1]], coil: ['Black cover of the main board with a silver heat plate, the charging coil hangs on it', 'seven long and two short screws', 'contacts', 'sell', [0.02, 0.05]],
+      port: ['Charge port on its own wide cable with a side arm to the small board', 'under the arm of the small board; two plugs', 'ribbon', 'sell', [0.02, 0.05]], port_board: ['Small board with card reader, microphone and the plugs of the screen and the fingerprint reader', 'the screws of the loudspeaker cover', 'ribbon', 'sell', [0.02, 0.05]],
+      screen_cable: ['Second wide cable; it carries the picture from the small board up', 'two plugs', 'ribbon', 'keep', [0.005, 0.015]], antenna_cable: ['Three thin aerial wires: white, black and blue', 'clipped in beside the battery, small round plugs', 'ribbon', 'keep', [0.003, 0.01]],
+      earpiece: ['Large ear speaker in a steel box, it also plays music', 'light glue', 'contacts', 'sell', [0.01, 0.03]], loudspeaker: ['Black cover over the whole bottom with the loudspeaker in it', 'four long and three short screws', 'contacts', 'sell', [0.01, 0.03]],
+      rear_camera: ['Three big rear cameras in one steel frame', 'one screw; the main camera plugs in under the board', 'ribbon', 'sell', [0.14, 0.28]], front_camera: ['Small front camera', 'light glue', 'ribbon', 'sell', [0.03, 0.07]],
+    },
+    look: 'A heavy phone with a glossy ceramic back that curves over all sides and a screen that curves over its edges with a camera hole in the top left corner. A black glass island with a thin bright rim runs almost the whole width of the back: two very large round lenses side by side, a square zoom window under them, a long thin lamp, and on the other side a small second screen. The island comes off together with the back. Inside, a steel frame holds three big cameras; beside it lies a silver heat plate with a yellow strip under the plug of the small screen. A dark heat sheet with a white code sticker covers the battery, and one black cover with the loudspeaker fills the whole bottom. Two wide black cables run over the battery, and orange strips marked A and B lie down its left side.',
+    unverified: { 'coil plug': 'No coil plug is unplugged in the repair guide, so it is taken to touch the board with springs.', 'button contact': 'The side buttons seem to touch the board with contacts; here they get a small plug.', 'small screen': 'The panel behind the island was not taken apart in the guide; its thickness is our guess.', vibration_motor: 'Place measured; its cable to the small board is not drawn.', 'chips': 'The shields were not opened in the photos; the chips under them are the usual ones for this processor.', 'sizes behind the back': 'Heights inside are judged from pictures.', colours: 'Colour shades are judged from pictures. Special editions are not made.', price: 'START VALUE.' },
+    sources: { specs: ['S417', 'S418'], teardown: ['S419', 'S420'], battery: ['S419', 'S417'], outside: ['S419', 'S418'], board: ['S419', 'S420'], colours: ['S417'] },
+  }),
   sheet({
     id: 'phn_smallgrain_smallgrain11', company: 'smallgrain', model: 'smallgrain11', spec: smallgrain11, year: 2021, weightG: 196, chargePort: 'USB-C', waterproof: 'none',
     price: { new: 749, usedWorking: [150, 230], broken: [35, 85] }, chip: 'QUORK SD88G', screen: { inches: 6.81, px: [1440, 3200], hz: 120, kind: 'OLED' }, cameras: { rear: ['108 MP main', '13 MP ultrawide', '5 MP macro'], front: '20 MP' },

@@ -80,6 +80,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     k.as('film', () => { for (const [x, y, w, h, r = 1] of L.films) k.m('sticker_black').slab(move(roundRect(w, h, r, 6), x, y), z - 0.26, z - 0.19, 0.02, { seg: 1 }); });
     if (!P.camera.slot) k.as('lens_seals', () => { for (const [x, y, r] of lens) k.m('foam_tape').slab(move(circle(r + 1.5, 48), x, y), z - 0.42, z - 0.19, 0.04, { seg: 1, holes: [move(circle(r + 0.1, 48), x, y)] }); });
     if (IN.flash) k.as('flash_board', () => k.in([IN.flash.x, IN.flash.y, z - 0.2], { ry: 180 }, () => lampBoard(k)));
+    if (L.boxes) k.as('mounted', () => { for (const [m, x, y, w, h, z0, z1, r = 0.4] of L.boxes) k.box(m, w, h, z0, z1, { cx: x, cy: y, e: 0.04, r }); }); // parts glued to the inside of the back
     k.as('lead', () => { for (const c of L.leads) k.in([0, 0, 0], {}, () => flex(k, c.pts, c.w)); });
     k.as('tabs', () => screwTabs(k, z - 0.1));
     k.as('hooks', () => { for (const [x, y, a] of L.hooks) k.in([x, y, 0], { rz: a }, () => k.strip('stiffener_steel', [[-1.2, z - 0.22], [0.1, z - 0.22], [0.12, z - 1.1], [0.5, z - 1.3]], 3, 0.18, { r: 0.12 })); });
@@ -231,7 +232,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     });
     const F = IN.portFlex;
     if (F.own) { // the port is a piece of its own on its own cable: plastic foot behind it under a steel strap with two screw ears
-      const { x, y, w, h, z: [z0, z1] } = F.own, S = IN.screws.filter((s) => s.part === 'port');
+      const { x, y, w, h, z: [z0, z1], ears } = F.own, S = ears ?? IN.screws.filter((s) => s.part === 'port'); // ears: held by the screws of the cover above it
       k.as('foot', () => k.box('port_insert', w, h, z0, z1, { cx: x, cy: y, e: 0.1, r: 0.5 }));
       k.as('strap', () => k.m('stiffener_steel').slab(move(roundRect(Math.abs(S[1].x - S[0].x) + 3, 2.8, 1.35, 8), (S[0].x + S[1].x) / 2, S[0].y), z1 - 0.02, S[0].z, 0.03, { seg: 1, holes: S.map((s) => move(circle(0.72, 14), s.x, s.y)) }));
     }
@@ -286,7 +287,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
   });
   for (const [i, c] of (IN.leads ?? []).entries()) unit({ slot: c.slot }, (k) => { // long cables of their own, with a plug at both ends (the plugs are in `cables`)
     k.as('film', () => { flex(k, c.pts, c.w, c); for (const [w, pts] of c.branches ?? []) flex(k, pts, w, c); for (const [z, o, slits = []] of c.sheets ?? []) k.m('flex_black').slab(roundPoly(o, 1.2, 5), z - 0.06, z + 0.06, 0.02, { seg: 1, uv: (u, v) => [0.5 + u / 200, v / UV_TILE_MM], holes: slits.map((s) => roundPoly(s, 0.3, 2)) }); }); k.as('marks', () => { for (const [x, y, w, h, z, print] of c.marks ?? []) k.box(print ? atlasOf(print) : 'cable_blue', w, h, z, z + 0.04, { cx: x, cy: y, e: 0.01, r: 0.2, ...(print && { uv: (u, v) => printUV(print, w, h)(u - x, v - y) }) }); });
-  }, IN.leads.slice(0, i).some((q) => q.slot === c.slot) ? `${c.slot}_${i + 1}` : c.slot);
+  }, IN.leads.slice(0, i).some((q) => q.slot === c.slot) || c.slot === 'port' ? `${c.slot}_${i + 1}` : c.slot);
 
   // ---------- cables that plug onto the board ----------
   for (const c of IN.cables) {

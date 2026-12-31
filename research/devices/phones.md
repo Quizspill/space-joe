@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Smallgrain 11 Ultra | 2021 | $1199 | $220 to $340 | $55 to $130 | 74.6 x 164.3 x 8.38 mm | 5000 mAh | 256, 256, 512 GB |
 | Smallgrain 11 | 2021 | $749 | $150 to $230 | $35 to $85 | 74.6 x 164.3 x 8.06 mm | 4600 mAh | 128, 256, 256 GB |
 | Smallgrain 10 Ultra | 2020 | $899 | $190 to $290 | $45 to $110 | 75.1 x 162.4 x 9.5 mm | 4500 mAh | 128, 256, 256, 512 GB |
 | Smallgrain 10 Pro | 2020 | $999 | $160 to $250 | $35 to $95 | 74.8 x 162.5 x 9 mm | 4500 mAh | 256, 256, 512 GB |
@@ -119,6 +120,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Smallgrain 11 Ultra (2021, model SG-11U)
+
+A heavy phone with a glossy ceramic back that curves over all sides and a screen that curves over its edges with a camera hole in the top left corner. A black glass island with a thin bright rim runs almost the whole width of the back: two very large round lenses side by side, a square zoom window under them, a long thin lamp, and on the other side a small second screen. The island comes off together with the back. Inside, a steel frame holds three big cameras; beside it lies a silver heat plate with a yellow strip under the plug of the small screen. A dark heat sheet with a white code sticker covers the battery, and one black cover with the loudspeaker fills the whole bottom. Two wide black cables run over the battery, and orange strips marked A and B lie down its left side.
+
+- **Outside:** 74.6 x 164.3 x 8.38 mm, 234 g, USB-C, IP68. Colours: Ceramic black, Ceramic white.
+- **Screen:** 6.81 inch OLED, 1440 x 3200, 120 Hz. **Cameras:** 50 MP main, 48 MP ultrawide, 48 MP folded zoom; front 20 MP.
+- **Chip:** QUORK SD88G, 8 GB RAM. **Battery:** Li-ion pouch, 5000 mAh, 3.87 V (full 4.45 V), held by glue, with two orange pull strips marked A and B.
+- **Opens from:** the back. **Screws:** 7 x PH000 6.4 mm (black cover of the main board with a silver heat plate, the charging coil hangs on it); 2 x PH000 2.6 mm (black cover of the main board with a silver heat plate, the charging coil hangs on it); 1 x PH000 2.6 mm (three big rear cameras in one steel frame); 4 x PH000 6.4 mm (black cover over the whole bottom with the loudspeaker in it); 3 x PH000 3.2 mm (black cover over the whole bottom with the loudspeaker in it).
+- **Parts:** Metal frame with middle plate $6.5-17.5; Screen with display $44-92.5; Screen seal $0-0; Ceramic back with the wide camera island and a small second screen $13-31; Wide battery with two plugs $11-22; Three big rear cameras in one steel frame $31-61.5; Small front camera $6.5-15.5; Large ear speaker in a steel box, it also plays music $2-6.5; Black cover over the whole bottom with the loudspeaker in it $2-6.5; Round vibration motor $1-3.5; Charge port on its own wide cable with a side arm to the small board $4.5-11; Small board with card reader, microphone and the plugs of the screen and the fingerprint reader $4.5-11; Three thin aerial wires: white, black and blue $0.5-2; Second wide cable; it carries the picture from the small board up $1-3.5; Black cover of the main board with a silver heat plate, the charging coil hangs on it $4.5-11; Right button strip $1-4.5; SIM tray $1-2; SIM reader $1-2; Main board $44-88; Steel shield over the main chips $0-1; Memory (RAM) chip $6.5-13; Storage chip $6.5-17.5; Power chip $2-6.5; Charging chip $1-3.5.
+- **UNVERIFIED:** coil plug: No coil plug is unplugged in the repair guide, so it is taken to touch the board with springs. button contact: The side buttons seem to touch the board with contacts; here they get a small plug. small screen: The panel behind the island was not taken apart in the guide; its thickness is our guess. vibration_motor: Place measured; its cable to the small board is not drawn. chips: The shields were not opened in the photos; the chips under them are the usual ones for this processor. sizes behind the back: Heights inside are judged from pictures. colours: Colour shades are judged from pictures. Special editions are not made. price: START VALUE.
+- **Sources:** specs S417 S418; teardown S419 S420; battery S419 S417; outside S419 S418; board S419 S420; colours S417
 
 ## Smallgrain 11 (2021, model SG-11A)
 
@@ -1346,3 +1359,7 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S414 | First phone of 2021 from the small-grain company: teardown: all parts, both sides of the board, chips; measured | https://www.ifixit.com/Teardown/Xiaomi+Mi+11+Teardown/141047 |
 | S415 | First phone of 2021 from the small-grain company: battery guide: covers, screws with lengths, both battery plugs; measured | https://www.ifixit.com/Guide/Mi+11+Battery+Replacement/146370 |
 | S416 | First phone of 2021 from the small-grain company: screen guide: the screen plugs into the port board; measured | https://www.ifixit.com/Guide/Mi+11+Screen+Replacement/146410 |
+| S417 | Big-camera phone of 2021 from the small-grain company: size, weight, colours, memory; read through a web search | https://www.mi.com/global/product/mi-11-ultra/specs/ |
+| S418 | Big-camera phone of 2021 from the small-grain company: size, cameras, second screen, battery; read through a web search | https://m.gsmarena.com/xiaomi_mi_11_ultra-10737.php |
+| S419 | Big-camera phone of 2021 from the small-grain company: step-by-step repair guide: outside, all parts, screws, both sides of the board; measured | https://vrm24.com/instructions/how-to-disassemble-xiaomi-mi-11-ultra |
+| S420 | Big-camera phone of 2021 from the small-grain company: teardown news: cooling, cameras; read through a web search | https://www.notebookcheck.net/Xiaomi-Mi-11-Ultra-teardown-reveals-its-elaborate-cooling-system-and-the-giant-ISOCELL-GN2-camera-system.530557.0.html |
