@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Smallgrain 10 Pro | 2020 | $999 | $160 to $250 | $35 to $95 | 74.8 x 162.5 x 9 mm | 4500 mAh | 256, 256, 512 GB |
 | Smallgrain 10 | 2020 | $799 | $130 to $210 | $30 to $80 | 74.8 x 162.5 x 9 mm | 4680 mAh | 128, 256, 256 GB |
 | Askalot Bitmap 10 Pro XL | 2025 | $1199 | $660 to $860 | $190 to $360 | 76.6 x 162.8 x 8.5 mm | 5200 mAh | 256, 512, 1024 GB |
 | Askalot Bitmap 10 Pro | 2025 | $999 | $560 to $740 | $160 to $310 | 72 x 152.8 x 8.5 mm | 4870 mAh | 128, 256, 512, 1024 GB |
@@ -116,6 +117,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Smallgrain 10 Pro (2020, model SG-10P)
+
+A shiny phone with the same body as the plain model: glass that curves over both long sides on the front and on the back, thin metal sides, a camera hole in the top left corner of the screen. High on the back sits a longer raised pill with three lenses, the third one much bigger; below it a fourth round lens and a lamp. Under the back glass a black sheet with the charging coil covers the battery. The four cameras stand in one bright steel frame with their own steel faces, the largest in the middle. All boards stand in one tall strip on one side. The long battery beside them has an orange pull tab, a row of black teeth, an S-shaped cable across its top and a wide copper sheet over a second charging cable. The speakers have steel faces with round blue stickers.
+
+- **Outside:** 74.8 x 162.5 x 9 mm, 208 g, USB-C, none. Colours: Alpine white, Solstice grey.
+- **Screen:** 6.67 inch OLED, 1080 x 2340, 90 Hz. **Cameras:** 108 MP main, 20 MP ultrawide, 12 MP 2x portrait, 8 MP long zoom; front 20 MP.
+- **Chip:** QUORK SD65G, 8 GB RAM. **Battery:** Li-ion pouch, 4500 mAh, 3.87 V (full 4.45 V), held by clear sleeve with an orange pull tab.
+- **Opens from:** the back. **Screws:** 4 x PH000 4.9 mm (black side strip with the charging coil and the small aerial coil); 5 x PH000 4.9 mm (long steel cover with a copper sheet over all the boards); 3 x PH000 4.3 mm (upper cover with the ear speaker); 4 x PH000 4.3 mm (lower cover with the loudspeaker and printed aerials); 1 x PH000 1.9 mm (main board); 2 x PH000 3.5 mm (four rear cameras in one steel frame).
+- **Parts:** Metal frame with middle plate $5-13; Screen with display $32-67; Screen seal $0-0; Back glass with camera housing $5-13; Long steel cover with a copper sheet over all the boards $0.5-1.5; Small corner board with the top microphone $1-2.5; Long battery with two charging cables $8-16; Four rear cameras in one steel frame $19-41.5; Front camera with a wide flat cable $5-11; Upper cover with the ear speaker $1.5-5; Lower cover with the loudspeaker and printed aerials $1.5-5; Round vibration motor $1-2.5; Charge port $3-6.5; Flat cable across the top of the battery $1-2; Black side strip with the charging coil and the small aerial coil $3-8; Right button strip $1-3; SIM tray $1-1.5; SIM reader $0.5-1.5; Main board $32-64; Radio board $5-13; Steel shield over the main chips $0-0.5; Memory (RAM) chip $5-9.5; Storage chip $5-13; Power chip $1.5-5; Charging chip $1-2.5.
+- **UNVERIFIED:** board: Its outline and chips are those of the plain model, as one photo of the open phone shows the same layout. cameras: Which of the two small cameras at the top is the portrait one and which the long zoom is our reading. steel cover: No photo shows the cover over the boards; it is that of the plain model. main camera cable: Its path beside the ultrawide camera is our reading. screen cable: We read the orange plug at the edge as the screen cable. battery plug: Its exact place under the white label is our reading; so is what the second cable is for. vibration_motor: No source shows it; put above the charge port. card drawer: Its exact place in the bottom edge is our reading. thin aerial wires: The two blue aerial wires are left out; their plugs are drawn as gold pads. side keys: Their height is measured from a photo of the open phone. colours: Colour shades are judged from descriptions. price: START VALUE.
+- **Sources:** specs S405 S406; teardown S407 S408; battery S408; outside S406 S407; board S404 S408; colours S406
 
 ## Smallgrain 10 (2020, model SG-10A)
 
@@ -1295,3 +1308,7 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S402 | top model of 2020 from the small-grain company: battery repair guide: order of taking apart, screws, coil, covers, main board, battery; photos measured | https://www.ifixit.com/Guide/Xiaomi+Mi+10+Battery+Replacement/136404 |
 | S403 | top model of 2020 from the small-grain company: back glass repair guide; photos | https://www.ifixit.com/Guide/Xiaomi+Mi+10+Rear+Glass+Replacement/136405 |
 | S404 | top model of 2020 from the small-grain company: chip photos of both sides of the main board and of the small board; measured | https://www.techinsights.com/blog/xiaomi-mi-10-teardown-analysis |
+| S405 | Pro model of 2020 from the small-grain company: size, weight, screen, battery, cameras, memory; read through a web search | https://m.gsmarena.com/xiaomi_mi_10_pro_5g-10055.php |
+| S406 | Pro model of 2020 from the small-grain company: review: colours, cameras; read through a web search | https://www.tomsguide.com/au/reviews/xiaomi-mi-10-pro-5g |
+| S407 | Pro model of 2020 from the small-grain company: photo of all parts laid out; measured | https://www.gizguide.com/2020/02/xiaomi-mi-10-pro-official-teardown.html |
+| S408 | Pro model of 2020 from the small-grain company: photo of the open phone from behind, battery label; measured | https://www.notebookcheck.net/Xiaomi-Mi-10-Pro-teardown-pics-and-benchmarks-pop-up-online.454236.0.html |
