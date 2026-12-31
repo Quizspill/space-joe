@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as ledge30ultra } from '../../models/phones/specs/ledge30ultra.js';
 import { spec as ledge30pro } from '../../models/phones/specs/ledge30pro.js';
 import { spec as ledge20pro } from '../../models/phones/specs/ledge20pro.js';
 import { spec as ledgeplus } from '../../models/phones/specs/ledgeplus.js';
@@ -155,6 +156,23 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_motormoth_ledge30ultra', company: 'motormoth', model: 'ledge30ultra', spec: ledge30ultra, year: 2022, weightG: 199, chargePort: 'USB-C', waterproof: 'none',
+    price: { new: 899, usedWorking: [230, 330], broken: [50, 115] }, chip: 'QUORK SD8G1', screen: { inches: 6.7, px: [1080, 2400], hz: 144, kind: 'OLED' }, cameras: { rear: ['200 MP main', '50 MP ultrawide', '12 MP 2x zoom'], front: '60 MP' },
+    battery: { kind: 'Li-ion pouch', mAh: 4610, volts: 3.89, fullVolts: 4.48, connection: 'ribbon', heldBy: 'glue, no pull strip' },
+    colours: { grey: 'Dark grey', white: 'Star white' },
+    own: {
+      battery: ['Wide black battery with white print and two plugs at the top', 'glue under it, and the main cable runs beneath; needs alcohol or gentle heat and a flat tool', 'ribbon', 'sell', [0.05, 0.1]], coil: ['Dark cover over both upper boards with printed aerials and the lamp; the charging coil hangs from it in a long black sheet', 'ten screws', 'contacts', 'sell', [0.02, 0.05]],
+      radio_board: ['Second board beside the main one, with a steel shield', 'held by the cover', 'ribbon', 'sell', [0.04, 0.09]], screen_cable: ['Very short cable that joins the second board to the main board', 'a plug at each end', 'ribbon', 'keep', [0.003, 0.01]],
+      lower_cover: ['Dark cover over the two small boards, with printed aerials', 'five screws', 'contacts', 'keep', [0.003, 0.01]], loudspeaker: ['Loudspeaker box with a steel plate and a short cable', 'two screws', 'ribbon', 'sell', [0.01, 0.03]], sensor_cover: ['Light sensor with its thin cable at the top edge', 'light glue', 'ribbon', 'keep', [0.003, 0.01]],
+      port_cable: ['Wide S-shaped cable from the main board to both small boards', 'light glue, one plug at the top and two at the bottom; the battery must come out first', 'ribbon', 'keep', [0.005, 0.015]], antenna_cable: ['Two thin aerial wires: black and white', 'clipped in beside the battery, small round plugs', 'ribbon', 'keep', [0.003, 0.01]],
+      earpiece: ['Ear speaker in its own pocket of the frame', 'light glue', 'contacts', 'sell', [0.01, 0.03]], port: ['Small board with the charge port and a microphone', 'the screws of its cover', 'ribbon', 'sell', [0.03, 0.06]], port_board: ['Small board with the card reader', 'the screws of its cover', 'ribbon', 'sell', [0.01, 0.03]],
+      rear_camera: ['Three rear cameras: a huge one above two small ones, with red and blue rims', 'glue; three plugs', 'ribbon', 'sell', [0.14, 0.28]], front_camera: ['Large front camera in the middle', 'light glue', 'ribbon', 'sell', [0.03, 0.07]],
+    },
+    look: 'A thin phone whose screen and frosted glass back both curve into the slim metal frame, with a small camera hole in the middle and a moth in a thin ring on the back. The metal camera plate at the top left rises in three steps: a low step with a long lamp and fine writing that runs upwards, a higher step with one huge lens, and a black glass strip at its foot with two small round windows. Both buttons sit on the right; the loudspeaker has two long slots at the bottom. Inside, a dark cover holds the charging coil in a long black sheet over the battery. The battery is black with white print and two plugs, and lies over a large copper heat plate and one wide S-shaped cable. A second board with its own steel shield stands beside the main board and is joined to it by a very short cable. At the bottom are the loudspeaker with a steel plate, a small port board, a small card reader board and a square vibration motor.',
+    unverified: { 'main board': 'Not seen. Its outline follows the frame, its screw posts and the pads that touch it; the parts on it are laid out by us with the usual kinds of chips.', 'second board': 'Seen in a photo on its own; where it sits is judged from the window in the cover and the free space.', 'lower cover': 'Not seen; made in the style of the Ledge 30 Pro.', 'plug places': 'Where the plugs of the battery, cameras and wires sit is judged.', 'buttons': 'Their height is judged from the frame seen from inside.', 'aerial wires': 'Their number is judged from the round plugs on the two small boards.', 'speaker cable': 'Simplified.', colours: 'Colour shades are judged from pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S475', 'S476'], teardown: ['S477'], battery: ['S477'], outside: ['S478', 'S477'], cameras: ['S477'], board: ['S477'], portBoard: ['S477'], colours: ['S477'] },
+  }),
   sheet({
     id: 'phn_motormoth_ledge30pro', company: 'motormoth', model: 'ledge30pro', spec: ledge30pro, year: 2022, weightG: 196, chargePort: 'USB-C', waterproof: 'none',
     price: { new: 799, usedWorking: [190, 280], broken: [40, 95] }, chip: 'QUORK SD8G1', screen: { inches: 6.7, px: [1080, 2400], hz: 144, kind: 'OLED' }, cameras: { rear: ['50 MP main', '50 MP ultrawide', '2 MP depth'], front: '60 MP' },

@@ -2,8 +2,9 @@
 import { noise, fbm, scratches, fill, orm, normalTex, paint, tex, smooth, clamp01, rng } from './tex.js';
 import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, paleplastic, metal, paper, foam, lumps, hazy } from './surfaces.js';
 import { names } from '../data/names.js';
-import { boardData, portBoard, portPiece, TINY_SIZE } from '../models/phones/board-data.js';
+import { boardData, portBoard, portPiece, sideBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as ledge30ultra } from '../models/phones/specs/ledge30ultra.js';
 import { spec as ledge30pro } from '../models/phones/specs/ledge30pro.js';
 import { spec as ledge20pro } from '../models/phones/specs/ledge20pro.js';
 import { spec as ledgeplus } from '../models/phones/specs/ledgeplus.js';
@@ -272,6 +273,7 @@ const model = (P, { mark, wall, cell, shiny, hide, two }) => {
     ...(P.camera.mini && { [`${id}_mini`]: () => mini(P.camera.mini) }),
     ...(P.inside.portFlex.board && { [`${id}_port_front`]: () => board(portBoard(P), 'front'), ...(P.inside.portFlex.board.faces.inner && { [`${id}_port_inner`]: () => board(portBoard(P), 'inner') }) }),
     ...(P.inside.portFlex.piece && { [`${id}_port2_front`]: () => board(portPiece(P), 'front') }),
+    ...(P.inside.side && { [`${id}_side_front`]: () => board(sideBoard(P), 'front') }),
     [`${id}_board_front`]: () => board(P, 'front'), [`${id}_board_inner`]: () => board(P, 'inner'), ...(P.board.stack && { [`${id}_board_radio`]: () => board(P, 'radio'), [`${id}_board_under`]: () => board(P, 'under') }),
   };
 };
@@ -315,6 +317,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(ledge30ultra, {
+      mark: motormothBack(motormoth.devices.ledge30ultra, '20 V 6.25 A', -2, 0.8), cell: { brand: motormoth.name, model: 'MB-30U', volts: 3.89, limit: 4.48, mah: 4610 },
+      wall: (c, w, h) => lock(c, w, h, { brand: motormoth.name, sky: ['#0b0b10', '#2a1c3a', '#c2542e'], folds: [[0.46, 0.34, 0.6, 0.24, '#ffb25a', '#6a1a2c', 'rgba(255,230,190,.8)'], [0.7, 0.5, 0.76, 0.44, '#8a4ad8', '#160a2c', 'rgba(225,205,255,.6)'], [0.88, 0.72, 0.94, 0.7, '#d83a5a', '#0c0614', 'rgba(255,200,205,.5)']] }),
+    }),
     ...model(ledge30pro, {
       mark: motormothBack(motormoth.devices.ledge30pro, '10 V 6.8 A', -16, 0.9), cell: { brand: motormoth.name, model: 'MB-30P', volts: 3.87, limit: 4.45, mah: 4800, light: true },
       wall: (c, w, h) => lock(c, w, h, { brand: motormoth.name, sky: ['#081a24', '#0f4a5c', '#e8b04a'], folds: [[0.48, 0.26, 0.66, 0.32, '#58d6c8', '#0a2a4a', 'rgba(210,255,245,.8)'], [0.7, 0.46, 0.86, 0.5, '#ff8a4a', '#3a0f2c', 'rgba(255,225,190,.7)'], [0.88, 0.68, 0.98, 0.7, '#2f7ad0', '#050a1a', 'rgba(180,215,255,.5)']] }),

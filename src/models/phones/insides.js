@@ -3,7 +3,7 @@
 import { UV_TILE_MM } from '../geometry.js';
 import { bend, push, blob, noise } from '../speakers/audio-kit.js';
 import { FACE, at, pill, unitUV, paneOf, backIn } from './shell.js';
-import { boardData, portBoard, portPiece, allSockets } from './board-data.js';
+import { boardData, portBoard, portPiece, sideBoard, allSockets } from './board-data.js';
 import { atlasOf, printUV } from './prints.js';
 import { Kit, Mesh, Path, roundRect, circle, offset, move, roundPoly, brick, tiny, coil, bga, soot, can, socket, press, crustOn, flex, smallScrew, post, finger, crackLines, sliver, impact } from './pieces.js';
 
@@ -277,6 +277,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
   }, 'reader');
 
   buildBoard(P, { unit, has, variant });
+  if (IN.side) buildBoard(sideBoard(P), { unit, has, variant }, 'radio_board');
   if (IN.portFlex.piece) buildBoard(portPiece(P), { unit, has, variant }, 'port');
   if (IN.portFlex.board) buildBoard(portBoard(P), { unit, has, variant }, IN.portFlex.own || IN.portFlex.split ? 'port_board' : 'port');
   for (const w of IN.waves ?? []) unit({ slot: w.slot }, (k) => { // small aerial for very fast radio: steel box with four patches on its open face; at the rim it stands on edge between two screws, or lies flat on the board

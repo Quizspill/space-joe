@@ -6,7 +6,7 @@ import { allSockets } from './board-data.js';
 const CHIPS = ['ram', 'storage', 'power_chip', 'charge_chip'];
 const has = (P, slot) => ({
   back_glass: !P.back.solid,
-  battery_strip: !!P.inside.battery.strips?.length, coil: !!P.inside.coil, sim_tray: !!P.sides.sim, sim_reader: !!P.sides.sim, stylus: !!P.sides.pen, stylus_coil: !!P.inside.penCoil, radio_board: !!P.board.stack,
+  battery_strip: !!P.inside.battery.strips?.length, coil: !!P.inside.coil, sim_tray: !!P.sides.sim, sim_reader: !!P.sides.sim, stylus: !!P.sides.pen, stylus_coil: !!P.inside.penCoil, radio_board: !!(P.board.stack || P.inside.side),
   ...Object.fromEntries(['wave_left', 'wave_right', 'wave_top'].map((s) => [s, !!P.inside.waves?.some((w) => w.slot === s)])),
   port_board: !!(P.inside.portFlex.own || P.inside.portFlex.split), port_cable: !!P.inside.leads?.some((c) => c.slot === 'port_cable'), antenna_cable: !!P.inside.leads?.some((c) => c.slot === 'antenna_cable'), screen_cable: !!P.inside.leads?.some((c) => c.slot === 'screen_cable'), board_shield: Object.values(P.board.faces).some((f) => f.cans?.some((c) => c.slot === 'board_shield')),
   buttons_left: P.inside.buttonStrips.some((s) => s.slot === 'buttons_left'), buttons_right: P.inside.buttonStrips.some((s) => s.slot === 'buttons_right'),
@@ -39,7 +39,7 @@ export function repairTable(P) {
     return P.inside.covers.filter((q) => !q.side && !q.under && holds(q.outline)).map((q) => q.slot);
   };
   for (const c of P.inside.cables) {
-    const from = c.from ?? ({ light_sensor: 'screen', camera_main: 'rear_camera', camera_wide: 'rear_camera', camera_tele: 'rear_camera' }[c.joint] ?? c.joint), to = P.inside.portFlex.piece?.sockets.some((s) => s.joint === c.joint) ? 'port' : P.inside.portFlex.sockets.some((s) => s.joint === c.joint) ? socketHost(P) : 'board';
+    const from = c.from ?? ({ light_sensor: 'screen', camera_main: 'rear_camera', camera_wide: 'rear_camera', camera_tele: 'rear_camera' }[c.joint] ?? c.joint), to = P.inside.side?.sockets.some((s) => s.joint === c.joint) ? 'radio_board' : P.inside.portFlex.piece?.sockets.some((s) => s.joint === c.joint) ? 'port' : P.inside.portFlex.sockets.some((s) => s.joint === c.joint) ? socketHost(P) : 'board';
     joints[c.joint] = { from, to, kind: 'ribbon', under: from === 'screen' || (from === 'coil' && backFirst(P)) ? P.inside.covers.filter((q) => q.slot === 'coil_cover').map((q) => q.slot) : to !== 'board' ? open : tray ? (from === 'battery' ? plugs : inside) : [lid, ...over(c.joint)], slack: from === 'screen' || (from === 'coil' && backFirst(P)) ? 60 : 12 };
   }
   for (const [id, under] of Object.entries(P.inside.order?.joints ?? {})) joints[id].under = under;

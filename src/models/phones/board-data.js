@@ -50,4 +50,6 @@ export function boardData(spec) {
 export const portBoard = (P, F = P.inside.portFlex, end = 'port') => ({ id: `${P.id}_${end}`, boardMaterial: `phone_${P.id}_${end}`, sides: {}, inside: {}, variants: P.variants, board: { ...F.board, sockets: F.sockets } });
 /** A port on a small board of its own beside the other small board (portFlex.piece: { board, sockets }). */
 export const portPiece = (P) => P.inside.portFlex.piece && portBoard(P, P.inside.portFlex.piece, 'port2');
-export const allSockets = (P) => [...P.board.sockets, ...P.inside.portFlex.sockets, ...(P.inside.portFlex.piece?.sockets ?? [])];
+/** A second board beside the main one, on a short cable (inside.side: { board, sockets }); it is the slot radio_board. */
+export const sideBoard = (P) => P.inside.side && portBoard(P, P.inside.side, 'side');
+export const allSockets = (P) => [...P.board.sockets, ...P.inside.portFlex.sockets, ...(P.inside.portFlex.piece?.sockets ?? []), ...(P.inside.side?.sockets ?? [])];
