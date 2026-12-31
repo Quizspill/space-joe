@@ -9,7 +9,7 @@ export const spec = {
   id: 'pulse15', opens: 'back',
   size: { w: 71.6, h: 147.6, d: 7.8 }, corner: { r: 10.5, ramp: 0.35 }, glassIn: 3.1,
   frame: { flat: 2.85, lip: 3.35, inset: 0.5, seat: 0.77, shelf: 2.7, wall: 2.5, material: 'phone_frame' },
-  front: { active: 2.6, cut: { w: 20.4, h: 6, y: 66.6, lens: 6.8, sensor: -3.6, r: 1.6 }, earpiece: { kind: 'edge', w: 9 } },
+  front: { active: 3.25, cut: { w: 20.4, h: 6, y: 66.6, lens: 6.8, sensor: -3.6, r: 1.6 }, earpiece: { kind: 'edge', w: 9 } },
   back: { material: 'phone_pulse15_back' },
   camera: { // square island in the top corner: two lenses on a diagonal, lamp and microphone in the free corners
     x: -16.4, y: 55.2, w: 32, h: 33, r: 10, high: 1.6, material: 'phone_bump_glass',

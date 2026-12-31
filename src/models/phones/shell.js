@@ -114,8 +114,15 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     return o;
   }
 
+  // Lit area with a notch hanging down from its top edge.
+  function notched(outline, { w, h, r }) {
+    const y0 = outline[outline.length / 4].y, f = 1.2, N = n(16, 4), half = [], arc = (cx, cy, R, a, b, out) => { for (let i = 0; i <= N; i++) { const t = (a + (b - a) * i / N) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); half.push({ x: cx + R * c, y: cy + R * s, nx: out * c, ny: out * s }); } };
+    arc(w / 2 + f, y0 - f, f, 90, 180, 1); arc(w / 2 - r, y0 - h + r, r, 0, -90, -1);
+    return outline.toSpliced(outline.length / 4, 0, ...half, ...half.toReversed().map((p) => ({ ...p, x: -p.x, nx: -p.nx })));
+  }
+
   function buildFront() {
-    const { active: A, cut: C, earpiece: E } = P.front, edge = frontOutline(), active = offset(body(), -A), parts = [], TOP = D / 2, dome0 = P.front.curve ?? 1.1, gz = TOP - dome0 * 0.41;
+    const { active: A, cut: C, earpiece: E } = P.front, edge = frontOutline(), active = C.notch ? notched(offset(body(), -A), C.notch) : offset(body(), -A), parts = [], TOP = D / 2, dome0 = P.front.curve ?? 1.1, gz = TOP - dome0 * 0.41;
     const uv = unitUV(W - 2 * G, H - 2 * G), INK = GLASS_IN - 0.015, SHELF_UP = SHELF, lay = F.shelf + 0.05;
     const glass = new Mesh();
     glass.loft(edge, new Path(-0.05, GLASS_IN).arc('d', 0, GLASS_IN + 0.05, 3).line(0, gz).arc('z', -dome0, TOP, n(12, 4)), { uv });
@@ -123,9 +130,9 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     parts.push(glass.part('cover_glass', 'cover_glass', { origin: [0, 0, GLASS_IN] }));
 
     const cut = move(slot(C.w, C.h, 24), C.x ?? 0, C.y);
-    parts.push(new Mesh().slab(active, lay, INK - UNDER, 0.004, { holes: [cut], uv: unitUV(W - 2 * A, H - 2 * A) })
+    parts.push(new Mesh().slab(active, lay, INK - UNDER, 0.004, { holes: C.notch ? [] : [cut], uv: unitUV(W - 2 * A, H - 2 * A) })
       .part('display_panel', on ? P.screenMaterial : 'display_off', { origin: [0, 0, lay] }));
-    parts.push(new Mesh().slab(offset(edge, -0.06), INK - 0.185, INK, 0.004, { holes: [offset(active, -LAP)], uv }).part('display_border', 'display_border', { origin: [0, 0, INK - 0.185] }));
+    parts.push(new Mesh().slab(offset(edge, -0.06), INK - 0.185, INK, 0.004, { holes: [offset(active, -LAP), ...(C.notch ? [cut] : [])], uv }).part('display_border', 'display_border', { origin: [0, 0, INK - 0.185] }));
 
     // front camera island: black plate with an opening for the camera and one for the sensors
     const o = [C.x ?? 0, C.y, INK], r = C.r ?? 1.28, lensHole = move(round(r, 64), C.lens ?? 0, 0), sensors = C.sensor === undefined ? [] : [move(slot(3.4, 1.5), C.sensor, 0)];
@@ -161,7 +168,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
   function buildBack() {
     const C = P.camera, parts = [], barrels = [], panel = offset(body(), -G), pw = W - 2 * G, ph = H - 2 * G;
     const uv = unitUV(pw, ph), t = D / 2 - GLASS_IN, soft = P.back.curve ?? 1.3; // panel origin = its inner face
-    const through = C.lenses.map((l) => ({ l, hole: move(round(l.r - 1.22, 96), l.x, C.y + (l.y ?? 0)) })), holes = through.map((h) => h.hole);
+    const through = C.lenses.map((l) => ({ l, hole: move(round(l.r - 1.22, 96), l.x, C.y + (l.y ?? 0)) })), X = C.extras ?? {}, holes = [...through.map((h) => h.hole), ...[[X.flash, 0.3], [X.mic, 0]].filter(([o]) => o?.flat).map(([o, gap]) => move(round(o.r + gap, 96), o.x, C.y + o.y))]; // flat: sits in the back glass, outside the island
     const back = new Mesh().loft(panel, new Path(-0.05, 0).arc('d', 0, 0.05, 3).line(0, t * 0.44).arc('z', -soft, t, n(12, 4)), { uv });
     back.cap(offset(panel, -soft), holes, t, true, uv).cap(offset(panel, -0.05), holes, 0, false, uv);
     for (const h of holes) back.loft(h, new Path(0, t).line(0, 0), { uv });
@@ -169,16 +176,16 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
 
     parts.push(new Mesh().slab(offset(panel, -0.5), -0.02, 0.004, 0.004, { holes: holes.map((h) => offset(h, 0.02)), uv: (x, y) => [x / UV_TILE_MM, y / UV_TILE_MM] }).part('back_glass_ink', 'sticker_black', { position: [0, 0, -GLASS_IN], rotation: FACE.back })); // black print on the inside
 
-    const HI = C.high, top = -D / 2 - HI, place = (x, y) => ({ position: [-x, C.y + y, top], rotation: FACE.back }); // origin on the bump's top face
-    const X = C.extras ?? {}, shape = move(roundRect(C.w, C.h, C.r, n(40, 6), C.ramp ?? 0.35), C.x ?? 0, 0), wells = [
+    const HI = C.high, top = -D / 2 - HI, edge = C.soft ?? 0.75, place = (x, y, flat) => ({ position: [-x, C.y + y, flat ? -D / 2 : top], rotation: FACE.back }); // origin on the bump's top face
+    const shape = move(roundRect(C.w, C.h, C.r, n(40, 6), C.ramp ?? 0.35), C.x ?? 0, 0), wells = [
       ...C.lenses.map((l) => ({ outline: move(round(l.r + 0.05, 112), l.x, l.y ?? 0), depth: HI - 0.25, l })),
-      ...(X.flash ? [{ outline: move(round(X.flash.r + 0.3, 96), X.flash.x, X.flash.y), depth: 0.8 }] : []),
+      ...(X.flash && !X.flash.flat ? [{ outline: move(round(X.flash.r + 0.3, 96), X.flash.x, X.flash.y), depth: 0.8 }] : []),
       ...(X.sensor ? [{ outline: move(round(X.sensor.r + 0.05, 80), X.sensor.x, X.sensor.y), depth: 0.8 }] : []),
-      ...(X.mic ? [{ outline: move(round(X.mic.r, 32), X.mic.x, X.mic.y), depth: 0.6 }] : []),
+      ...(X.mic && !X.mic.flat ? [{ outline: move(round(X.mic.r, 32), X.mic.x, X.mic.y), depth: 0.6 }] : []),
     ], topUV = unitUV(C.w + 0.7, C.h + 0.7, C.x ?? 0);
-    const base = new Path(0.35, -HI - 0.1).line(0.35, -HI).arc('d', 0, -HI + 0.35, n(6, 2)).line(0, -0.75).arc('z', -0.75, 0, n(12, 4)), bump = new Mesh().loft(shape, base, { uv: topUV });
+    const base = new Path(0.35, -HI - 0.1).line(0.35, -HI).arc('d', 0, -HI + 0.35, n(6, 2)).line(0, -edge).arc('z', -edge, 0, n(12, 4)), bump = new Mesh().loft(shape, base, { uv: topUV });
     const bores = C.lenses.map((l) => move(round(l.r - 1.22, 96), l.x, l.y ?? 0));
-    bump.cap(offset(shape, -0.75), wells.map((h) => offset(h.outline, 0.06)), 0, true, topUV).cap(offset(shape, 0.35), bores, -HI - 0.1, false, topUV);
+    bump.cap(offset(shape, -edge), wells.map((h) => offset(h.outline, 0.06)), 0, true, topUV).cap(offset(shape, 0.35), bores, -HI - 0.1, false, topUV);
     wells.forEach((h, i) => {
       bump.pocket(h.outline, 0.06, h.depth, !h.l, topUV);
       if (h.l) bump.cap(h.outline, [bores[i]], -h.depth, true, topUV).loft(bores[i], new Path(0, -h.depth).line(0, -HI - 0.1), { uv: topUV });
@@ -198,13 +205,13 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
       barrels.push(dome(r * 0.59 - 0.02, -1, -0.75, 0.35, 64).part(`lens_${l.name}_element`, 'lens_glass', pose));
     }
     if (X.flash) { // thin steel trim around a diffuser with moulded concentric ridges
-      const R = X.flash.r, pose = place(X.flash.x, X.flash.y), flashUV = unitUV(2 * R, 2 * R);
+      const R = X.flash.r, pose = place(X.flash.x, X.flash.y, X.flash.flat), flashUV = unitUV(2 * R, 2 * R);
       parts.push(ring(R + 0.27, 96, new Path(0, -0.78).line(0, 0), (p) => p.arc('z', -0.12, 0.12, 5).arc('d', -0.25, -0.02, 5).line(-0.25, -0.1), (p) => p.line(-0.25, -0.78).line(0, -0.78)).part('flash_ring', 'lens_ring', pose));
       parts.push(new Mesh().loft(round(R, 72), new Path(-0.04, -0.7).arc('d', 0, -0.66, 2).line(0, -0.1).arc('z', -0.06, -0.04, 3)
         .curve((v) => [-0.06 - v * (R - 0.06), -0.04 - 0.035 * (1 - Math.cos(v * 12 * Math.PI))], n(42, 6)), { uv: flashUV }).cap(round(R - 0.04, 72), [], -0.7, false, flashUV).part('flash_lens', 'flash_lens', pose));
     }
     if (X.sensor) parts.push(new Mesh().slab(round(X.sensor.r, 80), -0.75, -0.02, 0.05, { uv: unitUV(2 * X.sensor.r, 2 * X.sensor.r) }).part('rear_sensor_window', 'sensor_window', place(X.sensor.x, X.sensor.y)));
-    if (X.mic) parts.push(new Mesh().slab(round(X.mic.r - 0.01, 24), -0.58, -0.4, 0.02).part('rear_mic_mesh', 'speaker_mesh', place(X.mic.x, X.mic.y)));
+    if (X.mic) parts.push(new Mesh().slab(round(X.mic.r - 0.01, 24), -0.58, -0.4, 0.02).part('rear_mic_mesh', 'speaker_mesh', place(X.mic.x, X.mic.y, X.mic.flat)));
     return [...at({ slot: 'back_glass' }, parts), ...at({ slot: 'rear_camera' }, barrels)];
   }
 
