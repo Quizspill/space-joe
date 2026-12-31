@@ -6,6 +6,7 @@ import { repairTuning } from '../repair/tuning.js';
 import { bendable } from './bend.js';
 import { fixedParts } from './house-view.js';
 
+const PEEL = 0.007; // START VALUE: metres a pried edge stands up
 const M = 0.001, FLIGHT = 0.45, HOP = 0.035, FOLLOW = 9; // START VALUES: seconds and metres of a screw's hop between hole and tray; // START VALUE: how fast a piece glides to its new place, per second
 const vec = (mm) => new THREE.Vector3(...mm).multiplyScalar(M);
 const UP = new THREE.Vector3(0, 1, 0);
@@ -98,6 +99,24 @@ export function createSpeaker(id, model, kit, lamps, state) {
       piece.group.position.copy(piece.pos);
       piece.group.quaternion.copy(piece.turn);
     };
+    /** Where a part is pried loose it stands up off its seat: that side rises, so the tool visibly opens the seam. */
+    function peel(slot, s, pose) {
+      const open = s.points.map((v) => Math.max(0, 1 - v / 0.9)), mean = open.reduce((a, b) => a + b, 0) / open.length;
+      if (s.state !== 'attached' || !(mean > 0.06)) return; // as built a part holds at 0.95
+      const out = new THREE.Vector3(...(model.out[slot] ?? model.up)).normalize(), middle = slots[slot].box.getCenter(new THREE.Vector3()), to = new THREE.Vector3();
+      pointsOf(slot).forEach((p, i) => to.addScaledVector(vec(p).sub(middle), open[i]));
+      to.addScaledVector(out, -to.dot(out));
+      const size = slots[slot].box.getSize(new THREE.Vector3()), q = new THREE.Quaternion();
+      let rise = mean * PEEL; // metres the middle comes up
+      if (s.points.length > 1 && to.lengthSq() > 1e-10) { // one edge up, the edge across from it stays on its seat
+        to.normalize();
+        const across = Math.abs(to.x) * size.x + Math.abs(to.y) * size.y + Math.abs(to.z) * size.z, edge = PEEL * Math.min(1, 2 * Math.max(...open));
+        q.setFromAxisAngle(to.clone().cross(out).normalize(), Math.atan(edge / across));
+        rise += edge / 2;
+      }
+      pose.pos.add(middle.clone().sub(middle.clone().applyQuaternion(q)).addScaledVector(out, rise).applyQuaternion(pose.turn));
+      pose.turn.multiply(q);
+    }
     /** Where the whole model would have to be so that this part is in its place. */
     const poseOf = (slot) => {
       if (poses[slot]) return poses[slot];
@@ -105,6 +124,7 @@ export function createSpeaker(id, model, kit, lamps, state) {
       if (slot === 'case' || (s.state === 'attached' && on && d.slots[on])) {
         const from = slot === 'case' ? base : poseOf(on);
         pose.pos.copy(from.pos); pose.turn.copy(from.turn);
+        if (slot !== 'case') peel(slot, s, pose);
         if (held?.slot === slot) pose.pos.add(shift.set(...(model.out[slot] ?? model.up)).multiplyScalar(held.mm * M).applyQuaternion(from.turn));
       } else { // lying on the mat: middle of its box over the spot, resting on its lowest point
         const key = `${id}.${slot}`;
@@ -198,6 +218,18 @@ export function createSpeaker(id, model, kit, lamps, state) {
   /** The pose of that place, for the box that shows it. */
   const seat = (slot) => last[model.plan(dev()).parts[slot].on];
 
+  /** Where a clip or a glued spot is. Without a list from the modeller they lie evenly around the edge of the part. */
+  function pointsOf(slot) {
+    const n = dev().slots[slot].points.length, known = model.points[slot], piece = slots[slot];
+    const middle = piece.box.getCenter(new THREE.Vector3()).multiplyScalar(1 / M);
+    if (known?.length === n) return known;
+    if (n === 1) return [middle.toArray()];
+    if (piece.ring?.length === n) return piece.ring;
+    const half = piece.box.getSize(new THREE.Vector3()).multiplyScalar(0.5 / M), out = new THREE.Vector3(...(model.out[slot] ?? model.up)).normalize();
+    const a = new THREE.Vector3(Math.abs(out.x) > 0.6 ? 0 : 1, 0, Math.abs(out.x) > 0.6 ? 1 : 0), b = out.clone().cross(a), reach = (d) => Math.abs(d.x) * half.x + Math.abs(d.y) * half.y + Math.abs(d.z) * half.z;
+    return (piece.ring = Array.from({ length: n }, (_, i) => { const t = (i + 0.5) / n * 2 * Math.PI; return middle.clone().addScaledVector(a, Math.cos(t) * reach(a)).addScaledVector(b, Math.sin(t) * reach(b)).addScaledVector(out, reach(out)).toArray(); }));
+  }
+
   let last = {};
   build();
   let far = null;
@@ -210,7 +242,7 @@ export function createSpeaker(id, model, kit, lamps, state) {
       if (far) { far.visible = show; far.position.copy(slots.case.pos); far.quaternion.copy(slots.case.turn); }
       if (show) for (const piece of pieces()) piece.group.visible = false;
     },
-    id, root, model, slots, screws, plugs, build, place, home, seat, carrier: (slot) => carrier(dev(), slot),
+    id, root, model, slots, screws, plugs, build, place, home, seat, pointsOf, carrier: (slot) => carrier(dev(), slot),
     /** How far the screw in this hole has come out, in mm. */
     out(hole) { const h = dev().holes[hole], screw = state().screws[h.screw]; return screw ? h.turned / turnsOf(screw, repairTuning) * model.holes[hole].mm : 0; },
     /** A model point (mm) of a piece, where it is now, in the table's space. */
