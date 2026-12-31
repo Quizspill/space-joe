@@ -20,8 +20,9 @@ for (const s of phones) {
   for (const [k, lo, hi] of [['w', 55, 85], ['h', 110, 175], ['d', 5, 12]]) assert(s.sizeMm[k] >= lo && s.sizeMm[k] <= hi, at(k));
   const density = s.weightG / (s.sizeMm.w * s.sizeMm.h * s.sizeMm.d / 1000); assert(density > 1.5 && density < 2.7, at(`density ${density}`));
   assert(s.price.broken[0] < s.price.broken[1] && s.price.broken[1] < s.price.usedWorking[1] && s.price.usedWorking[0] < s.price.usedWorking[1] && s.price.usedWorking[1] < s.price.new, at('price order'));
+  // up to 980: silicon-carbon cells of 2025 are denser, and our floor plates leave them a little less room than the real ones
   const wh = s.battery.mAh / 1000 * s.battery.volts, a = spec.inside.battery.outline, area = Math.abs(a.reduce((n, p, i) => { const q = a[(i + 1) % a.length]; return n + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, litres = area * (spec.inside.battery.z[1] - spec.inside.battery.z[0]) / 1e6;
-  assert(wh / litres > 380 && wh / litres < 900, at(`battery ${Math.round(wh / litres)} Wh per litre does not fit its cell`));
+  assert(wh / litres > 380 && wh / litres < 980, at(`battery ${Math.round(wh / litres)} Wh per litre does not fit its cell`));
   assert(Math.abs(s.faults.reduce((n, f) => n + f.weight, 0) - 100) < 1e-6, at('fault weights')); for (const f of s.faults) assert(phoneFaultTypes[f.type] && f.fix && f.tier >= 1 && f.tier <= 4, at(f.type));
   assert.deepEqual(s.variants.filter((v) => v.kind === 'colour').map((v) => v.id), Object.keys(spec.colours), at('colours')); for (const v of s.variants) if (v.hex) assert.match(v.hex, /^#[0-9a-f]{6}$/);
   assert(s.look.length > 200 && Object.keys(s.sources).length && Object.keys(s.unverified).length, at('look, sources, unverified'));

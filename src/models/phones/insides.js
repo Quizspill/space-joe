@@ -3,7 +3,7 @@
 import { UV_TILE_MM } from '../geometry.js';
 import { bend, push, blob, noise } from '../speakers/audio-kit.js';
 import { FACE, at, pill, unitUV, paneOf, backIn } from './shell.js';
-import { boardData, portBoard } from './board-data.js';
+import { boardData, portBoard, portPiece, allSockets } from './board-data.js';
 import { atlasOf, printUV } from './prints.js';
 import { Kit, Mesh, Path, roundRect, circle, offset, move, roundPoly, brick, tiny, coil, bga, soot, can, socket, press, crustOn, flex, smallScrew, post, finger, crackLines, sliver, impact } from './pieces.js';
 
@@ -277,6 +277,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
   }, 'reader');
 
   buildBoard(P, { unit, has, variant });
+  if (IN.portFlex.piece) buildBoard(portPiece(P), { unit, has, variant }, 'port');
   if (IN.portFlex.board) buildBoard(portBoard(P), { unit, has, variant }, IN.portFlex.own ? 'port_board' : 'port');
   for (const w of IN.waves ?? []) unit({ slot: w.slot }, (k) => { // small aerial for very fast radio: steel box with four patches on its open face; at the rim it stands on edge between two screws, or lies flat on the board
     const [z0, z1] = w.z, long = w.h > w.w, L = Math.max(w.w, w.h), S = Math.min(w.w, w.h), flat = w.flat; k.in([w.x, w.y, 0], { rz: long ? 90 : 0 }, () => {
@@ -292,7 +293,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
 
   // ---------- cables that plug onto the board ----------
   for (const c of IN.cables) {
-    const s = [...P.board.sockets, ...IN.portFlex.sockets].find((v) => v.joint === c.joint), under = s.side === 'under' || s.side === 'inner', top = s.z ?? (under ? (P.board.stack ?? P.board).z[1] : P.board.z[0]), torn = has('torn_wire') && c.joint === (IN.tornCable ?? 'light_sensor'), end = [s.x, s.y, top + (under ? -0.86 : 0.86)], line = [...c.pts, end];
+    const s = allSockets(P).find((v) => v.joint === c.joint), under = s.side === 'under' || s.side === 'inner', top = s.z ?? (under ? (P.board.stack ?? P.board).z[1] : P.board.z[0]), torn = has('torn_wire') && c.joint === (IN.tornCable ?? 'light_sensor'), end = [s.x, s.y, top + (under ? -0.86 : 0.86)], line = [...c.pts, end];
     unit({ joint: c.joint }, (k) => {
       if (!torn) return flex(k, line, c.w, c);
       const n = Math.max(1, Math.floor(line.length / 2)), a = line[n - 1], b = line[n], cut = a.map((v, i) => v + (b[i] - v) * 0.45), far = a.map((v, i) => v + (b[i] - v) * 0.6);
@@ -303,7 +304,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
 
   // ---------- covers and screws ----------
   for (const c of IN.covers) unit({ slot: c.slot }, (k) => {
-    const o = roundPoly(c.outline, 0.8, 4), holes = [...IN.screws.filter((s) => s.part === c.slot && !c.film).map((s) => move(circle(0.75, 16), s.x, s.y)), ...(c.windows ?? []).map(([x, y, w, h]) => move(roundRect(w, h, 0.6, 6), x, y))];
+    const o = roundPoly(c.outline, 0.8, 4), holes = [...IN.screws.filter((s) => s.part === c.slot && !c.film).map((s) => move(circle(0.75, 16), s.x, s.y)), ...(c.windows ?? []).map(([x, y, w, h, r = 0.6]) => move(roundRect(w, h, r, 6), x, y))];
     k.as('plate', () => { const m = k.m(c.material ?? 'cover_steel'); m.slab(o, c.z, c.z + (c.t ?? 0.15), c.t ? 0.12 : 0.03, { seg: c.t ? 2 : 1, holes }); for (const [x, y, w, h] of c.ridges ?? []) k.box(c.material ?? 'cover_steel', w, h, c.z + 0.14, c.z + 0.22, { cx: x, cy: y, e: 0.035, r: 0.7, n: 4 }); });
     if (c.aerials) aerials(k, c.z + c.t, c.aerials);
     if (c.sheets) k.as('sheets', () => { for (const [m, o, z0, z1] of c.sheets) k.m(m).slab(roundPoly(o, 1.2, 5), z0, z1, 0.02, { seg: 1 }); }); // heat sheets of any shape glued onto the plate
