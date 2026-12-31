@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as milkyway26ultra } from '../../models/phones/specs/milkyway26ultra.js';
 import { spec as milkyway26plus } from '../../models/phones/specs/milkyway26plus.js';
 import { spec as milkyway26 } from '../../models/phones/specs/milkyway26.js';
 import { spec as milkyway25ultra } from '../../models/phones/specs/milkyway25ultra.js';
@@ -122,6 +123,15 @@ function sheet({ spec: P, colours, price, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_samwich_milkyway26ultra', company: 'samwich', model: 'milkyway26ultra', spec: milkyway26ultra, year: 2026, weightG: 214, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1300, usedWorking: [720, 950], broken: [190, 400] }, chip: 'QUORK SD8E', screen: { inches: 6.9, px: [1440, 3120], hz: 120, kind: 'OLED' }, cameras: { rear: ['200 MP main', '50 MP ultrawide', '10 MP tele 3x', '50 MP tele 5x'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 5000, volts: 3.9, fullVolts: 4.5, connection: 'ribbon', heldBy: 'a wrap with pull tabs' },
+    colours: { violet: 'Cobalt violet', sky: 'Sky blue', black: 'Black', white: 'White', silver: 'Silver shadow', pinkgold: 'Pink gold' },
+    look: 'The big one of the 2026 family, with a pen in the lower corner: aluminium sides, much rounder corners than the year before, three large lenses on a raised pill and two small rings beside it in the back glass, one of them with a tall narrow window for the distance sensor. Under the back a wide amber cable runs down the left side past the black heat sheet, through which the turns of the coil shimmer in four windows. The battery has two plugs, one amber cable to each side. The lower cover carries one stepped steel plate with two pressed blocks; the upper cover has a small blue window. Every rear camera sits in its own steel housing.',
+    unverified: { 'screws.port': 'Drawn shorter than the real ones because they end in the middle plate.', 'board.inner': 'The two faces between the boards are taken over from the Milkyway 25 Ultra; no source shows them.', 'portCable.middle': 'The cable is seen loose and at both ends; its path under the heat sheet is worked out from that.', chip: 'The real phone has a newer chip of the same maker; ours carries the same label as the 2025 family.', memory: 'The label of the 16 GB memory names the generation before.', buttons_right: 'The real side keys reach the board another way; ours has a small plug.', 'camera height': 'How far the lens island stands out is judged from pictures.', colours: 'Colour shades are judged from descriptions and pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S330'], colours: ['S330'], battery: ['S332', 'S334'], board: ['S332', 'S335'], portBoard: ['S332'], cameras: ['S332', 'S335'], outside: ['S332'], teardown: ['S333', 'S334', 'S335'] },
+  }),
   sheet({
     id: 'phn_samwich_milkyway26plus', company: 'samwich', model: 'milkyway26plus', spec: milkyway26plus, year: 2026, weightG: 190, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 1100, usedWorking: [580, 760], broken: [150, 300] }, chip: 'QUORK SD8E', screen: { inches: 6.7, px: [1440, 3120], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide', '10 MP tele 3x'], front: '12 MP' },

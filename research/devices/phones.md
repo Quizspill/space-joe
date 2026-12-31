@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Samwich Milkyway 26 Ultra | 2026 | $1300 | $720 to $950 | $190 to $400 | 78.1 x 163.6 x 7.9 mm | 5000 mAh | 256, 512, 1024 GB |
 | Samwich Milkyway 26 Plus | 2026 | $1100 | $580 to $760 | $150 to $300 | 75.8 x 158.4 x 7.3 mm | 4900 mAh | 256, 512 GB |
 | Samwich Milkyway 26 | 2026 | $900 | $480 to $640 | $130 to $260 | 71.7 x 149.6 x 7.2 mm | 4300 mAh | 128, 256 GB |
 | Samwich Milkyway 25 Ultra | 2025 | $1299 | $620 to $860 | $150 to $320 | 77.6 x 162.8 x 8.2 mm | 5000 mAh | 256, 512, 1024 GB |
@@ -101,6 +102,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Samwich Milkyway 26 Ultra (2026, model SW-26C)
+
+The big one of the 2026 family, with a pen in the lower corner: aluminium sides, much rounder corners than the year before, three large lenses on a raised pill and two small rings beside it in the back glass, one of them with a tall narrow window for the distance sensor. Under the back a wide amber cable runs down the left side past the black heat sheet, through which the turns of the coil shimmer in four windows. The battery has two plugs, one amber cable to each side. The lower cover carries one stepped steel plate with two pressed blocks; the upper cover has a small blue window. Every rear camera sits in its own steel housing.
+
+- **Outside:** 78.1 x 163.6 x 7.9 mm, 214 g, USB-C, IP68. Colours: Cobalt violet, Sky blue, Black, White, Silver shadow, Pink gold.
+- **Screen:** 6.9 inch OLED, 1440 x 3120, 120 Hz. **Cameras:** 200 MP main, 50 MP ultrawide, 10 MP tele 3x, 50 MP tele 5x; front 12 MP.
+- **Chip:** QUORK SD8E, 12 GB RAM. **Battery:** Li-ion pouch, 5000 mAh, 3.9 V (full 4.5 V), held by a wrap with pull tabs.
+- **Opens from:** the back. **Screws:** 4 x PH000 3.5 mm (charging coil with its steel plate); 5 x PH000 3.5 mm (ear speaker); 5 x PH000 3.5 mm (loudspeaker with the lower cover); 2 x PH000 4/3.5 mm (main board); 3 x PH000 1.9 mm (small board with the charge port).
+- **Parts:** Metal frame with middle plate $21.5-57.5; Screen with display $144-302.5; Screen seal $0-0; Back glass with camera housing $21.5-57.5; Battery $29-72; Rear cameras $57.5-129.5; Front camera $21.5-50.5; Ear speaker $7-21.5; Loudspeaker with the lower cover $7-21.5; Round vibration motor $3.5-11; Small board with the charge port $14.5-36; Long cable to the charge port $3.5-14.5; Long aerial cable $3.5-14.5; Charging coil with its steel plate $7-21.5; Right button strip $3.5-14.5; SIM tray $3.5-7; Pen $21.5-57.5; SIM reader $3-7; Main board $144-288; Radio board $21.5-57.5; Steel shield over the main chips $0-3; Memory (RAM) chip $21.5-43; Storage chip $21.5-57.5; Power chip $7-21.5; Charging chip $3.5-11.
+- **UNVERIFIED:** screws.port: Drawn shorter than the real ones because they end in the middle plate. board.inner: The two faces between the boards are taken over from the Milkyway 25 Ultra; no source shows them. portCable.middle: The cable is seen loose and at both ends; its path under the heat sheet is worked out from that. chip: The real phone has a newer chip of the same maker; ours carries the same label as the 2025 family. memory: The label of the 16 GB memory names the generation before. buttons_right: The real side keys reach the board another way; ours has a small plug. camera height: How far the lens island stands out is judged from pictures. colours: Colour shades are judged from descriptions and pictures. price: START VALUE.
+- **Sources:** specs S330; colours S330; battery S332 S334; board S332 S335; portBoard S332; cameras S332 S335; outside S332; teardown S333 S334 S335
 
 ## Samwich Milkyway 26 Plus (2026, model SW-26B)
 
@@ -1027,3 +1040,7 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S329 | small top model of 2026 from the big rival: spare parts one by one: coil with heat sheet, both covers, port board, cables, cameras, battery label, frame, back cover; photos, straightened and measured | https://2repair.parts/category/samsung-sm-s942-galaxy-s26-2080 |
 | S330 | middle top model of 2026 from the big rival: size, weight, price, battery, screen, cameras, colours; read through a web search | https://www.engadget.com/mobile/smartphones/samsung-galaxy-s26-vs-s26-vs-s26-ultra-comparing-the-three-new-phones-181047172.html |
 | S331 | middle top model of 2026 from the big rival: spare parts one by one: frame, coil with heat sheet, both covers, port board, cables, cameras, battery, back cover; photos, straightened and measured | https://2repair.parts/category/samsung-sm-s947-galaxy-s26-plus-2079 |
+| S332 | largest top model of 2026 from the big rival: spare parts one by one: frame, coil with heat sheet, both covers, port board, cables, cameras, battery, motor, back cover; photos, straightened and measured | https://2repair.parts/product/samsung-sm-s948-galaxy-s26-ultra-rear-nfc-wireless-charging-antenna-50376 |
+| S333 | largest top model of 2026 from the big rival: teardown: order of taking apart, battery wrap, repair score | https://www.ifixit.com/News/116328 |
+| S334 | largest top model of 2026 from the big rival: teardown: two battery cables of 30 W each, battery label, battery and board from behind; stills | https://9to5google.com/2026/03/24/galaxy-s26-ultra-teardown-easy-battery-repairs-parts/ |
+| S335 | largest top model of 2026 from the big rival: teardown: all parts from above, main board from both sides | https://www.phonerepairguru.com/news/68cifi6wxndxpwqy4rkddervtaxfw2 |

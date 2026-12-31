@@ -149,8 +149,8 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
       });
     });
     for (const plate of [IN.cameraPlate ?? []].flat()) k.as('plate', () => { // one steel housing around all lenses, or one for each, with a pressed-in field
-      const { outline, z, field: [x, y, w, h], material = 'camera_steel' } = plate, m = k.m(material), hollow = move(roundRect(w, h, Math.min(1.2, h * 0.4, w * 0.4), 8), x, y), ys = outline.map((p) => p[1]);
-      m.slab(roundPoly(outline, 1.6, 6), z - 0.45, z, 0.12, { seg: 3, holes: [hollow, ...IN.cameras.filter((c) => !Array.isArray(IN.cameraPlate) || (c.y > Math.min(...ys) && c.y < Math.max(...ys))).map((c) => move(plate.square ? roundRect(c.w + 0.1, c.h + 0.1, 1, 4) : circle(c.lensR + 0.2, 56), c.x, c.y))] }).slab(offset(hollow, 0.1), z - 0.5, z - 0.3, 0.03, { seg: 1 });
+      const { outline, z, field: [x, y, w, h], material = 'camera_steel' } = plate, m = k.m(material), hollow = move(roundRect(w, h, Math.min(1.2, h * 0.4, w * 0.4), 8), x, y), [xs, ys] = [0, 1].map((i) => outline.map((p) => p[i]));
+      m.slab(roundPoly(outline, 1.6, 6), z - 0.45, z, 0.12, { seg: 3, holes: [hollow, ...IN.cameras.filter((c) => !Array.isArray(IN.cameraPlate) || (c.x > Math.min(...xs) && c.x < Math.max(...xs) && c.y > Math.min(...ys) && c.y < Math.max(...ys))).map((c) => move(plate.square ? roundRect(c.w + 0.1, c.h + 0.1, 1, 4) : circle(c.lensR + 0.2, 56), c.x, c.y))] }).slab(offset(hollow, 0.1), z - 0.5, z - 0.3, 0.03, { seg: 1 });
     });
     k.as('bracket', () => { for (const [x, y, w, h] of IN.cameraBars ?? []) k.box('stiffener_steel', w, h, 0.55, 0.8, { cx: x, cy: y, e: 0.05, r: 0.3 }); for (const s of IN.screws.filter((v) => v.part === 'rear_camera')) k.m('stiffener_steel').slab(move(circle(1.5, 20), s.x, s.y), Math.min(0.55, s.z - 0.25), s.z, 0.04, { seg: 1, holes: [move(circle(0.75, 14), s.x, s.y)] }); });
   }, 'rear_camera_body');
