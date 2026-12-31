@@ -121,3 +121,4 @@ Both hold the screen's 60 fps cap up to 16 phones; under heavy load three.js is 
 - 2026-12-31 (phones): Milkyway 20 Ultra comes in grey and black only, the two colours our sources name. Its board is one piece with parts on both sides instead of a soldered stack of two. Claude's call, change on request.
 
 - 2026-12-31: Market hookup: 5 things on table and shelf at once, phone parts only for Joe's own phones are paid, working value = middle of the working price. Claude's call, change on request.
+- 2026-12-31 (Nate): after all phones: tablets (Apple iPads, Samsung tablets, then a few others such as kids tablets). Lead assumption: 2020-2026, invented names.
