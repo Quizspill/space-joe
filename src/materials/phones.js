@@ -4,6 +4,8 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as bitmap7pro } from '../models/phones/specs/bitmap7pro.js';
+import { spec as bitmap7 } from '../models/phones/specs/bitmap7.js';
 import { spec as bitmap6pro } from '../models/phones/specs/bitmap6pro.js';
 import { spec as bitmap6 } from '../models/phones/specs/bitmap6.js';
 import { spec as bitmap5 } from '../models/phones/specs/bitmap5.js';
@@ -241,6 +243,14 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(bitmap7pro, {
+      mark: askalotBack(askalot.devices.bitmap7pro, '9 V 2.55 A', -2, 1.3), cell: { brand: askalot.name, model: 'AQ-07P', volts: 3.85, limit: 4.43, mah: 5000 },
+      wall: (c, w, h) => lock(c, w, h, { brand: askalot.name, sky: ['#e8d9c2', '#b89f86', '#4f5a55'], folds: [[0.54, 0.46, 0.7, 0.5, '#d8c2a2', '#8c7a66', 'rgba(255,255,255,.22)'], [0.76, 0.66, 0.84, 0.74, '#33423f', '#141d1c', 'rgba(255,255,255,.14)']] }),
+    }),
+    ...model(bitmap7, {
+      mark: askalotBack(askalot.devices.bitmap7, '9 V 2.23 A', -2, 1.25), cell: { brand: askalot.name, model: 'AQ-07A', volts: 3.86, limit: 4.45, mah: 4355 },
+      wall: (c, w, h) => lock(c, w, h, { brand: askalot.name, sky: ['#e9ecc4', '#b9c58a', '#6a8a7c'], folds: [[0.6, 0.48, 0.72, 0.54, '#f3d2a0', '#c98a58', 'rgba(255,255,255,.22)'], [0.78, 0.7, 0.86, 0.75, '#2c4a48', '#122220', 'rgba(255,255,255,.14)']] }),
+    }),
     ...model(bitmap6pro, {
       mark: askalotBack(askalot.devices.bitmap6pro, '9 V 2.55 A', 1, 1.3), cell: { brand: askalot.name, model: 'AQ-06P', volts: 3.85, limit: 4.43, mah: 5003 },
       wall: (c, w, h) => lock(c, w, h, { brand: askalot.name, sky: ['#f6e7c4', '#efb46a', '#8a4a3c'], folds: [[0.56, 0.44, 0.66, 0.52, '#fbe0a6', '#d98a3e', 'rgba(255,255,255,.24)'], [0.74, 0.68, 0.86, 0.72, '#4c2a3c', '#1c1220', 'rgba(255,255,255,.14)']] }),

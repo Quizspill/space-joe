@@ -20,7 +20,7 @@ export const spec = {
   sides: {
     buttonMaterial: 'phone_button', screws: [],
     buttons: [{ name: 'button_power', side: 'right', y: 30, len: 9.6, w: 2.1, z: 0.2 }, { name: 'button_volume', side: 'right', y: 7, len: 19.6, w: 2.1, z: 0.2 }],
-    sim: { side: 'left', y: -48.6, len: 16.4, w: 2.2, z: 0.6, lift: 0.5, deep: 16.6 }, port: { w: 9.04, h: 3.26, deep: 7.2, z: 0.1 },
+    sim: { side: 'left', y: -30.4, len: 16.4, w: 2.2, z: 0.6, lift: 0.5, deep: 16.6 }, port: { w: 9.04, h: 3.26, deep: 7.2, z: 0.1 },
     meshes: [{ name: 'speaker_mesh_bottom', side: 'bottom', r: 0.75, w: 11, x: [17.4] }, { name: 'mic_mesh_bottom', side: 'bottom', r: 0.75, w: 11, x: [-17.4] }, { name: 'mic_mesh_top', side: 'top', r: 0.45, x: [-14] }],
     bands: { top: [-22, 22], left: [-63, 63], bottom: [-26, 26], right: [-63, 63] },
   },
@@ -90,7 +90,7 @@ export const spec = {
       },
       joints: { battery: open, coil: [...open, 'camera_cover'], buttons_right: ['board'], front_camera: [...lid, 'earpiece'] },
     },
-    simReader: { x: -25.9, y: -48.6, w: 14.6, h: 14, film: true },
+    simReader: { x: -25.9, y: -30.4, w: 14.6, h: 14, film: true },
   },
 
   board: {
@@ -106,19 +106,19 @@ export const spec = {
     ],
     faces: {
       front: {
-        density: 0.72, keep: [[-34.4, -56, -18.6, -41.2], [-6.4, -77.5, 6.6, -69.4], [9.3, -67.6, 30.4, -63]],
+        density: 0.72, keep: [[-34.4, -37.9, -18.6, -22.9], [-6.4, -77.5, 6.6, -69.4], [9.3, -67.6, 30.4, -63]],
         chips: [
           { id: 'processor', x: -26, y: 28.6, w: 13.4, h: 13, t: 0.5, print: 'CRUNCH G1' }, { id: 'ram', slot: 'ram', x: -26, y: 28.6, w: 13, h: 12.6, t: 0.5, lift: 0.52 }, { id: 'storage', slot: 'storage', x: -26, y: 15.2, w: 13, h: 10.4, t: 0.95 },
           { id: 'nfc', x: -32.6, y: 39, w: 2.4, h: 2.8, t: 0.5, print: 'NFC210' }, { id: 'light', x: 12.8, y: 68.4, w: 4.6, h: 2.6, t: 1.4, finish: 'sensor_window', dot: false }, { id: 'proximity', x: 12.8, y: 65.6, w: 3.4, h: 2, t: 1.1, finish: 'port_insert', dot: false }, { id: 'sensor_can', x: 20.6, y: 67.3, w: 9.8, h: 5.4, t: 1.5, finish: 'nickel_can', dot: false }, { id: 'motion', x: 8, y: 67.4, w: 2.4, h: 2.6, t: 0.6, print: '6AXIS' },
-          { id: 'plug_plate', x: -7, y: 40.2, w: 3.2, h: 3.8, t: 1.2, finish: 'nickel_can', dot: false }, { id: 'pressure', x: 13.6, y: 40.4, w: 2.2, h: 2.2, t: 0.7, finish: 'nickel_can', dot: false }, { id: 'touch', x: -28.6, y: -23.4, w: 2.2, h: 2.4, t: 0.5, print: 'PM946' }, { id: 'secure', x: -20, y: -22.6, w: 3, h: 3, t: 0.55, print: 'STC1A3' }, { id: 'aerial_chip', x: 33, y: 55, w: 1.8, h: 2.2, t: 0.5, print: 'PM616' },
-          { id: 'nfc_tap', x: -21.4, y: -33.6, w: 4.4, h: 4.6, t: 0.9, finish: 'tape_yellow', dot: false }, { id: 'spring1', x: -32.8, y: 58.6, w: 2.4, h: 1.4, t: 0.7, finish: 'contact_gold', dot: false }, { id: 'spring2', x: 33, y: 62.6, w: 2.2, h: 1.3, t: 0.7, finish: 'contact_gold', dot: false }, { id: 'spring3', x: 33, y: 45.4, w: 2.2, h: 1.3, t: 0.7, finish: 'contact_gold', dot: false },
+          { id: 'plug_plate', x: -7, y: 40.2, w: 3.2, h: 3.8, t: 1.2, finish: 'nickel_can', dot: false }, { id: 'pressure', x: 13.6, y: 40.4, w: 2.2, h: 2.2, t: 0.7, finish: 'nickel_can', dot: false }, { id: 'touch', x: -32, y: -40.6, w: 2.2, h: 2.4, t: 0.5, print: 'PM946' }, { id: 'secure', x: -20, y: -44, w: 3, h: 3, t: 0.55, print: 'STC1A3' }, { id: 'aerial_chip', x: 33, y: 55, w: 1.8, h: 2.2, t: 0.5, print: 'PM616' },
+          { id: 'spring1', x: -32.8, y: 58.6, w: 2.4, h: 1.4, t: 0.7, finish: 'contact_gold', dot: false }, { id: 'spring2', x: 33, y: 62.6, w: 2.2, h: 1.3, t: 0.7, finish: 'contact_gold', dot: false }, { id: 'spring3', x: 33, y: 45.4, w: 2.2, h: 1.3, t: 0.7, finish: 'contact_gold', dot: false },
           { id: 'mic', x: -12.4, y: -73.6, w: 2.6, h: 3.4, t: 0.9, finish: 'contact_gold', dot: false }, { id: 'charge_guard', x: -14.8, y: -70, w: 2.4, h: 2.4, t: 0.5, print: 'PM946' }, { id: 'low_chip', x: 32.7, y: -69.8, w: 2, h: 2.2, t: 0.5, print: 'PM616' },
         ],
         coils: [{ x: 8, y: -72.6, w: 1.2, h: 1.9 }, { x: 33, y: 50.6, w: 1.1, h: 1.6 }, { x: 33, y: 58.4, w: 1.1, h: 1.6 }],
         cans: [
           { id: 'main', slot: 'board_shield', x: -26, y: 23.8, w: 16.4, h: 31, t: 1.3, outline: [[-8.2, -15.5], [8.2, -15.5], [8.2, 12.8], [1.6, 12.8], [0, 15], [-5, 15], [-6.2, 12.8], [-8.2, 12.8]], tape: [0, -4, 11, 11, 'sticker_black'] },
           { id: 'second', x: -29.6, y: -2.8, w: 8.6, h: 20.4, t: 1.3, tape: [0, 6, 6, 5, 'sticker_black'] }, { id: 'small1', x: -28.6, y: -16.2, w: 4.6, h: 4.6, t: 1.2, pits: [[1.4, 1.2]] }, { id: 'left', x: -32.8, y: 49.6, w: 2.8, h: 10, t: 1.1 },
-          { id: 'flat', x: -28.6, y: -33.2, w: 9.4, h: 12, t: 1.2, tape: [0, 0, 8, 10, 'sticker_black'] }, { id: 'low1', x: -25.6, y: -59.6, w: 14, h: 5.4, t: 1.2, pits: [[-5, -1]] }, { id: 'low2', x: -23, y: -68, w: 11, h: 7.4, t: 1.2, pits: [[-4, -2]] }, { id: 'low3', x: -4.4, y: -65.8, w: 24, h: 4.6, t: 1.2, pits: [[-10, 0.6], [10, 0.6]] },
+          { id: 'flat', x: -28, y: -48.6, w: 11, h: 13, t: 1.2, tape: [0, 0, 9, 10, 'sticker_black'] }, { id: 'low1', x: -25.6, y: -59.6, w: 14, h: 5.4, t: 1.2, pits: [[-5, -1]] }, { id: 'low2', x: -23, y: -68, w: 11, h: 7.4, t: 1.2, pits: [[-4, -2]] }, { id: 'low3', x: -4.4, y: -65.8, w: 24, h: 4.6, t: 1.2, pits: [[-10, 0.6], [10, 0.6]] },
         ],
       },
       inner: {
@@ -134,6 +134,6 @@ export const spec = {
         ],
       },
     },
-    wet: 'battery', wetSpots: [[-22, -13, 4, 1.2], [-20, -10.6, 3, 1], [7.6, -68.6, 1.6, 0.8]], short: { side: 'front', x: -24.4, y: -24.6 }, scrape: [-6, -64.4, 4, 8],
+    wet: 'battery', wetSpots: [[-22, -13, 4, 1.2], [-20, -10.6, 3, 1], [7.6, -68.6, 1.6, 0.8]], short: { side: 'front', x: -20, y: -48.6 }, scrape: [-6, -64.4, 4, 8],
   },
 };
