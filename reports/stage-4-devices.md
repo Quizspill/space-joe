@@ -42,6 +42,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 36. Samwich Milkyway 22 Plus | Bigger 22 with a board of its own and a finder aerial on the coil sheet | `milkyway22plus-*.jpg` | 424 | 561,942 / 315,022 / 13,878 |
 | 37. Milkyway 22 Ultra | square corners, five bare lenses, pen in a slot with its own charging coil, two stacked boards, seven colours | `milkyway22ultra-*.jpg` | 485 | 615,402 / 349,250 / 17,284 |
 | 38. Milkyway 23 | three bare lenses, ear speaker in the upper cover, motor under the port board, two stacked boards, six colours | `milkyway23-*.jpg` | 433 | 519,344 / 300,300 / 14,846 |
+| 39. Milkyway 23 Plus | bigger board with rings for two cover screws, second aerial with its own plug on the coil sheet, six colours | `milkyway23plus-*.jpg` | 444 | 560,348 / 322,812 / 14,942 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 

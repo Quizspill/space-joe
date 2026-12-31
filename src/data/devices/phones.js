@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as milkyway23plus } from '../../models/phones/specs/milkyway23plus.js';
 import { spec as milkyway23 } from '../../models/phones/specs/milkyway23.js';
 import { spec as milkyway22ultra } from '../../models/phones/specs/milkyway22ultra.js';
 import { spec as milkyway22plus } from '../../models/phones/specs/milkyway22plus.js';
@@ -111,6 +112,15 @@ function sheet({ spec: P, colours, price, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_samwich_milkyway23plus', company: 'samwich', model: 'milkyway23plus', spec: milkyway23plus, year: 2023, weightG: 195, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 999, usedWorking: [240, 370], broken: [60, 135] }, chip: 'QUORK SD8G2', screen: { inches: 6.6, px: [1080, 2340], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide', '10 MP tele 3x'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 4700, volts: 3.88, fullVolts: 4.47, connection: 'ribbon', heldBy: 'strong glue' },
+    colours: { black: 'Black', cream: 'Cream', green: 'Dark green', lavender: 'Lavender', graphite: 'Graphite', lime: 'Lime' },
+    look: 'The Milkyway 23 in a bigger body: a flat screen with thin equal borders and a small round camera hole at its top middle, and a flat matte glass back. The camera housing of the year before is gone: three equal round lenses stand straight out of the glass in a column, with a small round lamp beside the top one and a tiny light sensor hole under it. Under the back lies a steel plate under a black sheet that hides a second aerial for finding nearby devices, with an amber cable to its own plug, and below it a black heat sheet that reaches down over the loudspeaker. The ear speaker is part of the whole upper cover. The main board is two boards on top of each other, and the motor lies under the small port board.',
+    unverified: { 'screws.port': 'Drawn shorter than the real ones because they end in the middle plate.', 'battery.fullVolts': 'Taken over from the Milkyway 22.', 'camera height': 'How far the lenses stand out is judged from pictures.', board: 'Outline, plugs, the big shield and the parts beside it are measured; what lies under the shields and between the two boards is taken over from the Milkyway 22, because no source shows this board opened.', 'price.new': 'From one launch article.', wave_left: 'The real side aerial shares the screen cable; ours has a small plug of its own on the main board.', vibration_motor: 'Taken over from the Milkyway 23; no source shows it.', buttons_right: 'The real side keys touch the board with springs; ours has a small plug.', colours: 'Colour shades are judged from pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S265', 'S272'], battery: ['S273'], board: ['S273', 'S274'], portBoard: ['S275'], vibration_motor: ['S276'] },
+  }),
   sheet({
     id: 'phn_samwich_milkyway23', company: 'samwich', model: 'milkyway23', spec: milkyway23, year: 2023, weightG: 168, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 799, usedWorking: [200, 310], broken: [50, 115] }, chip: 'QUORK SD8G2', screen: { inches: 6.1, px: [1080, 2340], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide', '10 MP tele 3x'], front: '12 MP' },
