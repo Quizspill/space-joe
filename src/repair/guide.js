@@ -280,7 +280,13 @@ function* closing(r, T, dev) {
   function* screwDown(hole) {
     const h = plan.holes[hole], s = dev.holes[hole];
     if (!inPlace(dev, h.part) || h.inside || s.snapped || h.under.some((x) => inPlace(dev, x))) return;
-    if (s.screw === null ? screwFor(r, dev, hole) : (s.turned > 0 || (s.tight < HALF && s.strip < 0.5))) yield { thing: { hole }, flow: 'in', say: `Screw the ${partName(plan, h.part)} back on` };
+    if (!unscrewed(hole)) return;
+    const left = Object.keys(plan.holes).filter((x) => plan.holes[x].part === h.part && !plan.holes[x].inside && unscrewed(x)).length;
+    yield { thing: { hole }, flow: 'in', say: `Screw the ${partName(plan, h.part)} back on (${left} left)` };
+  }
+  function unscrewed(hole) {
+    const s = dev.holes[hole];
+    return !s.snapped && (s.screw === null ? !!screwFor(r, dev, hole) : s.turned > 0 || (s.tight < HALF && s.strip < 0.5));
   }
   function* plugIn(joint) {
     const j = plan.joints[joint], s = dev.joints[joint];
