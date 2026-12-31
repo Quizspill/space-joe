@@ -319,16 +319,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     if (black.id === metal.id) return { verb: 'Take the black probe off', name: '', how: 'Click', do() { black = null; } };
     return { probe: { red: metal.id, black: black.id }, verb: 'Red probe on', name: metal.say, how: 'Hold still to read the meter', piece: metal.piece, at: metal.mm };
   }
-  /** Where a clip or a glued spot is. Without a list from the modeller they lie evenly around the edge of the part. */
-  function pointsOf(c, slot) {
-    const n = R().devices[c.id].slots[slot].points.length, known = c.model.points[slot], piece = c.slots[slot];
-    if (known?.length === n) return known;
-    if (n === 1) return [middleOf(piece)];
-    if (piece.ring?.length === n) return piece.ring;
-    const middle = V(...middleOf(piece)), half = piece.box.getSize(V()).multiplyScalar(500), out = V(...(c.model.out[slot] ?? c.model.up)).normalize();
-    const a = V(Math.abs(out.x) > 0.6 ? 0 : 1, 0, Math.abs(out.x) > 0.6 ? 1 : 0), b = out.clone().cross(a), reach = (d) => Math.abs(d.x) * half.x + Math.abs(d.y) * half.y + Math.abs(d.z) * half.z;
-    return (piece.ring = Array.from({ length: n }, (_, i) => { const t = (i + 0.5) / n * 2 * PI; return middle.clone().addScaledVector(a, Math.cos(t) * reach(a)).addScaledVector(b, Math.sin(t) * reach(b)).addScaledVector(out, reach(out)).toArray(); }));
-  }
+  const pointsOf = (c, slot) => c.pointsOf(slot);
   /** The part under the mouse that lies on the table, or the one it is fixed to: 'speaker.slot'. */
   const partUnder = () => { const { speaker, piece } = hit ?? {}; const slot = piece?.slot && speaker.carrier(piece.slot); return slot && slot !== 'case' ? `${speaker.id}.${slot}` : null; };
   const middleOf = (piece) => piece.middle ??= piece.box.getCenter(V()).multiplyScalar(1000).toArray();
@@ -624,7 +615,13 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
         for (const x of [piece.box.min.x, piece.box.max.x]) for (const y of [piece.box.min.y, piece.box.max.y]) for (const z of [piece.box.min.z, piece.box.max.z]) right = Math.max(right, corner.set(x, y, z).applyQuaternion(piece.turn).x + piece.pos.x);
         tipAt.x = right;
         tipAxis.set(0.85, 0.45, 0.28).normalize();
-      } else if (now.action === 'pry') tipAxis.lerp(away, 0.3 + 0.4 * (f?.progress ?? 0)).normalize(); // levers up as the seam opens
+      } else if (now.action === 'pry') { // the blade comes in low from outside the part, sits in the seam and rocks it open
+        const inward = c.point(piece, middleOf(piece), side).sub(tipAt).setY(0).normalize();
+        tipAxis.copy(inward).negate();
+        tipAxis.x = Math.max(tipAxis.x, 0.9); // the handle points to his right, so the hand comes from there and hides little
+        tipAxis.setY(0).normalize().setY(0.4 + 0.3 * (f?.progress ?? 0) + 0.18 * Math.sin(now.seconds * 6)).normalize();
+        tipAt.addScaledVector(inward, 0.0015);
+      }
       else if (now.action === 'clean') tipAt.addScaledVector(side.set(1, 0, 0).cross(away).cross(away).normalize(), 0.004 * Math.sin(now.seconds * 16)); // rubs to and fro
       if (now.action === 'turn') tipAt.addScaledVector(tipAxis, c.out(now.target.hole) / 1000);
       if (f?.drift && now.action !== 'turn') tipAt.add(side.set(f.drift.x / 1000, 0, f.drift.y / 1000));
@@ -655,7 +652,8 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       if (turning) driver.quaternion.premultiply(turnBy.setFromUnitVectors(spare.set(0, 1, 0).applyQuaternion(driver.quaternion), eased.axis));
       if (bitId) { bits[bitId].group.position.copy(driver.position); bits[bitId].group.quaternion.copy(driver.quaternion); }
     } else if (GRIP[tool]) {
-      const at = eased.at.clone(), turn = hands.hold('r', GRIP[tool], at, eased.axis, ARM, dt), group = tool === 'cable' ? cable.group : tools[tool].group;
+      const turn = hands.hold('r', GRIP[tool], eased.at.clone(), eased.axis, ARM, dt), at = eased.at.clone(), group = tool === 'cable' ? cable.group : tools[tool].group;
+      if (now?.action === 'pry') turn.premultiply(turnBy.setFromUnitVectors(spare.set(0, 1, 0).applyQuaternion(turn), eased.axis)); // the blade is where the seam is, even if the hand is held up by the table
       if (!(tool === 'cable' && inPort)) { group.quaternion.slerp(turn, take); group.position.lerp(at, take); }
     } else if (tool === 'meter') {
       const tip = eased.at.clone();
