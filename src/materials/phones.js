@@ -4,6 +4,8 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as smallgrain10ultra } from '../models/phones/specs/smallgrain10ultra.js';
+import { spec as smallgrain10pro } from '../models/phones/specs/smallgrain10pro.js';
 import { spec as smallgrain10 } from '../models/phones/specs/smallgrain10.js';
 import { spec as bitmap10proxl } from '../models/phones/specs/bitmap10proxl.js';
 import { spec as bitmap10pro } from '../models/phones/specs/bitmap10pro.js';
@@ -258,6 +260,14 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(smallgrain10ultra, {
+      shiny: true, mark: smallgrainBack(smallgrain.devices.smallgrain10ultra, '20 V 6.0 A'), cell: { brand: smallgrain.name, model: 'GB-10U', volts: 3.87, limit: 4.45, mah: 4500 },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 84, sky: ['#120f1c', '#6b3f63', '#f3a56b'], folds: [[0.28, 0.4, 0.58, 0.58, '#ffd9a8', '#a9525c', 'rgba(255,255,255,.24)'], [0.7, 0.54, 0.86, 0.6, '#4b2a55', '#0d0815', 'rgba(255,255,255,.14)']] }),
+    }),
+    ...model(smallgrain10pro, {
+      shiny: true, mark: smallgrainBack(smallgrain.devices.smallgrain10pro, '10 V 5.0 A'), cell: { brand: smallgrain.name, model: 'GB-10P', volts: 3.87, limit: 4.45, mah: 4500 },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 84, sky: ['#141d2e', '#5c7fa6', '#f1d9c6'], folds: [[0.34, 0.42, 0.5, 0.62, '#fbeee0', '#b58a78', 'rgba(255,255,255,.24)'], [0.72, 0.58, 0.8, 0.62, '#35547c', '#0c1424', 'rgba(255,255,255,.14)']] }),
+    }),
     ...model(smallgrain10, {
       shiny: true, mark: smallgrainBack(smallgrain.devices.smallgrain10, '10 V 3.0 A'), cell: { brand: smallgrain.name, model: 'GB-10A', volts: 3.85, limit: 4.4, mah: 4680 },
       wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 84, sky: ['#0d2b2a', '#2f8f7d', '#f0c08a'], folds: [[0.3, 0.4, 0.56, 0.6, '#f6dcae', '#c98a4e', 'rgba(255,255,255,.24)'], [0.7, 0.56, 0.84, 0.6, '#1f6f62', '#082220', 'rgba(255,255,255,.14)']] }),

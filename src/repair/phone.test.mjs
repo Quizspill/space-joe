@@ -95,3 +95,29 @@ console.log('ok: practice phones');
   assert.ok(nextStep(r(), repair.tuning).job && r().devices.phone.joints.port_usb.seat >= 1, `plug under a screwed part: ${nextStep(r(), repair.tuning).say}`);
   console.log('ok: forgotten plug under a screwed part');
 }
+
+// A screw turned by a stray press and then covered by a plate: the guide takes the plate off again and tightens it.
+{
+  const { game, repair, robot } = setup(1), r = () => game.state.repair;
+  repair.newGame(1);
+  assert.ok(repair.phoneJob('phn_askalot_bitmap10proxl', ['swollen_battery']));
+  repair.toBench('phone');
+  const hand = createHand(repair, r), d = () => r().devices.phone;
+  const run = (thing, flow, say) => {
+    if (game.clock.isExhausted) robot.sleep();
+    const started = hand.start(thing, flow);
+    assert.ok(started.ok, `${say}: ${started.say} ${JSON.stringify([thing, flow, r().devices.phone.slots])}`);
+    for (let t = 0; t < 900 && hand.now; t++) { game.step(1 / 30); if (hand.update(1 / 30).tint > 0.1) hand.letGo(); }
+    hand.stop();
+  };
+  let knocked = false;
+  for (let i = 0; i < 400 && !nextStep(r(), repair.tuning).job; i++) {
+    const step = nextStep(r(), repair.tuning);
+    if (step.fresh) { repair.freshPart(step.fresh); continue; }
+    if (!knocked && step.flow === 'in' && step.thing.slot === 'board_cover') { Object.assign(d().holes.board, { turned: 0.4, tight: 0 }); knocked = true; run(step.thing, 'in', step.say); continue; }
+    run(step.thing, step.flow, step.say);
+  }
+  assert.ok(knocked);
+  assert.deepEqual(repair.finish('phone', 'return').record.problemsLeft, []);
+  console.log('ok: covered loose screw');
+}
