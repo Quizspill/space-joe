@@ -222,10 +222,18 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     const uv = unitUV(pw, ph, pane?.x ?? 0, pane?.y ?? 0), tile = (x, y) => [x / UV_TILE_MM, y / UV_TILE_MM], t = D / 2 - IN, soft = P.back.curve ?? 1.3; // panel origin = its inner face
     const form = (l, d, seg) => (l.box ? roundRect(l.box[0] + 2 * d, l.box[1] + 2 * d, 2.4 + d, n(10, 4)) : round(l.r + d, seg)); // box: [w, h] = square window of a folded zoom lens
     const wrap = C.wrap, through = C.lenses.map((l) => ({ l, hole: move(form(l, -1.22, 96), l.x, C.y + (l.y ?? 0)) })), X = C.extras ?? {}, split = P.back.split, holes = pane || split ? [] : [...(wrap ? [] : C.slot ? [move(roundRect(C.w + 0.16, C.h + 0.16, C.r + 0.08, n(40, 6), C.ramp ?? 0.35), C.x ?? 0, C.y)] : through.map((h) => h.hole)), ...[[X.flash, 0.3], [X.mic, 0]].filter(([o]) => o?.flat).map(([o, gap]) => move(round(o.r + gap, 96), o.x, C.y + o.y))]; // flat: sits in the back glass, outside the island
+    const bulge = P.back.dome && { x: C.x ?? 0, y: C.y, ...P.back.dome }, inPane = bulge && offset(panel, -soft), reachOf = (u, v) => { // dome: { r, reach, high }: the back swells up all round a round island; reachOf: how far the slope runs in this direction
+      let L = Infinity; inPane.forEach((a, i) => { const b = inPane[(i + 1) % inPane.length], ex = b.x - a.x, ey = b.y - a.y, d = u * ey - v * ex; if (Math.abs(d) < 1e-9) return; const l = ((a.x - bulge.x) * ey - (a.y - bulge.y) * ex) / d, k = ((a.x - bulge.x) * v - (a.y - bulge.y) * u) / d; if (l > 0 && k > -1e-6 && k < 1 + 1e-6) L = Math.min(L, l); });
+      return Math.min(bulge.reach, L - bulge.r - 0.2);
+    }, swell = (x, y) => { const a = x - bulge.x, b = y - bulge.y, d = Math.hypot(a, b), k = d <= bulge.r ? 0 : Math.min(1, (d - bulge.r) / reachOf(a / d, b / d)); return bulge.high * (1 - k * k * (3 - 2 * k)); };
     const hump = P.back.hump, levels = hump ? Array.from({ length: n(16, 5) + 1 }, (_, i) => hump[0] + (hump[1] - hump[0]) * i / n(16, 5)) : []; // hump: [from y, to y, height]: the back slopes up towards the camera
     const bent = hump ? panel.flatMap((p, i) => { const o = panel[(i + 1) % panel.length]; return Math.abs(p.x - o.x) < 1e-6 && Math.abs(p.y - o.y) > hump[1] - hump[0] ? [p, ...(o.y > p.y ? levels : levels.toReversed()).map((y) => ({ ...p, y }))] : [p]; }) : panel;
     const side = new Path(-0.05, 0).arc('d', 0, 0.05, 3).line(0, t * 0.44).arc('z', -soft, t, n(12, 4)), back = wrap ? wrapped(...wrapArcs(wrap, G, 0.07), side, 0, t, uv, holes, holes) : new Mesh().loft(bent, side, { uv }), face = offset(bent, -soft);
-    if (!wrap && !hump) back.cap(face, holes, t, true, uv);
+    if (!wrap && !hump && !bulge) back.cap(face, holes, t, true, uv);
+    if (bulge) { // top of the swelling, its slope in rings, and the flat rest
+      const N = n(96, 32), K = n(12, 4), rings = Array.from({ length: K + 1 }, (_, i) => Array.from({ length: N }, (_, j) => { const a = j / N * 2 * Math.PI, u = Math.cos(a), v = Math.sin(a), d = bulge.r + reachOf(u, v) * i / K; return { x: bulge.x + u * d, y: bulge.y + v * d, nx: u, ny: v }; }));
+      back.cap(rings[0], holes, t, true, uv).cap(face, [rings[K]], t, true, uv); for (let i = 1; i <= K; i++) back.cap(rings[i], [rings[i - 1]], t, true, uv);
+    }
     if (hump) { // above, below, and the slope between them in strips
       back.cap(face.filter((p) => p.y >= hump[1]), holes, t, true, uv).cap(face.filter((p) => p.y <= hump[0]), [], t, true, uv);
       for (let i = 1; i < levels.length; i++) back.cap([[-1, 1], [1, 1], [1, 0], [-1, 0]].map(([s, k]) => face.find((p) => p.y === levels[i - k] && p.x * s > 0)), [], t, true, uv);
@@ -235,6 +243,10 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     if (hump) for (let j = 0; j < back.p.length; j += 3) {
       const [y0, y1, high] = hump, k = Math.max(0, Math.min(1, (back.p[j + 1] - y0) / (y1 - y0))), w = back.p[j + 2] / t, N = [back.n[j], back.n[j + 1] - w * high * 6 * k * (1 - k) / (y1 - y0) * back.n[j + 2], back.n[j + 2]], l = Math.hypot(...N);
       back.p[j + 2] += w * high * k * k * (3 - 2 * k); N.forEach((v, i) => { back.n[j + i] = v / l; });
+    }
+    if (bulge) for (let j = 0; j < back.p.length; j += 3) {
+      const x = back.p[j], y = back.p[j + 1], w = back.p[j + 2] / t, e = 0.05, z = back.n[j + 2], N = [back.n[j] - w * z * (swell(x + e, y) - swell(x - e, y)) / (2 * e), back.n[j + 1] - w * z * (swell(x, y + e) - swell(x, y - e)) / (2 * e), z], l = Math.hypot(...N);
+      back.p[j + 2] += w * swell(x, y); N.forEach((v, i) => { back.n[j + i] = v / l; });
     }
     const cut = (o, y, up) => { const i = o.findIndex((p, j) => (up ? p.y > y && o.at(j - 1).y <= y : p.y < y && o.at(j - 1).y >= y)), l = [...o.slice(i), ...o.slice(0, i)].filter((p) => (up ? p.y > y : p.y < y)); return [{ x: l[0].x, y, nx: Math.sign(l[0].nx), ny: 0 }, ...l, { x: l.at(-1).x, y, nx: Math.sign(l.at(-1).nx), ny: 0 }]; }; // the part of a panel above or below a straight line
     const pieceOf = (o, z0, z1, p, d0, d1) => { // open: the straight cut edge gets its own flat wall
@@ -281,6 +293,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     });
     if (!C.bare) own.push(bump.part('camera_plateau', C.material, place(0, 0))); // bare: no housing, every lens stands in the back glass by itself (high: 0)
     for (const [x, y, w, h, r = h / 2, m = 'phone_bump_glass', up = 0.025, z = -0.02] of C.pills ?? []) own.push(new Mesh().slab(move(roundRect(w, h, r, n(48, 8)), x, y), z, up, Math.min(0.35, up * 0.8), { seg: up > 0.1 ? 4 : 1, holes: onIsland.filter((l) => Math.abs(l.x - x) < w / 2 && Math.abs((l.y ?? 0) - y) < h / 2).map((l) => move(form(l, 0.03, 112), l.x, l.y ?? 0)), uv: tile }).part(C.pills.length > 1 ? `plateau_pill_${C.pills.findIndex((q) => q[0] === x && q[1] === y) + 1}` : 'plateau_pill', m, place(0, 0))); // black glass windows over the lenses in a metal bar
+    if (C.knurl) { const [r, z0, z1] = C.knurl, N = q > 0.2 ? 216 : 20; own.push(new Mesh().slab(Array.from({ length: 2 * N }, (_, i) => { const a = i / N * Math.PI, R = r + (i % 2 ? 0.16 : 0); return { x: (C.x ?? 0) + R * Math.cos(a), y: R * Math.sin(a), nx: Math.cos(a), ny: Math.sin(a) }; }), z0, z1, 0.05, { seg: 1, holes: [move(round(r - 0.6, 96), C.x ?? 0, 0)], uv: tile }).part('plateau_knurl', 'lens_ring_dark', place(0, 0))); } // ribbed ring round the island: [radius, from, to]
     if (C.mini) { const { x, y, w, h } = C.mini; own.push(new Mesh().slab(roundRect(w, h, 1.6, 8), -0.02, 0.012, 0.01, { seg: 1, uv: unitUV(w, h) }).part('rear_screen', on ? `phone_${P.id}_mini` : 'display_off', place(x, y))); } // second small screen under the glass of the island
     if (C.line) own.push(new Mesh().slab(offset(shape, foot + C.line), -0.02, 0.012, 0.004, { seg: 1, holes: [offset(shape, foot - 0.12)], uv: topUV }).part('plateau_line', 'phone_band', place(0, 0, true))); // antenna gap around the foot of the housing
 

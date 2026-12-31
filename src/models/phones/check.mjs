@@ -38,7 +38,7 @@ for (const file of readdirSync(new URL('specs/', import.meta.url)).filter((f) =>
   };
   const m = run('healthy'), box = [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]];
   for (const p of m.parts.filter((q) => /^(frame|cover_glass|back_glass)$/.test(q.name))) for (let i = 0; i < p.positions.length; i += 3) for (let k = 0; k < 3; k++) { const v = (p.positions[i + k] * (p.rotation[1] && k !== 1 ? -1 : 1) + p.position[k]) * 1000; box[0][k] = Math.min(box[0][k], v); box[1][k] = Math.max(box[1][k], v); }
-  [P.size.w, P.size.h, P.size.d + (P.back.hump?.[2] ?? 0)].forEach((v, k) => assert(Math.abs(box[1][k] - box[0][k] - v) < 0.05, `${P.id}: size ${box[1][k] - box[0][k]} instead of ${v}`));
+  [P.size.w, P.size.h, P.size.d + (P.back.hump?.[2] ?? P.back.dome?.high ?? 0)].forEach((v, k) => assert(Math.abs(box[1][k] - box[0][k] - v) < 0.05, `${P.id}: size ${box[1][k] - box[0][k]} instead of ${v}`));
   const tray = m.parts.find((p) => p.name === 'sim_tray'), sim = P.sides.sim;
   if (tray) { // the drawer lies where the card reader waits for it, not at the height of the board
     const [a, b] = tray.rotation, v = tray.positions, zs = []; for (let i = 0; i < v.length; i += 3) if (v[i + 2] < -0.004) zs.push((a ? v[i + 1] * Math.sin(a) : -v[i] * Math.sin(b)) * 1000 + sim.z);
