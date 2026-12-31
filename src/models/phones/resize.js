@@ -12,7 +12,7 @@ export function resize(small, W, H) {
   const spec = {
     ...small, size: { ...small.size, w: W, h: H }, front: { ...small.front, cut: up(small.front.cut) },
     camera: { ...small.camera, x: small.camera.x - DX, y: small.camera.y + DY, lenses: small.camera.lenses.map((l) => ({ ...l, x: l.x - DX })), extras: Object.fromEntries(Object.entries(small.camera.extras).map(([k, v]) => [k, { ...v, x: v.x - DX }])) },
-    sides: { ...small.sides, sim: up(small.sides.sim), buttons: small.sides.buttons.map(up), bands: { ...bands, left: long, right: long } },
+    sides: { ...small.sides, sim: small.sides.sim && up(small.sides.sim), buttons: small.sides.buttons.map(up), bands: { ...bands, left: long, right: long } },
     inside: {
       ...I, plateHoles: [...I.plateHoles.slice(0, 2).map(boardXY), ...I.plateHoles.slice(2).map(xy)],
       lid: { films: I.lid.films.map(xy), leads: I.lid.leads.map((l) => ({ ...l, pts: l.pts.map(lead) })), hooks: I.lid.hooks.map(([x, y, a]) => [x + Math.sign(x) * DX, y, a]) },
@@ -23,7 +23,7 @@ export function resize(small, W, H) {
       cameras: I.cameras.map(corner), cameraPlate: { ...I.cameraPlate, outline: I.cameraPlate.outline.map(cornerXY), field: cornerXY(I.cameraPlate.field) }, cameraBars: I.cameraBars.map(cornerXY),
       frontCamera: { ...up(I.frontCamera), modules: I.frontCamera.modules.map(up) },
       speakers: I.speakers.map((s) => ({ ...s, outline: s.outline.map(s.slot === 'earpiece' ? boardXY : xy), mouth: s.slot === 'earpiece' ? boardXY(s.mouth) : [s.mouth[0], low(s.mouth[1]), ...s.mouth.slice(2)], vent: s.slot === 'earpiece' ? boardXY(s.vent) : xy(s.vent), contacts: s.contacts.map(xy), ...(s.label && { label: xy(s.label) }) })),
-      motor: { ...I.motor, x: I.motor.x + DX, y: low(I.motor.y) }, flash: corner(I.flash), simReader: onBoard(I.simReader),
+      motor: { ...I.motor, x: I.motor.x + DX, y: low(I.motor.y) }, flash: corner(I.flash), simReader: I.simReader && onBoard(I.simReader), depthSensor: I.depthSensor && corner(I.depthSensor),
       portFlex: { ...I.portFlex, ...Object.fromEntries(['outline', 'plates', 'mics', 'tiny'].map((k) => [k, I.portFlex[k].map(([x, y, ...r]) => [X(x, y), low(y), ...r])])), sockets: I.portFlex.sockets.map((s) => ({ ...s, x: X(s.x, s.y), y: low(s.y) })) },
       buttonStrips: I.buttonStrips.map((s) => ({ ...s, from: s.from + DY, to: s.to + DY, at: s.at.map((y) => y + DY) })),
       fingers: I.fingers.map(([x, y, a]) => (a ? [x + Math.sign(x) * DX, y, a] : edge([x, y, a]))), antennas: I.antennas.map(edge), cables: I.cables.map((c) => ({ ...c, pts: cable(c) })),

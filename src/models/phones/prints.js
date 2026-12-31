@@ -1,6 +1,7 @@
 // Prints on the chips of all phones: one shared atlas, 8 x 8 cells, cell 0 blank. Every part number here is invented.
 // PRINTS grows at the end only. UVs keep real proportions: a cell is a square whose side equals the chip's longest side.
-export const PRINT_ATLAS = 'phone_chip';
+const SHEET = 64; // labels on one texture
+export const PRINT_ATLASES = ['phone_chip', 'phone_chip_2'];
 export const PRINTS = [
   '',
   // memory (RAM): maker code, size, speed
@@ -22,9 +23,29 @@ export const PRINTS = [
   ['MGC4020', 'MGA1C02', 'N4KW502'], ['MGC4080', '2501'], ['MCM-48S', 'F1.6', '24480117'], ['MSP-16S', 'L 8R', '2502'], ['MVB-16S', '0.17A'],
   // Pulse 17
   ['PIT-19', 'MGA1901', 'L08KW526', '2525'], ['MCM-48V', 'F2.2', '25270418'],
+  // Pulse 17 Peel
+  ['RIMECO', 'LP5X 12GB', 'R12G-9600', '2525 KTB'], ['MGM1901', 'R5C1', '2526'], ['MGT1901', '2526'], ['MGW1901', 'WIFI', '2525'], ['MSP-17P', 'M 8R', '2527'], ['MVB-17P', '0.16A'],
+  // Pulse 16 Nectar and its big sister
+  ['PIT-18N', 'MGA1803', 'L09KW528', '2424'], ['MCM-48U', 'F2.2', '24270418'], ['MSP-16N', 'L 8R', '2426'], ['MVB-16N', '0.18A'], ['MSP-16NJ', 'L 8R', '2427'], ['MVB-16NJ', '0.2A'],
+  // Pulse 14 Nectar and its big sister
+  ['MSP-14N', 'L 8R', '2234'], ['MVB-14N', '0.17A'], ['MSP-14NJ', 'L 8R', '2235'], ['MVB-14NJ', '0.19A'],
+  // Pulse 17 Nectar and its big sister
+  ['PIT-19N', 'MGA1902', 'L08KW604', '2526'], ['MCM-48T', 'F2.8', '25270533'], ['MSP-17N', 'L 8R', '2527'], ['MVB-17N', '0.18A'], ['MSP-17NJ', 'L 8R', '2528'], ['MVB-17NJ', '0.2A'], ['STASHA', 'NV-2T', 'E8LT 2524', 'T7KX'],
+  // Pulse 18 Nectar and its big sister
+  ['PIT-20N', 'MGA2002', 'L08KW631', '2627'], ['MSP-18N', 'L 8R', '2628'], ['MVB-18N', '0.18A'], ['MSP-18NJ', 'L 8R', '2628'], ['MVB-18NJ', '0.2A'],
+  // Pulse 13 family
+  ['MSP-13N', 'L 8R', '2136'], ['MVB-13N', '0.17A'], ['QUORK', 'SD60M', 'JE128GMW', '001'], ['RIMECO', 'LP4X 4GB', 'R4X-4266', '2130 KTB'], ['MSP-13', 'L 8R', '2136'], ['MVB-13', '0.17A'], ['MCM-12B', 'F1.6', '21360512'],
+  ['PIT-14', 'MGA1402', 'L05KW512', '2036'], ['QUORK', 'SD55M', 'JE036GMW', '001'], ['STASHA', 'NV-064G', 'S7F064T', '2034'], ['MSP-12', 'L 8R', '2037'], ['MVB-12', '0.17A'],
 ];
-export function printUV(print, w, h) {
-  const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0, s = Math.max(w, h);
+function indexOf(print) {
+  const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0;
   if (i < 0) throw new Error(`no chip print ${print}`);
+  return i;
+}
+/** Material that carries this label. */
+export const atlasOf = (print) => PRINT_ATLASES[Math.floor(indexOf(print) / SHEET)];
+export const printsOn = (atlas) => PRINTS.slice(PRINT_ATLASES.indexOf(atlas) * SHEET).slice(0, SHEET);
+export function printUV(print, w, h) {
+  const i = indexOf(print) % SHEET, s = Math.max(w, h);
   return (x, y) => [(i % 8 + 0.5 + x / s * 0.94) / 8, ((i >> 3) + 0.5 + y / s * 0.94) / 8];
 }
