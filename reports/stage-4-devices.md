@@ -22,6 +22,8 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 16. Mango Pulse 14 Nectar Jumbo | big sister, own battery and body | `pulse14nectarjumbo-*.jpg` | 339 | 519,936 / 274,716 / 19,754 |
 | 17. Mango Pulse 17 Nectar | metal body, glass pane in the back, battery in a screwed tray | `pulse17nectar-*.jpg` | 348 | 446,936 / 258,820 / 19,662 |
 | 18. Mango Pulse 17 Nectar Jumbo | big sister, own battery, board and body | `pulse17nectarjumbo-*.jpg` | 349 | 459,828 / 265,268 / 19,662 |
+| 19. Mango Pulse 18 Nectar | short cut-out, full-width battery tray, newest chip | `pulse18nectar-*.jpg` | 350 | 442,584 / 255,476 / 19,662 |
+| 20. Mango Pulse 18 Nectar Jumbo | big sister | `pulse18nectarjumbo-*.jpg` | 351 | 462,000 / 264,560 / 19,662 |
 
 **Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB). The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
 
@@ -91,6 +93,12 @@ All phones:
 - **Cracked camera glass** belongs to the body here, not to the glass pane.
 - The big one has its own board texture (longer arm) and a 2 TB version.
 - **All phones:** the small label on the processor's metal cover is now square, so its text is no longer cut off.
+
+### Pulse 18 Nectar pair (phones 19 and 20)
+
+- Same body as the 17 Nectars, but with a shorter dark cut-out in the screen and a front camera set that reaches into the top left corner on a steel arm.
+- The battery tray covers the full width. It has two windows for the plugs and thirteen screws (fourteen on the big one).
+- **Partly a guess:** at the time of building only the screen, back glass and battery repairs of the copied phone were documented. The board, cameras, speakers and their screw lengths follow the year before.
 
 ### For the repair table
 

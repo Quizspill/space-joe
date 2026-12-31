@@ -108,7 +108,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
       k.as('burn', () => k.in([x, y, z1 + 0.08], {}, () => soot(k, 6)));
     }
     if (bat.tray) k.as('tray', () => { // steel tray glued to the cell: it is screwed in all around and covers the cameras and the board
-      const { outline, z } = bat.tray, m = k.m('cover_steel'); m.slab(roundPoly(outline, 1.2, 5), z[0], z[1], 0.04, { seg: 1, holes: [offset(o, 0.06)] });
+      const { outline, z } = bat.tray, m = k.m('cover_steel'); m.slab(roundPoly(outline, 1.2, 5), z[0], z[1], 0.04, { seg: 1, holes: [offset(o, 0.06), ...(bat.tray.windows ?? []).map(([x, y, w, h]) => move(roundRect(w, h, 0.9, 6), x, y))] });
       for (const s of IN.screws.filter((v) => v.part === 'battery')) m.slab(move(circle(1.35, 20), s.x, s.y), s.z - 0.2, s.z, 0.04, { seg: 1, holes: [move(circle(0.72, 14), s.x, s.y)] });
       for (const [x, y, w, h] of bat.tray.ridges ?? []) k.box('cover_steel', w, h, z[1] - 0.01, z[1] + 0.07, { cx: x, cy: y, e: 0.03, r: 0.8, n: 4 });
     });

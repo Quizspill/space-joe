@@ -35,6 +35,8 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Mango Pulse 17 | 2025 | $799 | $520 to $640 | $160 to $280 | 71.5 x 149.6 x 8 mm | 3692 mAh | 256, 512 GB |
 | Mango Pulse 17 Slice | 2026 | $599 | $400 to $500 | $110 to $210 | 71.5 x 146.7 x 7.8 mm | 4005 mAh | 256, 512 GB |
 | Mango Pulse 17 Peel | 2025 | $999 | $560 to $700 | $170 to $300 | 74.7 x 156.2 x 5.6 mm | 3149 mAh | 256, 512, 1024 GB |
+| Mango Pulse 18 Nectar | 2026 | $1199 | $960 to $1120 | $300 to $520 | 71.9 x 150 x 8.8 mm | 4288 mAh | 256, 512, 1024, 2048 GB |
+| Mango Pulse 18 Nectar Jumbo | 2026 | $1299 | $1040 to $1210 | $330 to $570 | 78 x 163.4 x 8.8 mm | 5567 mAh | 256, 512, 1024, 2048 GB |
 | Mango Pulse 17 Nectar | 2025 | $1099 | $780 to $930 | $240 to $430 | 71.9 x 150 x 8.8 mm | 4252 mAh | 256, 512, 1024 GB |
 | Mango Pulse 17 Nectar Jumbo | 2025 | $1199 | $860 to $1030 | $270 to $480 | 78 x 163.4 x 8.8 mm | 5088 mAh | 256, 512, 1024, 2048 GB |
 | Mango Pulse 16 Nectar | 2024 | $999 | $480 to $610 | $140 to $260 | 71.5 x 149.6 x 8.3 mm | 3582 mAh | 128, 256, 512, 1024 GB |
@@ -190,6 +192,30 @@ Startlingly thin: 5.6 mm, with polished metal sides that shine like a mirror. A 
 - **Parts:** Metal frame with middle plate $17-45; Screen with display $112-235; Screen seal $0-0; Back glass with camera housing $17-45; Board cover $1-3.5; Middle cover $1-3.5; Screen plug cover $1-3.5; Battery pull strip x2 $0-0; Battery $22.5-56; Rear cameras $45-101; Front camera $17-39; Loudspeaker $5.5-17; Vibration motor $5.5-11; Charge port with cable board $11-28; Wireless charging coil $5.5-17; Left button strip $3-11; Right button strip $3-11; Main board $112-224; Memory (RAM) chip $17-33.5; Storage chip $17-45; Power chip $5.5-17; Charging chip $3-8.5.
 - **UNVERIFIED:** positions: Only the back glass, battery and screen guides exist for the real one: what lies under the battery and at the bottom is an estimate. screws.board: Number and length are estimates. screws.rear_camera: Lengths are estimates. screws.loudspeaker: Lengths are estimates. screws.vibration_motor: Lengths are estimates. battery.heldBy: The glue of the real one lets go when a small current runs through it for a minute; ours is pulled out by its tabs. battery.volts: Worked out from the energy printed on it. board: The real one has small extra boards for near-field radio and for the locator; ours has them on the main board. price: START VALUE.
 - **Sources:** specs S82; opening S83 S84; battery S85; cameras S85; speakers S85; chips S86
+
+## Mango Pulse 18 Nectar (2026, model MP18-N)
+
+A short dark cut-out for the front camera in the screen. A body milled from one piece of matte light metal with softly rounded back edges. A raised camera housing with large round corners runs across the full width of the back and is part of the body: three big ringed lenses with a mechanical iris in the main one, in a triangle on the left, a lamp, a tiny microphone and a dark depth sensor on the right. Below it a separate matte glass pane with the brand mark is let into the metal. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left; no SIM tray. The back pane comes off by itself with the charging coil; everything else is reached from the front, under a big steel battery tray.
+
+- **Outside:** 71.9 x 150 x 8.8 mm, 211 g, USB-C, IP68. Colours: Black, Silver, Glacier blue, Burgundy.
+- **Screen:** 6.3 inch OLED, 1206 x 2622, 120 Hz. **Cameras:** 48 MP main, 48 MP ultrawide, 48 MP 4x folded tele; front 18 MP.
+- **Chip:** PIT-20N, 12 GB RAM. **Battery:** Li-ion in a steel tray, 4288 mAh, 3.9 V (full 4.5 V), held by thirteen screws.
+- **Opens from:** the front. **Screws:** 2 x P2 7.5 mm (screen with display); 13 x PH000 5.7/3.5/3.7 mm (battery in its steel tray); 1 x PH000 1.2 mm (board cover); 1 x PH000 1.2 mm (lower cover); 1 x TRI0 1.2 mm (charging coil plug cover); 2 x PH000 2.6 mm (main board); 3 x PH000 4/4.4 mm (rear cameras); 5 x PH000 2.7/2/1.5 mm (loudspeaker); 2 x PH000 4 mm (vibration motor); 2 x PH000 1.5 mm (charge port with cable board); 3 x PH000 2.2 mm (ear speaker).
+- **Parts:** Metal body with camera windows $48-115; Screen with display $192-403; Screen seal $0-0; Back glass pane $19-48; Board cover $2-6; Lower cover $2-6; Charging coil plug cover $2-6; Battery in its steel tray $38.5-96; Rear cameras $77-173; Front camera $29-67; Ear speaker $9.5-29; Loudspeaker $9.5-29; Vibration motor $9.5-19; Charge port with cable board $19-48; Wireless charging coil $9.5-29; Left button strip $5-19; Right button strip $5-19; Main board $192-384; Radio board $29-77; Memory (RAM) chip $29-57.5; Storage chip $29-77; Power chip $9.5-29; Charging chip $5-14.5.
+- **UNVERIFIED:** screws.battery: The real ones have a six-lobe head of size 4IP; ours are cross screws. screws.loudspeaker: The real one has a sixth screw in the bottom edge. screws.vibration_motor: The real one also holds an antenna strip and a ground clip with five small screws. screws.port: The real one has about ten small screws; ours has two. screws.board: Length not found; ours are 2.6 mm. insides: Only the battery and glass repairs were documented when this was built; the parts under the tray follow the model of the year before. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
+- **Sources:** specs S127; opening S128 S129; battery S130
+
+## Mango Pulse 18 Nectar Jumbo (2026, model MP18-NJ)
+
+The large one, with a short dark cut-out for the front camera in the screen. A body milled from one piece of matte light metal with softly rounded back edges. A raised camera housing with large round corners runs across the full width of the back and is part of the body: three big ringed lenses with a mechanical iris in the main one, in a triangle on the left, a lamp, a tiny microphone and a dark depth sensor on the right. Below it a separate matte glass pane with the brand mark is let into the metal. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left; no SIM tray. The back pane comes off by itself with the charging coil; everything else is reached from the front, under a big steel battery tray.
+
+- **Outside:** 78 x 163.4 x 8.8 mm, 249 g, USB-C, IP68. Colours: Black, Silver, Glacier blue, Burgundy.
+- **Screen:** 6.9 inch OLED, 1320 x 2868, 120 Hz. **Cameras:** 48 MP main, 48 MP ultrawide, 48 MP 4x folded tele; front 18 MP.
+- **Chip:** PIT-20N, 12 GB RAM. **Battery:** Li-ion in a steel tray, 5567 mAh, 3.9 V (full 4.5 V), held by fourteen screws.
+- **Opens from:** the front. **Screws:** 2 x P2 7.5 mm (screen with display); 14 x PH000 5.7/3.5/3.7 mm (battery in its steel tray); 1 x PH000 1.2 mm (board cover); 1 x PH000 1.2 mm (lower cover); 1 x TRI0 1.2 mm (charging coil plug cover); 2 x PH000 2.6 mm (main board); 3 x PH000 4/4.4 mm (rear cameras); 5 x PH000 2.7/2/1.5 mm (loudspeaker); 2 x PH000 4 mm (vibration motor); 2 x PH000 1.5 mm (charge port with cable board); 3 x PH000 2.4/2.1 mm (ear speaker).
+- **Parts:** Metal body with camera windows $52-125; Screen with display $208-437; Screen seal $0-0; Back glass pane $21-52; Board cover $2-6; Lower cover $2-6; Charging coil plug cover $2-6; Battery in its steel tray $41.5-104; Rear cameras $83-187; Front camera $31-73; Ear speaker $10.5-31; Loudspeaker $10.5-31; Vibration motor $10.5-21; Charge port with cable board $21-52; Wireless charging coil $10.5-31; Left button strip $5-21; Right button strip $5-21; Main board $208-416; Radio board $31-83; Memory (RAM) chip $31-62.5; Storage chip $31-83; Power chip $10.5-31; Charging chip $5-15.5.
+- **UNVERIFIED:** screws.battery: The real ones have a six-lobe head of size 4IP; ours are cross screws. screws.loudspeaker: The real one has a sixth screw in the bottom edge. screws.vibration_motor: The real one also holds an antenna strip and a ground clip with five small screws. screws.port: The real one has about ten small screws; ours has two. screws.board: Length not found; ours are 2.6 mm. insides: Only the battery and glass repairs were documented when this was built; the parts under the tray follow the model of the year before. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
+- **Sources:** specs S131; opening S132; battery S133
 
 ## Mango Pulse 17 Nectar (2025, model MP17-N)
 
@@ -419,3 +445,10 @@ The Pulse 15 Nectar grown by 5 mm in width and 13 mm in height, with the same fl
 | S124 | big top model of 2025: loudspeaker | https://www.ifixit.com/Guide/Guide/206233 |
 | S125 | big top model of 2025: motor | https://www.ifixit.com/Guide/Guide/206250 |
 | S126 | big top model of 2025: charge port | https://www.ifixit.com/Guide/Guide/206397 |
+| S127 | top model of 2026: size, weight, screen, memory versions, battery, cameras, colours | https://www.gsmarena.com/apple_iphone_18_pro-14934.php |
+| S128 | top model of 2026: screen | https://www.ifixit.com/Guide/Guide/240028 |
+| S129 | top model of 2026: back glass pane, coil plug cover | https://www.ifixit.com/Guide/Guide/240030 |
+| S130 | top model of 2026: battery tray and its screws | https://www.ifixit.com/Guide/Guide/240027 |
+| S131 | big top model of 2026: size, weight, screen, memory versions, battery, cameras, colours | https://www.gsmarena.com/apple_iphone_18_pro_max-14716.php |
+| S132 | big top model of 2026: screen | https://www.ifixit.com/Guide/Guide/238624 |
+| S133 | big top model of 2026: battery tray and its screws | https://www.ifixit.com/Guide/Guide/238626 |
