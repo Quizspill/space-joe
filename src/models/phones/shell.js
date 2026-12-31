@@ -269,7 +269,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
       if (h.l) bump.cap(h.outline, [bores[i]], -h.depth, true, topUV).loft(bores[i], new Path(0, -h.depth).line(0, LOW), { uv: topUV });
     });
     if (!C.bare) own.push(bump.part('camera_plateau', C.material, place(0, 0))); // bare: no housing, every lens stands in the back glass by itself (high: 0)
-    if (C.pill) own.push(new Mesh().slab(move(roundRect(C.pill.w, C.pill.h, C.pill.h / 2, n(48, 8)), C.pill.x, C.pill.y ?? 0), -0.02, 0.025, 0.02, { seg: 1, holes: onIsland.map((l) => move(form(l, 0.03, 112), l.x, l.y ?? 0)), uv: tile }).part('plateau_pill', 'phone_bump_glass', place(0, 0))); // black glass window over the lenses in a metal bar
+    for (const [x, y, w, h] of C.pills ?? []) own.push(new Mesh().slab(move(roundRect(w, h, h / 2, n(48, 8)), x, y), -0.02, 0.025, 0.02, { seg: 1, holes: onIsland.filter((l) => Math.abs(l.x - x) < w / 2).map((l) => move(form(l, 0.03, 112), l.x, l.y ?? 0)), uv: tile }).part(C.pills.length > 1 ? `plateau_pill_${x < 0 ? 1 : 2}` : 'plateau_pill', 'phone_bump_glass', place(0, 0))); // black glass windows over the lenses in a metal bar
     if (C.line) own.push(new Mesh().slab(offset(shape, foot + C.line), -0.02, 0.012, 0.004, { seg: 1, holes: [offset(shape, foot - 0.12)], uv: topUV }).part('plateau_line', 'phone_band', place(0, 0, true))); // antenna gap around the foot of the housing
 
     for (const l of C.lenses) {

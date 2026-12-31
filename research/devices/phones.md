@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Askalot Bitmap 7 Pro | 2022 | $899 | $190 to $280 | $55 to $110 | 76.6 x 162.9 x 8.9 mm | 5000 mAh | 128, 256, 512 GB |
 | Askalot Bitmap 7 | 2022 | $599 | $140 to $210 | $40 to $80 | 73.2 x 155.6 x 8.7 mm | 4355 mAh | 128, 256 GB |
 | Askalot Bitmap 6 Pro | 2021 | $899 | $150 to $230 | $45 to $90 | 75.9 x 163.9 x 8.9 mm | 5003 mAh | 128, 256, 512 GB |
 | Askalot Bitmap 6 | 2021 | $599 | $110 to $170 | $30 to $65 | 74.8 x 158.6 x 8.9 mm | 4614 mAh | 128, 256 GB |
@@ -106,6 +107,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Askalot Bitmap 7 Pro (2022, model AB-07P)
+
+A tall phone with a shiny metal bar for the cameras across the whole back that runs into the shiny frame at both ends. A long black glass pill in the bar holds two round lenses; a round black window beside it holds the square opening of the folded zoom; then come a tiny light sensor and a round lamp. The back glass has one colour and the screen bends down at both long sides. Under the screen a large silver cover fills the left side and a bar below the cameras, and a tall black battery fills the rest. An orange ribbon runs from the front camera down between the two big grey camera blocks. Under the cover the biggest shield wears a copper sheet with a grey heat pad, and a flat black aerial cable winds past the yellow card reader plugs up to the top edge. The back of the screen is copper with a green fingerprint reader.
+
+- **Outside:** 76.6 x 162.9 x 8.9 mm, 212 g, USB-C, IP68. Colours: Glass black, Snow, Hazel.
+- **Screen:** 6.7 inch OLED, 1440 x 3120, 120 Hz. **Cameras:** 50 MP main, 12 MP ultrawide, 48 MP folded 5x zoom; front 10.8 MP.
+- **Chip:** CRUNCH G2, 12 GB RAM. **Battery:** Li-ion pouch, 5000 mAh, 3.85 V (full 4.43 V), held by glue at the top and bottom end, with pull tabs.
+- **Opens from:** the front. **Screws:** 6 x TRI0 5.1 mm (large metal cover over the board); 2 x TRI0 5.1 mm (strap over the charge port); 2 x TRI0 5.1 mm (three rear cameras in one holder); 1 x TRI0 3.1 mm (ear speaker); 1 x TRI0 5.1 mm (holder with the fast-radio aerial); 1 x TRI0 3.1 mm (small board with the nearness sensor); 1 x TRI0 3.1 mm (small aerial board in the top left corner); 4 x TRI0 3.1 mm (main board).
+- **Parts:** Metal frame with middle plate $5.5-15; Curved screen with fingerprint reader behind it $42-85.5; Screen seal $0-0; Back glass with metal camera bar $9.5-23; Large metal cover over the board $1-3.5; Holder with the fast-radio aerial $0.5-2; Strap over the charge port $0.5-1; Spring clip over the screen plug $0-1; Small board with the nearness sensor $2-5.5; Small aerial board in the top left corner $1-4; Battery $7.5-19; Three rear cameras in one holder $15-34; Front camera on a long ribbon $5.5-13.5; Ear speaker $2-5.5; Loudspeaker $2-5.5; Vibration motor $2-4; Charge port $2-5.5; Flat aerial cable over the shields $0.5-2; Wireless charging coil $2-5.5; Right button strip $1-4; SIM tray $1-2; SIM reader $1-2; Main board $38-76; Steel shield over the main chips $0-1; Memory (RAM) chip $5.5-11.5; Storage chip $5.5-15; Power chip $2-5.5; Charging chip $1-3.
+- **UNVERIFIED:** board.inner: No photo of the hidden side of the board was found; the shields there are laid out by us. board.chips: Which chip sits under which shield is our reading. buttons plug: Where the side key cable plugs in is our reading. thin aerial wires: The thin white and black round aerial wires at the top are left out. plug between the cameras: The plug for the small microphone and aerial cable is drawn as part of the board, it cannot be pulled. black heat sheet: The thin black sheet over cover and battery and the clear band on the battery are left out. front camera: The 10.8 MP figure and the 48 MP of the zoom are from memory; the web search did not confirm them. colours: Colour shades are judged from pictures. price: START VALUE.
+- **Sources:** specs S354; teardown S355 S356; parts S357; outside S354 S357; board S355
 
 ## Askalot Bitmap 7 (2022, model AB-07A)
 
@@ -1114,3 +1127,7 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S351 | top model of 2022 from the search company: main board repair guide: the whole order of taking apart, every screw, the board alone, card reader; photos measured | https://www.ifixit.com/Guide/Google+Pixel+7+Motherboard+Replacement/154683 |
 | S352 | top model of 2022 from the search company: metal cover repair guide: nine screws and the clip over the screen plug | https://www.ifixit.com/Guide/Google+Pixel+7+Midframe+Replacement/154674 |
 | S353 | top model of 2022 from the search company: spare parts one by one: body with back glass, screen from behind, cover, cameras, both speakers, card tray, battery; photos | https://2repair.parts/product/google-pixel-7-back-battery-cover-lemongrass-green-28827 |
+| S354 | big top model of 2022 from the search company: size, weight, screen, battery, cameras, memory; read through a web search | https://www.gsmarena.com/google_pixel_7_pro-11908.php |
+| S355 | big top model of 2022 from the search company: main board repair guide: the whole order of taking apart, every screw, photos from above with and without the cover, measured | https://www.ifixit.com/Guide/Google+Pixel+7+Pro+Motherboard+Replacement/154523 |
+| S356 | big top model of 2022 from the search company: loudspeaker repair guide: glued in, comes out after the main board | https://www.ifixit.com/Guide/Google+Pixel+7+Pro+Loudspeaker+Replacement/154522 |
+| S357 | big top model of 2022 from the search company: spare parts one by one: body with back glass, screen from behind, cameras, both speakers, two small top boards, battery; photos | https://2repair.parts/product/google-pixel-7-pro-back-battery-cover-hazel-grey-28838 |

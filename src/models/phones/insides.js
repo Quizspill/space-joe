@@ -371,7 +371,7 @@ function buildBoard(P, { unit, has, variant }, slot = 'board') {
       const memory = c.slot === 'storage' ? spare.storage : c.slot === 'ram' ? spare.ram : null;
       on(k, c.x, c.y, c.a ?? 0, () => k.in([0, 0, c.lift ?? 0], {}, () => bga(k, { ...c, print: memory?.print ?? c.print, damage: damageFor(c.slot, has) })));
     }, `chip_${c.slot}`);
-    for (const c of f.cans ?? []) unit(c.slot ? { slot: c.slot } : home, (k) => { on(k, c.x, c.y, 0, () => can(k, c)); if (c.tape) k.as('tape', () => on(k, c.x, c.y, 0, () => { const [x, y, w, h, m = 'coil_label'] = c.tape; k.box(m, w, h, c.t - 0.01, c.t + 0.05, { cx: x, cy: y, e: 0.01, r: 0.4 }); })); }, c.slot ?? `${side}_can_${c.id}`);
+    for (const c of f.cans ?? []) unit(c.slot ? { slot: c.slot } : home, (k) => { on(k, c.x, c.y, 0, () => can(k, c)); if (c.tape) k.as('tape', () => on(k, c.x, c.y, 0, () => { for (const [x, y, w, h, m = 'coil_label', up = 0.05] of [c.tape, c.pad].filter(Boolean)) k.box(m, w, h, c.t - 0.01, c.t + up, { cx: x, cy: y, e: 0.01, r: 0.4 }); })); }, c.slot ?? `${side}_can_${c.id}`);
   };
   const stack = B.stack;
   unit({ slot }, (k) => {
