@@ -49,6 +49,7 @@ export const repairTuning = {
     silicone: { strength: 0.35, angle: 15, tough: 0.8, rate: 0.9, refit: 'glue' },
     paste:    { strength: 0.3, angle: 15, tough: 0.8, rate: 1.1, refit: 'glue' },
     tape:     { strength: 0.3, angle: 10, tough: 0.8, rate: 0.9, refit: 'glue' },
+    solder:   { strength: 0.9, angle: 15, tough: 0.8, rate: 0.3, refit: 'glue' }, // chips: needs hot air, which he does not have yet
     resin:    { strength: 0.45, angle: 15, tough: 0.8, rate: 0.6, refit: 'glue' },
   },
   pry: {

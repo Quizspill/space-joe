@@ -1,8 +1,14 @@
 // How each speaker is really held together, as data: which part sits on which, what covers what, clips, glue, plugs and wires.
 // Taken from the parts, screws and opening steps in src/data/devices/bluetooth-speakers.js. Counts, bits and lengths stay there.
 import { bluetoothSpeakers } from '../data/devices/bluetooth-speakers.js';
+import { phones } from '../data/devices/phones.js';
+import { repairTable } from '../models/phones/repair-plan.js';
+import { spec as pulse15 } from '../models/phones/specs/pulse15.js';
+import { spec as pulse15jumbo } from '../models/phones/specs/pulse15jumbo.js';
 
-export const sheets = Object.fromEntries(bluetoothSpeakers.map((s) => [s.id, s]));
+// Phones are only practice pieces for now: their faults have no repair rules yet, so no job ever rolls one.
+const PHONE_SPECS = { pulse15, pulse15jumbo };
+export const sheets = Object.fromEntries([...bluetoothSpeakers, ...phones.filter((p) => PHONE_SPECS[p.model])].map((s) => [s.id, s]));
 
 /*
  * parts:  id -> { on, under, bond }
@@ -267,6 +273,7 @@ const TABLE = {
     },
     port: 'board', buttons: { host: 'board', under: ['board'] }, seal: ['gasket', 'screw_cap'],
   },
+  ...Object.fromEntries(Object.entries(PHONE_SPECS).map(([model, spec]) => [`phn_mango_${model}`, repairTable(spec)])),
 };
 
 const numbered = (id, count) => (count === 1 ? [id] : Array.from({ length: count }, (_, i) => `${id}_${i + 1}`));

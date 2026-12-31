@@ -17,6 +17,10 @@ export const names = {
       madeIn: 'Designed by Mango in Owlsburg', // fine print on the back of its devices
       devices: {
         pulse15: { name: 'Mango Pulse 15', short: 'Pulse 15', modelNumber: 'MP15-A' },
+        pulse15jumbo: { name: 'Mango Pulse 15 Jumbo', short: 'Pulse 15 Jumbo', modelNumber: 'MP15-J' },
+        // size and class words for the whole line: Nectar = the top class, Jumbo = the big size
+        pulse15nectar: { name: 'Mango Pulse 15 Nectar', short: 'Pulse 15 Nectar', modelNumber: 'MP15-N' },
+        pulse15nectarjumbo: { name: 'Mango Pulse 15 Nectar Jumbo', short: 'Pulse 15 Nectar Jumbo', modelNumber: 'MP15-NJ' },
       },
     },
     zapnada: { name: 'ZAPNADA' }, // anti-static bench mats

@@ -1,0 +1,63 @@
+// How any phone is held together, worked out from its spec: the same table the speakers have in src/repair/mechanics.js, and the model object of src/world/speaker-models.js.
+import { buildPhoneModel, phoneFaults } from './phone-model.js';
+
+const CHIPS = ['ram', 'storage', 'power_chip', 'charge_chip'];
+const has = (P, slot) => ({
+  battery_strip: !!P.inside.battery.strips?.length, coil: !!P.inside.coil, sim_tray: !!P.sides.sim, sim_reader: !!P.sides.sim, radio_board: !!P.board.stack,
+  buttons_left: P.inside.buttonStrips.some((s) => s.slot === 'buttons_left'), buttons_right: P.inside.buttonStrips.some((s) => s.slot === 'buttons_right'),
+}[slot] ?? (P.inside.covers.some((c) => c.slot === slot) || P.inside.speakers.some((s) => s.slot === slot) || !/cover|earpiece|loudspeaker/.test(slot)));
+export const SLOTS = ['case', 'screen', 'screen_seal', 'back_glass', 'board_cover', 'middle_cover', 'lower_cover', 'screen_cover', 'sensor_cover', 'battery_strip', 'battery', 'rear_camera', 'front_camera', 'earpiece', 'loudspeaker', 'vibration_motor', 'port', 'coil', 'buttons_left', 'buttons_right', 'sim_tray', 'sim_reader', 'board', 'radio_board', ...CHIPS];
+export const slotsOf = (P) => SLOTS.filter((s) => has(P, s));
+const chipSide = (P, slot) => Object.entries(P.board.faces).find(([, f]) => f.chips.some((c) => c.slot === slot))[0];
+
+/** opens: which side comes off first ('front' = the screen, 'back' = the back glass). bond kind 'solder' is new: it needs hot air. */
+export function repairTable(P) {
+  const lid = P.opens === 'back' ? 'back_glass' : 'screen', covers = P.inside.covers.map((c) => c.slot), on = slotsOf(P), inside = [lid, ...covers.filter((c) => c === 'board_cover')];
+  const coverLid = (slot) => (P.inside.covers.find((c) => c.slot === slot).side === 'screen' ? 'screen' : lid); // some covers sit on the screen side
+  const parts = {
+    screen: { bond: ['glue', 8] }, screen_seal: { under: ['screen'], bond: ['tape', 4] }, back_glass: { bond: ['glue', 8] },
+    ...Object.fromEntries(P.inside.covers.map((c) => [c.slot, { under: [coverLid(c.slot)] }])),
+    battery_strip: { under: [lid], bond: ['tape', 1] }, battery: { under: on.includes('battery_strip') ? [lid, 'battery_strip'] : [lid], bond: ['tape', on.includes('battery_strip') ? 1 : 4] },
+    rear_camera: { under: inside }, front_camera: { under: inside }, earpiece: { under: [lid] }, loudspeaker: { under: [lid] }, vibration_motor: { under: [lid] }, port: { under: [lid, 'loudspeaker'] }, coil: P.opens === 'back' ? { on: 'back_glass', under: ['back_glass'], bond: ['tape', 2] } : { under: [lid, 'battery'], bond: ['tape', 2] },
+    buttons_left: { under: [lid], bond: ['tape', 1] }, buttons_right: { under: [lid], bond: ['tape', 1] }, sim_tray: { bond: ['fit', 1] }, board: { under: inside },
+    sim_reader: { on: 'board', under: ['board'], bond: ['solder', 4] }, radio_board: { on: 'board', under: ['board'], bond: ['solder', 8] },
+    ...Object.fromEntries(CHIPS.map((c) => [c, { on: chipSide(P, c) === 'radio' ? 'radio_board' : 'board', under: chipSide(P, c) === 'front' ? ['board'] : ['board', ...(P.board.stack ? ['radio_board'] : [])], bond: ['solder', 1] }])),
+  };
+  const screws = { ...(P.sides.screws.length && { bottom: { part: lid, under: [] } }) };
+  for (const s of P.inside.screws) screws[s.id] ??= { part: s.part, under: s.part.endsWith('cover') ? [coverLid(s.part)] : s.part === 'board' ? inside : parts[s.part].under, ...(/^(board|port|cover)$/.test(s.id) && { live: true }), ...(s.part === 'rear_camera' && { near: 'rear_camera' }) };
+  const joints = {};
+  for (const c of P.inside.cables) {
+    const from = c.from ?? ({ light_sensor: 'screen', camera_main: 'rear_camera', camera_wide: 'rear_camera', camera_tele: 'rear_camera' }[c.joint] ?? c.joint), to = P.inside.portFlex.sockets.some((s) => s.joint === c.joint) ? 'port' : 'board';
+    joints[c.joint] = { from, to, kind: 'ribbon', under: from === 'screen' || (from === 'coil' && P.opens === 'back') ? [] : to === 'port' ? [lid] : inside, slack: from === 'screen' || (from === 'coil' && P.opens === 'back') ? 60 : 12 };
+  }
+  return { parts: Object.fromEntries(on.filter((s) => s !== 'case').map((s) => [s, parts[s]])), screws, joints, port: 'port', buttons: { host: P.inside.buttonStrips[0]?.slot ?? 'board', under: [lid] }, seal: ['screen_seal'],
+    revisions: Object.fromEntries(P.variants.slice(1).map((v) => [v.id, { differs: ['storage', 'ram', 'board'].filter((k) => k === 'board' || v[k]?.print !== P.variants[0][k].print) }])) };
+}
+
+const UP = [0, 0, 1], BACK = [0, 0, -1];
+/** What the repair table needs to show and move the phone. A model part already knows its slot, screw hole or cable (`home`). */
+export const MID_BEYOND = 0.3; // START VALUE: from here on the solder crumbs of a board are smaller than a dot on a 960 dot high screen
+export function phoneWorldModel(P) { // at() turns a point of the insides into the front view, as insides.js does with a phone that opens from the back
+  const { w: W, h: H } = P.size, back = P.opens === 'back', lidOut = back ? BACK : UP, at = ([x, y, z]) => (back ? [-x, y, -z] : [x, y, z]), count = {}, holes = {}, joints = {}, wires = {};
+  const seam = (z) => [[0.3, 0.5], [-0.3, 0.5], [-0.5, 0.25], [-0.5, -0.25], [-0.3, -0.5], [0.3, -0.5], [0.5, -0.25], [0.5, 0.25]].map(([x, y]) => [x * W, y * H, z]);
+  P.sides.screws.forEach((x, i, l) => { holes[l.length > 1 ? `bottom_${i + 1}` : 'bottom'] = { at: [x, -H / 2, 0], out: [0, -1, 0], mm: P.sides.screwMm }; });
+  for (const s of P.inside.screws) { const n = count[s.id] = (count[s.id] ?? 0) + 1, many = P.inside.screws.filter((q) => q.id === s.id).length > 1; holes[many ? `${s.id}_${n}` : s.id] = { at: at([s.x, s.y, s.z]), out: s.back ? at(BACK) : lidOut, mm: s.mm }; }
+  const socketOf = (joint) => { const s = [...P.board.sockets, ...P.inside.portFlex.sockets].find((q) => q.joint === joint), low = s.side === 'under', z = s.z ?? (low ? P.board.stack.z[1] : P.board.z[0]); return { at: at([s.x, s.y, z + (low ? -0.9 : 0.9)]), out: low ? at(BACK) : lidOut }; };
+  const table = repairTable(P);
+  for (const c of P.inside.cables) { joints[c.joint] = { ...socketOf(c.joint), free: 1.2 }; wires[c.joint] = { ends: [table.joints[c.joint].from, 'plug'], line: [...c.pts.map(at), socketOf(c.joint).at] }; }
+  const sock = (joint) => P.board.sockets.find((q) => q.joint === joint), b = sock('battery'), pin = (s, k) => { const u = k * (s.n / 2 - 1) / 2 * (s.pitch ?? 0.35); return at(s.a === 90 ? [s.x, s.y + u, P.board.z[0] + 0.7] : [s.x + u, s.y, P.board.z[0] + 0.7]); };
+  const chip = (slot) => { for (const [side, f] of Object.entries(P.board.faces)) for (const c of f.chips) if (c.slot === slot) return at([c.x, c.y, (side === 'radio' ? P.board.stack.z[0] : side === 'front' ? P.board.z[0] : P.board.z[1]) + (side === 'inner' ? -1 : 1) * ((c.lift ?? 0) + c.t)]); };
+  const strips = P.inside.battery.strips ?? [], port = P.board.sockets.find((s) => s.joint === 'port') ?? b;
+  return {
+    faults: phoneFaults(), far: ({ colour }) => buildPhoneModel(P, { colour, far: true }).parts,
+    build: ({ faults, colour, revision, on, mid }) => buildPhoneModel(P, { faults, colour, variant: revision ?? P.variants[0].id, on, mid }).parts, // mid: for a camera more than MID_BEYOND metres away
+    belongs: (part) => part.home, up: P.opens === 'back' ? BACK : UP,
+    out: { ...Object.fromEntries(slotsOf(P).map((s) => [s, lidOut])), back_glass: BACK, screen: UP, screen_seal: UP, ...Object.fromEntries(P.inside.covers.filter((c) => c.side === 'screen').map((c) => [c.slot, UP])), ...(P.sides.sim && { sim_tray: { left: [-1, 0, 0], right: [1, 0, 0], bottom: [0, -1, 0] }[P.sides.sim.side] }), ...(P.board.stack && { radio_board: at(BACK), ...Object.fromEntries(CHIPS.filter((c) => chipSide(P, c) === 'inner').map((c) => [c, at(BACK)])) }) },
+    points: { screen: seam(P.glassIn), back_glass: seam(-P.glassIn), ...Object.fromEntries(strips.map((s, i) => [`battery_strip${strips.length > 1 ? `_${i + 1}` : ''}`, [at([s[4], s[5], P.inside.battery.z[1]])]])) },
+    joints, wires, holes, port: { at: [0, -H / 2, P.sides.port.z ?? 0], out: [0, -1, 0] },
+    buttons: Object.fromEntries(P.sides.buttons.map((q) => [q.name.replace('button_', '').replace('_', ' '), { at: [(q.side === 'right' ? 1 : -1) * (W / 2 + 0.4), q.y, q.z ?? 0], out: [q.side === 'right' ? 1 : -1, 0, 0] }])),
+    testOn: { 'battery+': 'battery', 'battery-': 'battery' }, contacts: [pin(b, 1), pin(b, -1)],
+    test: { 'battery+': pin(b, 1), 'battery-': pin(b, -1), 'board.battery+': pin(b, 1), 'board.battery-': pin(b, -1), 'port+': pin(port, 1), 'port-': pin(port, -1), ...Object.fromEntries(CHIPS.map((c) => [`chip:${c}`, chip(c)])), 'short:cap': at([P.board.short.x, P.board.short.y, P.board.z[0] + 0.4]), trace: at([P.board.scrape[0], P.board.scrape[1], P.board.z[0]]) },
+    chips: Object.fromEntries(CHIPS.map((c) => [c, chip(c)])),
+  };
+}

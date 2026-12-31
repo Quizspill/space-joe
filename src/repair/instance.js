@@ -186,7 +186,7 @@ const revisionOf = (random, sheet) => {
 
 // The researcher's advice: these three are the best first repairs. The Wedge 3 is not one: its battery is soldered in.
 const EASY = { spk_square_loop: 3, spk_nibble2: 3, spk_loudbar_pint: 2 };
-const FIRST = Object.keys(sheets).filter((id) => id !== 'spk_wedge3');
+const FIRST = Object.keys(sheets).filter((id) => id.startsWith('spk_') && id !== 'spk_wedge3');
 
 /**
  * The three speakers a new game starts with (src/CONTRACT-STAGE3.md, item 4):
