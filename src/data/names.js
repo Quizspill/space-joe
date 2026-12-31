@@ -17,6 +17,7 @@ export const names = {
       madeIn: 'Made by Samwich Electronics',
       devices: {
         milkyway20ultra: { name: 'Samwich Milkyway 20 Ultra', short: 'Milkyway 20 Ultra', modelNumber: 'SW-20C' },
+        milkyway22ultra: { name: 'Samwich Milkyway 22 Ultra', short: 'Milkyway 22 Ultra', modelNumber: 'SW-22C' },
         milkyway22plus: { name: 'Samwich Milkyway 22 Plus', short: 'Milkyway 22 Plus', modelNumber: 'SW-22B' },
         milkyway22: { name: 'Samwich Milkyway 22', short: 'Milkyway 22', modelNumber: 'SW-22A' },
         milkyway21ultra: { name: 'Samwich Milkyway 21 Ultra', short: 'Milkyway 21 Ultra', modelNumber: 'SW-21C' },

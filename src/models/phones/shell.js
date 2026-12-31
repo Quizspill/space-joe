@@ -9,6 +9,7 @@ export const FACE = { right: [0, Math.PI / 2, 0], left: [0, -Math.PI / 2, 0], bo
 const HOLE_E = 0.09;                                // rounded edge of every opening in the frame
 const MESH_DEPTH = 0.75;
 const UNDER = 0.005, LAP = 0.03;                    // printed layers start UNDER lower and are lapped, so no seam can open
+const penShape = ({ w, h }, d = 0) => roundRect(w + 2 * d, h + 2 * d, h * 0.48 + d, 10); // cross-section of the pen in its slot (P.sides.pen)
 export const pill = (w, h, n = 16) => roundRect(w, h, Math.min(w, h) / 2, n);
 // 0..1 across the part, v = 0 at the bottom
 export const unitUV = (w, h, cx = 0, cy = 0) => (x, y) => [(x - cx) / w + 0.5, (y - cy) / h + 0.5];
@@ -40,6 +41,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     for (const b of S.buttons) add(b.side, b.side === 'right' ? b.y : -b.y, roundRect(b.len + 0.24, b.w + 0.24, b.w * 0.45 + 0.12, n(16, 4)), 1.25, b.z ?? 0);
     if (S.sim) add(S.sim.side, S.sim.side === 'right' ? S.sim.y : S.sim.side === 'left' ? -S.sim.y : S.sim.side === 'top' ? -S.sim.x : S.sim.x, slot(S.sim.len + 0.12, S.sim.w + 0.12, 24), 0, S.sim.z);
     add('bottom', 0, slot(S.port.w, S.port.h, 28), 0, S.port.z ?? 0);
+    if (S.pen) add('bottom', S.pen.x, penShape(S.pen, 0.12), 0, S.pen.z);
     if (S.jack) add(S.jack.side ?? 'bottom', S.jack.x, round(S.jack.r ?? 1.85, 48), 0, S.jack.z ?? 0);
     for (const x of S.screws) add('bottom', x, round(0.92, 40), 1, 0, 0.6);
     for (const { side, r, x, z = 0 } of S.meshes) for (const c of x) add(side, side === 'top' ? -c : c, round(r, 32), MESH_DEPTH + 0.1, z);
@@ -218,16 +220,16 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     const rim = -D / 2 - HI + 0.04, hug = new Path(-G, LOW).line(-G, F.lip + rim).line(-F.inset, F.lip + rim).arc('d', 0, F.flat + rim, n(10, 3)).line(0, -edge).arc('z', -edge, 0, n(12, 4)); // wrapped: the edge lies on the frame's rounded lip, a plug fits inside it
     const bores = C.lenses.map((l) => move(form(l, -1.22, 96), l.x, l.y ?? 0));
     const mouths = wells.map((h) => offset(h.outline, 0.06)), bump = wrap ? wrapped(...wrapArcs(wrap, 0).map((o) => move(o, 0, -C.y)), hug, LOW, 0, topUV, mouths, bores) : new Mesh().loft(shape, base, { uv: topUV });
-    if (!wrap) bump.cap(offset(shape, -edge), mouths, 0, true, topUV).cap(offset(shape, foot), bores, LOW, false, topUV);
-    wells.forEach((h, i) => {
+    if (!wrap && !C.bare) bump.cap(offset(shape, -edge), mouths, 0, true, topUV).cap(offset(shape, foot), bores, LOW, false, topUV);
+    if (!C.bare) wells.forEach((h, i) => {
       bump.pocket(h.outline, 0.06, h.depth, !h.l, topUV);
       if (h.l) bump.cap(h.outline, [bores[i]], -h.depth, true, topUV).loft(bores[i], new Path(0, -h.depth).line(0, LOW), { uv: topUV });
     });
-    own.push(bump.part('camera_plateau', C.material, place(0, 0)));
+    if (!C.bare) own.push(bump.part('camera_plateau', C.material, place(0, 0))); // bare: no housing, every lens stands in the back glass by itself (high: 0)
     if (C.line) own.push(new Mesh().slab(offset(shape, foot + C.line), -0.02, 0.012, 0.004, { seg: 1, holes: [offset(shape, foot - 0.12)], uv: topUV }).part('plateau_line', 'phone_band', place(0, 0, true))); // antenna gap around the foot of the housing
 
     for (const l of C.lenses) {
-      const rise = l.rise ?? 0, pose = place(l.x, l.y ?? 0), R = l.r, dz = HI + rise - 1.7 + 1.42; pose.position[2] -= rise; // dz = depth of the ring's foot; rise: a taller lens
+      const rise = l.rise ?? 0, pose = place(l.x, l.y ?? 0), R = l.r, dz = HI + rise - 1.7 + 1.42 + (C.bare ? 0.35 : 0); pose.position[2] -= rise; // dz = depth of the ring's foot; rise: a taller lens
       if (l.box) { // steel frame, flat glass, a dark shaft and at its foot the slanted mirror that sends the light sideways
         const [w, h] = l.box.map((v) => v - 2.5), o = form(l, 0, 0), low = -HI - rise - 1.3, shaft = form(l, -1.27, 0), uv = unitUV(w, h);
         own.push(new Mesh().slab(o, -dz, 0.62, 0.22, { seg: n(8, 2), holes: [form(l, -1.24, 0)], uv: tile }).part(`lens_${l.name}_ring`, C.ringMaterial ?? 'lens_ring', pose));
@@ -239,6 +241,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
       }
       own.push(ring(R, 112, new Path(-0.04, -dz).arc('d', 0, -dz + 0.04, 2).line(0, 0), (p) => p.line(0, 0.75).arc('z', -0.32, 1.05, n(10, 3))
         .line(-0.6, 1.05).arc('d', -0.95, 0.68, n(10, 3)).line(-0.95, 0.35).line(-1.25, 0.35), (p) => p.line(-1.25, -dz).line(-0.04, -dz)).part(`lens_${l.name}_ring`, C.ringMaterial ?? 'lens_ring', pose));
+      if (l.dark) { own.push(new Mesh().slab(round(R - 0.97, 96), 0.3, 0.6, 0.04, { uv: unitUV(2 * R, 2 * R) }).part(`lens_${l.name}_glass`, 'sensor_window', pose)); continue; } // dark: a sensor behind it, no camera
       own.push(dome(R - 0.97, 0.37, 0.62, 0.16, 112).part(`lens_${l.name}_glass`, 'lens_glass', pose));
       if (l.window) { // folded zoom behind a round glass: a square shaft with the slanted mirror at its foot
         const [w, h] = l.window, r = R - 1.27, low = -HI - rise - 1.3, mouth = roundRect(w, h, 0.6, n(8, 2)), uv = unitUV(2 * r, 2 * r), a = w / 2 - 0.15, z0 = low + 0.4, z1 = -0.3, L = Math.hypot(2 * a, z1 - z0), c = 2 * a / L, d = (z1 - z0) / L;
@@ -286,6 +289,18 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
       if (q > 0.2) tray.setBasis([up ? 0 : side === 'right' ? -lift : lift, side === 'top' ? -lift : up ? lift : 0, -2.2 - deep / 2], up ? [1, 0, 0] : [0, 1, 0], [0, 0, 1], up ? [0, -1, 0] : [1, 0, 0]).slab(roundRect(13.4, deep, 0.8, 8), -0.4, 0.4, 0.06, { holes: deep > 22 ? [move(roundRect(10.8, 11.2, 0.6, 8), 0, 4.6), move(roundRect(10.8, 8.6, 0.6, 8), 0, -6.4)] : [move(roundRect(9, 12.5, 0.7, 8), 0, 0.8 - (deep - 12.5) / 2)] }).setBasis(); // lift = the drawer sits off-centre, above or below the board; not seen on the far version
       const pose = { left: { position: [-W / 2, y, z], rotation: FACE.left }, right: { position: [W / 2, y, z], rotation: FACE.right }, top: { position: [S.sim.x, H / 2, z], rotation: FACE.top }, bottom: { position: [S.sim.x, -H / 2, z], rotation: FACE.bottom } }[side];
       parts.push(...at({ slot: 'sim_tray' }, [tray.part('sim_tray', 'phone_tray', pose)]));
+    }
+    if (S.pen) { // the pen in its slot: push button flush with the rim, flat body with a side button, tapered tip
+      const { x, z, w, h, len } = S.pen, pose = { position: [x, -H / 2, z], rotation: FACE.bottom }, o = penShape(S.pen), cap = penShape(S.pen, -0.12), nib = round(0.75, 32), stem = round(1.3, 32), body = new Mesh(), tip = new Mesh(), button = new Mesh();
+      button.loft(cap, new Path(-0.1, -3.4).line(0, -3.3).line(0, -0.3).arc('z', -0.3, 0, n(8, 2))).cap(offset(cap, -0.3), [], 0).cap(offset(cap, -0.1), [], -3.4, false);
+      if (q > 0.2) {
+        body.loft(o, new Path(-1.75, 5 - len).line(-1.2, 8 - len).line(-0.5, 12 - len).line(0, 17 - len).line(0, -4.6).arc('z', -0.3, -4.3, 4)).cap(offset(o, -0.3), [], -4.3).cap(offset(o, -1.75), [], 5 - len, false);
+        body.loft(stem, new Path(0, -4.4).line(0, -3.3)).cap(stem, [], -3.3).cap(stem, [], -4.4, false);
+        tip.loft(nib, new Path(-0.45, -len).line(-0.2, 0.25 - len).line(0, 1 - len).line(0, 5.4 - len)).cap(nib, [], 5.4 - len).cap(offset(nib, -0.45), [], -len, false);
+        button.setBasis([0, h / 2 - 0.15, 31 - len], [1, 0, 0], [0, 0, -1], [0, 1, 0]).slab(roundRect(2, 14, 0.9, 10), 0, 0.3, 0.12, { seg: 3 }).setBasis();
+        parts.push(...at({ slot: 'stylus' }, [body.part('stylus_body', 'port_insert', pose), tip.part('stylus_tip', 'sticker_black', pose)]));
+      }
+      parts.push(...at({ slot: 'stylus' }, [button.part('stylus_buttons', S.buttonMaterial, pose)]));
     }
     S.screws.forEach((x, i) => parts.push(...at({ hole: `bottom_${i + 1}` }, [pentalobe(0.4 + i * 0.65, S.screwMm ?? 4).part(`screw_bottom_${i + 1}`, 'screw_steel', { position: [x, -H / 2, 0], rotation: FACE.bottom })])));
     for (const { name, side, r, x, z = 0 } of S.meshes) {
