@@ -86,7 +86,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     if (C) { // screwed on instead: thin steel plates over the board, a black heat sheet over the battery with the coil under it, a paper label
       const holes = IN.screws.filter((s) => s.part === 'coil').map((s) => move(circle(0.75, 16), s.x, s.y)), inside = (o) => holes.filter((h) => { const b = [0, 1].map((i) => o.map((p) => p[i])); return h.every((q) => q.x > Math.min(...b[0]) && q.x < Math.max(...b[0]) && q.y > Math.min(...b[1]) && q.y < Math.max(...b[1])); });
       k.as('plates', () => { for (const o of C.plates) k.m('stiffener_steel').slab(roundPoly(o, 0.5, 4), C.z, C.z + 0.15, 0.04, { seg: 1, holes: inside(o) }); });
-      k.as('sheets', () => { k.m('graphite_sheet').slab(roundPoly(C.sheet, 1, 5), z, z + 0.08, 0.02, { seg: 1 }); for (const o of C.films) k.m('graphite_sheet').slab(roundPoly(o, 1, 5), C.z + 0.14, C.z + 0.22, 0.02, { seg: 1 }); });
+      k.as('sheets', () => { k.m('graphite_sheet').slab(roundPoly(C.sheet, 1, 5), z, z + 0.08, 0.02, { seg: 1, holes: (C.sheetHoles ?? []).map(([u, v, q]) => move(circle(q, 32), u, v)) }); for (const o of C.films) k.m('graphite_sheet').slab(roundPoly(o, 1, 5), C.z + 0.14, C.z + 0.22, 0.02, { seg: 1 }); });
       k.as('paper', () => { if (Array.isArray(C.paper[0])) { k.m(C.paperMaterial ?? 'paper_blue').slab(roundPoly(C.paper, 0.4, 3), z + 0.07, z + 0.12, 0.01, { seg: 1 }); if (C.tag) { const [u, v, w, h, print] = C.tag; k.box(atlasOf(print), w, h, z + 0.07, z + 0.12, { cx: u, cy: v, e: 0.01, r: 0.8, uv: (a, b) => printUV(print, w, h)(a - u, b - v) }); } return; } const [px, py, w, h, hx, hy] = C.paper; k.m(C.paperMaterial ?? 'paper_blue').slab(move(roundRect(w, h, 1.6, 6), px, py), z + 0.07, z + 0.12, 0.01, { seg: 1, holes: hx === undefined ? [] : [move(roundRect(4.4, 3, 0.8, 6), hx, hy)] }); });
       k.as('springs', () => { for (const [u, v] of C.springs) k.in([u, v, C.z], { ry: 180 }, () => finger(k, 90, { h: 0.5, L: 1.8 })); });
     }
@@ -168,10 +168,10 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     for (const [x, y] of rings) k.in([x, y, z], {}, () => k.turn('aerial_print', [[0, 0], [1.2, 0], [1.15, 0.05], [0.62, 0.05], [0.5, 0.02], [0, 0.02]], 24));
   });
   const box = (k, b, material = 'port_insert') => { // moulded sound box with rim, screw ears and a printed code
-    const o = roundPoly(b.outline, 1.8, 5), [z0, z1] = b.z;
-    k.as('body', () => { k.m(material).slab(o, z0, z1 - 0.25, 0.15, { seg: 2 }).slab(offset(o, -0.7), z1 - 0.3, z1 - 0.1, 0.06, { seg: 1 }); });
+    const o = roundPoly(b.outline, 1.8, 5), [z0, z1] = b.z, holes = (b.through ?? []).map(([x, y, w, h]) => move(roundRect(w, h, 0.4, 4), x, y)); // through: windows for the lamp under it
+    k.as('body', () => { k.m(material).slab(o, z0, z1 - 0.25, 0.15, { seg: 2, holes }).slab(offset(o, -0.7), z1 - 0.3, z1 - 0.1, 0.06, { seg: 1, holes }); });
     if (!b.window) k.as('lid', () => k.m('stiffener_steel').slab(offset(o, -1.5), z1 - 0.12, z1, 0.04, { seg: 1 }));
-    else k.as('lid', () => { const [x, y, w, h] = b.window; for (const [X, Y, u, v, low] of b.deep) k.box(material, u, v, low, z0 + 0.1, { cx: X, cy: Y, e: 0.15, r: 1 }); k.m('foam_tape').slab(move(roundRect(w + 2.4, h + 2.4, 1.6, 6), x, y), z1 - 0.12, z1 + 0.06, 0.04, { seg: 1, holes: [move(roundRect(w, h, 0.8, 6), x, y)] }); k.box('speaker_plate', w + 0.2, h + 0.2, z1 - 0.2, z1 - 0.04, { cx: x, cy: y, e: 0.03, r: 0.8 }); });
+    else k.as('lid', () => { const [x, y, w, h, plate = 'speaker_plate'] = b.window; for (const [X, Y, u, v, low] of b.deep) k.box(material, u, v, low, z0 + 0.1, { cx: X, cy: Y, e: 0.15, r: 1 }); k.m('foam_tape').slab(move(roundRect(w + 2.4, h + 2.4, 1.6, 6), x, y), z1 - 0.12, z1 + 0.06, 0.04, { seg: 1, holes: [move(roundRect(w, h, 0.8, 6), x, y)] }); k.box(plate, w + 0.2, h + 0.2, z1 - 0.2, z1 - 0.04, { cx: x, cy: y, e: 0.03, r: 0.8 }); });
     if (b.aerials) aerials(k, z1 - 0.1, b.aerials);
     k.as('ears', () => { for (const s of IN.screws.filter((v) => v.part === b.slot).map((v) => (b.on === 'screen' ? { ...v, x: -v.x, z: -v.z } : v))) k.m('stiffener_steel').slab(move(circle(1.35, 20), s.x, s.y), s.z - 0.3, s.z, 0.05, { seg: 1, holes: [move(circle(0.72, 14), s.x, s.y)] }); });
   };
@@ -344,7 +344,7 @@ function buildBoard(P, { unit, has, variant }, slot = 'board') {
     face('radio', stack.z[0], { slot: 'radio_board' });
   }
   if (P.sides.sim) unit({ slot: 'sim_reader' }, (k) => { // own: a part of its own on a foot, held by screws, instead of soldered to the board
-    const { x, y, w, h, own, a = 0, low, cards = 1 } = P.inside.simReader, z = low ? B.z[1] : B.z[0], tray = (P.sides.sim.z + P.sides.sim.lift) * (P.opens === 'back' ? -1 : 1), t = low ? z - tray + 0.55 : tray + 0.55 - z; // low: under the board; a: turned; cards: a second row of contacts
+    const { x, y, w, h, own, a = 0, low, cards = 1, z: at0 } = P.inside.simReader, z = at0 ?? (low ? B.z[1] : B.z[0]), tray = (P.sides.sim.z + P.sides.sim.lift) * (P.opens === 'back' ? -1 : 1), t = low ? z - tray + 0.55 : tray + 0.55 - z; // low: under the board; a: turned; cards: a second row of contacts; z: under another board than the main one
     if (own) k.as('foot', () => { const low = P.inside.z.plate[1]; k.box('port_insert', w - 0.6, h - 0.6, low + 0.02, z + 0.02, { cx: x, cy: y, e: 0.08, r: 0.4 }); for (const s of P.inside.screws.filter((v) => v.part === 'sim_reader')) { const u = Math.max(x - w / 2 + 1, Math.min(x + w / 2 - 1, s.x)), v = Math.max(y - h / 2 + 1, Math.min(y + h / 2 - 1, s.y)); k.box('stiffener_steel', Math.abs(s.x - u) + 2, Math.abs(s.y - v) + 2, s.z - 0.25, s.z - 0.02, { cx: (s.x + u) / 2, cy: (s.y + v) / 2, e: 0.03, r: 0.8, n: 4 }); } });
     k.in([x, y, z], low ? { ry: 180, rz: a } : { rz: a }, () => {
       k.as('base', () => { k.box('port_insert', w - 0.4, h - 0.4, 0, 0.28, { e: 0.04 }); for (const c of cards > 1 ? [-5.6, 5.4] : [0]) for (let i = 0; i < 3; i++) for (const s of [1, -1]) k.in([c + s * 2.6 + 1, (i - 1) * 2.54, 0.24], {}, () => finger(k, s > 0 ? 0 : 180, { h: 0.2, L: 2, w: 0.7 })); });
