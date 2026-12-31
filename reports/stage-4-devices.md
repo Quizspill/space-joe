@@ -20,6 +20,8 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 14. Mango Pulse 16 Nectar Jumbo | big sister, own battery, body and screw lengths | `pulse16nectarjumbo-*.jpg` | 366 | 471,212 / 269,760 / 18,122 |
 | 15. Mango Pulse 14 Nectar | polished steel sides, silent switch, old port, opens from the front | `pulse14nectar-*.jpg` | 339 | 518,924 / 273,812 / 19,754 |
 | 16. Mango Pulse 14 Nectar Jumbo | big sister, own battery and body | `pulse14nectarjumbo-*.jpg` | 339 | 519,936 / 274,716 / 19,754 |
+| 17. Mango Pulse 17 Nectar | metal body, glass pane in the back, battery in a screwed tray | `pulse17nectar-*.jpg` | 348 | 446,936 / 258,820 / 19,662 |
+| 18. Mango Pulse 17 Nectar Jumbo | big sister, own battery, board and body | `pulse17nectarjumbo-*.jpg` | 349 | 459,828 / 265,268 / 19,662 |
 
 **Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB). The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
 
@@ -81,6 +83,14 @@ All phones:
 - Built on the Pulse 15 Nectar: same places for the parts inside, because the repair photos show the same arrangement.
 - Own polished steel sides, silent switch, old Pip port, wider black edges, chips, memory (6 GB), battery and screw lengths.
 - Different from the real ones: six screws in the board cover (real: eight), and no hexagon standoff at the motor.
+
+### Pulse 17 Nectar pair (phones 17 and 18)
+
+- **A new kind of body.** Milled from one piece of metal: rounded back edges, a camera housing across the full width that is part of the body, and a glass pane let into the back that comes off by itself with the charging coil. See `pulse17nectar-back.jpg` and `pulse17nectar-pane.jpg`.
+- **Battery in a steel tray.** Fourteen small screws (fifteen on the big one) hold it. The tray also covers the cameras and the board, so it has to come out before almost any other repair. `-open.jpg` is with the tray, `-under.jpg` without it.
+- **Cracked camera glass** belongs to the body here, not to the glass pane.
+- The big one has its own board texture (longer arm) and a 2 TB version.
+- **All phones:** the small label on the processor's metal cover is now square, so its text is no longer cut off.
 
 ### For the repair table
 

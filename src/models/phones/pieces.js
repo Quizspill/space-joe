@@ -73,7 +73,7 @@ export function can(k, { w, h, t = 1.2, outline, vents = [[-0.3, 0.3], [0.32, -0
   m.loft(o, new Path(-0.12, 0.1).line(0, 0.1).line(0, t - 0.15).arc('z', -0.15, t, 3)).cap(offset(o, -0.15), holes, t).loft(o, new Path(-0.12, t - 0.1).line(-0.12, 0.1)).cap(offset(o, -0.12), holes, t - 0.1, false);
   for (const v of holes) m.loft(v, new Path(0, t).line(0, t - 0.1));
   k.m('solder').loft(o, new Path(0.22, 0).arc('d', 0, 0.16, 2).line(-0.14, 0.16).line(-0.14, 0).line(0.22, 0));
-  if (print && box) k.m(atlasOf(print)).slab(roundRect(Math.min(w * 0.62, 4), Math.min(h * 0.4, 2), 0.1, 2), t, t + 0.03, 0.005, { uv: printUV(print, Math.min(w * 0.62, 4), Math.min(h * 0.4, 2)), seg: 1 });
+  if (print && box) k.m(atlasOf(print)).slab(roundRect(Math.min(w * 0.62, 4), Math.min(h * 0.4, 4), 0.1, 2), t, t + 0.03, 0.005, { uv: printUV(print, Math.min(w * 0.62, 4), Math.min(h * 0.4, 4)), seg: 1 });
 }
 // Low press-fit socket for a flat cable: black frame, two rows of gold contacts, tinned corner feet. Long side along x.
 export function socket(k, { n = 24, W = 2.4, pitch = 0.35, crust: rot = false }) {

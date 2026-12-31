@@ -17,6 +17,8 @@ import { spec as pulse17peel } from '../models/phones/specs/pulse17peel.js';
 import { spec as pulse16nectarjumbo } from '../models/phones/specs/pulse16nectarjumbo.js';
 import { spec as pulse14nectar } from '../models/phones/specs/pulse14nectar.js';
 import { spec as pulse14nectarjumbo } from '../models/phones/specs/pulse14nectarjumbo.js';
+import { spec as pulse17nectar } from '../models/phones/specs/pulse17nectar.js';
+import { spec as pulse17nectarjumbo } from '../models/phones/specs/pulse17nectarjumbo.js';
 import { spec as pulse16nectar } from '../models/phones/specs/pulse16nectar.js';
 import { spec as pulse15nectar } from '../models/phones/specs/pulse15nectar.js';
 import { spec as pulse15nectarjumbo } from '../models/phones/specs/pulse15nectarjumbo.js';
@@ -29,7 +31,7 @@ const wear = once(() => ({ fine: noise(512, 512, 821), soft: noise(512, 170, 822
 // ---------- glass and frames ----------
 /** Glass back in light grey (each colour tints it), matte or shiny: brand mark, fine print, faint marks from hands. */
 function back(P, draw, shiny) {
-  const mw = P.size.w - 2 * (P.frame.seat + 0.03), mh = P.size.h - 2 * (P.frame.seat + 0.03), W = 1024, H = 2048, { fine, soft, cloud, hair, blot } = wear();
+  const mw = P.back.pane?.w ?? P.size.w - 2 * (P.frame.seat + 0.03), mh = P.back.pane?.h ?? P.size.h - 2 * (P.frame.seat + 0.03), W = 1024, H = 2048, { fine, soft, cloud, hair, blot } = wear();
   const ink = paint(W, H, mw, mh, (c) => draw(c, mw, mh)); // red = polished mark, green = fine print
   const w = W / 2, height = new Float32Array(w * H / 2), rough = new Uint8Array(w * H * 2); // relief and gloss at half size: 7 dots per mm is finer than their grain
   const baseColorMap = fill(W, H, 'srgb', 'clamp', (i, x, y, c) => {
@@ -219,6 +221,14 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
     ...model(pulse17peel, {
       mark: mangoBack(mango.devices.pulse17peel, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-17P', volts: 3.89, limit: 4.5, mah: 3149, can: true },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#3f6f96', '#7fadcb', '#b9d6e6', '#e2eff5', '#ffffff'], folds: [[0.4, 0.34, 0.42, 0.3, 'rgba(205,228,240,.9)', '#7ba9c6', 'rgba(255,255,255,.85)'], [0.62, 0.7, 0.58, 0.66, 'rgba(140,184,210,.92)', '#5587aa', 'rgba(255,255,255,.75)'], [0.86, 0.78, 0.84, 0.8, 'rgba(74,120,158,.95)', '#1e415f', 'rgba(230,245,255,.6)']] }),
+    }),
+    ...model(pulse17nectar, {
+      mark: mangoBack(mango.devices.pulse17nectar, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-17N', volts: 3.9, limit: 4.5, mah: 4252 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#070b18', '#1a2750', '#3b56a0', '#c0714a', '#f2b27c'], folds: [[0.4, 0.52, 0.36, 0.48, 'rgba(42,62,130,.92)', '#0c1430', 'rgba(210,225,255,.75)'], [0.62, 0.54, 0.66, 0.58, 'rgba(196,104,58,.92)', '#4a1f18', 'rgba(255,214,170,.7)'], [0.8, 0.88, 0.76, 0.84, 'rgba(12,18,44,.95)', '#04060f', 'rgba(170,195,255,.6)']] }),
+    }),
+    ...model(pulse17nectarjumbo, {
+      mark: mangoBack(mango.devices.pulse17nectarjumbo, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-17NJ', volts: 3.9, limit: 4.5, mah: 5088 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#06141a', '#0f4352', '#2f8a92', '#d9a868', '#f6dfb0'], folds: [[0.38, 0.5, 0.42, 0.54, 'rgba(24,96,110,.92)', '#06252c', 'rgba(190,250,250,.7)'], [0.58, 0.66, 0.54, 0.62, 'rgba(214,150,84,.92)', '#5a2c14', 'rgba(255,232,180,.7)'], [0.84, 0.76, 0.88, 0.8, 'rgba(6,30,38,.95)', '#020a0d', 'rgba(150,235,240,.55)']] }),
     }),
     ...model(pulse16nectar, {
       mark: mangoBack(mango.devices.pulse16nectar, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-16N', volts: 3.88, limit: 4.5, mah: 3582, w: 40, can: true },
