@@ -3,6 +3,7 @@
 // and the SIM drawer goes in at the bottom, under the port board.
 // Views and signs as in pulse15.js (inside and board: seen from BEHIND, +z towards the back glass). Millimetres.
 import { spec as base, screws } from './milkyway20.js';
+export { screws };
 const PH = 'PH000', top = 0.55, F = 2.27, I = base.inside;
 const COIL = [[-27.4, 27.2], [-10.3, 45], [18.9, 47.4], [30.2, 28.6], [-7.3, 22.8]], EAR = [[-16.1, 70], [-4.9, 60], [4.3, 60.8], [18.9, 66.4], [-12.1, 52.2], [15.6, 52.8], [25.4, 53.2]];
 const LOWER = [[-28.9, -68], [-8.9, -70.1], [-6.9, -60.3], [7.6, -60.5], [28.8, -55.7], [29.6, -65.9]], PORT = [[-6.9, -64.7], [6.8, -64.7], [24.6, -61.7]];
