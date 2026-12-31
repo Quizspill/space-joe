@@ -122,3 +122,5 @@ Both hold the screen's 60 fps cap up to 16 phones; under heavy load three.js is 
 
 - 2026-12-31: Market hookup: 5 things on table and shelf at once, phone parts only for Joe's own phones are paid, working value = middle of the working price. Claude's call, change on request.
 - 2026-12-31 (Nate): after all phones: tablets (Apple iPads, Samsung tablets, then a few others such as kids tablets). Lead assumption: 2020-2026, invented names.
+- 2026-12-31 (phones): Milkyway 21 is the version with the two fast-radio side aerials, like the phone in the repair photos. Its rim runs on under the camera corner; the real one is cut lower there (hidden while the back is on). Claude's call, change on request.
+- 2026-12-31 (phones): Milkyway 21 Plus is the version without the fast-radio side aerials, like the phone in the repair photos. Its processor sits on the screen side, guessed from the heat pad there. The small metal bracket at its top right edge is left out. Claude's call, change on request.

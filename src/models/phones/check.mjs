@@ -39,6 +39,11 @@ for (const file of readdirSync(new URL('specs/', import.meta.url)).filter((f) =>
   const m = run('healthy'), box = [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]];
   for (const p of m.parts.filter((q) => /^(frame|cover_glass|back_glass)$/.test(q.name))) for (let i = 0; i < p.positions.length; i += 3) for (let k = 0; k < 3; k++) { const v = (p.positions[i + k] * (p.rotation[1] && k !== 1 ? -1 : 1) + p.position[k]) * 1000; box[0][k] = Math.min(box[0][k], v); box[1][k] = Math.max(box[1][k], v); }
   [P.size.w, P.size.h, P.size.d].forEach((v, k) => assert(Math.abs(box[1][k] - box[0][k] - v) < 0.05, `${P.id}: size ${box[1][k] - box[0][k]} instead of ${v}`));
+  const tray = m.parts.find((p) => p.name === 'sim_tray'), sim = P.sides.sim;
+  if (tray) { // the drawer lies where the card reader waits for it, not at the height of the board
+    const [a, b] = tray.rotation, v = tray.positions, zs = []; for (let i = 0; i < v.length; i += 3) if (v[i + 2] < -0.004) zs.push((a ? v[i + 1] * Math.sin(a) : -v[i] * Math.sin(b)) * 1000 + sim.z);
+    const mid = (Math.min(...zs) + Math.max(...zs)) / 2; if (Math.abs(mid - sim.z - (sim.lift ?? 0)) > 0.01) problems.push(`SIM drawer at ${mid}, its reader at ${sim.z + (sim.lift ?? 0)}`);
+  }
   for (const f of phoneFaults()) run(f, { faults: [f] });
   const mid = run('mid', { mid: true }), all = new Map(m.parts.map((p) => [p.name, JSON.stringify(p.home)])); // the lighter pieces must be able to stand in for the full ones
   for (const p of mid.parts) if (all.get(p.name) !== JSON.stringify(p.home)) problems.push(`mid: ${p.name} is not in the full version`);

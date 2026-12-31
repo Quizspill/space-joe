@@ -38,7 +38,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     const holes = { top: [], left: [], bottom: [], right: [] };
     const add = (side, s, outline, depth, z = 0, bore = 0) => holes[side].push({ outline: move(outline, s, z), s, z, depth, bore }); // depth 0 = right through; bore = narrower hole on through the wall
     for (const b of S.buttons) add(b.side, b.side === 'right' ? b.y : -b.y, roundRect(b.len + 0.24, b.w + 0.24, b.w * 0.45 + 0.12, n(16, 4)), 1.25, b.z ?? 0);
-    if (S.sim) add(S.sim.side, S.sim.side === 'right' ? S.sim.y : S.sim.side === 'left' ? -S.sim.y : S.sim.side === 'top' ? -S.sim.x : S.sim.y, slot(S.sim.len + 0.12, S.sim.w + 0.12, 24), 0, S.sim.z);
+    if (S.sim) add(S.sim.side, S.sim.side === 'right' ? S.sim.y : S.sim.side === 'left' ? -S.sim.y : S.sim.side === 'top' ? -S.sim.x : S.sim.x, slot(S.sim.len + 0.12, S.sim.w + 0.12, 24), 0, S.sim.z);
     add('bottom', 0, slot(S.port.w, S.port.h, 28), 0, S.port.z ?? 0);
     if (S.jack) add(S.jack.side ?? 'bottom', S.jack.x, round(S.jack.r ?? 1.85, 48), 0, S.jack.z ?? 0);
     for (const x of S.screws) add('bottom', x, round(0.92, 40), 1, 0, 0.6);
@@ -173,20 +173,39 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     return new Mesh().loft(round(r, seg), hidden(path), { uv: (x, y, s, v) => [s / around, (to - v) / (to - from)] });
   }
 
+  // Solid with a cut-in corner: frameArc runs along the phone's edge (profile A), inner is the cut's edge with straight walls, both counter-clockwise.
+  // The two flat walls where the cut meets the phone's edge show the profile A.
+  function wrapped(frameArc, inner, A, z0, z1, uv, tops = [], lows = []) {
+    const m = new Mesh().loft(frameArc, A, { open: true, uv }).loft(inner, new Path(0, z0).line(0, z1), { open: true, uv });
+    for (const [p, q, s] of [[frameArc[0], inner.at(-1), 1], [frameArc.at(-1), inner[0], -1]]) {
+      const u = [p.nx * s, p.ny * s], far = (q.x - p.x) * u[0] + (q.y - p.y) * u[1], edge = A.pts.map((a) => ({ x: s * a.d, y: a.z })), ends = [{ x: far, y: z0 }, { x: far, y: z1 }];
+      m.setBasis([p.x, p.y, 0], [...u, 0], [0, 0, 1], [u[1], -u[0], 0]).cap(s > 0 ? [ends[0], ...edge, ends[1]] : [...ends, ...edge.reverse()], [], 0, true, (a) => uv(p.x + u[0] * a, p.y + u[1] * a)).setBasis();
+    }
+    const loop = (a) => [...offset(frameArc, a.d), ...inner];
+    return m.cap(loop(A.pts.at(-1)), tops, z1, true, uv).cap(loop(A.pts[0]), lows, z0, false, uv);
+  }
+  // Camera corner that wraps round the phone's edge (P.camera.wrap: right edge x, lower edge y, radius r, seen from behind): its own outline, or the back panel's around it.
+  function wrapArcs({ x, y, r }, g, gap) {
+    const o = offset(body(), -g), k = o.length / 4, N = n(24, 4), bend = (R, a, b, s) => Array.from({ length: N + 1 }, (_, i) => { const t = (a + (b - a) * i / N) * Math.PI / 180, c = Math.cos(t), v = Math.sin(t); return { x: x - r + R * c, y: y + r + R * v, nx: s * c, ny: s * v }; });
+    return gap === undefined ? [[{ x, y: H / 2 - g, nx: 0, ny: 1 }, ...o.slice(k, 2 * k), { x: g - W / 2, y, nx: -1, ny: 0 }], bend(r, -90, 0, 1)]
+      : [[{ x: g - W / 2, y: y - gap, nx: -1, ny: 0 }, ...o.slice(2 * k), ...o.slice(0, k), { x: x + gap, y: H / 2 - g, nx: 0, ny: 1 }], bend(r + gap, 0, -90, -1)];
+  }
+
   // ---------- back ----------
   // Back parts are turned to face -Z, so in their own space +x runs left to right as seen from behind.
   function buildBack() {
     const C = P.camera, parts = [], barrels = [], pane = P.back.pane, metal = [], panel = paneOf(P, G, n(40, 10)), pw = pane?.w ?? W - 2 * G, ph = pane?.h ?? H - 2 * G, IN = backIn(P);
     const uv = unitUV(pw, ph, pane?.x ?? 0, pane?.y ?? 0), tile = (x, y) => [x / UV_TILE_MM, y / UV_TILE_MM], t = D / 2 - IN, soft = P.back.curve ?? 1.3; // panel origin = its inner face
     const form = (l, d, seg) => (l.box ? roundRect(l.box[0] + 2 * d, l.box[1] + 2 * d, 2.4 + d, n(10, 4)) : round(l.r + d, seg)); // box: [w, h] = square window of a folded zoom lens
-    const through = C.lenses.map((l) => ({ l, hole: move(form(l, -1.22, 96), l.x, C.y + (l.y ?? 0)) })), X = C.extras ?? {}, holes = pane ? [] : [...through.map((h) => h.hole), ...[[X.flash, 0.3], [X.mic, 0]].filter(([o]) => o?.flat).map(([o, gap]) => move(round(o.r + gap, 96), o.x, C.y + o.y))]; // flat: sits in the back glass, outside the island
-    const back = new Mesh().loft(panel, new Path(-0.05, 0).arc('d', 0, 0.05, 3).line(0, t * 0.44).arc('z', -soft, t, n(12, 4)), { uv });
-    back.cap(offset(panel, -soft), holes, t, true, uv).cap(offset(panel, -0.05), holes, 0, false, uv);
+    const wrap = C.wrap, through = C.lenses.map((l) => ({ l, hole: move(form(l, -1.22, 96), l.x, C.y + (l.y ?? 0)) })), X = C.extras ?? {}, holes = pane ? [] : [...(wrap ? [] : through.map((h) => h.hole)), ...[[X.flash, 0.3], [X.mic, 0]].filter(([o]) => o?.flat).map(([o, gap]) => move(round(o.r + gap, 96), o.x, C.y + o.y))]; // flat: sits in the back glass, outside the island
+    const side = new Path(-0.05, 0).arc('d', 0, 0.05, 3).line(0, t * 0.44).arc('z', -soft, t, n(12, 4)), back = wrap ? wrapped(...wrapArcs(wrap, G, 0.07), side, 0, t, uv, holes, holes) : new Mesh().loft(panel, side, { uv });
+    if (!wrap) back.cap(offset(panel, -soft), holes, t, true, uv).cap(offset(panel, -0.05), holes, 0, false, uv);
     for (const h of holes) back.loft(h, new Path(0, t).line(0, 0), { uv });
     parts.push(back.part('back_glass', P.back.material, { position: [0, 0, -IN], rotation: FACE.back }));
     if (pane) metal.push(new Mesh().slab(offset(body(), -F.back.soft), F.shelf + 0.1 - D / 2, 0, 0.004, { holes: [offset(panel, 0.07), ...through.map((h) => h.hole)], uv: tile }).part('case_back', F.material, { position: [0, 0, -D / 2], rotation: FACE.back })); // the metal around the pane and under the cameras
 
-    parts.push(new Mesh().slab(offset(panel, -0.5), -0.02, 0.004, 0.004, { holes: holes.map((h) => offset(h, 0.02)), uv: (x, y) => [x / UV_TILE_MM, y / UV_TILE_MM] }).part('back_glass_ink', 'sticker_black', { position: [0, 0, -IN], rotation: FACE.back })); // black print on the inside
+    const wide = holes.map((h) => offset(h, 0.02));
+    parts.push((wrap ? holes.reduce((m, h) => m.loft(offset(h, 0.02), new Path(0, 0.004).line(0, -0.02), { uv: tile }), wrapped(...wrapArcs(wrap, G + 0.5, 0.5), new Path(0, -0.02).line(0, 0.004), -0.02, 0.004, tile, wide, wide)) : new Mesh().slab(offset(panel, -0.5), -0.02, 0.004, 0.004, { holes: wide, uv: tile })).part('back_glass_ink', 'sticker_black', { position: [0, 0, -IN], rotation: FACE.back })); // black print on the inside
 
     const HI = C.high, top = -D / 2 - HI, edge = C.soft ?? 0.75, place = (x, y, flat) => ({ position: [-x, C.y + y, flat ? -D / 2 : top], rotation: FACE.back }); // origin on the bump's top face
     const shape = move(roundRect(C.w, C.h, C.r, n(40, 6), C.ramp ?? 0.35), C.x ?? 0, 0), wells = [
@@ -194,13 +213,15 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
       ...(X.flash && !X.flash.flat ? [{ outline: move(round(X.flash.r + 0.3, 96), X.flash.x, X.flash.y), depth: 0.8 }] : []),
       ...(X.sensor ? [{ outline: move(round(X.sensor.r + 0.05, 80), X.sensor.x, X.sensor.y), depth: 0.8 }] : []),
       ...(X.mic && !X.mic.flat ? [{ outline: move(round(X.mic.r, 32), X.mic.x, X.mic.y), depth: 0.6 }] : []),
-    ], topUV = pane ? tile : unitUV(C.w + 0.7, C.h + 0.7, C.x ?? 0), foot = C.foot ?? 0.35, own = pane ? metal : parts; // foot: radius of the hollow where the housing rises from the back
-    const base = new Path(foot, -HI - 0.1).line(foot, -HI).arc('d', 0, -HI + foot, n(pane ? 12 : 6, 2)).line(0, -edge).arc('z', -edge, 0, n(12, 4)), bump = new Mesh().loft(shape, base, { uv: topUV });
+    ], topUV = pane || wrap ? tile : unitUV(C.w + 0.7, C.h + 0.7, C.x ?? 0), foot = C.foot ?? 0.35, own = pane ? metal : parts; // foot: radius of the hollow where the housing rises from the back
+    const base = new Path(foot, -HI - 0.1).line(foot, -HI).arc('d', 0, -HI + foot, n(pane ? 12 : 6, 2)).line(0, -edge).arc('z', -edge, 0, n(12, 4)), LOW = wrap ? -HI - t : -HI - 0.1;
+    const rim = -D / 2 - HI + 0.04, hug = new Path(-G, LOW).line(-G, F.lip + rim).line(-F.inset, F.lip + rim).arc('d', 0, F.flat + rim, n(10, 3)).line(0, -edge).arc('z', -edge, 0, n(12, 4)); // wrapped: the edge lies on the frame's rounded lip, a plug fits inside it
     const bores = C.lenses.map((l) => move(form(l, -1.22, 96), l.x, l.y ?? 0));
-    bump.cap(offset(shape, -edge), wells.map((h) => offset(h.outline, 0.06)), 0, true, topUV).cap(offset(shape, foot), bores, -HI - 0.1, false, topUV);
+    const mouths = wells.map((h) => offset(h.outline, 0.06)), bump = wrap ? wrapped(...wrapArcs(wrap, 0).map((o) => move(o, 0, -C.y)), hug, LOW, 0, topUV, mouths, bores) : new Mesh().loft(shape, base, { uv: topUV });
+    if (!wrap) bump.cap(offset(shape, -edge), mouths, 0, true, topUV).cap(offset(shape, foot), bores, LOW, false, topUV);
     wells.forEach((h, i) => {
       bump.pocket(h.outline, 0.06, h.depth, !h.l, topUV);
-      if (h.l) bump.cap(h.outline, [bores[i]], -h.depth, true, topUV).loft(bores[i], new Path(0, -h.depth).line(0, -HI - 0.1), { uv: topUV });
+      if (h.l) bump.cap(h.outline, [bores[i]], -h.depth, true, topUV).loft(bores[i], new Path(0, -h.depth).line(0, LOW), { uv: topUV });
     });
     own.push(bump.part('camera_plateau', C.material, place(0, 0)));
     if (C.line) own.push(new Mesh().slab(offset(shape, foot + C.line), -0.02, 0.012, 0.004, { seg: 1, holes: [offset(shape, foot - 0.12)], uv: topUV }).part('plateau_line', 'phone_band', place(0, 0, true))); // antenna gap around the foot of the housing
@@ -253,11 +274,11 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
         .cap(offset(o, -0.5), [], high).cap(offset(o, -0.05), [], -1.2, false).part(b.name, S.buttonMaterial, { position: [right ? W / 2 : -W / 2, b.y, b.z ?? 0], rotation: right ? FACE.right : FACE.left })]));
     }
     if (S.sim) { // SIM tray: outer face with its eject hole, and the real drawer behind it with the opening for the card
-      const { len, w, side, y, z, lift = 0, deep = 17.6 } = S.sim, up = side === 'top', eject = up ? move(round(0.45, 40), -len / 2 + 1.7, 0) : move(round(0.45, 40), 0, -len / 2 + 1.7), face = up ? roundRect(len, w, w / 2, n(24, 4)) : roundRect(w, len, w / 2, n(24, 4)), tray = new Mesh();
+      const { len, w, side, y, z, lift = 0, deep = 17.6 } = S.sim, up = side === 'top' || side === 'bottom', eject = up ? move(round(0.45, 40), -len / 2 + 1.7, 0) : move(round(0.45, 40), 0, -len / 2 + 1.7), face = up ? roundRect(len, w, w / 2, n(24, 4)) : roundRect(w, len, w / 2, n(24, 4)), tray = new Mesh();
       tray.loft(face, new Path(-0.05, -2.3).arc('d', 0, -2.25, 2).line(0, -0.1).arc('z', -0.1, 0, n(5, 2)));
       tray.cap(offset(face, -0.1), [offset(eject, 0.06)], 0).cap(offset(face, -0.05), [], -2.3, false).pocket(eject, 0.06, 2.1);
-      if (q > 0.2) tray.setBasis([up ? 0 : side === 'right' ? -lift : lift, up ? lift : 0, -2.2 - deep / 2], up ? [1, 0, 0] : [0, 1, 0], [0, 0, 1], up ? [0, -1, 0] : [1, 0, 0]).slab(roundRect(13.4, deep, 0.8, 8), -0.4, 0.4, 0.06, { holes: deep > 22 ? [move(roundRect(10.8, 11.2, 0.6, 8), 0, 4.6), move(roundRect(10.8, 8.6, 0.6, 8), 0, -6.4)] : [move(roundRect(9, 12.5, 0.7, 8), 0, 0.8 - (deep - 12.5) / 2)] }).setBasis(); // lift = the drawer sits off-centre, above the board; not seen on the far version
-      const pose = { left: { position: [-W / 2, y, z], rotation: FACE.left }, right: { position: [W / 2, y, z], rotation: FACE.right }, top: { position: [S.sim.x, H / 2, z], rotation: FACE.top } }[side];
+      if (q > 0.2) tray.setBasis([up ? 0 : side === 'right' ? -lift : lift, side === 'top' ? -lift : up ? lift : 0, -2.2 - deep / 2], up ? [1, 0, 0] : [0, 1, 0], [0, 0, 1], up ? [0, -1, 0] : [1, 0, 0]).slab(roundRect(13.4, deep, 0.8, 8), -0.4, 0.4, 0.06, { holes: deep > 22 ? [move(roundRect(10.8, 11.2, 0.6, 8), 0, 4.6), move(roundRect(10.8, 8.6, 0.6, 8), 0, -6.4)] : [move(roundRect(9, 12.5, 0.7, 8), 0, 0.8 - (deep - 12.5) / 2)] }).setBasis(); // lift = the drawer sits off-centre, above or below the board; not seen on the far version
+      const pose = { left: { position: [-W / 2, y, z], rotation: FACE.left }, right: { position: [W / 2, y, z], rotation: FACE.right }, top: { position: [S.sim.x, H / 2, z], rotation: FACE.top }, bottom: { position: [S.sim.x, -H / 2, z], rotation: FACE.bottom } }[side];
       parts.push(...at({ slot: 'sim_tray' }, [tray.part('sim_tray', 'phone_tray', pose)]));
     }
     S.screws.forEach((x, i) => parts.push(...at({ hole: `bottom_${i + 1}` }, [pentalobe(0.4 + i * 0.65, S.screwMm ?? 4).part(`screw_bottom_${i + 1}`, 'screw_steel', { position: [x, -H / 2, 0], rotation: FACE.bottom })])));
