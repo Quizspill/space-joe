@@ -5,7 +5,7 @@ import { rng, clamp01 } from '../materials/tex.js';
 import { actions, exchange, findUnit, hurt, misfit, turnsOf } from './actions.js';
 import { behaviour, buttonsOf, contact, covers, group, inPlace, isWhole, look, planFor, powerOf, problems, rattling, slotsOfType, tethers, unitIn, works } from './device.js';
 import { handDrift, steadinessOf, warningTint } from './gestures.js';
-import { buildDevice, faultOptions, newRepairState, startingJobs } from './instance.js';
+import { buildDevice, faultOptions, newRepairState, rollDevice, startingJobs } from './instance.js';
 import { sheets } from './mechanics.js';
 import { testPoints } from './meter.js';
 import { repairTuning } from './tuning.js';
@@ -29,6 +29,13 @@ const PHONE_JOBS = {
   port_dirt: { at: 'port', says: ['It will not charge. The cable does not go in properly.'], fits: (unit) => !!unit('port'), apply: (dev, unit) => { unit('port').dirt = 0.8; } },
   loose_plug: { at: 'battery', says: ['I dropped it and now it will not switch on.'], fits: () => true, apply: (dev) => { dev.joints.battery.seat = 0.3; } },
 };
+
+/** The faults a bought phone of this model can have: [{ type, says, at, swap }]. */
+export function phoneFaultsFor(sheet) {
+  const r = newRepairState(1), dev = buildDevice(r, 'x', sheet, null, '');
+  const unit = (slot) => dev.slots[slot] && r.units[dev.slots[slot].unit];
+  return Object.entries(PHONE_JOBS).filter(([, j]) => j.fits(unit)).map(([type, j]) => ({ type, says: j.says[0], at: j.at, swap: !!j.swap }));
+}
 
 export function createRepair({ game, tuning: T = repairTuning }) {
   let session = null, heldState = null, seconds = 0, judged = new Set(), events = [], strain = {}, shown = { danger: 0, risk: null }, lastReading = null;
@@ -197,10 +204,64 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       return true;
     },
 
-    /** A new part out of its box for the one that was taken out of a phone. */
+    // ---- the player's own stock: what was bought on the market and what is sold there ----
+    /**
+     * A bought phone or speaker as a real device, put away. broken: it has one fault that this game can fix.
+     * -> { id, faults } (for a phone: the faults it got, for a speaker: the one rolled).
+     */
+    stockDevice({ sheet, colour, faults, broken, story = '' }) {
+      const r = R();
+      if (!r?.devices) return null;
+      let n = 1;
+      while (r.devices[`b${n}`]) n += 1;
+      const id = `b${n}`, random = rng((r.seed ^ 0x51d7) + r.rolls++);
+      let dev;
+      if (!sheet.startsWith('phn_') && broken) dev = rollDevice(r, random, T, { id, role: 'own', sheet, revision: null, primary: ['kit'] });
+      else dev = buildDevice(r, id, sheet, null, colour);
+      Object.assign(dev, { role: 'own', colour, stored: true, complaint: String(story) });
+      const unit = (slot) => dev.slots[slot] && r.units[dev.slots[slot].unit];
+      for (const type of sheet.startsWith('phn_') ? faults ?? [] : []) {
+        const { at, swap, apply } = PHONE_JOBS[type];
+        apply(dev, unit);
+        dev.truth.push({ type, at, ...(swap && { swap }) });
+      }
+      return { id, faults: dev.truth.map((f) => f.type) };
+    },
+    /** Does it work and is it all there? What a buyer finds out. */
+    appraise(id) {
+      const r = R(), dev = device(id);
+      return { works: works(r, dev, T), whole: isWhole(dev) && !leftOver(r, dev) };
+    },
+    /** Puts a device away, or back on the table (stored = false). The table follows the 'stock' event. */
+    shelve(id, stored) {
+      const r = R(), dev = device(id);
+      if (stored && r.benchDevice === id) { repair.release(); repair.unplugCable(); r.benchDevice = null; }
+      dev.stored = stored;
+      dev.on = false;
+      game.events.dispatchEvent(new CustomEvent('stock'));
+    },
+    /** It was sold: the device, its parts and screws are gone. */
+    discard(id) {
+      const r = R();
+      if (!r?.devices?.[id]) return;
+      repair.shelve(id, true);
+      for (const slot of Object.values(r.devices[id].slots)) if (slot.unit !== null) delete r.units[slot.unit];
+      for (const [key, screw] of Object.entries(r.screws)) if (screw.from === id) delete r.screws[key];
+      for (const key of Object.keys(r.units)) if (key.startsWith(`${id}.`) && !Object.values(r.devices).some((d) => d.id !== id && Object.values(d.slots).some((s) => s.unit === key))) delete r.units[key];
+      delete r.devices[id];
+      delete r.notes[id];
+      game.events.dispatchEvent(new CustomEvent('stock'));
+    },
+
+    /** A new part out of its box for the one that was taken out of a phone. The neighbour's parts are free; Joe's own come from the market. */
     freshPart(slot) {
       const r = R(), dev = bench(), s = dev?.slots[slot];
       if (!s || !dev.sheet.startsWith('phn_') || s.state !== 'removed') return no('nothing', 'Take the old one out first.');
+      if (dev.role !== 'customer') {
+        const stock = game.state.hooks.inventory, at = stock.findIndex((i) => i.kind === 'part' && i.sheet === dev.sheet && i.slot === slot && !i.listed);
+        if (at < 0) return no('no_part', 'Buy this part first, on Marketplace or e-Buy (press P).');
+        stock.splice(at, 1);
+      }
       repair.release();
       const old = r.units[s.unit];
       r.units[s.unit] = newUnit(old.type, old.sheet, old.revision, 'shop');
@@ -213,6 +274,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
     toBench(id) {
       repair.release();
       if (id !== null && device(id).done && device(id).done !== 'keep' && device(id).done !== 'parts') return no('gone', 'It went back to its owner.');
+      if (id !== null && device(id).stored) return no('stored', 'It is put away. Get it out from your things first.');
       R().benchDevice = id;
       return { ok: true };
     },

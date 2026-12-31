@@ -34,7 +34,8 @@ export function createControls(canvas, { isActive, onPress, onLook, onFree }) {
 
   const controls = {
     /** Chrome allows this only shortly after a click or key press, and not right after Esc: then the next click does it. */
-    lock() { if (!locked()) Promise.resolve(canvas.requestPointerLock?.()).catch(() => {}); },
+    // Raw movement: no Windows acceleration, and none of Chrome's sudden jumps. Plain lock where the system cannot do that.
+    lock() { if (!locked()) Promise.resolve(canvas.requestPointerLock?.({ unadjustedMovement: true })).catch((e) => e.name === 'NotSupportedError' && canvas.requestPointerLock()).catch(() => {}); },
     release() {
       held.clear();
       if (locked()) { releasing = true; document.exitPointerLock(); }

@@ -135,8 +135,8 @@ const good = (u) => u && !u.dead && u.wire === 'ok' && u.coil === 'ok' && u.cone
  *   thing (hold the button on it; flow = in or out), wait, bench: id (that speaker goes on the table), swap: { device, slot }, job: true (the job card) }
  */
 export function nextStep(r, T) {
-  const bench = r.benchDevice && r.devices[r.benchDevice], all = Object.values(r.devices).filter((d) => d.done !== 'return');
-  if (!bench) { const d = all.find((x) => x.role === 'customer') ?? all.find((x) => x.role === 'own' && !x.done); return d ? { bench: d.id, say: d.sheet.startsWith('phn_') ? 'Now the neighbour’s phone' : d.role === 'customer' ? 'Start with the neighbour’s speaker' : 'Now fix Joe’s own speaker' } : null; }
+  const bench = r.benchDevice && r.devices[r.benchDevice], all = Object.values(r.devices).filter((d) => d.done !== 'return' && !d.stored);
+  if (!bench) { const d = all.find((x) => x.role === 'customer') ?? all.find((x) => x.role === 'own' && !x.done); return d ? { bench: d.id, say: d.sheet.startsWith('phn_') ? (d.role === 'customer' ? 'Now the neighbour’s phone' : 'Now fix your own phone') : d.role === 'customer' ? 'Start with the neighbour’s speaker' : 'Now fix Joe’s own speaker' } : null; }
   if (bench.sheet.startsWith('phn_') && !bench.done) return phoneSteps(r, T, bench).next().value ?? null;
   // the donor is only opened for the part another speaker waits for
   const patient = bench.role === 'donor' ? all.find((d) => d.role !== 'donor' && !d.done && d.sheet === bench.sheet && needsPart(r, d)) ?? null : bench;
@@ -157,7 +157,7 @@ function* stepsFor(r, T, dev, bench) {
   const slot = needsPart(r, dev), at = bench.id === dev.id;
   if (slot) {
     const plan = planFor(dev), name = partName(plan, slot), mine = dev.slots[slot];
-    const donor = Object.values(r.devices).find((d) => d.id !== dev.id && d.done !== 'return' && d.role === 'donor' && d.sheet === dev.sheet && good(unitIn(r, d, slot)) && fits(dev.sheet, plan.parts[slot].type, unitIn(r, d, slot).revision, dev.revision));
+    const donor = Object.values(r.devices).find((d) => d.id !== dev.id && d.done !== 'return' && !d.stored && d.role === 'donor' && d.sheet === dev.sheet && good(unitIn(r, d, slot)) && fits(dev.sheet, plan.parts[slot].type, unitIn(r, d, slot).revision, dev.revision));
     if (!canSwap(plan, slot) || !donor) {
       yield { job: true, say: canSwap(plan, slot) ? `The ${name} is broken and there is no good spare. Open the job card to finish` : `The ${name} is broken and soldered in. Joe has no soldering iron yet. Open the job card and keep it` };
       return;

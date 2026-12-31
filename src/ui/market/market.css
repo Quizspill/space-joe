@@ -1,0 +1,19 @@
+/* "Marketplace": white, soft grey, one bright blue, big square photos. No real company's marks. */
+[data-app="marketplace"] { --ink-900: #f0f2f5; --ink-800: #ffffff; --ink-700: #e7e9ed; --ink-600: #d6d9df; --line: #1c1e2118; --text: #1c1e21; --dim: #5f646b; --tape: #1d6ae5; --on-tape: #ffffff; --r-control: .5rem; --r-panel: .625rem; }
+[data-app="marketplace"] .bar h2 { font-size: 1.625rem; letter-spacing: -.02em; }
+.chips.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--s3) * -1); padding: 0 var(--s3); }
+.chips.scroll .chip { flex: none; }
+.where { display: flex; justify-content: space-between; align-items: center; }
+.where span { display: inline-flex; align-items: center; gap: var(--s1); color: var(--tape); font-size: var(--t-small); }
+.mp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4) 2px; margin: 0 calc(var(--s3) * -1); }
+.mp-card { display: grid; align-content: start; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.mp-card .photo { border-radius: 0; }
+.mp-card :is(b, span:not(.photo), small) { padding: 0 var(--s2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mp-card b { padding-top: var(--s1); }
+.mp-card small { color: var(--dim); font-size: var(--t-small); }
+.phone .body h3.mp-title { margin: 0; font-size: 1.5rem; }
+.mp-price { margin: 0; font-size: var(--t-3); font-weight: 600; }
+.map { position: relative; height: 9rem; border-radius: var(--r-panel); background: #e4e8e0 repeating-linear-gradient(23deg, transparent 0 34px, #fff 34px 40px); overflow: hidden; }
+.map::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(112deg, transparent 0 52px, #fff 52px 57px); }
+.map i { position: absolute; z-index: 1; left: 50%; top: 50%; width: 5rem; height: 5rem; margin: -2.5rem; border: 2px solid #1d6ae5; border-radius: 50%; background: #1d6ae533; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }

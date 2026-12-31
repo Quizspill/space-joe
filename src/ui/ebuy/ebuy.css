@@ -1,0 +1,38 @@
+/* "e-Buy": white, one strong blue, pill buttons, dense rows with price, bids and shipping. No real company's marks. */
+[data-app="ebuy"] { --ink-900: #f7f7f7; --ink-800: #ffffff; --ink-700: #f0f0f0; --ink-600: #d8d8d8; --line: #19191920; --text: #191919; --dim: #595959; --tape: #3555d1; --on-tape: #ffffff; --r-control: 2rem; --r-panel: .5rem; }
+[data-app="ebuy"] textarea, [data-app="ebuy"] select, [data-app="ebuy"] input { border-radius: .5rem; }
+[data-app="ebuy"] .btn:not(.tape) { background: none; color: var(--tape); box-shadow: inset 0 0 0 1px var(--tape); }
+.eb-logo { font-style: italic; font-weight: 800; letter-spacing: -.04em; color: #3555d1; }
+.app-icon.ebuy span { font-style: italic; font-weight: 800; color: #3555d1; }
+.phone form.eb-search { display: flex; flex: 1; gap: 0; }
+.phone .eb-search input { border: 2px solid var(--text); border-radius: 2rem 0 0 2rem; }
+.eb-go { display: grid; place-items: center; min-width: 3.5rem; border: 0; border-radius: 0 2rem 2rem 0; background: var(--tape); color: var(--on-tape); cursor: pointer; }
+.eb-cats { display: flex; justify-content: space-between; }
+.eb-cats button { display: grid; justify-items: center; gap: var(--s1); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--t-small); cursor: pointer; }
+.eb-cats span { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--ink-700); }
+.eb-strip { display: flex; gap: var(--s3); overflow-x: auto; padding-bottom: var(--s2); }
+.eb-tile { flex: 0 0 9rem; display: grid; align-content: start; gap: 2px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--t-small); text-align: left; cursor: pointer; }
+.eb-tile > span:not(.photo), .eb-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.eb-tile b { font-size: var(--t-3); }
+.hot { color: #b3261e; font-weight: 600; font-size: var(--t-small); }
+.eb-row { display: flex; gap: var(--s3); width: 100%; padding: var(--s3) 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.eb-row > .photo { flex: 0 0 8rem; height: 8rem; }
+.eb-row > span:not(.photo) { display: grid; align-content: start; min-width: 0; }
+.eb-row small { color: var(--dim); font-size: var(--t-small); }
+.eb-row small.hot { color: #b3261e; }
+.eb-row b { font-size: var(--t-3); }
+.eb-kinds { display: flex; border-bottom: 1px solid var(--line); }
+.eb-kinds button { flex: 1; min-height: 2.75rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--dim); font: inherit; font-weight: 600; cursor: pointer; }
+.eb-kinds button[aria-pressed="true"] { border-bottom-color: var(--tape); color: var(--text); }
+.phone summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--tape); }
+.eb-count { display: flex; justify-content: space-between; align-items: center; }
+.phone .body h3.eb-title { margin: 0; font-size: var(--t-3); line-height: 1.3; }
+.eb-price { margin: 0; font-size: var(--t-2); font-weight: 700; }
+.eb-sum { border-top: 1px solid var(--line); padding-top: var(--s3); }
+.eb-track { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s3); }
+.eb-track li { display: flex; gap: var(--s3); align-items: center; color: #1b7a3d; font-weight: 600; }
+.eb-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); text-align: center; }
+.phone .eb-stats p { margin: 0; padding: var(--s2); border: 1px solid var(--line); border-radius: var(--r-panel); font-size: var(--t-small); }
+.eb-stats b { display: block; font-size: var(--t-2); }
+.ui [data-app] .good { color: #1b7a3d; }
+.ui [data-app] .bad { color: #b3261e; }

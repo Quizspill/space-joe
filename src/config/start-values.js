@@ -31,7 +31,7 @@ export const config = {
     turn: 10,                    // START VALUE: radians per second Joe turns towards where he walks
     bodyRadius: 0.22,            // START VALUE: metres kept from walls and furniture
     reach: 0.9,                  // START VALUE: metres from which he can use a thing
-    mouseTurn: 0.0024,           // START VALUE: radians the view turns per pixel of mouse movement
+    mouseTurn: 0.0015,           // START VALUE: radians the view turns per pixel of mouse movement
   },
   camera: {
     distance: 2.1,               // START VALUE: metres behind Joe in third person
@@ -39,9 +39,16 @@ export const config = {
     eyeHeight: 1.65,             // START VALUE: metres above the floor, first person
     bob: 0.022,                  // START VALUE: metres his head goes down and up at a normal walk
     stepLength: 0.72,            // START VALUE: metres per step
+    lookEase: 18,                // START VALUE: how fast the view catches up with the mouse; lower is softer
     walkFov: 60,                 // START VALUE: degrees from top to bottom while walking
     benchFov: 42,                // START VALUE: degrees at the table: closer, like leaning in
     sitSpeed: 1.6,               // START VALUE: pace of sitting down and standing up; at 1 it takes 2.4 s
+  },
+  market: {                      // jobs/02-marketplace.md. Both markets
+    ebuyFee: 0.1,                // START VALUE: share of each e-Buy sale the site keeps. 4.2c
+    disputeFee: 2,               // START VALUE: filing an e-Buy dispute. 4.2c
+    buyerDelayMinutes: [30, 240],// START VALUE: game minutes until a buyer turns up for your listing. 4.7 step 5
+    newListingsPerDay: 4,        // START VALUE: fresh listings per market each morning
   },
   // FUTURE HOOK: land_for_sale. When all three are reached, the "land for sale" listing appears. CLAUDE.md section 3, "End of Part 1"
   part1Milestone: {

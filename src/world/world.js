@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { color, mix, positionWorldDirection, uniform } from 'three/tsl';
 import { HDRLoader } from '../../vendor/three/addons/HDRLoader.js';
-import { LOOK } from '../render/shared.js';
 import { createKit, createHouseView } from './house-view.js';
 import { createFigure } from './joe.js';
+import { createPost } from './post.js';
 import { createControls } from './controls.js';
 import { createTable, loadSpeakerModels } from './table.js';
 import { fits, heightAt, onFloor, openShare, slide, turnTowards } from './floor.js';
@@ -12,11 +12,13 @@ import { fits, heightAt, onFloor, openShare, slide, turnTowards } from './floor.
 const VERBS = { sit: 'Sit down', bed: 'Go to bed', take: 'Pick up', put: 'Put down' };
 const SIT = 1.5, PULL_IN = 0.9, CHAIR_OUT = 0.4, EDGE = 0.95; // seconds and metres of Joe's clips (src/models/characters/FORMAT.md)
 const LOOK_UP = 1.2, LOOK_DOWN = -1.3; // radians
+const EXPOSURE = 1.05, BENCH_EXPOSURE = 0.5; // START VALUES
 const CAMERA_ROOM = 0.12; // metres the camera keeps from a wall
 
 export async function createWorld(canvas, { game, house, joe, hands, materials, hdrUrl }) {
   const { walking, camera: cam } = game.config;
-  const renderer = new THREE.WebGPURenderer({ canvas, antialias: true }); // smooth edges: 60 fps on the Dell in Stage 1
+  const fx = new URLSearchParams(location.search).get('fx') !== '0';
+  const renderer = new THREE.WebGPURenderer({ canvas, antialias: !fx }); // the finishing pass smooths edges itself
   await renderer.init();
   if (!renderer.backend.isWebGPUBackend) {
     renderer.dispose();
@@ -24,7 +26,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   }
   renderer.frameAutoUpdate = false; // render() starts each frame itself, or shadows and counters go stale
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = LOOK.exposure;
+  renderer.toneMappingExposure = EXPOSURE;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -38,11 +40,14 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   const sky = mix(color('#bcd3e6'), color('#3f78bd'), up).mul(dayAmount).add(mix(color('#e8854a'), color('#40304a'), up).mul(glow)).add(mix(color('#0b1220'), color('#03060c'), up));
   scene.backgroundNode = sky;
 
+  const post = fx && createPost(renderer, scene, camera);
+
   const kit = createKit(materials), view = createHouseView(house, kit, scene, renderer);
   const roomOf = (id) => view.rooms[id]?.room;
   const { spawn, bench } = house;
   const figure = createFigure(joe, kit, view.rooms[spawn.room].lamps);
   scene.add(figure.group);
+  view.unseen = figure.group;
 
   let mode = 'walk', target = null, speed = 0, yaw = 0, pitch = -0.15, back = cam.distance, seat = 0, step = null, holding = null, idle = 0, level = 0; // level: height of the floor under him
   const lightsOn = (id) => saved().lights?.[id] ?? house.rooms.flatMap((r) => r.lights ?? []).find((l) => l.switchId === id)?.on ?? true;
@@ -78,8 +83,8 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
       Object.assign(w, { room: spawn.room, x: spawn.stand[0], z: spawn.stand[1], facing: spawn.facing });
     }
     if (w.view !== 'behind') w.view = 'first'; // the game is first person; V shows Joe from behind
-    yaw = w.facing;
-    pitch = -0.15;
+    yaw = shown.yaw = w.facing;
+    pitch = shown.pitch = -0.15;
     speed = seat = 0;
     step = null;
     view.setChair(0);
@@ -210,6 +215,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   addEventListener('blur', () => { fast = false; });
 
   game.events.addEventListener('loaded', enter);
+  game.events.addEventListener('stock', () => { if (holding && !table.ids().includes(holding)) holding = null; });
   game.events.addEventListener('newday', findTarget);
   game.events.addEventListener('pausechange', ({ detail }) => {
     if (detail.paused) { controls.release(); speed = 0; }
@@ -260,21 +266,25 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   const UP = new THREE.Vector3(0, 1, 0);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let bob = 0;
+  const shown = { yaw: 0, pitch: -0.15 }; // the view follows the mouse with a little ease, else it snaps
   function placeCamera(dt) {
+    const ease = dt > 0 ? 1 - Math.exp(-cam.lookEase * dt) : 1;
+    shown.yaw += Math.atan2(Math.sin(yaw - shown.yaw), Math.cos(yaw - shown.yaw)) * ease;
+    shown.pitch += (pitch - shown.pitch) * ease;
     const w = saved(), room = roomOf(w.room), head = figure.eyeHeight;
     level += (heightAt(ground, w.x, w.z) - level) * (1 - Math.exp(-6 * dt)); // up a step in one smooth move
     const floorY = level;
-    const first = w.view === 'first', cp = Math.cos(pitch);
-    const dir = [Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp];
+    const first = w.view === 'first', cp = Math.cos(shown.pitch);
+    const dir = [Math.sin(shown.yaw) * cp, Math.sin(shown.pitch), Math.cos(shown.yaw) * cp];
     figure.group.position.set(w.x, floorY, w.z);
     figure.group.rotation.y = w.facing;
     if (first) {
       bob += speed * dt * Math.PI / cam.stepLength;
       const sway = calm.matches ? 0 : Math.min(1, speed / walking.speed) * cam.bob, side = Math.cos(bob) * sway * 0.5; // up and down once a step, from side to side once every two
-      eye.set(w.x + Math.sin(yaw) * 0.09 - Math.cos(yaw) * side, floorY + cam.eyeHeight - Math.abs(Math.sin(bob)) * sway, w.z + Math.cos(yaw) * 0.09 + Math.sin(yaw) * side);
+      eye.set(w.x + Math.sin(shown.yaw) * 0.09 - Math.cos(shown.yaw) * side, floorY + cam.eyeHeight - Math.abs(Math.sin(bob)) * sway, w.z + Math.cos(shown.yaw) * 0.09 + Math.sin(shown.yaw) * side);
     } else {
       // Behind him and a little to the right, pulled in at once when a wall is in the way and let out slowly.
-      const side = cam.side, at = (d) => [w.x - dir[0] * d - Math.cos(yaw) * side, w.z - dir[2] * d + Math.sin(yaw) * side];
+      const side = cam.side, at = (d) => [w.x - dir[0] * d - Math.cos(shown.yaw) * side, w.z - dir[2] * d + Math.sin(shown.yaw) * side];
       const [tx, tz] = at(cam.distance), share = openShare(air, [w.x, w.z], [tx, tz], CAMERA_ROOM);
       const reach = Math.max(0.05, share * cam.distance);
       back = Math.min(reach, back + dt * 3);
@@ -291,6 +301,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
     camera.up.copy(UP);
     camera.lookAt(aim);
 
+    renderer.toneMappingExposure = EXPOSURE - (EXPOSURE - BENCH_EXPOSURE) * sit; // the eye adjusts to the bright table
     if (sit > 0) { // glide between standing and leaning over the table
       const t = sit * sit * (3 - 2 * sit);
       from.setFromRotationMatrix(look.lookAt(eye.fromArray(bench.eye), aim.fromArray(bench.look), UP));
@@ -360,7 +371,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
       }
       daylight();
       renderer.updateFrame();
-      renderer.render(scene, camera);
+      if (post) post.render(); else renderer.render(scene, camera);
     },
     stats: () => ({ drawCalls: renderer.info.render.drawCalls, triangles: renderer.info.render.triangles, textureMB: Math.round(renderer.info.memory.texturesSize / 1e6) }),
   };
@@ -371,7 +382,13 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   // Draw every room once now, so opening a door later does not stutter while its materials are prepared.
   const culled = [];
   scene.traverse((o) => { o.visible = true; if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
-  await renderer.compileAsync(scene, camera);
+  await (post ? post.compile() : renderer.compileAsync(scene, camera));
+  // Joe is lit by the lamps of the room he is in, which gives him new materials there: make them all now, not at the first visit.
+  for (const { lamps } of Object.values(view.rooms)) {
+    figure.setLamps(lamps);
+    await (post ? post.compile() : renderer.compileAsync(scene, camera));
+  }
+  figure.setLamps(view.rooms[spawn.room].lamps);
   for (const mesh of culled) mesh.frustumCulled = true;
   for (const id of Object.keys(view.rooms)) view.lookAround(id); // the second look comes when he sees the room
   if (game.isPlaying) enter(); // the player was quicker than the download

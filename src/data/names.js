@@ -189,6 +189,15 @@ export const names = {
   },
   carrier: 'FedUp Express',     // parcels and the depot [DECIDED, Nate]
 
+  // STAND-IN people and household things for the markets, until the simulation and dialogue agents fill them.
+  people: {
+    first: ['Dana', 'Marcus', 'Priya', 'Tom', 'Elsie', 'Ramon', 'Kelly', 'Gordon', 'Mei', 'Sam', 'Brianna', 'Otis', 'Lena', 'Victor', 'June', 'Hassan', 'Nora', 'Cliff', 'Ada', 'Wes'],
+    last: ['Pruitt', 'Vance', 'Okafor', 'Lindqvist', 'Moreno', 'Tillman', 'Baxter', 'Huang', 'Delgado', 'Frost', 'Keane', 'Sutter', 'Abbott', 'Novak', 'Ibarra', 'Crowe'],
+    handles: ['retro', 'garage', 'bargain', 'volt', 'attic', 'spare', 'bolt', 'fixit', 'lucky', 'old', 'north', 'copper'],
+    handleEnds: ['finds', 'shed', 'parts', 'trader', 'box', 'depot', 'picker', 'gear'],
+    areas: ['Maple Row', 'Old Mill', 'Harbor Flats', 'Pine Hollow', 'Kettle Street', 'Eastfield', 'Brickyard', 'Cedar Rise'],
+  },
+
   // Places
   places: {
     owlsburg: 'Owlsburg',       // where Mango designs its devices. NOT the player's town

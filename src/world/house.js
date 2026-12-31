@@ -9,9 +9,9 @@ import * as garage from '../models/garage/garage.parts.js';
 import * as home from '../models/house/house.parts.js';
 import { inPolygon } from './floor.js';
 
-const COOL = [0.95, 0.98, 1], WARM = [1, 0.86, 0.68];
+const COOL = [1, 0.94, 0.86], WARM = [1, 0.82, 0.62];
 // START VALUES: brightness in candela, judged by eye
-const DOWN = { kind: 'spot', angle: 1.25, penumbra: 0.6, castShadow: true, intensity: 9 }, AROUND = { kind: 'point', intensity: 1.6 }, BULB = { kind: 'point', intensity: 1.8 };
+const DOWN = { kind: 'spot', angle: 1.25, penumbra: 0.6, castShadow: true, intensity: 9 }, AROUND = { kind: 'point', intensity: 1.2 }, BULB = { kind: 'point', intensity: 1.8 };
 const DESK = { shoulder: 0.65, elbow: 0.3, tilt: -1.2 }; // START VALUES: arms over the middle of the table
 const flat = ([x, , z]) => [x, z];
 const middle = (polygon) => [0, 1].map((k) => polygon.reduce((sum, p) => sum + p[k], 0) / polygon.length);
@@ -78,7 +78,7 @@ export function buildHouse() {
         ...ceiling(garage.LIGHTS.ceiling_light.at, COOL, 'light_switch'),
         { ...AROUND, position: [bulb[0], bulb[1] - 0.1, bulb[2]], color: WARM, switchId: 'light_switch', on: true },
         // START VALUE: a 420 lumen lamp, seen from close by
-        { kind: 'spot', angle: 1.05, penumbra: 0.7, castShadow: true, shadowReach: 2, intensity: 2.2, color: [1, 0.95, 0.88], position: lamp.point, target: lamp.point.map((v, i) => v + lamp.dir[i]), switchId: 'desk_lamp', on: true },
+        { kind: 'spot', angle: 1.05, penumbra: 0.7, castShadow: true, shadowReach: 2, intensity: 0.55, color: [1, 0.95, 0.88], position: lamp.point, target: lamp.point.map((v, i) => v + lamp.dir[i]), switchId: 'desk_lamp', on: true },
         ...daylight([{ at: G.window.at, out: [-1, 0, 0], opening: [0.9, 0.88] }], [1.8, garage.ROOM.height / 2, garage.ROOM.z[1] / 2], [garage.ROOM.z[1], garage.ROOM.height, 3.6], 0.9), // the neighbour's house hides the low sun
       ],
     },
