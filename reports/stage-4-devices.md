@@ -52,6 +52,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 46. Samwich Milkyway 25 Edge | very thin body, two lenses in a raised pill island, single main board, charge port as its own piece on its own cable, small board beside it | `milkyway25edge-*.jpg` | 410 | 396,460 / 234,748 / 13,900 |
 | 47. Samwich Milkyway 25 Ultra | big flat titanium body with a pen, four cameras, split wide charging cable, all four faces of its two stacked boards measured from photos | `milkyway25ultra-*.jpg` | 526 | 568,416 / 328,448 / 16,272 |
 | 48. Samwich Milkyway 26 | small flat phone with a raised three-lens pill, coil seen through four windows in the heat sheet, every camera in its own housing, forked charging cable, board and all loose parts measured from photos | `milkyway26-*.jpg` | 451 | 534,832 / 305,128 / 15,114 |
+| 49. Samwich Milkyway 26 Plus | bigger sister of the 26: plain heat sheet with a black edge band, long-armed upper cover, one large steel plate over the lower cover, amber aerial cable; loose parts measured from photos, main board taken over from the 25 Plus | `milkyway26plus-*.jpg` | 472 | 585,300 / 326,032 / 15,114 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
