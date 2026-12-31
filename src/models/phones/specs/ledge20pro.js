@@ -11,9 +11,9 @@ const box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], tight 
 const gold = (id, x, y, w, h, t = 0.9) => ({ id, x, y, w, h, t, finish: 'contact_gold', dot: false }), chip = (id, x, y, w, h, print, t = 0.6) => ({ id, x, y, w, h, t, print }), tin = (id, x, y, w, h, t = 0.7) => ({ id, x, y, w, h, t, finish: 'shield_can', dot: false });
 const lid = ['back_glass'], open = ['back_glass', 'board_cover'], foot = ['back_glass', 'loudspeaker'], loose = [...open, 'loudspeaker'];
 const wire = (material, pts) => ({ slot: 'antenna_cable', w: 0.72, round: true, material, pts }), coax = { n: 6, W: 2, coax: true };
-// "108MP" in thin strokes, 1.9 mm tall and running upwards from (x, y): each letter is a few bars [left, low, wide, high] in tenths of a millimetre
-const BARS = [[3, 0, 3, 19], [9, 0, 12, 3], [9, 16, 12, 3], [9, 3, 3, 13], [18, 3, 3, 13], [24, 0, 12, 3], [24, 16, 12, 3], [24, 3, 3, 13], [33, 3, 3, 13], [27, 8, 6, 3], [39, 0, 3, 19], [42, 13, 3, 4], [45, 9, 3, 4], [48, 13, 3, 4], [51, 0, 3, 19], [57, 0, 3, 19], [60, 16, 9, 3], [66, 11, 3, 5], [60, 8, 9, 3], [74, 0, 1, 19], [79, 11, 40, 1], [79, 6, 46, 1]];
-const upwards = (x, y) => BARS.map(([a, b, w, h]) => [x + 0.95 - (b + h / 2) / 10, y + (a + w / 2) / 10, h / 10, w / 10]);
+/** Writing in thin strokes, 1.9 mm tall, running upwards from (x, y): each letter is a few bars [left, low, wide, high] in tenths of a millimetre; '=' = two fine lines of small print. */
+const BARS = { 0: [[0, 0, 12, 3], [0, 16, 12, 3], [0, 3, 3, 13], [9, 3, 3, 13]], 1: [[3, 0, 3, 19]], 2: [[0, 0, 12, 3], [0, 8, 12, 3], [0, 16, 12, 3], [0, 3, 3, 5], [9, 11, 3, 5]], 5: [[0, 0, 12, 3], [0, 8, 12, 3], [0, 16, 12, 3], [9, 3, 3, 5], [0, 11, 3, 5]], 8: [[0, 0, 12, 3], [0, 16, 12, 3], [0, 3, 3, 13], [9, 3, 3, 13], [3, 8, 6, 3]], M: [[0, 0, 3, 19], [3, 13, 3, 4], [6, 9, 3, 4], [9, 13, 3, 4], [12, 0, 3, 19]], P: [[0, 0, 3, 19], [3, 16, 9, 3], [9, 11, 3, 5], [3, 8, 9, 3]], '|': [[2, 0, 1, 19]], '=': [[0, 11, 40, 1], [0, 6, 46, 1]] };
+export const upwards = (x, y, words) => { let at = 0; return [...words].flatMap((l) => { const o = BARS[l].map(([a, b, w, h]) => [x + 0.95 - (b + h / 2) / 10, y + (at + a + w / 2) / 10, h / 10, w / 10]); at += { 1: 9, M: 18, '|': 5 }[l] ?? 15; return o; }); };
 const leather = '#24508c';
 
 export const spec = {
@@ -24,7 +24,7 @@ export const spec = {
   back: { material: 'phone_ledge20pro_back', curve: 1.6 }, screenMaterial: 'phone_ledge20pro_screen', batteryMaterial: 'phone_ledge20pro_battery', boardMaterial: 'phone_ledge20pro_board',
   camera: { // rounded plate with a second step on its left half: square window of the folded zoom above two round lenses; lamp and writing on the right
     x: -21.1, y: 53.1, w: 25.6, h: 45.6, r: 5.4, ramp: 0.2, high: 0.9, soft: 0.35, foot: 0.2, material: 'phone_bump_glass', ringMaterial: 'lens_ring',
-    pills: [[-25.4, 0, 15.6, 43.6, 4.6, 'phone_bump_glass', 0.55], [-13.4, -13.7, 2.8, 8, 1.4, 'flash_lens', 0.05]], strokesMaterial: 'lens_ring', strokes: upwards(-13.4, 8.4),
+    pills: [[-25.4, 0, 15.6, 43.6, 4.6, 'phone_bump_glass', 0.55], [-13.4, -13.7, 2.8, 8, 1.4, 'flash_lens', 0.05]], strokesMaterial: 'lens_ring', strokes: upwards(-13.4, 8.4, '108MP|='),
     lenses: [{ name: 'tele', x: -25.6, y: 14.9, box: [10.6, 10.9], r: 5.4, rise: 0.9 }, { name: 'main', x: CX, y: 0.7, r: 5.7, rise: 0.9 }, { name: 'ultrawide', x: CX, y: -13.3, r: 5.5, rise: 0.9 }],
     extras: { flash: { x: -13.4, y: -13.7, r: 1.2, flat: true }, mic: { x: -13.4, y: -4.6, r: 0.7 } },
   },

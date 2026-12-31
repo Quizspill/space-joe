@@ -18,6 +18,7 @@ export const names = {
       devices: {
         ledgeplus: { name: 'Motormoth Ledge+', short: 'Ledge+', modelNumber: 'MM-01P' },
         ledge20pro: { name: 'Motormoth Ledge 20 Pro', short: 'Ledge 20 Pro', modelNumber: 'MM-20P' },
+        ledge30pro: { name: 'Motormoth Ledge 30 Pro', short: 'Ledge 30 Pro', modelNumber: 'MM-30P' },
       },
     },
     smallgrain: { // phones, much phone for little money

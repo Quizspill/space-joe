@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, portPiece, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as ledge30pro } from '../models/phones/specs/ledge30pro.js';
 import { spec as ledge20pro } from '../models/phones/specs/ledge20pro.js';
 import { spec as ledgeplus } from '../models/phones/specs/ledgeplus.js';
 import { spec as smallgrain17ultra } from '../models/phones/specs/smallgrain17ultra.js';
@@ -314,6 +315,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(ledge30pro, {
+      mark: motormothBack(motormoth.devices.ledge30pro, '10 V 6.8 A', -16, 0.9), cell: { brand: motormoth.name, model: 'MB-30P', volts: 3.87, limit: 4.45, mah: 4800, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: motormoth.name, sky: ['#081a24', '#0f4a5c', '#e8b04a'], folds: [[0.48, 0.26, 0.66, 0.32, '#58d6c8', '#0a2a4a', 'rgba(210,255,245,.8)'], [0.7, 0.46, 0.86, 0.5, '#ff8a4a', '#3a0f2c', 'rgba(255,225,190,.7)'], [0.88, 0.68, 0.98, 0.7, '#2f7ad0', '#050a1a', 'rgba(180,215,255,.5)']] }),
+    }),
     ...model(ledge20pro, {
       shiny: true, two: { from: -1, dark: 1, ink: 0, badge: () => {} }, mark: motormothBack(motormoth.devices.ledge20pro, '9 V 3 A', -14.4, 0.9), // second material: the leather back
       cell: { brand: motormoth.name, model: 'MB-20P', volts: 3.89, limit: 4.48, mah: 4500, light: true },

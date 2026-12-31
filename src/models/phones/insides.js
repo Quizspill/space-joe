@@ -278,7 +278,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
 
   buildBoard(P, { unit, has, variant });
   if (IN.portFlex.piece) buildBoard(portPiece(P), { unit, has, variant }, 'port');
-  if (IN.portFlex.board) buildBoard(portBoard(P), { unit, has, variant }, IN.portFlex.own ? 'port_board' : 'port');
+  if (IN.portFlex.board) buildBoard(portBoard(P), { unit, has, variant }, IN.portFlex.own || IN.portFlex.split ? 'port_board' : 'port');
   for (const w of IN.waves ?? []) unit({ slot: w.slot }, (k) => { // small aerial for very fast radio: steel box with four patches on its open face; at the rim it stands on edge between two screws, or lies flat on the board
     const [z0, z1] = w.z, long = w.h > w.w, L = Math.max(w.w, w.h), S = Math.min(w.w, w.h), flat = w.flat; k.in([w.x, w.y, 0], { rz: long ? 90 : 0 }, () => {
       k.as('box', () => { k.box(flat ? w.material ?? 'pcb_green' : 'shield_can', L, S, z0, z1, { e: 0.08, r: 0.3, n: 4 }); if (!flat) k.box('pcb_green', L - 0.6, 0.3, z0 + 0.3, z1 - 0.3, { cy: (w.x < 0 ? 1 : -1) * (S / 2 + 0.05), e: 0.04 }); });
