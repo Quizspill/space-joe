@@ -78,7 +78,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     const L = IN.lid, z = P.glassIn, lens = P.camera.lenses.map((l) => [l.x, P.camera.y + (l.y ?? 0), l.r - 1.2]);
     if (!L.plain) k.as('plate', () => k.m('alu_inner').slab(outer(P.frame.wall + 0.3), z - 0.2, z - 0.06, 0.03, { seg: 1, holes: lens.map(([x, y, r]) => move(circle(r, 48), x, y)) }));
     k.as('film', () => { for (const [x, y, w, h, r = 1] of L.films) k.m('sticker_black').slab(move(roundRect(w, h, r, 6), x, y), z - 0.26, z - 0.19, 0.02, { seg: 1 }); });
-    k.as('lens_seals', () => { for (const [x, y, r] of lens) k.m('foam_tape').slab(move(circle(r + 1.5, 48), x, y), z - 0.42, z - 0.19, 0.04, { seg: 1, holes: [move(circle(r + 0.1, 48), x, y)] }); });
+    if (!P.camera.slot) k.as('lens_seals', () => { for (const [x, y, r] of lens) k.m('foam_tape').slab(move(circle(r + 1.5, 48), x, y), z - 0.42, z - 0.19, 0.04, { seg: 1, holes: [move(circle(r + 0.1, 48), x, y)] }); });
     if (IN.flash) k.as('flash_board', () => k.in([IN.flash.x, IN.flash.y, z - 0.2], { ry: 180 }, () => lampBoard(k)));
     k.as('lead', () => { for (const c of L.leads) k.in([0, 0, 0], {}, () => flex(k, c.pts, c.w)); });
     k.as('tabs', () => screwTabs(k, z - 0.1));
@@ -301,7 +301,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
 
   // ---------- covers and screws ----------
   for (const c of IN.covers) unit({ slot: c.slot }, (k) => {
-    const o = roundPoly(c.outline, 0.8, 4), holes = [...IN.screws.filter((s) => s.part === c.slot).map((s) => move(circle(0.75, 16), s.x, s.y)), ...(c.windows ?? []).map(([x, y, w, h]) => move(roundRect(w, h, 0.6, 6), x, y))];
+    const o = roundPoly(c.outline, 0.8, 4), holes = [...IN.screws.filter((s) => s.part === c.slot && !c.film).map((s) => move(circle(0.75, 16), s.x, s.y)), ...(c.windows ?? []).map(([x, y, w, h]) => move(roundRect(w, h, 0.6, 6), x, y))];
     k.as('plate', () => { const m = k.m(c.material ?? 'cover_steel'); m.slab(o, c.z, c.z + (c.t ?? 0.15), c.t ? 0.12 : 0.03, { seg: c.t ? 2 : 1, holes }); for (const [x, y, w, h] of c.ridges ?? []) k.box(c.material ?? 'cover_steel', w, h, c.z + 0.14, c.z + 0.22, { cx: x, cy: y, e: 0.035, r: 0.7, n: 4 }); });
     if (c.aerials) aerials(k, c.z + c.t, c.aerials);
     if (c.sheets) k.as('sheets', () => { for (const [m, o, z0, z1] of c.sheets) k.m(m).slab(roundPoly(o, 1.2, 5), z0, z1, 0.02, { seg: 1 }); }); // heat sheets of any shape glued onto the plate

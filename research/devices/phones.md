@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Smallgrain 10 Ultra | 2020 | $899 | $190 to $290 | $45 to $110 | 75.1 x 162.4 x 9.5 mm | 4500 mAh | 128, 256, 256, 512 GB |
 | Smallgrain 10 Pro | 2020 | $999 | $160 to $250 | $35 to $95 | 74.8 x 162.5 x 9 mm | 4500 mAh | 256, 256, 512 GB |
 | Smallgrain 10 | 2020 | $799 | $130 to $210 | $30 to $80 | 74.8 x 162.5 x 9 mm | 4680 mAh | 128, 256, 256 GB |
 | Askalot Bitmap 10 Pro XL | 2025 | $1199 | $660 to $860 | $190 to $360 | 76.6 x 162.8 x 8.5 mm | 5200 mAh | 256, 512, 1024 GB |
@@ -117,6 +118,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Smallgrain 10 Ultra (2020, model SG-10U)
+
+A thick shiny phone whose glass curves over both long sides, with thin metal sides and a camera hole in the top left corner of the screen. The left third of the back carries a very tall black glass island: at its top a silver field with a square window, below it three round lenses in a row and small lamps beside the first of them. When the back glass comes off, the island stays on the phone. Inside, a black cover with printed aerials fills the far top corner with a grey aerial sheet hanging from it, a square black heat sheet with the charging coil lies in the middle, and the edges of the battery show orange pull tabs. Under that four cameras stand in a bright steel frame, one of them a long steel box lying across the phone, and the main board runs round it to the far corner. A copper plate lies under the battery.
+
+- **Outside:** 75.1 x 162.4 x 9.5 mm, 222 g, USB-C, none. Colours: Obsidian black, Mercury silver.
+- **Screen:** 6.67 inch OLED, 1080 x 2340, 120 Hz. **Cameras:** 48 MP main, 20 MP ultrawide, 12 MP 2x portrait, 48 MP folded 5x zoom; front 20 MP.
+- **Chip:** QUORK SD65G, 8 GB RAM. **Battery:** Li-ion pouch, 4500 mAh, 3.87 V (full 4.45 V), held by clear sleeve with orange pull tabs along its sides.
+- **Opens from:** the back. **Screws:** 3 x PH000 5.1 mm (black strip over the boards with the charging coil on a square heat sheet); 2 x PH000 5.2 mm (black camera island with its silver field, lens glasses and three lamps); 3 x PH000 4.6 mm (upper cover with the ear speaker and the small aerial coil); 4 x PH000 4.6 mm (lower cover with the loudspeaker and printed aerials); 3 x PH000 3.8 mm (four rear cameras in one steel frame, one of them a folded zoom); 1 x PH000 3.6 mm (main board).
+- **Parts:** Metal frame with middle plate $5.5-15; Screen with display $38-80; Screen seal $0-0; Back glass with camera housing $5.5-15; Black camera island with its silver field, lens glasses and three lamps $5.5-13.5; Long battery of two cells in one sleeve, with two plugs $9.5-19; Four rear cameras in one steel frame, one of them a folded zoom $26.5-57; Small front camera under the head of the main board $5.5-13.5; Upper cover with the ear speaker and the small aerial coil $2-5.5; Lower cover with the loudspeaker and printed aerials $2-5.5; Round vibration motor $1-3; Charge port $4-7.5; Black strip over the boards with the charging coil on a square heat sheet $4-9.5; Right button strip $1-4; SIM tray $1-2; SIM reader $1-2; Main board $38-76; Radio board $5.5-15; Steel shield over the main chips $0-1; Memory (RAM) chip $5.5-11.5; Storage chip $5.5-15; Power chip $2-5.5; Charging chip $1-3.
+- **UNVERIFIED:** board: Outline, screw holes and the plugs in its head are read from the teardown pictures; the chips of both boards follow the plain model, as no close photo was found. How the two boards are joined is our reading. second battery plug: Two plugs are seen on the battery cable; where the upper one goes is our reading. charging coil: The place of its plug is our reading. fingerprint reader: In the real phone the reader has its own orange cable; here it is drawn on the back of the screen. vibration_motor: Seen lying free only; put above the charge port. see-through version: The real phone also came with a see-through back; it is not made yet. battery: Voltages are those of the Pro; the capacity counts both cells together. silver field: Its printed text is our own. colours: Colour shades are judged from pictures. price: START VALUE.
+- **Sources:** specs S409 S410; teardown S411; battery S410 S411; outside S411; board S411 S404; colours S409
 
 ## Smallgrain 10 Pro (2020, model SG-10P)
 
@@ -1312,3 +1325,6 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S406 | Pro model of 2020 from the small-grain company: review: colours, cameras; read through a web search | https://www.tomsguide.com/au/reviews/xiaomi-mi-10-pro-5g |
 | S407 | Pro model of 2020 from the small-grain company: photo of all parts laid out; measured | https://www.gizguide.com/2020/02/xiaomi-mi-10-pro-official-teardown.html |
 | S408 | Pro model of 2020 from the small-grain company: photo of the open phone from behind, battery label; measured | https://www.notebookcheck.net/Xiaomi-Mi-10-Pro-teardown-pics-and-benchmarks-pop-up-online.454236.0.html |
+| S409 | Ultra model of 2020 from the small-grain company: size, weight, cameras, colours, memory; read through a web search | https://m.gsmarena.com/xiaomi_mi_10_ultra-10361.php |
+| S410 | Ultra model of 2020 from the small-grain company: split battery, charging; read through a web search | https://9to5google.com/2020/08/12/xiaomi-mi-10-ultra-goes-official-w-120x-ai-zoom-120hz-display-120w-charging/ |
+| S411 | Ultra model of 2020 from the small-grain company: pictures from the maker's own teardown: all parts laid out, the open phone, the cameras; measured | https://www.gizchina.com/xiaomi/xiaomi-shows-off-mi-10-ultra-internals-through-an-official-teardown-video |

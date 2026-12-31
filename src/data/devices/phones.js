@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as smallgrain10ultra } from '../../models/phones/specs/smallgrain10ultra.js';
 import { spec as smallgrain10pro } from '../../models/phones/specs/smallgrain10pro.js';
 import { spec as smallgrain10 } from '../../models/phones/specs/smallgrain10.js';
 import { spec as bitmap10proxl } from '../../models/phones/specs/bitmap10proxl.js';
@@ -138,6 +139,20 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_smallgrain_smallgrain10ultra', company: 'smallgrain', model: 'smallgrain10ultra', spec: smallgrain10ultra, year: 2020, weightG: 222, chargePort: 'USB-C', waterproof: 'none',
+    price: { new: 899, usedWorking: [190, 290], broken: [45, 110] }, chip: 'QUORK SD65G', screen: { inches: 6.67, px: [1080, 2340], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '20 MP ultrawide', '12 MP 2x portrait', '48 MP folded 5x zoom'], front: '20 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 2, mAh: 4500, volts: 3.87, fullVolts: 4.45, connection: 'ribbon', heldBy: 'clear sleeve with orange pull tabs along its sides' },
+    colours: { black: 'Obsidian black', silver: 'Mercury silver' },
+    own: {
+      battery: ['Long battery of two cells in one sleeve, with two plugs', 'glue under it; orange tabs along the side pull it out', 'ribbon', 'sell', [0.05, 0.1]], camera_cover: ['Black camera island with its silver field, lens glasses and three lamps', 'two screws; it stays on the phone when the back glass comes off', 'ribbon', 'sell', [0.03, 0.07]],
+      coil: ['Black strip over the boards with the charging coil on a square heat sheet', 'three screws, light glue on the battery', 'ribbon', 'sell', [0.02, 0.05]], earpiece: ['Upper cover with the ear speaker and the small aerial coil', 'three screws', 'contacts', 'keep', [0.01, 0.03]], loudspeaker: ['Lower cover with the loudspeaker and printed aerials', 'four screws', 'contacts', 'keep', [0.01, 0.03]],
+      port: ['Charge port', 'soldered to the long main board', 'none', 'sell', [0.02, 0.04]], rear_camera: ['Four rear cameras in one steel frame, one of them a folded zoom', 'three screws', 'ribbon', 'sell', [0.14, 0.3]], front_camera: ['Small front camera under the head of the main board', 'light glue', 'ribbon', 'sell', [0.03, 0.07]],
+    },
+    look: 'A thick shiny phone whose glass curves over both long sides, with thin metal sides and a camera hole in the top left corner of the screen. The left third of the back carries a very tall black glass island: at its top a silver field with a square window, below it three round lenses in a row and small lamps beside the first of them. When the back glass comes off, the island stays on the phone. Inside, a black cover with printed aerials fills the far top corner with a grey aerial sheet hanging from it, a square black heat sheet with the charging coil lies in the middle, and the edges of the battery show orange pull tabs. Under that four cameras stand in a bright steel frame, one of them a long steel box lying across the phone, and the main board runs round it to the far corner. A copper plate lies under the battery.',
+    unverified: { board: 'Outline, screw holes and the plugs in its head are read from the teardown pictures; the chips of both boards follow the plain model, as no close photo was found. How the two boards are joined is our reading.', 'second battery plug': 'Two plugs are seen on the battery cable; where the upper one goes is our reading.', 'charging coil': 'The place of its plug is our reading.', 'fingerprint reader': 'In the real phone the reader has its own orange cable; here it is drawn on the back of the screen.', vibration_motor: 'Seen lying free only; put above the charge port.', 'see-through version': 'The real phone also came with a see-through back; it is not made yet.', battery: 'Voltages are those of the Pro; the capacity counts both cells together.', 'silver field': 'Its printed text is our own.', colours: 'Colour shades are judged from pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S409', 'S410'], teardown: ['S411'], battery: ['S410', 'S411'], outside: ['S411'], board: ['S411', 'S404'], colours: ['S409'] },
+  }),
   sheet({
     id: 'phn_smallgrain_smallgrain10pro', company: 'smallgrain', model: 'smallgrain10pro', spec: smallgrain10pro, year: 2020, weightG: 208, chargePort: 'USB-C', waterproof: 'none',
     price: { new: 999, usedWorking: [160, 250], broken: [35, 95] }, chip: 'QUORK SD65G', screen: { inches: 6.67, px: [1080, 2340], hz: 90, kind: 'OLED' }, cameras: { rear: ['108 MP main', '20 MP ultrawide', '12 MP 2x portrait', '8 MP long zoom'], front: '20 MP' },
