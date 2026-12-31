@@ -138,15 +138,16 @@ There is still only one game-wide style. The two markets are **apps on Joe's pho
 - An app may add its own logo and its own layout for a listing.
 - An app may not change type, spacing, icons, motion, focus ring size, sound names or the wording rules.
 
-| | Marketplace (local, face to face) | e-Buy (national, shipped, auctions) |
-|---|---|---|
-| Feel | a neighbour's notice board | a busy warehouse catalogue |
-| Surfaces | light, warm paper | light, cool white |
-| Accent | deep leaf green | strong violet |
-| Corners | round, 14 px | tight, 3 px |
-| Layout | big photos in a grid, chat first | dense rows, bids and countdowns first |
+Nate (2026-12-29, newest) wants each app to be instantly recognisable as the kind of app it parodies: Marketplace like a social network's local selling app, e-Buy like the big auction site. Same layout, density, card styles and flows; **invented logos, wordmarks and wording only**, never a real company's name, logo or mark. This replaces the earlier green and violet looks. Apps may also use the system sans-serif.
 
-The exact values are chosen and contrast-checked when those screens are built (Stage 4). They must not copy the colours or logo of a real shop.
+| | Marketplace (`src/ui/market/market.css`) | e-Buy (`src/ui/ebuy/ebuy.css`) |
+|---|---|---|
+| Surfaces | white and soft grey | white |
+| Accent | bright blue `#1d6ae5` | strong blue `#3555d1` |
+| Corners | round | pill buttons, square photos |
+| Layout | two-column square photo grid, chat first | dense rows, bids, countdowns, shipping line |
+
+The phone itself is `src/ui/phone.js` and `phone.css`. It opens with **P** or the HUD button, does **not** pause the clock (messaging takes game time, part-1-spec.md section 5), and Esc goes back one step.
 
 Other later screens:
 - **Parts stock and skills:** a wide card with `.rows`.
