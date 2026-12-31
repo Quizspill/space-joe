@@ -83,8 +83,8 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
       Object.assign(w, { room: spawn.room, x: spawn.stand[0], z: spawn.stand[1], facing: spawn.facing });
     }
     if (w.view !== 'behind') w.view = 'first'; // the game is first person; V shows Joe from behind
-    yaw = w.facing;
-    pitch = -0.15;
+    yaw = shown.yaw = w.facing;
+    pitch = shown.pitch = -0.15;
     speed = seat = 0;
     step = null;
     view.setChair(0);
@@ -265,21 +265,25 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   const UP = new THREE.Vector3(0, 1, 0);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let bob = 0;
+  const shown = { yaw: 0, pitch: -0.15 }; // the view follows the mouse with a little ease, else it snaps
   function placeCamera(dt) {
+    const ease = dt > 0 ? 1 - Math.exp(-cam.lookEase * dt) : 1;
+    shown.yaw += Math.atan2(Math.sin(yaw - shown.yaw), Math.cos(yaw - shown.yaw)) * ease;
+    shown.pitch += (pitch - shown.pitch) * ease;
     const w = saved(), room = roomOf(w.room), head = figure.eyeHeight;
     level += (heightAt(ground, w.x, w.z) - level) * (1 - Math.exp(-6 * dt)); // up a step in one smooth move
     const floorY = level;
-    const first = w.view === 'first', cp = Math.cos(pitch);
-    const dir = [Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp];
+    const first = w.view === 'first', cp = Math.cos(shown.pitch);
+    const dir = [Math.sin(shown.yaw) * cp, Math.sin(shown.pitch), Math.cos(shown.yaw) * cp];
     figure.group.position.set(w.x, floorY, w.z);
     figure.group.rotation.y = w.facing;
     if (first) {
       bob += speed * dt * Math.PI / cam.stepLength;
       const sway = calm.matches ? 0 : Math.min(1, speed / walking.speed) * cam.bob, side = Math.cos(bob) * sway * 0.5; // up and down once a step, from side to side once every two
-      eye.set(w.x + Math.sin(yaw) * 0.09 - Math.cos(yaw) * side, floorY + cam.eyeHeight - Math.abs(Math.sin(bob)) * sway, w.z + Math.cos(yaw) * 0.09 + Math.sin(yaw) * side);
+      eye.set(w.x + Math.sin(shown.yaw) * 0.09 - Math.cos(shown.yaw) * side, floorY + cam.eyeHeight - Math.abs(Math.sin(bob)) * sway, w.z + Math.cos(shown.yaw) * 0.09 + Math.sin(shown.yaw) * side);
     } else {
       // Behind him and a little to the right, pulled in at once when a wall is in the way and let out slowly.
-      const side = cam.side, at = (d) => [w.x - dir[0] * d - Math.cos(yaw) * side, w.z - dir[2] * d + Math.sin(yaw) * side];
+      const side = cam.side, at = (d) => [w.x - dir[0] * d - Math.cos(shown.yaw) * side, w.z - dir[2] * d + Math.sin(shown.yaw) * side];
       const [tx, tz] = at(cam.distance), share = openShare(air, [w.x, w.z], [tx, tz], CAMERA_ROOM);
       const reach = Math.max(0.05, share * cam.distance);
       back = Math.min(reach, back + dt * 3);

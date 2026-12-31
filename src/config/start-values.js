@@ -39,6 +39,7 @@ export const config = {
     eyeHeight: 1.65,             // START VALUE: metres above the floor, first person
     bob: 0.022,                  // START VALUE: metres his head goes down and up at a normal walk
     stepLength: 0.72,            // START VALUE: metres per step
+    lookEase: 18,                // START VALUE: how fast the view catches up with the mouse; lower is softer
     walkFov: 60,                 // START VALUE: degrees from top to bottom while walking
     benchFov: 42,                // START VALUE: degrees at the table: closer, like leaning in
     sitSpeed: 1.6,               // START VALUE: pace of sitting down and standing up; at 1 it takes 2.4 s
