@@ -4,38 +4,43 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 
 | Model | Copies the | Look at | Pieces | Triangles close / arm's length / across the room |
 |---|---|---|---|---|
-| 1. Mango Pulse 15 Nectar | small 2023 top model | `pulse15nectar-*.jpg` | 338 | 521,212 / 275,892 / 19,598 |
-| 2. Mango Pulse 15 Nectar Jumbo | big 2023 top model | `pulse15nectarjumbo-*.jpg` | 338 | 522,728 / 277,300 / 19,598 |
+| 1. Mango Pulse 15 Pro | small 2023 top model | `pulse15nectar-*.jpg` | 338 | 521,212 / 275,892 / 19,598 |
+| 2. Mango Pulse 15 Pro Max | big 2023 top model | `pulse15nectarjumbo-*.jpg` | 338 | 522,728 / 277,300 / 19,598 |
 | 3. Mango Pulse 15 | 2023 base model | `pulse15-*.jpg` | 348 | 500,436 / 279,416 / 18,056 |
-| 4. Mango Pulse 15 Jumbo | big 2023 base model | `pulse15jumbo-*.jpg` | 349 | 503,028 / 282,008 / 18,056 |
+| 4. Mango Pulse 15 Plus | big 2023 base model | `pulse15jumbo-*.jpg` | 349 | 503,028 / 282,008 / 18,056 |
 | 5. Mango Pulse 14 | 2022 base model | `pulse14-*.jpg` | 348 | 502,224 / 279,924 / 18,696 |
-| 6. Mango Pulse 14 Jumbo | big 2022 base model | `pulse14jumbo-*.jpg` | 349 | 504,660 / 282,360 / 18,696 |
+| 6. Mango Pulse 14 Plus | big 2022 base model | `pulse14jumbo-*.jpg` | 349 | 504,660 / 282,360 / 18,696 |
 | 7. Mango Pulse 16 | 2024 base model | `pulse16-*.jpg` | 353 | 524,556 / 297,484 / 18,520 |
-| 8. Mango Pulse 16 Jumbo | big 2024 base model | `pulse16jumbo-*.jpg` | 353 | 525,612 / 298,540 / 18,520 |
-| 9. Mango Pulse 16 Slice | cheaper model of early 2025 | `pulse16slice-*.jpg` | 325 | 427,808 / 246,816 / 17,614 |
+| 8. Mango Pulse 16 Plus | big 2024 base model | `pulse16jumbo-*.jpg` | 353 | 525,612 / 298,540 / 18,520 |
+| 9. Mango Pulse 16e | cheaper model of early 2025 | `pulse16slice-*.jpg` | 325 | 427,808 / 246,816 / 17,614 |
 | 10. Mango Pulse 17 | 2025 base model | `pulse17-*.jpg` | 353 | 524,628 / 297,556 / 18,520 |
-| 11. Mango Pulse 17 Slice | cheaper model of early 2026 | `pulse17slice-*.jpg` | 326 | 428,216 / 247,224 / 17,614 |
-| 12. Mango Pulse 17 Peel | very thin model of 2025 | `pulse17peel-*.jpg` | 292 | 360,448 / 204,384 / 15,002 |
-| 13. Mango Pulse 16 Nectar | top model of its year, opens from the back, metal battery, three big lenses | `pulse16nectar-*.jpg` | 366 | 470,176 / 268,652 / 18,122 |
-| 14. Mango Pulse 16 Nectar Jumbo | big sister, own battery, body and screw lengths | `pulse16nectarjumbo-*.jpg` | 366 | 471,212 / 269,760 / 18,122 |
-| 15. Mango Pulse 14 Nectar | polished steel sides, silent switch, old port, opens from the front | `pulse14nectar-*.jpg` | 339 | 518,924 / 273,812 / 19,754 |
-| 16. Mango Pulse 14 Nectar Jumbo | big sister, own battery and body | `pulse14nectarjumbo-*.jpg` | 339 | 519,936 / 274,716 / 19,754 |
-| 17. Mango Pulse 17 Nectar | metal body, glass pane in the back, battery in a screwed tray | `pulse17nectar-*.jpg` | 348 | 446,936 / 258,820 / 19,662 |
-| 18. Mango Pulse 17 Nectar Jumbo | big sister, own battery, board and body | `pulse17nectarjumbo-*.jpg` | 349 | 459,828 / 265,268 / 19,662 |
-| 19. Mango Pulse 18 Nectar | short cut-out, full-width battery tray, newest chip | `pulse18nectar-*.jpg` | 350 | 442,584 / 255,476 / 19,662 |
-| 20. Mango Pulse 18 Nectar Jumbo | big sister | `pulse18nectarjumbo-*.jpg` | 351 | 462,000 / 264,560 / 19,662 |
-| 21. Mango Pulse 13 Nectar | notch, camera cover, two board covers | `pulse13nectar-*.jpg` | 347 | 515,828 / 277,080 / 19,242 |
-| 22. Mango Pulse 13 Nectar Jumbo | big sister, much larger battery | `pulse13nectarjumbo-*.jpg` | 347 | 516,580 / 277,832 / 19,242 |
-| 23. Mango Pulse 13 Bite | mini, two cameras on a diagonal, separate SIM reader | `pulse13bite-*.jpg` | 338 | 386,248 / 217,680 / 17,232 |
+| 11. Mango Pulse 17e | cheaper model of early 2026 | `pulse17slice-*.jpg` | 326 | 428,216 / 247,224 / 17,614 |
+| 12. Mango Pulse Air | very thin model of 2025 | `pulse17peel-*.jpg` | 292 | 360,448 / 204,384 / 15,002 |
+| 13. Mango Pulse 16 Pro | top model of its year, opens from the back, metal battery, three big lenses | `pulse16nectar-*.jpg` | 366 | 470,176 / 268,652 / 18,122 |
+| 14. Mango Pulse 16 Pro Max | big sister, own battery, body and screw lengths | `pulse16nectarjumbo-*.jpg` | 366 | 471,212 / 269,760 / 18,122 |
+| 15. Mango Pulse 14 Pro | polished steel sides, silent switch, old port, opens from the front | `pulse14nectar-*.jpg` | 339 | 518,924 / 273,812 / 19,754 |
+| 16. Mango Pulse 14 Pro Max | big sister, own battery and body | `pulse14nectarjumbo-*.jpg` | 339 | 519,936 / 274,716 / 19,754 |
+| 17. Mango Pulse 17 Pro | metal body, glass pane in the back, battery in a screwed tray | `pulse17nectar-*.jpg` | 348 | 446,936 / 258,820 / 19,662 |
+| 18. Mango Pulse 17 Pro Max | big sister, own battery, board and body | `pulse17nectarjumbo-*.jpg` | 349 | 459,828 / 265,268 / 19,662 |
+| 19. Mango Pulse 18 Pro | short cut-out, full-width battery tray, newest chip | `pulse18nectar-*.jpg` | 350 | 442,584 / 255,476 / 19,662 |
+| 20. Mango Pulse 18 Pro Max | big sister | `pulse18nectarjumbo-*.jpg` | 351 | 462,000 / 264,560 / 19,662 |
+| 21. Mango Pulse 13 Pro | notch, camera cover, two board covers | `pulse13nectar-*.jpg` | 347 | 515,828 / 277,080 / 19,242 |
+| 22. Mango Pulse 13 Pro Max | big sister, much larger battery | `pulse13nectarjumbo-*.jpg` | 347 | 516,580 / 277,832 / 19,242 |
+| 23. Mango Pulse 13 mini | mini, two cameras on a diagonal, SIM reader soldered to the board | `pulse13bite-*.jpg` | 329 | 422,020 / 229,548 / 17,232 |
 | 24. Mango Pulse 13 | everyday model of its year | `pulse13-*.jpg` | 338 | 388,004 / 219,256 / 17,232 |
 | 25. Mango Pulse 12 | wide notch, ear speaker on the screen | `pulse12-*.jpg` | 342 | 452,308 / 250,560 / 17,592 |
-| 26. Mango Pulse 12 Nectar | steel frame, three cameras, depth sensor; shares board and battery with the Pulse 12 | `pulse12nectar-*.jpg` | 354 | 472,356 / 256,904 / 18,978 |
+| 26. Mango Pulse 12 Pro | steel frame, three cameras, depth sensor; shares board and battery with the Pulse 12 | `pulse12nectar-*.jpg` | 354 | 472,356 / 256,904 / 18,978 |
+| 27. Mango Pulse 12 Pro Max | short main board of its own, L-shaped battery, SIM reader halfway down | `pulse12nectarjumbo-*.jpg` | 356 | 478,364 / 264,676 / 18,978 |
+| 28. Mango Pulse 12 mini | small body, wide notch, two lenses above each other, SIM reader soldered to the board | `pulse12bite-*.jpg` | 331 | 445,464 / 240,804 / 16,968 |
+| 29. Milkyway 20 | The small one of its year from the second maker, two boards, two memory versions, five colours | `milkyway20-*.jpg` | 304 | 476,064 / 265,980 / 15,470 |
+| 30. Milkyway 20 Plus | The middle one of its year, own board, distance camera, fast-radio aerials, three memory versions, six colours | `milkyway20plus-*.jpg` | 364 | 501,532 / 286,308 / 17,012 |
+| 31. Milkyway 20 Ultra | The big one of its year, folded zoom camera, 5000 mAh battery, three memory versions, two colours | `milkyway20ultra-*.jpg` | 376 | 495,508 / 289,100 / 17,362 |
 
-**Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB). The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
+**Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
 All phones:
 
-- The Nectars: 4 colours, 8 GB RAM, storage 128, 256, 512 or 1024 GB (the big one starts at 256). Pulse 15: 5 colours, 6 GB RAM, storage 128, 256 or 512 GB. Every size has its own printed storage chip.
+- The 15 Pros: 4 colours, 8 GB RAM, storage 128, 256, 512 or 1024 GB (the big one starts at 256). Pulse 15: 5 colours, 6 GB RAM, storage 128, 256 or 512 GB. Every size has its own printed storage chip.
 - 22 fault looks: cracked screen, back and camera glass, damaged and dead display, worn, swollen and punctured battery, port dirt, bent pins, broken port, worn buttons, blown speaker, torn cable, water damage, bad RAM, bad storage, burnt power and charging chips, shorted capacitor, cut traces, dead board.
 - Research: `research/devices/phones.md`. Data: `src/data/devices/phones.js`.
 
@@ -50,7 +55,7 @@ All phones:
 
 - It opens from the back, like the real one: the back glass comes off first, with the charging coil stuck to its inside. The screen comes off the front on its own, with two small plug covers behind it.
 - Two lenses on a diagonal in the square island, lamp top right, microphone bottom left. Ring switch with an orange mark. Metal sides and inner plate in the body colour.
-- The Jumbo shares the main board and cameras, but has its own battery, square motor and one long loudspeaker, as in the repair photos.
+- The Plus shares the main board and cameras, but has its own battery, square motor and one long loudspeaker, as in the repair photos.
 - The front cut-out of all three phones is now as wide as on the real ones; it was less than half of that.
 
 ### Pulse 14 pair
@@ -62,37 +67,37 @@ All phones:
 
 - Own: upright camera pill with the lamp beside it in the glass, touch key for the camera, small action button, five strong colours, a wide main board head with a big metal can, slim motor, one large glue sheet under the battery, 8 GB memory chips.
 
-### Pulse 16 Slice
+### Pulse 16e
 
 - Own: one big lens standing alone in the glass (no camera island), notch, narrow board along the right edge with its own modem chips, long battery, no ring of magnets, black and white only.
 
-### Pulse 17 and 17 Slice
+### Pulse 17 and 17e
 
 - Pulse 17: taller and 0.2 mm thicker body, larger picture in thin black edges, two 48 MP cameras, newer processor, five soft colours, 256 or 512 GB. Its insides follow the Pulse 16: for the real one only opening, battery and screen guides exist.
-- Pulse 17 Slice: the 16 Slice with a magnet ring in the back, newer processor, soft pink as a third colour.
+- Pulse 17e: the 16e with a magnet ring in the back, newer processor, soft pink as a third colour.
 - Corrected at the same time: the black edge around the picture of the Pulse 15 and 16 pairs is now 3.25 mm (was 2.6), worked out from the real screen size.
 
-### Pulse 17 Peel
+### Pulse Air
 
 - Only 5.6 mm thick, polished metal sides, a raised glass bar across the whole top with one tall lens. No SIM tray, one single speaker (at the top), one single main board with chips on both faces, a wide battery in a bare metal can with a step and a tongue.
 - 256, 512 GB or 1 TB, always with a 12 GB memory chip. Four colours.
 - The flat cable of the charge port runs under the battery, so the battery has to come out before the port. The real one is not documented there: this is an estimate.
 - Chip labels now use a second shared texture (the first one is full); a phone only loads the sheets it uses.
 
-### Pulse 16 Nectar pair (phones 13 and 14)
+### Pulse 16 Pro pair (phones 13 and 14)
 
 - Opens from the back. A steel block holds all three cameras, with the depth sensor beside it. A tall board in two layers runs down the right side.
 - The small one has a shiny metal battery, the big one a black pouch, like the real pair.
 - No SIM tray (the version sold without one).
 - Different from the real ones: the board screws are cross screws of 2.9 mm (real: hexagon standoffs of 3.4 to 4.5 mm), the motor has no steel cover, and the depth sensor stays in the frame.
 
-### Pulse 14 Nectar pair (phones 15 and 16)
+### Pulse 14 Pro pair (phones 15 and 16)
 
-- Built on the Pulse 15 Nectar: same places for the parts inside, because the repair photos show the same arrangement.
+- Built on the Pulse 15 Pro: same places for the parts inside, because the repair photos show the same arrangement.
 - Own polished steel sides, silent switch, old Pip port, wider black edges, chips, memory (6 GB), battery and screw lengths.
 - Different from the real ones: six screws in the board cover (real: eight), and no hexagon standoff at the motor.
 
-### Pulse 17 Nectar pair (phones 17 and 18)
+### Pulse 17 Pro pair (phones 17 and 18)
 
 - **A new kind of body.** Milled from one piece of metal: rounded back edges, a camera housing across the full width that is part of the body, and a glass pane let into the back that comes off by itself with the charging coil. See `pulse17nectar-back.jpg` and `pulse17nectar-pane.jpg`.
 - **Battery in a steel tray.** Fourteen small screws (fifteen on the big one) hold it. The tray also covers the cameras and the board, so it has to come out before almost any other repair. `-open.jpg` is with the tray, `-under.jpg` without it.
@@ -100,13 +105,13 @@ All phones:
 - The big one has its own board texture (longer arm) and a 2 TB version.
 - **All phones:** the small label on the processor's metal cover is now square, so its text is no longer cut off.
 
-### Pulse 18 Nectar pair (phones 19 and 20)
+### Pulse 18 Pro pair (phones 19 and 20)
 
-- Same body as the 17 Nectars, but with a shorter dark cut-out in the screen and a front camera set that reaches into the top left corner on a steel arm.
+- Same body as the 17 Pros, but with a shorter dark cut-out in the screen and a front camera set that reaches into the top left corner on a steel arm.
 - The battery tray covers the full width. It has two windows for the plugs and thirteen screws (fourteen on the big one).
 - **Partly a guess:** at the time of building only the screen, back glass and battery repairs of the copied phone were documented. The board, cameras, speakers and their screw lengths follow the year before.
 
-### Pulse 13 Nectar pair (phones 21 and 22)
+### Pulse 13 Pro pair (phones 21 and 22)
 
 - Measured on repair photos: L-shaped battery, short main board with two steel covers, SIM reader soldered on.
 - **New part: a steel cover over the rear cameras** with its own five screws. It has to come off before the cameras. See `pulse13nectar-open.jpg` (with covers) and `-under.jpg` (without).
@@ -124,6 +129,15 @@ All phones:
 - Every size measured on a straight photo of the real one opened.
 - **New: the ear speaker is screwed to the back of the screen** (four screws) and shares a cable with the light sensor. When you swap the screen, you have to move it over. See `pulse12-lid.jpg`.
 - The wide older notch, with the ear speaker slit cut through the glass.
+
+### Milkyway 20: a new way of building
+The first phone of the second maker (Samwich). It comes apart in another order: back glass, charging coil on its steel plate (5 screws), lower cover with the loudspeaker (5 screws), two long cables, upper cover (4 screws), then the main board with the cameras still on it. New pieces the repair rules now know: two long cables, a shield over the memory and storage chips that has to be heated off first, a small board with the charge port, and a SIM tray in the top edge that also takes a memory card. The colours and the wallpaper are my own picks.
+
+### Milkyway 20 Plus: more than a bigger copy
+Same order of taking apart as the Milkyway 20, but its own main board, a fourth camera that measures distance, a coil with its own plug, and three small aerials for fast radio (two on the sides behind screws, one glued on the board). Measured from five straightened repair photos. One screw of the lower cover sits 1.5 mm lower than in the real one, so the cover does not touch the battery.
+
+### Milkyway 20 Ultra: the first folded zoom camera
+Its zoom camera lies on its side in the phone. New in the builder: a square window with a frame, a dark shaft and a slanted mirror under it, and the long steel camera box inside. The processor, memory and storage sit on the screen side of the board under one steel shield, so the board has to come out first. Measured from five straightened repair photos. The real board is a stack of two soldered together; ours is one board with parts on both sides.
 
 ### For the repair table
 

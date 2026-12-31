@@ -1,4 +1,4 @@
-// Mango Pulse 14 Jumbo (names.companies.mango.devices.pulse14jumbo): the body and insides of the Pulse 15 Jumbo with everything that makes a phone a Pulse 14.
+// Mango Pulse 14 Plus (names.companies.mango.devices.pulse14jumbo): the body and insides of the Pulse 15 Plus with everything that makes a phone a Pulse 14.
 import { resize } from '../resize.js';
 import { older } from './pulse14.js';
 import { spec as newer } from './pulse15jumbo.js';

@@ -1,4 +1,4 @@
-// Mango Pulse 12 Nectar (names.companies.mango.devices.pulse12nectar): the top model of its year. As in the real pair it shares body size, main board, battery and small parts with the Pulse 12;
+// Mango Pulse 12 Pro (names.companies.mango.devices.pulse12nectar): the top model of its year. As in the real pair it shares body size, main board, battery and small parts with the Pulse 12;
 // steel frame, matte back, three rear cameras with depth sensor, more memory and the cover over the cameras are its own.
 import { spec as base } from './pulse12.js';
 

@@ -1,4 +1,4 @@
-// Mango Pulse 17 Peel (names.companies.mango.devices.pulse17peel): the very thin one. Opens from the back. Board, camera and the only speaker sit in the top
+// Mango Pulse Air (names.companies.mango.devices.pulse17peel): the very thin one. Opens from the back. Board, camera and the only speaker sit in the top
 // third behind a glass bar, a wide battery in a metal can fills the rest. No SIM tray. Views and signs as in pulse15.js. Millimetres.
 import { spec as older } from './pulse15.js';
 import { screwsOf } from '../resize.js';

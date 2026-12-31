@@ -67,9 +67,9 @@ export function soot(k, r) {
   const q = rng(Math.round(r * 50)); for (let i = 0; i < 26; i++) { const a = q() * TAU, d = r * (1 + 0.6 * q() ** 2), s = 0.03 + 0.07 * q(); k.m('phone_soot').slab(move(circle(s, 8), d * Math.cos(a), d * Math.sin(a)), 0, 0.012, 0.002, { seg: 1 }); }
 }
 // Shield can: thin folded tin with a soldered frame. holes: vents
-export function can(k, { w, h, t = 1.2, outline, vents = [[-0.3, 0.3], [0.32, -0.28]], print }) {
+export function can(k, { w, h, t = 1.2, outline, vents = [[-0.3, 0.3], [0.32, -0.28]], pits = [], print }) {
   const o = outline ? roundPoly(outline, 0.35, 3) : roundRect(w, h, 0.4, 4), m = k.m('shield_can'), box = outline ? null : [w, h];
-  const holes = box ? vents.map(([x, y]) => move(circle(0.28, 12), x * w, y * h)) : [];
+  const holes = box ? vents.map(([x, y]) => move(circle(0.28, 12), x * w, y * h)) : pits.map(([x, y]) => move(circle(0.28, 12), x, y)); // pits: vent holes of a shaped shield, in mm
   m.loft(o, new Path(-0.12, 0.1).line(0, 0.1).line(0, t - 0.15).arc('z', -0.15, t, 3)).cap(offset(o, -0.15), holes, t).loft(o, new Path(-0.12, t - 0.1).line(-0.12, 0.1)).cap(offset(o, -0.12), holes, t - 0.1, false);
   for (const v of holes) m.loft(v, new Path(0, t).line(0, t - 0.1));
   k.m('solder').loft(o, new Path(0.22, 0).arc('d', 0, 0.16, 2).line(-0.14, 0.16).line(-0.14, 0).line(0.22, 0));

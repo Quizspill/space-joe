@@ -1,4 +1,4 @@
-// Mango Pulse 17 Nectar (names.companies.mango.devices.pulse17nectar): the top model of its year, in a body milled from one piece of light metal.
+// Mango Pulse 17 Pro (names.companies.mango.devices.pulse17nectar): the top model of its year, in a body milled from one piece of light metal.
 // The back is metal too, with a glass pane let into it that comes off by itself. Inside, the battery sits in a big screwed steel tray that also covers
 // the cameras and the board. Opens from the front. Millimetres, phone space seen from the front; camera housing and pane are seen from behind.
 import { spec as nectar } from './pulse15nectar.js';

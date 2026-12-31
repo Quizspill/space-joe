@@ -1,4 +1,4 @@
-// Mango Pulse 18 Nectar (names.companies.mango.devices.pulse18nectar): the body of the Pulse 17 Nectar with a shorter camera cut-out in the screen, a camera set
+// Mango Pulse 18 Pro (names.companies.mango.devices.pulse18nectar): the body of the Pulse 17 Pro with a shorter camera cut-out in the screen, a camera set
 // that reaches into the top left corner, a newer processor and a battery tray over the full width with two windows for the plugs. Views and signs as in pulse17nectar.js.
 import { spec as older } from './pulse17nectar.js';
 import { screwsOf } from '../resize.js';

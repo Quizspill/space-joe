@@ -1,5 +1,5 @@
-// Mango Pulse 13 (names.companies.mango.devices.pulse13): the everyday model of its year. The Pulse 13 Bite in full size: same main board and small parts, own body, battery, screen and screw lengths.
-import { spec as small } from './pulse13bite.js';
+// Mango Pulse 13 (names.companies.mango.devices.pulse13): the everyday model of its year. The Pulse 13 mini in full size: same main board layout and small parts, own SIM reader, body, battery, screen and screw lengths.
+import { base as small } from './pulse13bite.js';
 import { jumbo } from './pulse15nectarjumbo.js';
 
 // The longer body leaves room below the board: vibration motor and loudspeaker are taller, the SIM reader sits lower.

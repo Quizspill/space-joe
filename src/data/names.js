@@ -12,37 +12,48 @@ export const names = {
 
   // Companies that make things
   companies: {
+    samwich: { // phones, the big rival of Mango
+      name: 'Samwich',
+      madeIn: 'Made by Samwich Electronics',
+      devices: {
+        milkyway20ultra: { name: 'Samwich Milkyway 20 Ultra', short: 'Milkyway 20 Ultra', modelNumber: 'SW-20C' },
+        milkyway20plus: { name: 'Samwich Milkyway 20 Plus', short: 'Milkyway 20 Plus', modelNumber: 'SW-20B' },
+        milkyway20: { name: 'Samwich Milkyway 20', short: 'Milkyway 20', modelNumber: 'SW-20A' },
+      },
+    },
     mango: { // phones and other devices (AGENTS.md C18, Nate's own example)
       name: 'Mango',
       madeIn: 'Designed by Mango in Owlsburg', // fine print on the back of its devices
       oldPlug: 'Pip', // the small flat charging plug of its older devices
       devices: {
         pulse14: { name: 'Mango Pulse 14', short: 'Pulse 14', modelNumber: 'MP14-A' },
-        pulse14jumbo: { name: 'Mango Pulse 14 Jumbo', short: 'Pulse 14 Jumbo', modelNumber: 'MP14-J' },
+        pulse14jumbo: { name: 'Mango Pulse 14 Plus', short: 'Pulse 14 Plus', modelNumber: 'MP14-J' },
         pulse15: { name: 'Mango Pulse 15', short: 'Pulse 15', modelNumber: 'MP15-A' },
-        pulse15jumbo: { name: 'Mango Pulse 15 Jumbo', short: 'Pulse 15 Jumbo', modelNumber: 'MP15-J' },
+        pulse15jumbo: { name: 'Mango Pulse 15 Plus', short: 'Pulse 15 Plus', modelNumber: 'MP15-J' },
         pulse16: { name: 'Mango Pulse 16', short: 'Pulse 16', modelNumber: 'MP16-A' },
-        pulse16jumbo: { name: 'Mango Pulse 16 Jumbo', short: 'Pulse 16 Jumbo', modelNumber: 'MP16-J' },
-        pulse16slice: { name: 'Mango Pulse 16 Slice', short: 'Pulse 16 Slice', modelNumber: 'MP16-S' },
+        pulse16jumbo: { name: 'Mango Pulse 16 Plus', short: 'Pulse 16 Plus', modelNumber: 'MP16-J' },
+        pulse16slice: { name: 'Mango Pulse 16e', short: 'Pulse 16e', modelNumber: 'MP16-S' },
         pulse17: { name: 'Mango Pulse 17', short: 'Pulse 17', modelNumber: 'MP17-A' },
-        pulse17slice: { name: 'Mango Pulse 17 Slice', short: 'Pulse 17 Slice', modelNumber: 'MP17-S' },
-        pulse17peel: { name: 'Mango Pulse 17 Peel', short: 'Pulse 17 Peel', modelNumber: 'MP17-P' },
-        pulse16nectar: { name: 'Mango Pulse 16 Nectar', short: 'Pulse 16 Nectar', modelNumber: 'MP16-N' },
-        pulse16nectarjumbo: { name: 'Mango Pulse 16 Nectar Jumbo', short: 'Pulse 16 Nectar Jumbo', modelNumber: 'MP16-NJ' },
+        pulse17slice: { name: 'Mango Pulse 17e', short: 'Pulse 17e', modelNumber: 'MP17-S' },
+        pulse17peel: { name: 'Mango Pulse Air', short: 'Pulse Air', modelNumber: 'MP17-P' },
+        pulse16nectar: { name: 'Mango Pulse 16 Pro', short: 'Pulse 16 Pro', modelNumber: 'MP16-N' },
+        pulse16nectarjumbo: { name: 'Mango Pulse 16 Pro Max', short: 'Pulse 16 Pro Max', modelNumber: 'MP16-NJ' },
+        pulse12bite: { name: 'Mango Pulse 12 mini', short: 'Pulse 12 mini', modelNumber: 'MP12-B' },
         pulse12: { name: 'Mango Pulse 12', short: 'Pulse 12', modelNumber: 'MP12-A' },
-        pulse12nectar: { name: 'Mango Pulse 12 Nectar', short: 'Pulse 12 Nectar', modelNumber: 'MP12-N' },
-        pulse13bite: { name: 'Mango Pulse 13 Bite', short: 'Pulse 13 Bite', modelNumber: 'MP13-B' },
+        pulse12nectar: { name: 'Mango Pulse 12 Pro', short: 'Pulse 12 Pro', modelNumber: 'MP12-N' },
+        pulse12nectarjumbo: { name: 'Mango Pulse 12 Pro Max', short: 'Pulse 12 Pro Max', modelNumber: 'MP12-NJ' },
+        pulse13bite: { name: 'Mango Pulse 13 mini', short: 'Pulse 13 mini', modelNumber: 'MP13-B' },
         pulse13: { name: 'Mango Pulse 13', short: 'Pulse 13', modelNumber: 'MP13-A' },
-        pulse13nectar: { name: 'Mango Pulse 13 Nectar', short: 'Pulse 13 Nectar', modelNumber: 'MP13-N' },
-        pulse13nectarjumbo: { name: 'Mango Pulse 13 Nectar Jumbo', short: 'Pulse 13 Nectar Jumbo', modelNumber: 'MP13-NJ' },
-        pulse14nectar: { name: 'Mango Pulse 14 Nectar', short: 'Pulse 14 Nectar', modelNumber: 'MP14-N' },
-        pulse14nectarjumbo: { name: 'Mango Pulse 14 Nectar Jumbo', short: 'Pulse 14 Nectar Jumbo', modelNumber: 'MP14-NJ' },
-        pulse17nectar: { name: 'Mango Pulse 17 Nectar', short: 'Pulse 17 Nectar', modelNumber: 'MP17-N' },
-        pulse17nectarjumbo: { name: 'Mango Pulse 17 Nectar Jumbo', short: 'Pulse 17 Nectar Jumbo', modelNumber: 'MP17-NJ' },
-        pulse18nectar: { name: 'Mango Pulse 18 Nectar', short: 'Pulse 18 Nectar', modelNumber: 'MP18-N' }, pulse18nectarjumbo: { name: 'Mango Pulse 18 Nectar Jumbo', short: 'Pulse 18 Nectar Jumbo', modelNumber: 'MP18-NJ' },
-        // size and class words for the whole line: Nectar = the top class, Jumbo = the big size
-        pulse15nectar: { name: 'Mango Pulse 15 Nectar', short: 'Pulse 15 Nectar', modelNumber: 'MP15-N' },
-        pulse15nectarjumbo: { name: 'Mango Pulse 15 Nectar Jumbo', short: 'Pulse 15 Nectar Jumbo', modelNumber: 'MP15-NJ' },
+        pulse13nectar: { name: 'Mango Pulse 13 Pro', short: 'Pulse 13 Pro', modelNumber: 'MP13-N' },
+        pulse13nectarjumbo: { name: 'Mango Pulse 13 Pro Max', short: 'Pulse 13 Pro Max', modelNumber: 'MP13-NJ' },
+        pulse14nectar: { name: 'Mango Pulse 14 Pro', short: 'Pulse 14 Pro', modelNumber: 'MP14-N' },
+        pulse14nectarjumbo: { name: 'Mango Pulse 14 Pro Max', short: 'Pulse 14 Pro Max', modelNumber: 'MP14-NJ' },
+        pulse17nectar: { name: 'Mango Pulse 17 Pro', short: 'Pulse 17 Pro', modelNumber: 'MP17-N' },
+        pulse17nectarjumbo: { name: 'Mango Pulse 17 Pro Max', short: 'Pulse 17 Pro Max', modelNumber: 'MP17-NJ' },
+        pulse18nectar: { name: 'Mango Pulse 18 Pro', short: 'Pulse 18 Pro', modelNumber: 'MP18-N' }, pulse18nectarjumbo: { name: 'Mango Pulse 18 Pro Max', short: 'Pulse 18 Pro Max', modelNumber: 'MP18-NJ' },
+        // shown words, Nate's pick: Pro, Pro Max, Plus, mini, e, Air. In the keys they are nectar, nectarjumbo, jumbo, bite, slice, peel
+        pulse15nectar: { name: 'Mango Pulse 15 Pro', short: 'Pulse 15 Pro', modelNumber: 'MP15-N' },
+        pulse15nectarjumbo: { name: 'Mango Pulse 15 Pro Max', short: 'Pulse 15 Pro Max', modelNumber: 'MP15-NJ' },
       },
     },
     zapnada: { name: 'ZAPNADA' }, // anti-static bench mats

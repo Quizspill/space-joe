@@ -1,4 +1,4 @@
-// Mango Pulse 15 Jumbo (names.companies.mango.devices.pulse15jumbo): the big sister of the Pulse 15. Same main board, camera set and front parts;
+// Mango Pulse 15 Plus (names.companies.mango.devices.pulse15jumbo): the big sister of the Pulse 15. Same main board, camera set and front parts;
 // body, battery, screen, loudspeaker, motor, port strip and screw lengths are its own. Same views and signs as in pulse15.js.
 import { resize, screwsOf, lengths } from '../resize.js';
 import { spec as small } from './pulse15.js';

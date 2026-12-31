@@ -1,4 +1,4 @@
-// Mango Pulse 17 Slice (names.companies.mango.devices.pulse17slice): the Pulse 16 Slice one year on: a ring of magnets in the back, a newer processor, more storage.
+// Mango Pulse 17e (names.companies.mango.devices.pulse17slice): the Pulse 16e one year on: a ring of magnets in the back, a newer processor, more storage.
 import { spec as older } from './pulse16slice.js';
 import { spec as sister } from './pulse16.js';
 
