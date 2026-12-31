@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as ledge20pro } from '../../models/phones/specs/ledge20pro.js';
 import { spec as ledgeplus } from '../../models/phones/specs/ledgeplus.js';
 import { spec as smallgrain17ultra } from '../../models/phones/specs/smallgrain17ultra.js';
 import { spec as smallgrain17 } from '../../models/phones/specs/smallgrain17.js';
@@ -153,6 +154,21 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_motormoth_ledge20pro', company: 'motormoth', model: 'ledge20pro', spec: ledge20pro, year: 2021, weightG: 190, chargePort: 'USB-C', waterproof: 'none',
+    price: { new: 699, usedWorking: [140, 210], broken: [30, 75] }, chip: 'QUORK SD65G', screen: { inches: 6.7, px: [1080, 2400], hz: 144, kind: 'OLED' }, cameras: { rear: ['108 MP main', '16 MP ultrawide', '8 MP folded 5x zoom'], front: '32 MP' },
+    battery: { kind: 'Li-ion pouch', mAh: 4500, volts: 3.89, fullVolts: 4.48, connection: 'ribbon', heldBy: 'glue, no pull strip' },
+    colours: { blue: 'Midnight blue', white: 'Pearl cloud', leather: 'Blue leather' },
+    own: {
+      battery: ['Wide battery in a yellow wrap with a white label', 'glue under it, and the main cable runs beneath; needs alcohol or gentle heat and a flat tool', 'ribbon', 'sell', [0.05, 0.1]], board_cover: ['Dark cover over the whole main board, with silver aerial lines, a heat sheet and the pay-by-touch loop', 'ten screws', 'contacts', 'sell', [0.01, 0.03]],
+      port_cable: ['Wide cable under the battery, from the port board to the main board', 'light glue, a plug at each end; the battery must come out first', 'ribbon', 'keep', [0.005, 0.015]], antenna_cable: ['Two thin aerial wires: black and white', 'clipped in beside the battery, small round plugs', 'ribbon', 'keep', [0.003, 0.01]],
+      earpiece: ['Ear speaker in its own opening of the board', 'light glue', 'contacts', 'sell', [0.01, 0.03]], loudspeaker: ['Lower cover with the loudspeaker under a steel plate and a printed aerial', 'six screws', 'contacts', 'sell', [0.01, 0.03]], port: ['Port board with charge port and a long arm to the right', 'the screws of its cover', 'ribbon', 'sell', [0.03, 0.06]],
+      rear_camera: ['Three rear cameras in bright steel boxes; the folded zoom is a long one lying on its side', 'glue; three plugs and the lamp plug', 'ribbon', 'sell', [0.1, 0.22]], front_camera: ['Small front camera in the middle', 'light glue', 'ribbon', 'sell', [0.03, 0.07]], buttons_left: ['Cable of the extra button on the left side', 'light glue', 'ribbon', 'keep', [0.003, 0.01]],
+    },
+    look: 'A big phone with a flat screen, a small camera hole in the middle and a shiny back that curves softly at its sides, with a moth in a thin ring. The camera plate is a tall rounded rectangle whose left half stands a step higher; it carries a square window above two round lenses in bright rings. Beside them 108MP runs upwards in white, with a small hole and a long lamp under it. One version has a blue back that feels like leather. The power button on the right is long and flat because it reads fingerprints, and there is an extra button on the left. Inside, one dark cover with silver aerial lines lies over the whole board. The battery is yellow with a white label and the main cable runs under it. The lower cover has a steel plate over the loudspeaker, and a round vibration motor sits in the corner.',
+    unverified: { 'main board': 'Not seen. Its outline follows the frame, its screw posts and its openings; the parts on it are laid out by us with the same kinds of chips.', 'upper cover': 'Not seen; made in the style of the Ledge+.', 'plug places': 'Where the plugs of the battery, cameras and side buttons sit on the main board is judged.', 'screen cable': 'In the real phone it is longer than ours.', 'camera boxes': 'Placed after the pockets in the frame and the lenses outside.', 'aerial wires': 'Their plugs on the port board are measured, the rest is judged.', 'holes in the edges': 'The speaker holes are counted in a photo, the others are judged.', 'leather grain': 'The real one is pressed with fine crossing lines.', 'white back': 'The real one changes colour with the light; ours does not.', colours: 'Colour shades are judged from pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S466', 'S467'], teardown: ['S468'], battery: ['S468'], outside: ['S469', 'S468'], board: ['S468'], portBoard: ['S468'], colours: ['S468'] },
+  }),
   sheet({
     id: 'phn_motormoth_ledgeplus', company: 'motormoth', model: 'ledgeplus', spec: ledgeplus, year: 2020, weightG: 203, chargePort: 'USB-C', waterproof: 'none',
     price: { new: 999, usedWorking: [120, 190], broken: [25, 65] }, chip: 'QUORK SD65G', screen: { inches: 6.7, px: [1080, 2340], hz: 90, kind: 'OLED' }, cameras: { rear: ['108 MP main', '16 MP ultrawide', '8 MP tele 3x'], front: '25 MP' },

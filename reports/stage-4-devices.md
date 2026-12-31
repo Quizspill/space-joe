@@ -84,6 +84,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 78. Smallgrain 17 | black, ice blue, forest green, pale pink; 12/256, 12/512 | `smallgrain17-*.jpg` | 493 | 509,178 / 304,818 / 19,148 |
 | 79. Smallgrain 17 Ultra | black, white, speckled green; 16/512, 16/1024 | `smallgrain17ultra-*.jpg` | 533 | 523,768 / 320,672 / 19,636 |
 | 80. Motormoth Ledge+ | storm grey, dark cherry; 12/256 | `ledgeplus-*.jpg` | 428 | 573,444 / 313,380 / 17,962 |
+| 81. Motormoth Ledge 20 Pro | blue, white, leather; 8/128, 8/256, 12/256 | `ledge20pro-*.jpg` | 406 | 539,340 / 290,404 / 18,024 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 

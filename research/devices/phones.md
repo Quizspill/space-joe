@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Motormoth Ledge 20 Pro | 2021 | $699 | $140 to $210 | $30 to $75 | 76 x 163 x 7.99 mm | 4500 mAh | 128, 256, 256 GB |
 | Motormoth Ledge+ | 2020 | $999 | $120 to $190 | $25 to $65 | 71.4 x 161.1 x 9.6 mm | 5000 mAh | 256 GB |
 | Smallgrain 17 Ultra | 2026 | $1499 | $980 to $1240 | $260 to $480 | 77.6 x 162.9 x 8.29 mm | 6000 mAh | 256, 512 GB |
 | Smallgrain 17 | 2026 | $999 | $620 to $800 | $180 to $320 | 71.8 x 151.1 x 8.06 mm | 6330 mAh | 256, 512 GB |
@@ -132,6 +133,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Motormoth Ledge 20 Pro (2021, model MM-20P)
+
+A big phone with a flat screen, a small camera hole in the middle and a shiny back that curves softly at its sides, with a moth in a thin ring. The camera plate is a tall rounded rectangle whose left half stands a step higher; it carries a square window above two round lenses in bright rings. Beside them 108MP runs upwards in white, with a small hole and a long lamp under it. One version has a blue back that feels like leather. The power button on the right is long and flat because it reads fingerprints, and there is an extra button on the left. Inside, one dark cover with silver aerial lines lies over the whole board. The battery is yellow with a white label and the main cable runs under it. The lower cover has a steel plate over the loudspeaker, and a round vibration motor sits in the corner.
+
+- **Outside:** 76 x 163 x 7.99 mm, 190 g, USB-C, none. Colours: Midnight blue, Pearl cloud, Blue leather.
+- **Screen:** 6.7 inch OLED, 1080 x 2400, 144 Hz. **Cameras:** 108 MP main, 16 MP ultrawide, 8 MP folded 5x zoom; front 32 MP.
+- **Chip:** QUORK SD65G, 8 GB RAM. **Battery:** Li-ion pouch, 4500 mAh, 3.89 V (full 4.48 V), held by glue, no pull strip.
+- **Opens from:** the back. **Screws:** 10 x PH000 3.4 mm (dark cover over the whole main board, with silver aerial lines, a heat sheet and the pay-by-touch loop); 1 x PH000 2.8 mm (main board); 6 x PH000 3.4 mm (lower cover with the loudspeaker under a steel plate and a printed aerial).
+- **Parts:** Metal frame with middle plate $4-11; Screen with display $28-59; Screen seal $0-0; Back glass with camera housing $4-11; Dark cover over the whole main board, with silver aerial lines, a heat sheet and the pay-by-touch loop $1.5-4; Wide battery in a yellow wrap with a white label $7-14; Three rear cameras in bright steel boxes; the folded zoom is a long one lying on its side $14-31; Small front camera in the middle $4-10; Ear speaker in its own opening of the board $1.5-4; Lower cover with the loudspeaker under a steel plate and a printed aerial $1.5-4; Vibration motor $1.5-3; Port board with charge port and a long arm to the right $4-8.5; Wide cable under the battery, from the port board to the main board $0.5-2; Two thin aerial wires: black and white $0.5-1.5; Cable of the extra button on the left side $0.5-1.5; Right button strip $0.5-3; SIM tray $0.5-1.5; SIM reader $0.5-1.5; Main board $28-56; Steel shield over the main chips $0-0.5; Memory (RAM) chip $4-8.5; Storage chip $4-11; Power chip $1.5-4; Charging chip $0.5-2.
+- **UNVERIFIED:** main board: Not seen. Its outline follows the frame, its screw posts and its openings; the parts on it are laid out by us with the same kinds of chips. upper cover: Not seen; made in the style of the Ledge+. plug places: Where the plugs of the battery, cameras and side buttons sit on the main board is judged. screen cable: In the real phone it is longer than ours. camera boxes: Placed after the pockets in the frame and the lenses outside. aerial wires: Their plugs on the port board are measured, the rest is judged. holes in the edges: The speaker holes are counted in a photo, the others are judged. leather grain: The real one is pressed with fine crossing lines. white back: The real one changes colour with the light; ours does not. colours: Colour shades are judged from pictures. price: START VALUE.
+- **Sources:** specs S466 S467; teardown S468; battery S468; outside S469 S468; board S468; portBoard S468; colours S468
 
 ## Motormoth Ledge+ (2020, model MM-01P)
 
@@ -1564,3 +1577,7 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S463 | First phone of the moth company, 2020: cameras, headphone jack; read through a web search | https://m.gsmarena.com/motorola_edge+_(2020)-10119.php |
 | S464 | First phone of the moth company, 2020: battery repair guide: 13 photos of the back, the covers, the cable, the battery, both boards and the empty frame; flattened and measured, screws counted | https://www.ifixit.com/Guide/Motorola+Edge+Plus+2020+Battery+Replacement/183938 |
 | S465 | First phone of the moth company, 2020: shop photos of 7 parts: frame with screen, port board, battery, coil, heat sheet, two cables | https://2repair.parts/category/motorola-xt2061-moto-edge-plus-1087 |
+| S466 | Big phone of the moth company, 2021: size, weight, battery, storage, cameras, SIM; read through a web search | https://www.gsmarena.com/motorola_edge_20_pro-11004.php |
+| S467 | Big phone of the moth company, 2021: weight, memory sizes, screen; read through a web search | https://www.phonearena.com/phones/Motorola-Edge-20-Pro_id11787 |
+| S468 | Big phone of the moth company, 2021: shop photos of 9 parts: frame with screen from behind (flattened and measured: screw posts, pockets, openings), port board, lower cover, battery, front camera, three backs | https://2repair.parts/category/lenovo-motorola-xt2153-edge-20-pro-921 |
+| S469 | Big phone of the moth company, 2021: review photos: back at an angle (flattened and measured: camera plate, lenses, lamp, logo, speaker holes), front | https://www.t3.com/au/reviews/motorola-edge-20-pro-review |

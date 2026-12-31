@@ -17,6 +17,7 @@ export const names = {
       madeIn: 'Designed by Motormoth',
       devices: {
         ledgeplus: { name: 'Motormoth Ledge+', short: 'Ledge+', modelNumber: 'MM-01P' },
+        ledge20pro: { name: 'Motormoth Ledge 20 Pro', short: 'Ledge 20 Pro', modelNumber: 'MM-20P' },
       },
     },
     smallgrain: { // phones, much phone for little money
