@@ -1,4 +1,5 @@
 // Self-check for the material library. Run from anywhere: node src/materials/library.check.mjs [folder for PNGs]
+// Quick run on some groups only: ONLY='pulse14|pulse16nectar$' node src/materials/library.check.mjs. Before a stage report, run it whole.
 // Text needs a real browser canvas, so this starts headless Chromium (Playwright) on a private local server.
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -25,7 +26,7 @@ import { buildStreet } from '../models/house/street.js';
 import { phones } from '../data/devices/phones.js';
 import { buildPhoneModel, phoneFaults } from '../models/phones/phone-model.js';
 
-const root = fileURLToPath(new URL('../../', import.meta.url)), outDir = process.argv[2];
+const root = fileURLToPath(new URL('../../', import.meta.url)), outDir = process.argv[2], only = new RegExp(process.env.ONLY ?? '');
 const contract = await readFile(join(root, 'src/CONTRACT.md'), 'utf8');
 const ids = [...contract.matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]);
 if (ids.length < 18) throw new Error(`Only found ${ids.length} material ids in CONTRACT.md`);
@@ -44,8 +45,10 @@ const groups = {
   garage: roomIds(buildGarage()),
   house: roomIds(buildHouse()),
   street: roomIds(buildStreet()),
-  ...Object.fromEntries(await Promise.all(phones.map(async (s) => { const { spec } = await import(`../models/phones/specs/${s.model}.js`), build = (o) => buildPhoneModel(spec, o); return [s.id, usedBy(build({}), build({ on: true }), build({ far: true }), ...phoneFaults().map((f) => build({ faults: [f], on: true })))]; }))),
+  ...Object.fromEntries(await Promise.all(phones.filter((s) => only.test(s.id)).map(async (s) => { const { spec } = await import(`../models/phones/specs/${s.model}.js`), build = (o) => buildPhoneModel(spec, o); return [s.id, usedBy(build({}), build({ on: true }), build({ far: true }), ...phoneFaults().map((f) => build({ faults: [f], on: true })))]; }))),
 };
+
+for (const k of Object.keys(groups)) if (k !== 'phone' && !only.test(k)) delete groups[k];
 
 const server = createServer(async (q, s) => {
   const path = new URL(q.url, 'http://x').pathname;

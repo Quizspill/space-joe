@@ -15,6 +15,21 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 9. Mango Pulse 16 Slice | cheaper model of early 2025 | `pulse16slice-*.jpg` | 325 | 427,808 / 246,816 / 17,614 |
 | 10. Mango Pulse 17 | 2025 base model | `pulse17-*.jpg` | 353 | 524,628 / 297,556 / 18,520 |
 | 11. Mango Pulse 17 Slice | cheaper model of early 2026 | `pulse17slice-*.jpg` | 326 | 428,216 / 247,224 / 17,614 |
+| 12. Mango Pulse 17 Peel | very thin model of 2025 | `pulse17peel-*.jpg` | 292 | 360,448 / 204,384 / 15,002 |
+| 13. Mango Pulse 16 Nectar | top model of its year, opens from the back, metal battery, three big lenses | `pulse16nectar-*.jpg` | 366 | 470,176 / 268,652 / 18,122 |
+| 14. Mango Pulse 16 Nectar Jumbo | big sister, own battery, body and screw lengths | `pulse16nectarjumbo-*.jpg` | 366 | 471,212 / 269,760 / 18,122 |
+| 15. Mango Pulse 14 Nectar | polished steel sides, silent switch, old port, opens from the front | `pulse14nectar-*.jpg` | 339 | 518,924 / 273,812 / 19,754 |
+| 16. Mango Pulse 14 Nectar Jumbo | big sister, own battery and body | `pulse14nectarjumbo-*.jpg` | 339 | 519,936 / 274,716 / 19,754 |
+| 17. Mango Pulse 17 Nectar | metal body, glass pane in the back, battery in a screwed tray | `pulse17nectar-*.jpg` | 348 | 446,936 / 258,820 / 19,662 |
+| 18. Mango Pulse 17 Nectar Jumbo | big sister, own battery, board and body | `pulse17nectarjumbo-*.jpg` | 349 | 459,828 / 265,268 / 19,662 |
+| 19. Mango Pulse 18 Nectar | short cut-out, full-width battery tray, newest chip | `pulse18nectar-*.jpg` | 350 | 442,584 / 255,476 / 19,662 |
+| 20. Mango Pulse 18 Nectar Jumbo | big sister | `pulse18nectarjumbo-*.jpg` | 351 | 462,000 / 264,560 / 19,662 |
+| 21. Mango Pulse 13 Nectar | notch, camera cover, two board covers | `pulse13nectar-*.jpg` | 347 | 515,828 / 277,080 / 19,242 |
+| 22. Mango Pulse 13 Nectar Jumbo | big sister, much larger battery | `pulse13nectarjumbo-*.jpg` | 347 | 516,580 / 277,832 / 19,242 |
+| 23. Mango Pulse 13 Bite | mini, two cameras on a diagonal, separate SIM reader | `pulse13bite-*.jpg` | 338 | 386,248 / 217,680 / 17,232 |
+| 24. Mango Pulse 13 | everyday model of its year | `pulse13-*.jpg` | 338 | 388,004 / 219,256 / 17,232 |
+| 25. Mango Pulse 12 | wide notch, ear speaker on the screen | `pulse12-*.jpg` | 342 | 452,308 / 250,560 / 17,592 |
+| 26. Mango Pulse 12 Nectar | steel frame, three cameras, depth sensor; shares board and battery with the Pulse 12 | `pulse12nectar-*.jpg` | 354 | 472,356 / 256,904 / 18,978 |
 
 **Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB). The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
 
@@ -56,6 +71,59 @@ All phones:
 - Pulse 17: taller and 0.2 mm thicker body, larger picture in thin black edges, two 48 MP cameras, newer processor, five soft colours, 256 or 512 GB. Its insides follow the Pulse 16: for the real one only opening, battery and screen guides exist.
 - Pulse 17 Slice: the 16 Slice with a magnet ring in the back, newer processor, soft pink as a third colour.
 - Corrected at the same time: the black edge around the picture of the Pulse 15 and 16 pairs is now 3.25 mm (was 2.6), worked out from the real screen size.
+
+### Pulse 17 Peel
+
+- Only 5.6 mm thick, polished metal sides, a raised glass bar across the whole top with one tall lens. No SIM tray, one single speaker (at the top), one single main board with chips on both faces, a wide battery in a bare metal can with a step and a tongue.
+- 256, 512 GB or 1 TB, always with a 12 GB memory chip. Four colours.
+- The flat cable of the charge port runs under the battery, so the battery has to come out before the port. The real one is not documented there: this is an estimate.
+- Chip labels now use a second shared texture (the first one is full); a phone only loads the sheets it uses.
+
+### Pulse 16 Nectar pair (phones 13 and 14)
+
+- Opens from the back. A steel block holds all three cameras, with the depth sensor beside it. A tall board in two layers runs down the right side.
+- The small one has a shiny metal battery, the big one a black pouch, like the real pair.
+- No SIM tray (the version sold without one).
+- Different from the real ones: the board screws are cross screws of 2.9 mm (real: hexagon standoffs of 3.4 to 4.5 mm), the motor has no steel cover, and the depth sensor stays in the frame.
+
+### Pulse 14 Nectar pair (phones 15 and 16)
+
+- Built on the Pulse 15 Nectar: same places for the parts inside, because the repair photos show the same arrangement.
+- Own polished steel sides, silent switch, old Pip port, wider black edges, chips, memory (6 GB), battery and screw lengths.
+- Different from the real ones: six screws in the board cover (real: eight), and no hexagon standoff at the motor.
+
+### Pulse 17 Nectar pair (phones 17 and 18)
+
+- **A new kind of body.** Milled from one piece of metal: rounded back edges, a camera housing across the full width that is part of the body, and a glass pane let into the back that comes off by itself with the charging coil. See `pulse17nectar-back.jpg` and `pulse17nectar-pane.jpg`.
+- **Battery in a steel tray.** Fourteen small screws (fifteen on the big one) hold it. The tray also covers the cameras and the board, so it has to come out before almost any other repair. `-open.jpg` is with the tray, `-under.jpg` without it.
+- **Cracked camera glass** belongs to the body here, not to the glass pane.
+- The big one has its own board texture (longer arm) and a 2 TB version.
+- **All phones:** the small label on the processor's metal cover is now square, so its text is no longer cut off.
+
+### Pulse 18 Nectar pair (phones 19 and 20)
+
+- Same body as the 17 Nectars, but with a shorter dark cut-out in the screen and a front camera set that reaches into the top left corner on a steel arm.
+- The battery tray covers the full width. It has two windows for the plugs and thirteen screws (fourteen on the big one).
+- **Partly a guess:** at the time of building only the screen, back glass and battery repairs of the copied phone were documented. The board, cameras, speakers and their screw lengths follow the year before.
+
+### Pulse 13 Nectar pair (phones 21 and 22)
+
+- Measured on repair photos: L-shaped battery, short main board with two steel covers, SIM reader soldered on.
+- **New part: a steel cover over the rear cameras** with its own five screws. It has to come off before the cameras. See `pulse13nectar-open.jpg` (with covers) and `-under.jpg` (without).
+- A plug can now only be pulled when the exact cover that lies on it is off. This goes for every phone that opens like this.
+- The far-away version of every phone no longer carries the hidden SIM drawer (about 1,150 triangles less each).
+
+### Pulse 13 pair (phones 23 and 24)
+
+- Straight battery, narrow board on the left, steel cover over the two rear cameras.
+- **New: the SIM reader is its own part**, with two screws and its own cable. On newer phones it is soldered to the board.
+- Both use the same main board. The normal one has a taller vibration motor and loudspeaker.
+
+### Pulse 12 (phone 25)
+
+- Every size measured on a straight photo of the real one opened.
+- **New: the ear speaker is screwed to the back of the screen** (four screws) and shares a cable with the light sensor. When you swap the screen, you have to move it over. See `pulse12-lid.jpg`.
+- The wide older notch, with the ear speaker slit cut through the glass.
 
 ### For the repair table
 

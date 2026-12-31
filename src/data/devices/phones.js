@@ -14,6 +14,21 @@ import { spec as pulse16jumbo } from '../../models/phones/specs/pulse16jumbo.js'
 import { spec as pulse16slice } from '../../models/phones/specs/pulse16slice.js';
 import { spec as pulse17 } from '../../models/phones/specs/pulse17.js';
 import { spec as pulse17slice } from '../../models/phones/specs/pulse17slice.js';
+import { spec as pulse17peel } from '../../models/phones/specs/pulse17peel.js';
+import { spec as pulse16nectarjumbo } from '../../models/phones/specs/pulse16nectarjumbo.js';
+import { spec as pulse12 } from '../../models/phones/specs/pulse12.js';
+import { spec as pulse12nectar } from '../../models/phones/specs/pulse12nectar.js';
+import { spec as pulse13bite } from '../../models/phones/specs/pulse13bite.js';
+import { spec as pulse13 } from '../../models/phones/specs/pulse13.js';
+import { spec as pulse13nectar } from '../../models/phones/specs/pulse13nectar.js';
+import { spec as pulse13nectarjumbo } from '../../models/phones/specs/pulse13nectarjumbo.js';
+import { spec as pulse14nectar } from '../../models/phones/specs/pulse14nectar.js';
+import { spec as pulse14nectarjumbo } from '../../models/phones/specs/pulse14nectarjumbo.js';
+import { spec as pulse18nectar } from '../../models/phones/specs/pulse18nectar.js';
+import { spec as pulse18nectarjumbo } from '../../models/phones/specs/pulse18nectarjumbo.js';
+import { spec as pulse17nectar } from '../../models/phones/specs/pulse17nectar.js';
+import { spec as pulse17nectarjumbo } from '../../models/phones/specs/pulse17nectarjumbo.js';
+import { spec as pulse16nectar } from '../../models/phones/specs/pulse16nectar.js';
 import { spec as pulse15nectar } from '../../models/phones/specs/pulse15nectar.js';
 import { spec as pulse15nectarjumbo } from '../../models/phones/specs/pulse15nectarjumbo.js';
 
@@ -30,7 +45,7 @@ export const phoneFaultTypes = {
   bent_pins: { label: 'Bent port contacts', symptom: 'Charges one way round only, or not at all.', cause: 'A cable was forced in or something was pushed into the port.', test: 'Look at the row of contacts with a magnifier: some stand out of line.' },
   bad_port: { label: 'Broken charge port', symptom: 'The port wobbles and charging stops when the cable moves.', cause: 'The cable was pulled sideways.', test: 'Measure 5 V behind the port with a cable in, then move the cable.' },
   worn_buttons: { label: 'Worn side buttons', symptom: 'A button needs a hard press or does nothing.', cause: 'The small dome switch behind it is flat.', test: 'Press the switch itself with the phone open. No click means the button strip is worn.' },
-  blown_speaker: { label: 'Blown loudspeaker', symptom: 'Buzzing or no sound from the bottom. Calls at the ear are fine.', cause: 'Water, dust or years at full volume.', test: 'Play a tone. Then measure the speaker contacts: no reading means a broken coil.' },
+  blown_speaker: { label: 'Blown loudspeaker', symptom: 'Buzzing or no sound from the loudspeaker. An ear speaker of its own still works.', cause: 'Water, dust or years at full volume.', test: 'Play a tone. Then measure the speaker contacts: no reading means a broken coil.' },
   torn_wire: { label: 'Torn flat cable', symptom: 'One function is gone, often after someone opened it before.', cause: 'The screen was pulled off too far, too fast.', test: 'Look along each flat cable for a tear. Check the lines with the multimeter on beep.' },
   loose_plug: { label: 'Plug shaken loose', symptom: 'Works on and off, changes when pressed.', cause: 'A drop pushed a small press plug half off.', test: 'Open it and press every plug home. The fault goes away.' },
   corrosion: { label: 'Water damage', symptom: 'Odd faults that change every day. White or green crust inside.', cause: 'Dropped in water, or worn-out seals.', test: 'Open it and look at every plug and chip under the magnifier. Keep the power off until it is clean and dry.' },
@@ -52,17 +67,20 @@ const WEIGHTS = { cracked_screen: 20, bad_display: 6, dead_display: 4, cracked_b
 // part: name, how it is held, connection, harvest, value as a share of the working price (low, high)
 const PART = {
   case: ['Metal frame with middle plate', 'everything screws into it', 'none', 'sell', [0.03, 0.08]], screen: ['Screen with display', 'glue all around, two bottom screws, clips', 'ribbon', 'sell', [0.2, 0.42]], screen_seal: ['Screen seal', 'sticky on both sides, use it once', 'none', 'scrap', [0, 0]],
-  back_glass: ['Back glass with camera housing', 'glue all around', 'none', 'sell', [0.03, 0.08]], board_cover: ['Board cover', 'screws', 'none', 'keep', [0.002, 0.006]], lower_cover: ['Lower cover', 'screws', 'none', 'keep', [0.002, 0.006]], middle_cover: ['Middle cover', 'one screw and a hook', 'none', 'keep', [0.002, 0.006]], screen_cover: ['Screen plug cover', 'one screw and a hook, under the screen', 'none', 'keep', [0.002, 0.006]], sensor_cover: ['Sensor plug cover', 'one screw and a hook, under the screen', 'none', 'keep', [0.002, 0.006]], battery_strip: ['Battery pull strip', 'stretchy glue, use it once', 'none', 'scrap', [0, 0]], battery: ['Battery', 'pull strips or glue', 'ribbon', 'keep', [0.04, 0.1]],
+  back_glass: ['Back glass with camera housing', 'glue all around', 'none', 'sell', [0.03, 0.08]], board_cover: ['Board cover', 'screws', 'none', 'keep', [0.002, 0.006]], lower_cover: ['Lower cover', 'screws', 'none', 'keep', [0.002, 0.006]], middle_cover: ['Middle cover', 'screws and a hook', 'none', 'keep', [0.002, 0.006]], screen_cover: ['Screen plug cover', 'one screw and a hook, under the screen', 'none', 'keep', [0.002, 0.006]], sensor_cover: ['Sensor plug cover', 'one screw and a hook, under the screen', 'none', 'keep', [0.002, 0.006]], coil_cover: ['Charging coil plug cover', 'one screw, under the back glass', 'none', 'keep', [0.002, 0.006]], camera_cover: ['Steel cover over the rear cameras', 'screws', 'none', 'keep', [0.002, 0.006]], battery_strip: ['Battery pull strip', 'stretchy glue, use it once', 'none', 'scrap', [0, 0]], battery: ['Battery', 'pull strips or glue', 'ribbon', 'keep', [0.04, 0.1]],
   rear_camera: ['Rear cameras', 'screws', 'ribbon', 'sell', [0.08, 0.18]], front_camera: ['Front camera', 'sits in a bracket', 'ribbon', 'sell', [0.03, 0.07]], earpiece: ['Ear speaker', 'screws', 'ribbon', 'keep', [0.01, 0.03]], loudspeaker: ['Loudspeaker', 'screws', 'contacts', 'keep', [0.01, 0.03]], vibration_motor: ['Vibration motor', 'screws', 'ribbon', 'keep', [0.01, 0.02]],
   port: ['Charge port with cable board', 'screws and glue', 'ribbon', 'keep', [0.02, 0.05]], coil: ['Wireless charging coil', 'glue', 'ribbon', 'keep', [0.01, 0.03]], buttons_left: ['Left button strip', 'tape', 'ribbon', 'keep', [0.005, 0.02]], buttons_right: ['Right button strip', 'tape', 'ribbon', 'keep', [0.005, 0.02]], sim_tray: ['SIM tray', 'slides in', 'none', 'keep', [0.005, 0.01]], sim_reader: ['SIM reader', 'solder', 'soldered', 'keep', [0.004, 0.01]],
   board: ['Main board', 'screws', 'ribbon', 'sell', [0.2, 0.4]], radio_board: ['Radio board', 'solder ring under the main board', 'soldered', 'keep', [0.03, 0.08]], ram: ['Memory (RAM) chip', 'solder balls', 'soldered', 'keep', [0.03, 0.06]], storage: ['Storage chip', 'solder balls', 'soldered', 'keep', [0.03, 0.08]], power_chip: ['Power chip', 'solder balls', 'soldered', 'keep', [0.01, 0.03]], charge_chip: ['Charging chip', 'solder balls', 'soldered', 'keep', [0.005, 0.015]],
 };
 
+// a body with a metal back: cameras' windows belong to it, the glass is only a pane
+const METAL_BACK = { case: ['Metal body with camera windows', 'everything screws into it', 'none', 'sell', [0.05, 0.12]], back_glass: ['Back glass pane', 'glue all around', 'none', 'sell', [0.02, 0.05]] };
+
 function sheet({ spec: P, colours, price, ...rest }) {
-  const slots = slotsOf(P), lid = P.opens === 'back' ? 'back_glass' : 'screen', group = {};
+  const slots = slotsOf(P), lid = P.opens === 'back' ? 'back_glass' : 'screen', group = {}, tray = !!P.inside.battery.tray, pane = !!P.back.pane;
   for (const s of P.inside.screws) { const g = group[s.id] ??= { ...s, lengths: [] }; g.lengths.push(s.mm); }
   const screws = [...(P.sides.screws.length ? [{ id: 'bottom', drive: P.sides.screwDrive ?? 'P2', mm: P.sides.screwMm, count: P.sides.screws.length, holds: lid, hiddenUnder: null }] : []),
-    ...Object.values(group).map((g) => ({ id: g.id, drive: g.drive, mm: Math.max(...g.lengths), lengths: g.lengths, count: g.lengths.length, holds: g.part, hiddenUnder: g.back ? 'screen' : g.part.endsWith('cover') ? lid : P.inside.covers.some((c) => c.slot === 'board_cover') && ['board', 'rear_camera'].includes(g.part) ? 'board_cover' : lid }))];
+    ...Object.values(group).map((g) => ({ id: g.id, drive: g.drive, mm: Math.max(...g.lengths), lengths: g.lengths, count: g.lengths.length, holds: g.part, hiddenUnder: g.back ? P.inside.covers.find((c) => c.slot === g.part)?.under ?? 'screen' : g.part.endsWith('cover') ? lid : P.inside.covers.some((c) => c.slot === 'board_cover') && ['board', 'rear_camera'].includes(g.part) ? 'board_cover' : tray && g.part !== 'battery' ? 'battery' : lid }))];
   const weights = Object.entries(WEIGHTS).filter(([k]) => !(k === 'worn_buttons' && !slots.includes('buttons_right'))), total = weights.reduce((s, [, w]) => s + w, 0);
   return {
     ...rest, price, tier: 3, spec: P, opens: P.opens ?? 'front', sizeMm: { w: P.size.w, h: P.size.h, d: P.size.d },
@@ -71,9 +89,9 @@ function sheet({ spec: P, colours, price, ...rest }) {
     buttons: P.sides.buttons.map((b) => b.name.replace('button_', '').replace('_', ' ')),
     variants: [...Object.entries(colours).map(([id, label]) => ({ id, kind: 'colour', label, hex: P.colours[id].back })),
       ...P.variants.slice(1).map((v) => ({ id: v.id, kind: 'revision', label: `${v.gb} GB, ${v.ram.gb} GB RAM`, storageGB: v.gb, ramGB: v.ram.gb, priceTimes: v.priceTimes ?? 1, changes: 'Other storage or memory chip on the main board.' }))],
-    parts: slots.map((id) => { const [name, heldBy, connection, harvest, value] = PART[id]; return { id, name, count: id === 'battery_strip' ? P.inside.battery.strips.length : 1, where: ['screen', 'back_glass', 'sim_tray', 'case'].includes(id) ? 'outside' : ['ram', 'storage', 'power_chip', 'charge_chip', 'sim_reader', 'radio_board'].includes(id) ? 'on the main board' : 'inside', heldBy, connection, harvest, value: value.map((k) => Math.round(k * price.usedWorking[0] * 2) / 2) }; }),
+    parts: slots.map((id) => { const [name, heldBy, connection, harvest, value] = (pane && METAL_BACK[id]) || (tray && id === 'battery' && ['Battery in its steel tray', 'screws', ...PART.battery.slice(2)]) || (id === 'sim_reader' && P.inside.simReader.own && ['SIM reader', 'screws', 'ribbon', ...PART.sim_reader.slice(3)]) || (id === 'earpiece' && P.inside.speakers.some((s) => s.on === 'screen') && ['Ear speaker with light sensor, on the back of the screen', ...PART.earpiece.slice(1)]) || PART[id]; return { id, name, count: id === 'battery_strip' ? P.inside.battery.strips.length : 1, where: ['screen', 'back_glass', 'sim_tray', 'case'].includes(id) ? 'outside' : ['ram', 'storage', 'power_chip', 'charge_chip', 'radio_board'].includes(id) || (id === 'sim_reader' && !P.inside.simReader.own) ? 'on the main board' : 'inside', heldBy, connection, harvest, value: value.map((k) => Math.round(k * price.usedWorking[0] * 2) / 2) }; }),
     screws,
-    faults: weights.map(([type, w]) => ({ type, tier: FIX[type][0], weight: w * 100 / total, fix: HOW[type] ?? `Fit a good ${PART[FIX[type][1]][0].toLowerCase()}.` })),
+    faults: weights.map(([type, w]) => ({ type, tier: FIX[type][0], weight: w * 100 / total, fix: HOW[type] ?? `Fit a good ${(pane && type === 'cracked_lens' ? METAL_BACK.case : PART[FIX[type][1]])[0].toLowerCase()}.` })),
   };
 }
 
@@ -156,6 +174,141 @@ export const phones = [
     look: 'The plain, cheaper one: soft pink, white or black, flat metal sides, matte glass back with a single big ringed lens alone in the top left corner, a tiny microphone hole and a small lamp beside it. A notch at the top of the picture. Power button on the right; a small action button, two volume buttons and the SIM tray on the left. It opens from the back: a long battery, a narrow board on the right, one camera in the corner, a ring of magnets in the back glass.',
     unverified: { 'screws.board': 'The real ones are hexagon standoffs; ours are cross screws of 2.4 mm.', 'battery.heldBy': 'The glue of the real one lets go when a small current runs through it for a minute; ours is pulled out by its tab.', 'screws.rear_camera': 'The real one has a fourth screw for a spacer under the camera cable.', 'screws.loudspeaker': 'The real one also has a three-point screw.', sim: 'Place of the SIM tray and its reader is an estimate.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
     sources: { specs: ['S74'], opening: ['S75', 'S76'], battery: ['S77'], board: ['S78'], cameras: ['S78'], speakers: ['S79', 'S80'], motor: ['S81'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse17peel', company: 'mango', model: 'pulse17peel', spec: pulse17peel, year: 2025, weightG: 165, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 999, usedWorking: [560, 700], broken: [170, 300] }, chip: 'PIT-19', screen: { inches: 6.5, px: [1260, 2736], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main'], front: '18 MP' },
+    battery: { kind: 'Li-ion in a flat metal can', cells: 1, mAh: 3149, volts: 3.89, fullVolts: 4.5, connection: 'ribbon', heldBy: 'two glue strips with silver tabs' },
+    colours: { black: 'Space black', white: 'Cloud white', gold: 'Pale gold', blue: 'Sky blue' },
+    look: 'Startlingly thin: 5.6 mm, with polished metal sides that shine like a mirror. A raised glass bar runs across the whole top of the matte back, with one tall ringed lens at its left end and a small microphone hole and lamp at its right end. No SIM tray at all. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left. It opens from the back: board, camera and the only speaker sit in the top third, behind the glass bar; a wide, bare metal battery fills the rest.',
+    unverified: { positions: 'Only the back glass, battery and screen guides exist for the real one: what lies under the battery and at the bottom is an estimate.', 'screws.board': 'Number and length are estimates.', 'screws.rear_camera': 'Lengths are estimates.', 'screws.loudspeaker': 'Lengths are estimates.', 'screws.vibration_motor': 'Lengths are estimates.', 'battery.heldBy': 'The glue of the real one lets go when a small current runs through it for a minute; ours is pulled out by its tabs.', 'battery.volts': 'Worked out from the energy printed on it.', board: 'The real one has small extra boards for near-field radio and for the locator; ours has them on the main board.', price: 'START VALUE.' },
+    sources: { specs: ['S82'], opening: ['S83', 'S84'], battery: ['S85'], cameras: ['S85'], speakers: ['S85'], chips: ['S86'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse18nectar', company: 'mango', model: 'pulse18nectar', spec: pulse18nectar, year: 2026, weightG: 211, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1199, usedWorking: [960, 1120], broken: [300, 520] }, chip: 'PIT-20N', screen: { inches: 6.3, px: [1206, 2622], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '48 MP ultrawide', '48 MP 4x folded tele'], front: '18 MP' },
+    battery: { kind: 'Li-ion in a steel tray', cells: 1, mAh: 4288, volts: 3.9, fullVolts: 4.5, connection: 'ribbon', heldBy: 'thirteen screws' },
+    colours: { black: 'Black', silver: 'Silver', glacier: 'Glacier blue', burgundy: 'Burgundy' },
+    look: 'A short dark cut-out for the front camera in the screen. A body milled from one piece of matte light metal with softly rounded back edges. A raised camera housing with large round corners runs across the full width of the back and is part of the body: three big ringed lenses with a mechanical iris in the main one, in a triangle on the left, a lamp, a tiny microphone and a dark depth sensor on the right. Below it a separate matte glass pane with the brand mark is let into the metal. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left; no SIM tray. The back pane comes off by itself with the charging coil; everything else is reached from the front, under a big steel battery tray.',
+    unverified: { 'screws.battery': 'The real ones have a six-lobe head of size 4IP; ours are cross screws.', 'screws.loudspeaker': 'The real one has a sixth screw in the bottom edge.', 'screws.vibration_motor': 'The real one also holds an antenna strip and a ground clip with five small screws.', 'screws.port': 'The real one has about ten small screws; ours has two.', 'screws.board': 'Length not found; ours are 2.6 mm.', insides: 'Only the battery and glass repairs were documented when this was built; the parts under the tray follow the model of the year before.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
+    sources: { specs: ['S127'], opening: ['S128', 'S129'], battery: ['S130'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse18nectarjumbo', company: 'mango', model: 'pulse18nectarjumbo', spec: pulse18nectarjumbo, year: 2026, weightG: 249, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1299, usedWorking: [1040, 1210], broken: [330, 570] }, chip: 'PIT-20N', screen: { inches: 6.9, px: [1320, 2868], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '48 MP ultrawide', '48 MP 4x folded tele'], front: '18 MP' },
+    battery: { kind: 'Li-ion in a steel tray', cells: 1, mAh: 5567, volts: 3.9, fullVolts: 4.5, connection: 'ribbon', heldBy: 'fourteen screws' },
+    colours: { black: 'Black', silver: 'Silver', glacier: 'Glacier blue', burgundy: 'Burgundy' },
+    look: 'The large one, with a short dark cut-out for the front camera in the screen. A body milled from one piece of matte light metal with softly rounded back edges. A raised camera housing with large round corners runs across the full width of the back and is part of the body: three big ringed lenses with a mechanical iris in the main one, in a triangle on the left, a lamp, a tiny microphone and a dark depth sensor on the right. Below it a separate matte glass pane with the brand mark is let into the metal. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left; no SIM tray. The back pane comes off by itself with the charging coil; everything else is reached from the front, under a big steel battery tray.',
+    unverified: { 'screws.battery': 'The real ones have a six-lobe head of size 4IP; ours are cross screws.', 'screws.loudspeaker': 'The real one has a sixth screw in the bottom edge.', 'screws.vibration_motor': 'The real one also holds an antenna strip and a ground clip with five small screws.', 'screws.port': 'The real one has about ten small screws; ours has two.', 'screws.board': 'Length not found; ours are 2.6 mm.', insides: 'Only the battery and glass repairs were documented when this was built; the parts under the tray follow the model of the year before.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
+    sources: { specs: ['S131'], opening: ['S132'], battery: ['S133'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse17nectar', company: 'mango', model: 'pulse17nectar', spec: pulse17nectar, year: 2025, weightG: 206, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1099, usedWorking: [780, 930], broken: [240, 430] }, chip: 'PIT-19N', screen: { inches: 6.3, px: [1206, 2622], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '48 MP ultrawide', '48 MP 4x folded tele'], front: '18 MP' },
+    battery: { kind: 'Li-ion in a steel tray', cells: 1, mAh: 4252, volts: 3.9, fullVolts: 4.5, connection: 'ribbon', heldBy: 'fourteen screws' },
+    colours: { silver: 'Silver', orange: 'Bright orange', deepblue: 'Deep blue' },
+    look: 'A body milled from one piece of matte light metal with softly rounded back edges. A raised camera housing with large round corners runs across the full width of the back and is part of the body: three big ringed lenses in a triangle on the left, a lamp, a tiny microphone and a dark depth sensor on the right. Below it a separate matte glass pane with the brand mark is let into the metal. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left; no SIM tray. The back pane comes off by itself with the charging coil; everything else is reached from the front, under a big steel battery tray.',
+    unverified: { 'screws.battery': 'The real ones have a six-lobe head of size 4IP; ours are cross screws.', 'screws.loudspeaker': 'The real one has a sixth screw in the bottom edge.', 'screws.vibration_motor': 'The real one also holds an antenna strip and a ground clip with five small screws.', 'screws.port': 'The real one has about ten small screws; ours has two.', 'screws.board': 'Length not found; ours are 2.6 mm.', covers: 'The real one has four more small plug covers with one screw each.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
+    sources: { specs: ['S107'], opening: ['S108', 'S110'], battery: ['S109'], board: ['S111'], cameras: ['S112', 'S113'], speakers: ['S114', 'S115'], motor: ['S116'], port: ['S117'], chips: ['S118'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse17nectarjumbo', company: 'mango', model: 'pulse17nectarjumbo', spec: pulse17nectarjumbo, year: 2025, weightG: 233, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1199, usedWorking: [860, 1030], broken: [270, 480] }, chip: 'PIT-19N', screen: { inches: 6.9, px: [1320, 2868], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '48 MP ultrawide', '48 MP 4x folded tele'], front: '18 MP' },
+    battery: { kind: 'Li-ion in a steel tray', cells: 1, mAh: 5088, volts: 3.9, fullVolts: 4.5, connection: 'ribbon', heldBy: 'fifteen screws' },
+    colours: { silver: 'Silver', orange: 'Bright orange', deepblue: 'Deep blue' },
+    look: 'The large one: a body milled from one piece of matte light metal with softly rounded back edges. A raised camera housing with large round corners runs across the full width of the back and is part of the body: three big ringed lenses in a triangle on the left, a lamp, a tiny microphone and a dark depth sensor on the right. Below it a separate matte glass pane with the brand mark is let into the metal. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left; no SIM tray. The back pane comes off by itself with the charging coil; everything else is reached from the front, under a big steel battery tray.',
+    unverified: { 'screws.battery': 'The real ones have a six-lobe head of size 4IP; ours are cross screws.', 'screws.loudspeaker': 'The real one has a sixth screw in the bottom edge.', 'screws.vibration_motor': 'The real one also holds an antenna strip and a ground clip with five small screws.', 'screws.port': 'The real one has about ten small screws; ours has two.', 'screws.board': 'Length not found; ours are 2.6 mm.', covers: 'The real one has four more small plug covers with one screw each.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
+    sources: { specs: ['S119'], battery: ['S120'], board: ['S121'], cameras: ['S122'], speakers: ['S123', 'S124'], motor: ['S125'], port: ['S126'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse16nectar', company: 'mango', model: 'pulse16nectar', spec: pulse16nectar, year: 2024, weightG: 199, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 999, usedWorking: [480, 610], broken: [140, 260] }, chip: 'PIT-18N', screen: { inches: 6.3, px: [1206, 2622], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '48 MP ultrawide', '12 MP 5x folded tele'], front: '12 MP' },
+    battery: { kind: 'Li-ion in a metal can, L-shaped', cells: 1, mAh: 3582, volts: 3.88, fullVolts: 4.5, connection: 'ribbon', heldBy: 'three pull strips' },
+    colours: { black: 'Coal black', white: 'Chalk white', natural: 'Raw metal', dune: 'Dune' },
+    look: 'Flat screen in very thin black edges, flat matte metal sides, matte glass back in the same quiet colour. A raised square camera island in the top left corner: two big ringed lenses above each other, the third beside them, a lamp above it and a dark depth sensor below it. Power button and a flat touch key for the camera on the right; a small action button and two volume buttons on the left; no SIM tray. It opens from the back: a pale steel block holds all three cameras, a tall board runs down the right side and the battery has a foot under it.',
+    unverified: { 'screws.board': 'The real ones are hexagon standoffs of 3.4 to 4.5 mm; ours are cross screws of 2.9 mm.', 'screws.earpiece': 'The real one has a sixth screw.', 'screws.vibration_motor': 'The real one also has a steel cover with three screws.', depthSensor: 'In the real one it comes out by itself with two screws; in ours it stays in the frame.', positions: 'Measured from repair photos, about 1 mm accurate.', price: 'START VALUE.' },
+    sources: { specs: ['S87'], opening: ['S88', 'S89'], battery: ['S90'], board: ['S91'], cameras: ['S92'], speakers: ['S90', 'S91'], motor: ['S90'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse16nectarjumbo', company: 'mango', model: 'pulse16nectarjumbo', spec: pulse16nectarjumbo, year: 2024, weightG: 227, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1199, usedWorking: [590, 740], broken: [170, 310] }, chip: 'PIT-18N', screen: { inches: 6.9, px: [1320, 2868], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '48 MP ultrawide', '12 MP 5x folded tele'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 4685, volts: 3.88, fullVolts: 4.5, connection: 'ribbon', heldBy: 'three pull strips' },
+    colours: { black: 'Coal black', white: 'Chalk white', natural: 'Raw metal', dune: 'Dune' },
+    look: 'The Pulse 16 Nectar grown by 6 mm in width and 13 mm in height: the same very thin black edges, flat matte metal sides, quiet matte glass back and square island with three big ringed lenses. The touch key for the camera sits low on the right side. Inside, the battery is a black pouch here instead of a metal can, with a taller foot that reaches up to the same narrow main board.',
+    unverified: { 'screws.board': 'The real ones are hexagon standoffs of 3.4 to 4.5 mm; ours are cross screws of 2.9 mm.', 'screws.loudspeaker': 'One of the real ones is a 4.1 mm hexagon standoff; ours is a 2.9 mm cross screw.', 'screws.earpiece': 'The real one has a sixth screw.', positions: 'Same places as in the smaller phone, moved with the edges.', price: 'START VALUE.' },
+    sources: { specs: ['S93'], opening: ['S94'], battery: ['S95'], board: ['S96'], cameras: ['S97'], speakers: ['S95', 'S96'], motor: ['S95'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse12', company: 'mango', model: 'pulse12', spec: pulse12,  year: 2020, weightG: 164, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
+    price: { new: 799, usedWorking: [115, 180], broken: [30, 75] }, chip: 'PIT-14', screen: { inches: 6.1, px: [1170, 2532], hz: 60, kind: 'OLED' }, cameras: { rear: ['12 MP main', '12 MP ultrawide'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 2815, volts: 3.83, fullVolts: 4.4, connection: 'ribbon', heldBy: 'four pull strips' },
+    colours: { black: 'Black', white: 'White', red: 'Red', green: 'Green', blue: 'Blue', purple: 'Purple' },
+    look: 'Flat matte metal sides with crisp edges and a glossy glass back in the same colour. A wide black notch at the top of the screen with the ear speaker slit in its middle and the front camera beside it. A raised square island in the top left corner with two ringed lenses one above the other. A silent switch and two volume buttons on the left with the SIM tray low below them, the power button on the right, the old narrow port at the bottom. It opens from the front.',
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.sim_reader': 'The real one also has a 2.8 mm hexagon standoff and a small cover over its plug.', 'screws.vibration_motor': 'Two of the real ones are hexagon standoffs.', 'battery.fullVolts': 'Usual value for this kind of cell.', price: 'START VALUE.' },
+    sources: { specs: ['S163'], opening: ['S164'], battery: ['S165'], cover: ['S165'], earSpeaker: ['S164', 'S166'], frontCamera: ['S167'], speakers: ['S168'], cameras: ['S169', 'S172'], simReader: ['S170'], motor: ['S171'], positions: ['S172'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse12nectar', company: 'mango', model: 'pulse12nectar', spec: pulse12nectar,  year: 2020, weightG: 189, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
+    price: { new: 999, usedWorking: [155, 235], broken: [45, 100] }, chip: 'PIT-14', screen: { inches: 6.1, px: [1170, 2532], hz: 60, kind: 'OLED' }, cameras: { rear: ['12 MP main', '12 MP ultrawide', '12 MP 2x tele'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 2815, volts: 3.83, fullVolts: 4.4, connection: 'ribbon', heldBy: 'four pull strips' },
+    colours: { graphite: 'Graphite', silver: 'Silver', gold: 'Gold', oceanblue: 'Ocean blue' },
+    look: 'Flat sides of polished steel with crisp edges and a matte glass back in the same colour. A wide black notch at the top of the screen with the ear speaker slit in its middle and the front camera beside it. A raised square island in the top left corner with three ringed lenses, a lamp and a dark depth sensor. A silent switch and two volume buttons on the left with the SIM tray low below them, the power button on the right, the old narrow port at the bottom. It opens from the front.',
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.sim_reader': 'The real one also has a 2.8 mm hexagon standoff and a small cover over its plug.', 'screws.vibration_motor': 'Two of the real ones are hexagon standoffs.', 'battery.fullVolts': 'Usual value for this kind of cell.', price: 'START VALUE.' },
+    sources: { specs: ['S173'], opening: ['S174'], battery: ['S175'], cover: ['S175'], earSpeaker: ['S176'], frontCamera: ['S177'], speakers: ['S178'], cameras: ['S179'], simReader: ['S180'], motor: ['S181'], positions: ['S172'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse13bite', company: 'mango', model: 'pulse13bite', spec: pulse13bite,  year: 2021, weightG: 141, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
+    price: { new: 699, usedWorking: [130, 200], broken: [35, 85] }, chip: 'PIT-15', screen: { inches: 5.4, px: [1080, 2340], hz: 60, kind: 'OLED' }, cameras: { rear: ['12 MP main', '12 MP ultrawide'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 2438, volts: 3.84, fullVolts: 4.45, connection: 'ribbon', heldBy: 'three pull strips' },
+    colours: { midnight: 'Midnight', starlight: 'Starlight', blue: 'Blue', pink: 'Pink', red: 'Red', green: 'Green' },
+    look: 'The small one: hardly bigger than a playing card case. Flat matte metal sides with crisp edges and a glossy glass back in the same colour. A black notch at the top of the screen holds the front camera. A raised square island in the top left corner with two ringed lenses set on a diagonal. A silent switch, two volume buttons and the SIM tray on the left, the power button on the right, the old narrow port at the bottom. It opens from the front.',
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.earpiece': 'No source gave their length.', 'screws.sim_reader': 'Lengths taken from the full-size model of the same year.', 'screws.camera_cover': 'Lengths taken from the full-size model of the same year.', 'screws.vibration_motor': 'The real one also has a 3 mm hexagon standoff.', 'battery.fullVolts': 'Usual value for this kind of cell.', price: 'START VALUE.' },
+    sources: { specs: ['S150'], opening: ['S152'], battery: ['S151'], cover: ['S151', 'S153'], motor: ['S153'], speakers: ['S154'], sensors: ['S155'], cameras: ['S156'], simReader: ['S157'], positions: ['S151'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse13', company: 'mango', model: 'pulse13', spec: pulse13,  year: 2021, weightG: 174, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
+    price: { new: 799, usedWorking: [160, 240], broken: [45, 100] }, chip: 'PIT-15', screen: { inches: 6.1, px: [1170, 2532], hz: 60, kind: 'OLED' }, cameras: { rear: ['12 MP main', '12 MP ultrawide'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 3240, volts: 3.84, fullVolts: 4.45, connection: 'ribbon', heldBy: 'three pull strips' },
+    colours: { midnight: 'Midnight', starlight: 'Starlight', blue: 'Blue', pink: 'Pink', red: 'Red', green: 'Green' },
+    look: 'Flat matte metal sides with crisp edges and a glossy glass back in the same colour. A black notch at the top of the screen holds the front camera. A raised square island in the top left corner with two ringed lenses set on a diagonal. A silent switch, two volume buttons and the SIM tray on the left, the power button on the right, the old narrow port at the bottom. It opens from the front.',
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.earpiece': 'No source gave their length.', 'screws.vibration_motor': 'The real one has a small bracket over two of these screws.', 'battery.fullVolts': 'Usual value for this kind of cell.', price: 'START VALUE.' },
+    sources: { specs: ['S158'], opening: ['S159'], battery: ['S160'], cover: ['S156', 'S160'], motor: ['S161'], speakers: ['S162'], cameras: ['S156'], simReader: ['S157'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse13nectar', company: 'mango', model: 'pulse13nectar', spec: pulse13nectar, year: 2021, weightG: 204, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
+    price: { new: 999, usedWorking: [210, 310], broken: [60, 130] }, chip: 'PIT-15', screen: { inches: 6.1, px: [1170, 2532], hz: 120, kind: 'OLED' }, cameras: { rear: ['12 MP main', '12 MP ultrawide', '12 MP 3x tele'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 3095, volts: 3.84, fullVolts: 4.45, connection: 'ribbon', heldBy: 'three pull strips' },
+    colours: { graphite: 'Graphite', gold: 'Gold', silver: 'Silver', lakeblue: 'Lake blue', pinegreen: 'Pine green' },
+    look: 'Sides of polished steel with crisp flat edges and a matte glass back in the same colour. A black notch at the top of the screen holds the front camera. A raised square island with three big ringed lenses in the top left corner. A silent switch, two volume buttons and the SIM tray on the left, the power button on the right, the old narrow port at the bottom. It opens from the front.',
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.earpiece': 'No source gave their length.', 'screws.vibration_motor': 'The real one also has a 2.8 mm hexagon standoff.', 'battery.fullVolts': 'Usual value for this kind of cell.', price: 'START VALUE.' },
+    sources: { specs: ['S134'], opening: ['S135'], battery: ['S136'], cover: ['S135', 'S136'], cameras: ['S137', 'S138'], speakers: ['S139'], motor: ['S140'], board: ['S141', 'S142'], positions: ['S142'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse13nectarjumbo', company: 'mango', model: 'pulse13nectarjumbo', spec: pulse13nectarjumbo, year: 2021, weightG: 240, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
+    price: { new: 1099, usedWorking: [260, 380], broken: [75, 160] }, chip: 'PIT-15', screen: { inches: 6.7, px: [1284, 2778], hz: 120, kind: 'OLED' }, cameras: { rear: ['12 MP main', '12 MP ultrawide', '12 MP 3x tele'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 4352, volts: 3.85, fullVolts: 4.45, connection: 'ribbon', heldBy: 'three pull strips' },
+    colours: { graphite: 'Graphite', gold: 'Gold', silver: 'Silver', lakeblue: 'Lake blue', pinegreen: 'Pine green' },
+    look: 'The large and heavy one. Sides of polished steel with crisp flat edges and a matte glass back in the same colour. A black notch at the top of the screen holds the front camera. A raised square island with three big ringed lenses in the top left corner. A silent switch, two volume buttons and the SIM tray on the left, the power button on the right, the old narrow port at the bottom. It opens from the front.',
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.earpiece': 'No source gave their length.', 'screws.vibration_motor': 'The real one also has a 2.9 mm hexagon standoff.', 'battery.fullVolts': 'Usual value for this kind of cell.', price: 'START VALUE.' },
+    sources: { specs: ['S143'], opening: ['S144'], battery: ['S145'], cover: ['S145'], cameras: ['S146', 'S147'], speakers: ['S148'], motor: ['S149'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse14nectar', company: 'mango', model: 'pulse14nectar', spec: pulse14nectar, year: 2022, weightG: 206, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
+    price: { new: 999, usedWorking: [270, 380], broken: [80, 160] }, chip: 'PIT-16', screen: { inches: 6.1, px: [1179, 2556], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide', '12 MP 3x tele'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 3200, volts: 3.87, fullVolts: 4.46, connection: 'ribbon', heldBy: 'three pull strips' },
+    colours: { black: 'Night black', silver: 'Silver', gold: 'Gold', plum: 'Plum' },
+    look: 'Sides of polished steel that mirror the room, with crisp flat edges, and a matte glass back in the same colour. A pill-shaped cut in a screen with even black edges. A raised square island with three big ringed lenses in the top left corner. A silent switch, two volume buttons and the SIM tray on the left, the power button on the right, the old narrow port at the bottom. It opens from the front.',
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.cover': 'The real one has eight (1.3 to 1.9 mm); ours has six.', 'screws.vibration_motor': 'The real one also has a 2.9 mm hexagon standoff.', 'battery.fullVolts': 'Usual value for this kind of cell.', cameras: 'Which lens sits top left and which beside is from memory, not from a source.', positions: 'Inside places are those of the next year\'s phone, checked by eye against repair photos.', price: 'START VALUE.' },
+    sources: { specs: ['S98'], opening: ['S99', 'S100'], battery: ['S99'], cover: ['S99'], cameras: ['S101'], speakers: ['S99', 'S102'], motor: ['S99'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse14nectarjumbo', company: 'mango', model: 'pulse14nectarjumbo', spec: pulse14nectarjumbo, year: 2022, weightG: 240, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
+    price: { new: 1099, usedWorking: [340, 460], broken: [100, 200] }, chip: 'PIT-16', screen: { inches: 6.7, px: [1290, 2796], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide', '12 MP 3x tele'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 4323, volts: 3.86, fullVolts: 4.46, connection: 'ribbon', heldBy: 'three pull strips' },
+    colours: { black: 'Night black', silver: 'Silver', gold: 'Gold', plum: 'Plum' },
+    look: 'The Pulse 14 Nectar grown by 6 mm in width and 13 mm in height, and clearly heavy in the hand at 240 g because of its polished steel sides. Same three lenses, silent switch, old port and pill-shaped cut in the screen. Inside, a much larger battery fills the extra room next to the same narrow main board.',
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.cover': 'The real one has eight (1.3 to 1.9 mm); ours has six.', 'screws.vibration_motor': 'The real one also has a 2.9 mm hexagon standoff.', 'battery.fullVolts': 'Taken from the smaller phone.', price: 'START VALUE.' },
+    sources: { specs: ['S103'], battery: ['S104'], cover: ['S104'], speakers: ['S104', 'S105'], cameras: ['S106'], motor: ['S104'] },
   }),
   sheet({
     id: 'phn_mango_pulse15nectar', company: 'mango', model: 'pulse15nectar', spec: pulse15nectar, year: 2023, weightG: 184, chargePort: 'USB-C', waterproof: 'IP68',
