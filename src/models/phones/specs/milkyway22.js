@@ -8,7 +8,7 @@ const COIL = [[-5.85, 47], [25.4, 46.5], [-16, 35.5], [29.3, 30.9], [-26.3, 23.9
 const LOWER = [[-30.4, -50], [-5, -49.9], [26.15, -50.2], [7.9, -57], [-29.5, -63.4], [29.6, -62.9], [-9.4, -67]], PORT = [[-7, -61.3], [5.8, -61.4], [25.4, -58.4]];
 const open = ['back_glass', 'coil'], deep = [...open, 'board_cover'], low = [...open, 'loudspeaker'];
 /** A stepped shield given by its corners on the board (turned: on the side that is seen from the front). */
-const can = (o, pts, turned) => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2, local = pts.map(([u, v]) => [turned ? x - u : u - x, v - y]); return { ...o, x, y, w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys), outline: turned ? local.reverse() : local }; };
+export const can = (o, pts, turned) => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2, local = pts.map(([u, v]) => [turned ? x - u : u - x, v - y]); return { ...o, x, y, w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys), outline: turned ? local.reverse() : local }; };
 const RIGHT = [[-7.6, 22.2], [-7.2, 24.3], [-4.9, 25.6], [-2.6, 24.3], [-1.2, 22.2], [26.5, 22.2], [27.6, 23.3], [27.6, 42.9], [26.9, 44.1], [23.8, 44.5], [23.2, 47.7], [-2.7, 47.7], [-3.5, 45.5], [-5.2, 44.8], [-6.9, 45.5], [-7.6, 47.7], [-11.5, 47.7], [-12.9, 46.6], [-12.9, 32.9], [-16, 32.5]];
 
 export const spec = {

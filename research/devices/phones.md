@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Samwich Milkyway 22 Plus | 2022 | $999 | $180 to $280 | $45 to $105 | 75.8 x 157.4 x 7.6 mm | 4500 mAh | 128, 256 GB |
 | Samwich Milkyway 22 | 2022 | $799 | $150 to $240 | $35 to $90 | 70.6 x 146 x 7.6 mm | 3700 mAh | 128, 256 GB |
 | Samwich Milkyway 21 Ultra | 2021 | $1199 | $220 to $330 | $55 to $125 | 75.6 x 165.1 x 8.9 mm | 5000 mAh | 128, 256, 512 GB |
 | Samwich Milkyway 21 Plus | 2021 | $999 | $160 to $250 | $40 to $95 | 75.6 x 161.5 x 7.8 mm | 4800 mAh | 128, 256 GB |
@@ -87,6 +88,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Samwich Milkyway 22 Plus (2022, model SW-22B)
+
+The bigger brother of the Milkyway 22: a flat screen with thin equal borders and a small round camera hole at its top middle, a flat matte glass back with a cut-out corner. The metal camera housing there wraps round the edge into the rim, with three equal lenses in a column; the lamp is a small round lens in the back beside it. Under the back lie steel plates, a dark film with an amber cable for the finder aerial, and a black heat sheet that reaches down over the loudspeaker. The main board is two boards on top of each other, and the motor sits in the loudspeaker cover.
+
+- **Outside:** 75.8 x 157.4 x 7.6 mm, 195 g, USB-C, IP68. Colours: Black, White, Dark green, Pink gold, Graphite, Sky blue, Violet, Cream.
+- **Screen:** 6.6 inch OLED, 1080 x 2340, 120 Hz. **Cameras:** 50 MP main, 12 MP ultrawide, 10 MP tele 3x; front 10 MP.
+- **Chip:** QUORK SD8G1, 8 GB RAM. **Battery:** Li-ion pouch, 4500 mAh, 3.88 V (full 4.47 V), held by strong glue.
+- **Opens from:** the back. **Screws:** 6 x PH000 3.5 mm (charging coil with its steel plate); 4 x PH000 3.5 mm (upper cover with aerials); 2 x PH000 2.9 mm (ear speaker); 7 x PH000 3.5 mm (loudspeaker with the lower cover); 2 x PH000 3.5 mm (fast-radio aerial, left side); 1 x PH000 3.5 mm (main board); 3 x PH000 1.9 mm (small board with the charge port).
+- **Parts:** Metal frame with middle plate $5.5-14.5; Screen with display $36-75.5; Screen seal $0-0; Back glass with camera housing $5.5-14.5; Upper cover with aerials $1-2.5; Battery $7-18; Rear cameras $14.5-32.5; Front camera $5.5-12.5; Ear speaker $2-5.5; Loudspeaker with the lower cover $2-5.5; Round vibration motor $1-2.5; Small board with the charge port $3.5-9; Long cable to the charge port $1-3.5; Long aerial cable $1-3.5; Fast-radio aerial, left side $1-3.5; Fast-radio aerial, right side $1-3.5; Charging coil with its steel plate $2-5.5; Right button strip $1-3.5; SIM tray $1-2; SIM reader $0.5-2; Main board $36-72; Radio board $5.5-14.5; Steel shield over the main chips $0-0.5; Memory (RAM) chip $5.5-11; Storage chip $5.5-14.5; Power chip $2-5.5; Charging chip $1-2.5.
+- **UNVERIFIED:** screws.port: Drawn shorter than the real ones because they end in the middle plate. camera height: How far the housing stands out is judged from pictures. board: Outline, plugs and the large shield are measured; what lies under the shields and between the two boards is taken over from the Milkyway 22, because no source shows this board opened. front_camera: Place of its plug is a guess. vibration_motor: Our sources say it is built into the loudspeaker cover; its exact spot and that it can be lifted out are our guess. colours: Colour shades are judged from pictures. buttons: Height of the side keys is taken over from the Milkyway 22, moved up with the body. frame: The real rim is cut lower where the camera housing sits; ours runs on under it. The small window for the side aerial in the rim is left out. price: START VALUE.
+- **Sources:** specs S252 S253; battery S254; board S255; portBoard S256
 
 ## Samwich Milkyway 22 (2022, model SW-22A)
 
@@ -765,3 +778,8 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S249 | small top model of 2022 from the big rival: coil plates, battery, plugs; straight photos, measured | https://www.ifixit.com/Guide/Guide/163932 |
 | S250 | small top model of 2022 from the big rival: port board, card drawer; straight photo, measured | https://www.ifixit.com/Guide/Guide/155381 |
 | S251 | small top model of 2022 from the big rival: the motor is part of the loudspeaker unit | https://www.ifixit.com/News/57567/galaxy-s22-teardowns-apple-is-making-samsung-sweat |
+| S252 | middle top model of 2022 from the big rival: size, screen, battery, colours | https://www.gsmarena.com/samsung_galaxy_s22+_5g-11252.php |
+| S253 | middle top model of 2022 from the big rival: size, weight, memory | https://www.phonearena.com/phones/Samsung-Galaxy-S22+_id11762 |
+| S254 | middle top model of 2022 from the big rival: coil plates, loudspeaker, battery; straight photos, measured | https://www.ifixit.com/Guide/Guide/163953 |
+| S255 | middle top model of 2022 from the big rival: upper cover, main board, cameras; straight photos, measured | https://www.ifixit.com/Guide/Guide/155215 |
+| S256 | middle top model of 2022 from the big rival: port board, card drawer; straight photo, measured | https://www.ifixit.com/Guide/Guide/155212 |
