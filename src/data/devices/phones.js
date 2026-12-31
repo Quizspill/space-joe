@@ -5,6 +5,8 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as milkyway26plus } from '../../models/phones/specs/milkyway26plus.js';
+import { spec as milkyway26 } from '../../models/phones/specs/milkyway26.js';
 import { spec as milkyway25ultra } from '../../models/phones/specs/milkyway25ultra.js';
 import { spec as milkyway25edge } from '../../models/phones/specs/milkyway25edge.js';
 import { spec as milkyway25plus } from '../../models/phones/specs/milkyway25plus.js';
@@ -121,6 +123,24 @@ function sheet({ spec: P, colours, price, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_samwich_milkyway26plus', company: 'samwich', model: 'milkyway26plus', spec: milkyway26plus, year: 2026, weightG: 190, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1100, usedWorking: [580, 760], broken: [150, 300] }, chip: 'QUORK SD8E', screen: { inches: 6.7, px: [1440, 3120], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide', '10 MP tele 3x'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 4900, volts: 3.9, fullVolts: 4.5, connection: 'ribbon', heldBy: 'a wrap with pull tabs' },
+    colours: { violet: 'Cobalt violet', sky: 'Sky blue', black: 'Black', white: 'White', silver: 'Silver shadow', pinkgold: 'Pink gold' },
+    look: 'The middle one of the 2026 family: the same flat metal sides and raised pill with three equal dark-ringed lenses as the small one, on a bigger body. Under the back lies a plain dark heat sheet with a deeper black band along its right edge, black film and a small gold label over the main board. The upper cover has a long arm to the corner by the cameras, an eight-sided window for the lamp and a steel plate over the ear speaker. The lower cover carries one large pressed steel plate that runs from the speaker box, around a screw, across the plugs of the port board. Each rear camera sits in its own housing. Two wide black cables and a narrow amber one cross the battery.',
+    unverified: { 'screws.port': 'Drawn shorter than the real ones because they end in the middle plate.', board: 'No source shows this main board. The frame has every screw post where the Milkyway 25 Plus has it and the long cables are the same spare part, so its board is used, without the fast-radio aerial.', 'portBoard.left': 'The left half is taken over from the Milkyway 25 Plus; the right half and the chips follow a slanted photo.', vibration_motor: 'Taken over from the Milkyway 25 Plus.', 'coil.bottom': 'The lower end of the heat sheet is placed by the covers around it.', chip: 'The real phone has a newer chip of the same maker; ours carries the same label as the 2025 family.', buttons_right: 'The real side keys touch the board with springs; ours has a small plug.', 'camera height': 'How far the lens island stands out is judged from pictures.', colours: 'Colour shades are judged from descriptions and pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S330'], colours: ['S330'], battery: ['S331'], board: ['S331'], portBoard: ['S331'], cameras: ['S331'], outside: ['S331'] },
+  }),
+  sheet({
+    id: 'phn_samwich_milkyway26', company: 'samwich', model: 'milkyway26', spec: milkyway26, year: 2026, weightG: 167, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 900, usedWorking: [480, 640], broken: [130, 260] }, chip: 'QUORK SD8E', screen: { inches: 6.3, px: [1080, 2340], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide', '10 MP tele 3x'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 4300, volts: 3.9, fullVolts: 4.5, connection: 'ribbon', heldBy: 'a wrap with pull tabs' },
+    colours: { violet: 'Cobalt violet', sky: 'Sky blue', black: 'Black', white: 'White', silver: 'Silver shadow', pinkgold: 'Pink gold' },
+    look: 'The small one of the 2026 family: flat metal sides with rounder corners, flat glass on both faces, and three equal lenses with dark rings on a raised pill of glass, the lamp beside it. Under the back lie a black heat sheet with four fan-shaped windows that show the copper coil, dark pressed fields below it, and black films with violet-grey aerial strips over the main board. A black upper cover holds the ear speaker under a steel plate, a lower cover carries the loudspeaker and three steel plates. Every rear camera sits in its own housing with its own screws. The main board is two boards on top of each other, with an L-shaped shield on the back. A black charging cable forks to two plugs on the port board, a narrow one feeds the aerials, and a wide flat motor lies in the frame above the port.',
+    unverified: { 'screws.port': 'Drawn shorter than the real ones because they end in the middle plate.', board: 'The back face is measured, apart from a small part of its lower edge that a thumb hides in the photo; the screen side, the chips under the shields and the layout between the two boards are taken over from the Milkyway 25.', chip: 'The real phone has a newer chip of the same maker; ours carries the same label as the 2025 family.', cables: 'Which leg of the forked cable carries what, and where hidden cables run, is our reading.', buttons_right: 'The real side keys touch the board with springs; ours has a small plug.', 'camera height': 'How far the lens island stands out is judged from pictures.', colours: 'Colour shades are judged from descriptions and pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S326', 'S327'], colours: ['S327'], battery: ['S329'], board: ['S328'], portBoard: ['S329'], cameras: ['S329'], outside: ['S329'] },
+  }),
   sheet({
     id: 'phn_samwich_milkyway25ultra', company: 'samwich', model: 'milkyway25ultra', spec: milkyway25ultra, year: 2025, weightG: 218, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 1299, usedWorking: [620, 860], broken: [150, 320] }, chip: 'QUORK SD8E', screen: { inches: 6.9, px: [1440, 3120], hz: 120, kind: 'OLED' }, cameras: { rear: ['200 MP main', '50 MP ultrawide', '10 MP tele 3x', '50 MP folded tele 5x'], front: '12 MP' },
