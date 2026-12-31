@@ -67,6 +67,10 @@ export const PRINTS = [
   ['QUORK', 'SD8SG3', 'KC226GMZ', '102'],
   // Ledge 60 Pro
   ['MEDLEY', 'T8350X', 'EX-ZA', '2512'], ['MEDLEY', 'R6195', '2509'], ['MEDLEY', 'W6639', '2510'],
+  // Flourish
+  ['QUORK', 'SD8G5', 'KE326GMZ', '101'],
+  // Flourish 27
+  ['QUORK', 'SD8EE6', 'KE341GMZ', '102'],
 ];
 function indexOf(print) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0;
