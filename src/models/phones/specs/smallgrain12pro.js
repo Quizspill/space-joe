@@ -37,7 +37,7 @@ export const spec = {
     floor: [ // black sheet in a copper frame under the big camera, copper pads with grey paste, dotted sheets under the battery
       ['phone_copper', box(-28, 54.6, -6.6, 74)], ['sticker_black', box(-26.6, 56, -9, 73), 0.03], ['sticker_black', box(-28, 42.2, -18.6, 51.2)], ['phone_copper', box(-17.4, 38.6, -6.2, 46.8)], ['graphite_sheet', [[-14.4, 40.2], [-9, 40.2], [-7.4, 43], [-9.4, 45.6], [-14, 45.4], [-15.4, 42.8]], 0.03], ['phone_copper', box(8, 32.8, 14.4, 36.6)], ['phone_copper', box(20, 32.8, 24, 39)],
       ['stiffener_steel', [[-5.4, 33.4], [2, 33.4], [2, 36.2], [-2.4, 36.2], [-2.4, 52], [13.8, 52], [13.8, 54.8], [-5.4, 54.8]].map((q) => [...q, 0.6])], ['stiffener_steel', box(24.8, 33, 27.6, 49.8)], ['stiffener_steel', box(18.8, 40, 23, 54.6)],
-      ['graphite_sheet', box(-17.6, -24, 17.8, 25.6)], ['sticker_black', box(-13, 17.6, 12, 29.4), 0.03], ['sticker_black', [[-25.2, -48], [-0.8, -48], [-0.8, -25.6], [-18.8, -25.6], [-18.8, 22], [-25.2, 22]]], ['sticker_black', [[0.8, -48], [29.4, -48], [29.4, 22], [19, 22], [19, -25.6], [0.8, -25.6]]],
+      ['graphite_sheet', box(-17.6, -24, 17.8, 25.6)], ['sticker_black', box(-13, 17.6, 12, 29.4), 0.03], ['glue_dots_black', [[-25.2, -48], [-0.8, -48], [-0.8, -25.6], [-18.8, -25.6], [-18.8, 22], [-25.2, 22]]], ['glue_dots_black', [[0.8, -48], [29.4, -48], [29.4, 22], [19, 22], [19, -25.6], [0.8, -25.6]]],
     ],
     coil: {
       x: 0.6, y: -3, r: 28.4, bracket: {

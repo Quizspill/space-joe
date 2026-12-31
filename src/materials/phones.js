@@ -4,6 +4,9 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as smallgrain14 } from '../models/phones/specs/smallgrain14.js';
+import { spec as smallgrain13pro } from '../models/phones/specs/smallgrain13pro.js';
+import { spec as smallgrain13 } from '../models/phones/specs/smallgrain13.js';
 import { spec as smallgrain12pro } from '../models/phones/specs/smallgrain12pro.js';
 import { spec as smallgrain12 } from '../models/phones/specs/smallgrain12.js';
 import { spec as smallgrain11ultra } from '../models/phones/specs/smallgrain11ultra.js';
@@ -220,6 +223,9 @@ const cableMaps = once(() => { // fine copper lines showing through thin black f
   const { fine, cloud, hair } = wear(), line = (x) => smooth(0.25, 0.4, Math.abs((x / 512 * 22) % 1 - 0.5)), edge = (x) => (x < 20 || x > 491 ? 0 : 1), h = new Float32Array(512 * 512).map((_, i) => line(i % 512) * edge(i % 512) * 1.6 + fine[i] * 0.1 - hair[i]);
   return { baseColorMap: fill(512, 512, 'srgb', 'repeat', (i, x, y, c) => { const k = line(x) * edge(x), n = fine[i] * 2 + cloud[i] * 4 + hair[i] * 18; c[0] = 24 + k * 15 + n; c[1] = 23 + k * 10 + n; c[2] = 24 + k * 6 + n; }), ormMap: orm(512, 512, 'repeat', (i, x, y, c) => { c[0] = 1; c[1] = 0.46 - line(x) * 0.05 + cloud[i] * 0.06 + hair[i] * 0.2; c[2] = 0; }), normalMap: normalTex(h, 512, 512, 0.5) };
 });
+// glue sheet printed with a grid of round dots, 1.6 mm apart (8 mm tile)
+const dotted = (sheet, dot, metallic = 0) => { const at = (x, y) => 1 - smooth(12, 15, Math.hypot(x % 51.2 - 25.6, y % 51.2 - 25.6)), of = (k) => (i, x, y, c) => { const t = at(x, y); for (let j = 0; j < 3; j++) c[j] = k[0][j] + (k[1][j] - k[0][j]) * t; };
+  return { baseColor: [1, 1, 1, 1], metallic: 1, roughness: 1, uvScale: [8, 8], baseColorMap: fill(256, 256, 'srgb', 'repeat', of([sheet, dot])), ormMap: orm(256, 256, 'repeat', of([[1, 0.55, metallic], [1, 0.3, 0]])) }; };
 const SHARED = {
   phone_frame: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.42, ...aluminium(), ...T32, normalScale: FINE * 0.5 }), phone_button: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.28, ...steel(), ...T32, normalScale: FINE * 0.7 }),
   phone_band: () => ({ ...paleplastic([0.9, 0.9, 0.9], 0.6), normalScale: FINE * 0.8 }), phone_tray: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.36, ...aluminium(), ...T32, normalScale: FINE * 0.35 }),
@@ -232,6 +238,7 @@ const SHARED = {
   tape_mint: () => paleplastic([0.36, 0.72, 0.4], 0.5, 0.4), pcb_blue: () => deepplastic([0.012, 0.075, 0.12], 0.5), cable_blue: () => paleplastic([0.02, 0.2, 0.42], 0.45, 0.4), phone_copper: () => ({ ...metal([0.78, 0.43, 0.3], 0.42), ...T32 }), aerial_print: () => ({ ...metal([0.56, 0.52, 0.44], 0.52), metallic: 0.55 }), speaker_plate: () => metal([0.82, 0.82, 0.8], 0.36), paper_blue: () => paper([0.5, 0.6, 0.76], 0.7, 0.5),
   switch_orange: () => paleplastic([0.85, 0.2, 0.02], 0.6), camera_steel: () => ({ ...metal([0.6, 0.57, 0.53], 0.4), ...T32 }),
   alu_inner: innerAlu, phone_plate: () => ({ ...innerAlu(), baseColor: [0.9, 0.9, 0.9, 1] }), cover_steel: () => ({ ...metal([0.035, 0.035, 0.038], 0.62), metallic: 0.5 }), display_steel: () => metal([0.2, 0.2, 0.21], 0.5),
+  glue_dots_slate: () => dotted([84, 88, 104], [26, 26, 30]), glue_dots_copper: () => dotted([226, 178, 128], [160, 116, 66], 0.35), glue_dots_black: () => dotted([44, 44, 47], [18, 18, 19]), glue_dots_grey: () => dotted([92, 92, 94], [48, 48, 51]), glue_dots_amber: () => dotted([200, 122, 34], [120, 68, 18]), steel_dots: () => ({ ...dotted([168, 168, 166], [212, 212, 210], 1), uvScale: [16, 16] }),
   foil_slate: () => ({ ...paper([0.2, 0.215, 0.27], 0.5, 0.6), metallic: 0.35 }), graphite_sheet: () => ({ ...paper([0.05, 0.05, 0.054], 0.55, 0.6), metallic: 0.35 }), stiffener_steel: () => metal([0.55, 0.55, 0.54], 0.44), sticker_black: () => paper([0.014, 0.014, 0.015], 0.75, 0.6),
   battery_black: () => ({ ...deepplastic([0.022, 0.022, 0.024], 0.5, 2), normalMap: normalTex(new Float32Array(512 * 512).map((_, i) => wear().blot[i] * 7 + wear().fine[i] * 0.1), 512, 512, 0.5), normalScale: 0.6 }),
   strip_white: () => paper([0.72, 0.72, 0.7], 0.6, 0.5), flex_black: () => ({ baseColor: [1, 1, 1, 1], metallic: 0, roughness: 1, ...cableMaps(), normalScale: 0.6 }), inductor_plain: () => paleplastic([0.085, 0.085, 0.09], 0.78),
@@ -269,6 +276,18 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(smallgrain14, {
+      mark: smallgrainBack(smallgrain.devices.smallgrain14, '20 V 4.5 A'), cell: { brand: smallgrain.name, model: 'GB-14A', volts: 3.87, limit: 4.5, mah: 4610 },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 81, sky: ['#0f1a2c', '#3f6f9c', '#e6c7a4'], folds: [[0.24, 0.4, 0.52, 0.64, '#f1d9b8', '#6d8fb0', 'rgba(255,255,255,.24)'], [0.62, 0.52, 0.88, 0.74, '#5c86ad', '#16233a', 'rgba(255,255,255,.16)']] }),
+    }),
+    ...model(smallgrain13pro, {
+      shiny: true, mark: smallgrainBack(smallgrain.devices.smallgrain13pro, '20 V 6 A'), cell: { brand: smallgrain.name, model: 'GB-13P', volts: 3.89, limit: 4.48, mah: 4820 },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 73, sky: ['#141418', '#5a4a3c', '#d9c3a3'], folds: [[0.16, 0.42, 0.46, 0.68, '#efe0c8', '#8a6c50', 'rgba(255,255,255,.22)'], [0.66, 0.46, 0.92, 0.72, '#a98a68', '#231d1a', 'rgba(255,255,255,.16)']] }),
+    }),
+    ...model(smallgrain13, {
+      mark: smallgrainBack(smallgrain.devices.smallgrain13, '20 V 3.35 A'), cell: { brand: smallgrain.name, model: 'GB-13A', volts: 3.88, limit: 4.48, mah: 4500 },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 68, sky: ['#16231f', '#4f7a68', '#dfe6cf'], folds: [[0.2, 0.44, 0.48, 0.66, '#e9efd9', '#5f8f7c', 'rgba(255,255,255,.24)'], [0.7, 0.5, 0.9, 0.7, '#86a878', '#1d2f29', 'rgba(255,255,255,.16)']] }),
+    }),
     ...model(smallgrain12pro, {
       mark: smallgrainBack(smallgrain.devices.smallgrain12pro, '20 V 6.0 A'), cell: { brand: smallgrain.name, model: 'GB-12P', volts: 3.87, limit: 4.45, mah: 4600 },
       wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 72, sky: ['#1a1f33', '#5c6f9e', '#d7c3d6'], folds: [[0.26, 0.4, 0.54, 0.62, '#e9d7ea', '#6f7fb0', 'rgba(255,255,255,.26)'], [0.74, 0.54, 0.88, 0.66, '#9a7fa6', '#222a44', 'rgba(255,255,255,.16)']] }),
