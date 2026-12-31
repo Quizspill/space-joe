@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Smallgrain 13 | 2022 | $999 | $230 to $340 | $55 to $130 | 71.5 x 152.8 x 7.98 mm | 4500 mAh | 128, 256, 256, 512 GB |
 | Smallgrain 12 Pro | 2021 | $999 | $190 to $290 | $45 to $110 | 74.6 x 163.6 x 8.16 mm | 4600 mAh | 256, 256 GB |
 | Smallgrain 12 | 2021 | $749 | $140 to $220 | $35 to $85 | 69.9 x 152.7 x 8.16 mm | 4500 mAh | 128, 256, 256 GB |
 | Smallgrain 11 Ultra | 2021 | $1199 | $220 to $340 | $55 to $130 | 74.6 x 164.3 x 8.38 mm | 5000 mAh | 256, 256, 512 GB |
@@ -122,6 +123,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Smallgrain 13 (2022, model SG-13A)
+
+A small phone with a flat screen, flat metal sides and rounded corners. The camera island is nearly square and has the colour of the back; two fine dark lines split it into one tall field and two small ones, with three flat lenses, a long thin lamp and the letters 50MP. Inside, one black cover with a dotted silver plate hides the main board. A plain black coil sheet with a small white code sticker hangs on it and hides most of the battery. The battery has an orange strip marked A with a pull tab B down one side and a clear ribbed sleeve down the other. Under the battery lies one very wide cable on dotted glue sheets with pale edges. A white wire crosses the big shield of the main board. The bottom is filled by one black cover with silver shields.
+
+- **Outside:** 71.5 x 152.8 x 7.98 mm, 189 g, USB-C, IP68. Colours: Black, White, Pale green.
+- **Screen:** 6.36 inch OLED, 1080 x 2400, 120 Hz. **Cameras:** 50 MP main, 10 MP zoom, 12 MP ultrawide; front 32 MP.
+- **Chip:** QUORK SD8G2, 8 GB RAM. **Battery:** Li-ion pouch, 4500 mAh, 3.88 V (full 4.48 V), held by glue, with two orange pull strips marked A and B.
+- **Opens from:** the back. **Screws:** 6 x PH000 5.2 mm (black cover of the main board with the lamp on it; the charging coil hangs on it); 5 x PH000 4 mm (black cover of the main board with the lamp on it; the charging coil hangs on it); 6 x PH000 3.4 mm (black cover over the whole bottom with the loudspeaker in it).
+- **Parts:** Metal frame with middle plate $7-18.5; Screen with display $46-96.5; Screen seal $0-0; Back glass with camera housing $7-18.5; Tiny aerial board in the corner beside the loudspeaker, at the end of the black wire $0.5-2.5; Wide battery with two plugs $11.5-23; Two cameras in one steel frame and a separate wide one $23-46; Small front camera in the middle $7-16; Large ear speaker in a steel box; it also plays music $2.5-7; Black cover over the whole bottom with the loudspeaker in it $2.5-7; Round vibration motor $1-3.5; Small board with charge port, card reader, microphone and the plug of the screen $4.5-11.5; One very wide cable under the battery with two plugs at each end $1-3.5; Thin aerial wires: blue and black down the side, a white one across the main board $0.5-2.5; Black cover of the main board with the lamp on it; the charging coil hangs on it $4.5-11.5; Right button strip $1-4.5; SIM tray $1-2.5; SIM reader $1-2.5; Main board $46-92; Steel shield over the main chips $0-1; Memory (RAM) chip $7-14; Storage chip $7-18.5; Power chip $2.5-7; Charging chip $1-3.5.
+- **UNVERIFIED:** screw lengths: The guide only says which screws are long and which are short; the lengths are our guess. black film: A loose shiny black film between loudspeaker and battery is left out. chips: The shields were not opened in the photos; the chips under them are the usual ones for this processor. vibration_motor: Place measured; it touches the small board with two gold pads that are not drawn. button contact: The side buttons touch the board with springs; here they get a small plug. sizes behind the back: Heights inside are judged from pictures. waterproof: From memory of the maker's sheet; not read again. colours: Colour shades are judged from pictures. The special bright editions sold in one country are not made. price: START VALUE.
+- **Sources:** specs S430 S431; teardown S432; battery S432; outside S432 S430; board S432; colours S430
 
 ## Smallgrain 12 Pro (2021, model SG-12P)
 
@@ -1398,3 +1411,6 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S427 | Large phone of late 2021 from the small-grain company: size, charging, colours, memory; read through a web search | https://www.mi.com/global/product/xiaomi-12-pro/specs |
 | S428 | Large phone of late 2021 from the small-grain company: size, weight, cameras, versions; read through a web search | https://androidauthority.com/xiaomi-12-2737874 |
 | S429 | Large phone of late 2021 from the small-grain company: step-by-step repair guide: outside, all parts, screws, both sides of the board; measured | https://vrm24.com/instructions/how-to-disassemble-xiaomi-12-pro |
+| S430 | Small phone of late 2022 from the small-grain company: size, weight, screen, cameras, charging, colours; read through a web search | https://www.mi.com/global/product/xiaomi-13/specs |
+| S431 | Small phone of late 2022 from the small-grain company: release dates and price; read through a web search | https://www.androidauthority.com/xiaomi-13-series-3249344/ |
+| S432 | Small phone of late 2022 from the small-grain company: step-by-step repair guide: outside, all parts, screws, both sides of the board; measured | https://vrm24.com/instructions/how-to-disassemble-xiaomi-13 |
