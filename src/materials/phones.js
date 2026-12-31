@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as bitmap5 } from '../models/phones/specs/bitmap5.js';
 import { spec as milkyway26ultra } from '../models/phones/specs/milkyway26ultra.js';
 import { spec as milkyway26plus } from '../models/phones/specs/milkyway26plus.js';
 import { spec as milkyway26 } from '../models/phones/specs/milkyway26.js';
@@ -102,7 +103,7 @@ function petals(c, w, h, { colours, seed }) { // heaps of small paper petals tha
   for (let i = 0; i < 2600; i++) { const x = r() * w * 1.1 - w * 0.05, edge = h * (0.66 - 0.4 * smooth(0.45, 1, x / w) + 0.05 * Math.sin(x / 31)), y = edge + (h * 1.02 - edge) * r() ** 0.8; all.push([x, y, 9 + 13 * r(), r() * 6.3, Math.min(colours.length - 1, Math.floor((0.5 + 0.5 * Math.sin(x / 52 + 1.7 * Math.sin(y / 71))) * colours.length)), r()]); }
   for (const [x, y, s, a, k, q] of all.sort((p, o) => p[1] - o[1])) { c.save(); c.translate(x, y); c.rotate(a); const g = c.createRadialGradient(0, -s * 0.2, 0, 0, 0, s); g.addColorStop(0, colours[k][0]); g.addColorStop(1, colours[k][1]); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 5; c.fillStyle = g; c.globalAlpha = 0.86 + 0.14 * q; c.beginPath(); c.ellipse(0, 0, s, s * 0.62, 0, 0, 7); c.fill(); c.restore(); }
 }
-function lock(c, w, h, { sky, folds = [], flowers, brand, right = 0 }) { // wallpaper, clock, status bar and the two shortcuts
+function lock(c, w, h, { sky, folds = [], flowers, brand, right = 0, left = 34 }) { // wallpaper, clock, status bar and the two shortcuts
   const g = c.createLinearGradient(0, 0, w * 0.3, h); sky.forEach((k, i) => g.addColorStop(i / (sky.length - 1), k)); c.fillStyle = g; c.fillRect(0, 0, w, h);
   folds.forEach(([y0, y1, y2, y3, top, low, rim]) => {
     const edge = () => { c.moveTo(0, y0 * h); c.bezierCurveTo(w * 0.35, y1 * h, w * 0.6, y2 * h, w, y3 * h); };
@@ -110,7 +111,7 @@ function lock(c, w, h, { sky, folds = [], flowers, brand, right = 0 }) { // wall
   });
   if (flowers) petals(c, w, h, flowers);
   c.fillStyle = c.strokeStyle = '#fff'; c.textAlign = 'center'; c.font = `500 21px ${FONT}`; c.fillText('Tuesday 14 October', w / 2, h * 0.147, 300); c.font = `600 98px ${FONT}`; c.fillText('10:24', w / 2, h * 0.258, 330);
-  c.textAlign = 'left'; c.font = `600 14px ${FONT}`; c.fillText(brand, 34, 34, 90);
+  c.textAlign = 'left'; c.font = `600 14px ${FONT}`; c.fillText(brand, left, 34, 90);
   c.save(); c.translate(right, 0); // moves the signs clear of a wide notch
   for (let i = 0; i < 4; i++) { c.globalAlpha = i < 3 ? 1 : 0.4; c.beginPath(); c.roundRect(296 + i * 5, 31 - i * 2.6, 3.4, 3.4 + i * 2.6, 1); c.fill(); }
   c.globalAlpha = 0.5; c.lineWidth = 1.1; c.beginPath(); c.roundRect(323, 22.5, 25, 12, 3.6); c.stroke(); c.beginPath(); c.roundRect(349.6, 26.4, 1.7, 4.2, 0.8); c.fill(); c.globalAlpha = 1; c.beginPath(); c.roundRect(325, 24.5, 16, 8, 2); c.fill(); c.restore();
@@ -202,6 +203,7 @@ const SHARED = {
   phone_bump_glass: () => ({ ...wiped(), baseColor: [0.9, 0.9, 0.9, 1], roughness: 0.3, uvScale: [0.86, 0.36] }), display_off: () => ({ ...wiped(), baseColor: [0.006, 0.006, 0.0075, 1], roughness: 0.25 }),
   phone_adhesive: () => ({ ...paper([0.016, 0.016, 0.017], 0.7, 1), clearcoat: 0.3, clearcoatRoughness: 0.5 }), glass_crack: () => ({ ...hazy([0.85, 0.88, 0.9], 0.4, 0.85), ior: 1.5 }),
   phone_frame_shiny: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.2, ...steel(), ...T32, normalScale: FINE * 0.5 }), lens_ring_dark: () => ({ ...metal([0.03, 0.03, 0.034], 0.34), metallic: 0.8 }),
+  phone_resin: () => ({ ...paleplastic([0.84, 0.84, 0.84], 0.52), normalScale: FINE * 0.9 }), tape_yellow: () => paleplastic([0.62, 0.45, 0.015], 0.34, 0.3), flex_amber: () => ({ baseColor: [0.62, 0.22, 0.02, 1], metallic: 0, roughness: 0.9, ormMap: cableMaps().ormMap, normalMap: cableMaps().normalMap, normalScale: 0.6 }),
   coil_label: () => paleplastic([0.42, 0.2, 0.025], 0.42, 0.4), pcb_green: () => deepplastic([0.012, 0.055, 0.028], 0.38), tape_red: () => paleplastic([0.5, 0.05, 0.04], 0.6, 0.4),
   pcb_blue: () => deepplastic([0.012, 0.075, 0.12], 0.5), cable_blue: () => paleplastic([0.02, 0.2, 0.42], 0.45, 0.4), phone_copper: () => ({ ...metal([0.78, 0.43, 0.3], 0.42), ...T32 }), aerial_print: () => ({ ...metal([0.56, 0.52, 0.44], 0.52), metallic: 0.55 }), speaker_plate: () => metal([0.82, 0.82, 0.8], 0.36), paper_blue: () => paper([0.5, 0.6, 0.76], 0.7, 0.5),
   switch_orange: () => paleplastic([0.85, 0.2, 0.02], 0.6), camera_steel: () => ({ ...metal([0.6, 0.57, 0.53], 0.4), ...T32 }),
@@ -221,10 +223,14 @@ const model = (P, { mark, wall, cell, shiny }) => {
     [`${id}_board_front`]: () => board(P, 'front'), [`${id}_board_inner`]: () => board(P, 'inner'), ...(P.board.stack && { [`${id}_board_radio`]: () => board(P, 'radio'), [`${id}_board_under`]: () => board(P, 'under') }),
   };
 };
-const mango = names.companies.mango, samwich = names.companies.samwich;
+const mango = names.companies.mango, samwich = names.companies.samwich, askalot = names.companies.askalot;
 export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, in library.js
   const mangoBack = (dev, rating) => (c, w, h) => {
     c.save(); c.translate(w / 2, h / 2); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 1.75px ${FONT}`; c.fillText(mango.madeIn, w / 2, h - 15.4, 50); c.font = `400 1.45px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 12.7, 50);
+  };
+  const askalotBack = (dev, rating) => (c, w, h) => { // question mark whose dot is an open ring; h / 2 + 36 = its height on the first of the line
+    c.save(); c.translate(w / 2, h / 2 + 36); c.strokeStyle = '#f00'; c.lineWidth = 1.25; c.lineCap = 'round'; c.beginPath(); c.arc(0, -1.9, 2.5, Math.PI, Math.PI * 2.32); c.quadraticCurveTo(0, 1.2, 0, 2.1); c.stroke(); c.lineWidth = 0.75; c.beginPath(); c.arc(0, 4.5, 0.85, 0, 7); c.stroke(); c.restore();
+    c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `400 1.35px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 11, 46); c.fillText(askalot.madeIn, w / 2, h - 8.8, 46);
   };
   const samwichBack = (dev, rating) => (c, w, h) => { // company word low on the back, fine print under it
     c.textAlign = 'center'; c.fillStyle = '#f00'; c.font = `800 4.3px ${FONT}`; c.letterSpacing = '0.35px'; c.fillText(samwich.name.toUpperCase(), w / 2, h * 0.805, 30); c.letterSpacing = '0px';
@@ -232,6 +238,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(bitmap5, {
+      mark: askalotBack(askalot.devices.bitmap5, '9 V 2 A'), cell: { brand: askalot.name, model: 'AQ-05A', volts: 3.87, limit: 4.45, mah: 4080, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: askalot.name, left: 58, sky: ['#f0d9c4', '#e6a98a', '#7a5a78'], folds: [[0.62, 0.5, 0.74, 0.56, '#c9d8c8', '#6f9488', 'rgba(255,255,255,.25)'], [0.78, 0.7, 0.86, 0.74, '#31545a', '#142a34', 'rgba(255,255,255,.14)']] }),
+    }),
     ...model(milkyway26ultra, {
       mark: samwichBack(samwich.devices.milkyway26ultra, '10 V 6 A'), cell: { brand: samwich.name, model: 'SB-26C', volts: 3.9, limit: 4.5, mah: 5000, light: true },
       wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#130f2e', '#5a4fa0', '#d9d2f2'], flowers: { seed: 131, colours: [['#c9c0f4', '#6656b8'], ['#ece6f8', '#a394cf'], ['#b3c6f2', '#4f66b0']] } }),

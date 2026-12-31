@@ -50,7 +50,7 @@ for (const file of readdirSync(new URL('specs/', import.meta.url)).filter((f) =>
   if (tris(mid) > tris(m) * 0.6) problems.push(`mid version has ${tris(mid)} triangles`);
   const far = run('far', { far: true }); if (tris(far) > 20000) problems.push(`far version has ${tris(far)} triangles`);
   const slots = new Set(m.parts.map((p) => p.home.slot ?? p.home.hole ?? p.home.joint));
-  for (const s of ['case', 'screen', 'back_glass', 'battery', 'board', 'port', 'ram', 'storage', 'power_chip', 'charge_chip', 'rear_camera', 'front_camera']) if (!slots.has(s)) problems.push(`no part ${s}`);
+  for (const s of ['case', 'screen', ...(P.back.solid ? [] : ['back_glass']), 'battery', 'board', 'port', 'ram', 'storage', 'power_chip', 'charge_chip', 'rear_camera', 'front_camera']) if (!slots.has(s)) problems.push(`no part ${s}`);
   // every cable ends in a socket, and every variant shows its own chips
   for (const c of P.inside.cables) if (!slots.has(c.joint)) problems.push(`no cable ${c.joint}`);
   for (const v of P.variants) for (const c of Object.keys(P.colours)) if (!buildPhoneModel(P, { variant: v.id, colour: c, far: true }).parts.some((p) => p.tint === P.colours[c].back)) problems.push(`colour ${c} does not show`);
