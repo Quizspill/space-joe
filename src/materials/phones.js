@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as bitmap8 } from '../models/phones/specs/bitmap8.js';
 import { spec as bitmap7pro } from '../models/phones/specs/bitmap7pro.js';
 import { spec as bitmap7 } from '../models/phones/specs/bitmap7.js';
 import { spec as bitmap6pro } from '../models/phones/specs/bitmap6pro.js';
@@ -243,6 +244,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(bitmap8, {
+      mark: askalotBack(askalot.devices.bitmap8, '9 V 3.0 A', -2, 1.3), cell: { brand: askalot.name, model: 'AQ-08S', volts: 3.89, limit: 4.48, mah: 4575 },
+      wall: (c, w, h) => lock(c, w, h, { brand: askalot.name, sky: ['#f2d6c9', '#d69a86', '#6e4a52'], folds: [[0.3, 0.42, 0.56, 0.5, '#f0b9a0', '#a8604f', 'rgba(255,255,255,.24)'], [0.7, 0.7, 0.86, 0.78, '#54353f', '#211219', 'rgba(255,255,255,.14)']] }),
+    }),
     ...model(bitmap7pro, {
       mark: askalotBack(askalot.devices.bitmap7pro, '9 V 2.55 A', -2, 1.3), cell: { brand: askalot.name, model: 'AQ-07P', volts: 3.85, limit: 4.43, mah: 5000 },
       wall: (c, w, h) => lock(c, w, h, { brand: askalot.name, sky: ['#e8d9c2', '#b89f86', '#4f5a55'], folds: [[0.54, 0.46, 0.7, 0.5, '#d8c2a2', '#8c7a66', 'rgba(255,255,255,.22)'], [0.76, 0.66, 0.84, 0.74, '#33423f', '#141d1c', 'rgba(255,255,255,.14)']] }),
