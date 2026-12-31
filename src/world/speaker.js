@@ -24,7 +24,7 @@ export function createSpeaker(id, model, kit, lamps, state) {
   const dev = () => state().devices[id];
 
   function build() {
-    const faults = damageOf(state(), dev()).filter((f) => model.faults.includes(f)), key = faults.join();
+    const faults = damageOf(state(), dev()).filter((f) => model.faults.includes(f)), lit = dev().on && dev().sheet.startsWith('phn_'), key = `${faults}${lit}`;
     if (key === built) return;
     built = key;
     for (const piece of pieces()) { root.remove(piece.group); piece.group.traverse((o) => o.geometry?.dispose()); }
@@ -39,7 +39,7 @@ export function createSpeaker(id, model, kit, lamps, state) {
       }
     };
     const looks = { colour: dev().colour, revision: dev().revision };
-    sort(model.build({ faults, ...looks }));
+    sort(model.build({ faults, on: lit, ...looks }));
     // A damaged model may leave a cap or a screw out that the rules still have in place. Unseen it could never be taken out, so it comes from the whole model.
     const lost = Object.keys(model.plan(dev()).parts).filter((slot) => !lists.has(`slot ${slot}`)), lostHoles = Object.keys(model.plan(dev()).holes).filter((hole) => !lists.has(`hole ${hole}`));
     if (lost.length + lostHoles.length) sort(model.build({ faults: [], ...looks }), (home) => lost.includes(home.slot) || lostHoles.includes(home.hole));

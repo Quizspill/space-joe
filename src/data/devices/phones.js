@@ -67,6 +67,7 @@ function sheet({ spec: P, colours, price, ...rest }) {
   return {
     ...rest, price, tier: 3, spec: P, opens: P.opens ?? 'front', sizeMm: { w: P.size.w, h: P.size.h, d: P.size.d },
     memory: { storageGB: P.variants[0].gb, ramGB: P.variants[0].ram.gb },
+    hours: { play: 18, charge: 1.5 }, drivers: { ohms: 8 }, // START VALUES
     buttons: P.sides.buttons.map((b) => b.name.replace('button_', '').replace('_', ' ')),
     variants: [...Object.entries(colours).map(([id, label]) => ({ id, kind: 'colour', label, hex: P.colours[id].back })),
       ...P.variants.slice(1).map((v) => ({ id: v.id, kind: 'revision', label: `${v.gb} GB, ${v.ram.gb} GB RAM`, storageGB: v.gb, ramGB: v.ram.gb, priceTimes: v.priceTimes ?? 1, changes: 'Other storage or memory chip on the main board.' }))],

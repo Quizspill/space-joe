@@ -28,7 +28,8 @@ export function repairTable(P) {
   const joints = {};
   for (const c of P.inside.cables) {
     const from = c.from ?? ({ light_sensor: 'screen', camera_main: 'rear_camera', camera_wide: 'rear_camera', camera_tele: 'rear_camera' }[c.joint] ?? c.joint), to = P.inside.portFlex.sockets.some((s) => s.joint === c.joint) ? 'port' : 'board';
-    joints[c.joint] = { from, to, kind: 'ribbon', under: from === 'screen' || (from === 'coil' && P.opens === 'back') ? [] : to === 'port' ? [lid] : inside, slack: from === 'screen' || (from === 'coil' && P.opens === 'back') ? 60 : 12 };
+    const onLid = from === 'screen' || (from === 'coil' && P.opens === 'back'); // this cable hangs from the lid: it goes in before the lid is shut
+    joints[c.joint] = { ...(onLid && { onLid: lid }), from, to, kind: 'ribbon', under: from === 'screen' || (from === 'coil' && P.opens === 'back') ? [] : to === 'port' ? [lid] : inside, slack: from === 'screen' || (from === 'coil' && P.opens === 'back') ? 60 : 12 };
   }
   return { parts: Object.fromEntries(on.filter((s) => s !== 'case').map((s) => [s, parts[s]])), screws, joints, port: 'port', buttons: { host: P.inside.buttonStrips[0]?.slot ?? 'board', under: [lid] }, seal: ['screen_seal'],
     revisions: Object.fromEntries(P.variants.slice(1).map((v) => [v.id, { differs: ['storage', 'ram', 'board'].filter((k) => k === 'board' || v[k]?.print !== P.variants[0][k].print) }])) };
