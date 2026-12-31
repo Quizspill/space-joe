@@ -15,9 +15,17 @@ export const names = {
     mango: { // phones and other devices (AGENTS.md C18, Nate's own example)
       name: 'Mango',
       madeIn: 'Designed by Mango in Owlsburg', // fine print on the back of its devices
+      oldPlug: 'Pip', // the small flat charging plug of its older devices
       devices: {
+        pulse14: { name: 'Mango Pulse 14', short: 'Pulse 14', modelNumber: 'MP14-A' },
+        pulse14jumbo: { name: 'Mango Pulse 14 Jumbo', short: 'Pulse 14 Jumbo', modelNumber: 'MP14-J' },
         pulse15: { name: 'Mango Pulse 15', short: 'Pulse 15', modelNumber: 'MP15-A' },
         pulse15jumbo: { name: 'Mango Pulse 15 Jumbo', short: 'Pulse 15 Jumbo', modelNumber: 'MP15-J' },
+        pulse16: { name: 'Mango Pulse 16', short: 'Pulse 16', modelNumber: 'MP16-A' },
+        pulse16jumbo: { name: 'Mango Pulse 16 Jumbo', short: 'Pulse 16 Jumbo', modelNumber: 'MP16-J' },
+        pulse16slice: { name: 'Mango Pulse 16 Slice', short: 'Pulse 16 Slice', modelNumber: 'MP16-S' },
+        pulse17: { name: 'Mango Pulse 17', short: 'Pulse 17', modelNumber: 'MP17-A' },
+        pulse17slice: { name: 'Mango Pulse 17 Slice', short: 'Pulse 17 Slice', modelNumber: 'MP17-S' },
         // size and class words for the whole line: Nectar = the top class, Jumbo = the big size
         pulse15nectar: { name: 'Mango Pulse 15 Nectar', short: 'Pulse 15 Nectar', modelNumber: 'MP15-N' },
         pulse15nectarjumbo: { name: 'Mango Pulse 15 Nectar Jumbo', short: 'Pulse 15 Nectar Jumbo', modelNumber: 'MP15-NJ' },

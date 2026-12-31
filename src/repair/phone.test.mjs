@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import { planFor } from './device.js';
 import { createHand } from './hand.js';
+import { sheets } from './mechanics.js';
 import { setup } from './robot.mjs';
 
-for (const sheet of ['phn_mango_pulse15', 'phn_mango_pulse15jumbo']) {
+for (const sheet of Object.keys(sheets).filter((id) => id.startsWith('phn_'))) {
   const { game, repair } = setup(1), R = () => game.state.repair;
   repair.newGame(1, { sheets: ['spk_square_loop'] });
   assert.ok(repair.toBench(repair.addPractice(sheet)).ok);

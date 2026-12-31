@@ -14,6 +14,14 @@ export const PRINTS = [
   ['MCM-48W', 'F1.8', '23281904'], ['MCM-12U', 'F2.2', '23274417'], ['MCM-12T', 'F2.8', '23290563'], ['MSP-15', 'L 8R', '2327'], ['MVB-15', '0.18A'], ['MCM-12P', 'F2.8', '23295120'], ['MDS-15', '2326'],
   // Pulse 15
   ['PIT-16', 'MGA1602', 'L07KW222', '2320'], ['RIMECO', 'LP5 6GB', 'R6G-6400', '2317 KTB'], ['MCM-48B', 'F1.6', '23260418'], ['MSP-15B', 'L 8R', '2325'], ['MVB-15B', '0.17A'], ['MSP-15J', 'L 8R', '2326'], ['MVB-15J', '0.2A'],
+  // Pulse 14
+  ['PIT-15', 'MGA1502', 'L06KW938', '2236'], ['RIMECO', 'LP4X 6GB', 'R6X-4266', '2234 KTB'], ['QUORK', 'SD65M', 'JE214GMW', '001'], ['MCM-12W', 'F1.5', '22310277'], ['MSP-14', 'L 8R', '2235'], ['MVB-14', '0.17A'],
+  // Pulse 16
+  ['PIT-18', 'MGA1801', 'L09KW511', '2424'], ['QUORK', 'SD71M', 'JE420GMW', '002'], ['MCM-48F', 'F1.6', '24270391'], ['MSP-16', 'L 8R', '2425'], ['MVB-16', '0.17A'], ['MSP-16J', 'L 8R', '2426'], ['MVB-16J', '0.19A'],
+  // Pulse 16 Slice
+  ['MGC4020', 'MGA1C02', 'N4KW502'], ['MGC4080', '2501'], ['MCM-48S', 'F1.6', '24480117'], ['MSP-16S', 'L 8R', '2502'], ['MVB-16S', '0.17A'],
+  // Pulse 17
+  ['PIT-19', 'MGA1901', 'L08KW526', '2525'], ['MCM-48V', 'F2.2', '25270418'],
 ];
 export function printUV(print, w, h) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0, s = Math.max(w, h);

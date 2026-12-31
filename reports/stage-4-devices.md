@@ -8,6 +8,13 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 2. Mango Pulse 15 Nectar Jumbo | big 2023 top model | `pulse15nectarjumbo-*.jpg` | 338 | 522,728 / 277,300 / 19,598 |
 | 3. Mango Pulse 15 | 2023 base model | `pulse15-*.jpg` | 348 | 500,436 / 279,416 / 18,056 |
 | 4. Mango Pulse 15 Jumbo | big 2023 base model | `pulse15jumbo-*.jpg` | 349 | 503,028 / 282,008 / 18,056 |
+| 5. Mango Pulse 14 | 2022 base model | `pulse14-*.jpg` | 348 | 502,224 / 279,924 / 18,696 |
+| 6. Mango Pulse 14 Jumbo | big 2022 base model | `pulse14jumbo-*.jpg` | 349 | 504,660 / 282,360 / 18,696 |
+| 7. Mango Pulse 16 | 2024 base model | `pulse16-*.jpg` | 353 | 524,556 / 297,484 / 18,520 |
+| 8. Mango Pulse 16 Jumbo | big 2024 base model | `pulse16jumbo-*.jpg` | 353 | 525,612 / 298,540 / 18,520 |
+| 9. Mango Pulse 16 Slice | cheaper model of early 2025 | `pulse16slice-*.jpg` | 325 | 427,808 / 246,816 / 17,614 |
+| 10. Mango Pulse 17 | 2025 base model | `pulse17-*.jpg` | 353 | 524,628 / 297,556 / 18,520 |
+| 11. Mango Pulse 17 Slice | cheaper model of early 2026 | `pulse17slice-*.jpg` | 326 | 428,216 / 247,224 / 17,614 |
 
 **Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB). The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
 
@@ -30,6 +37,25 @@ All phones:
 - Two lenses on a diagonal in the square island, lamp top right, microphone bottom left. Ring switch with an orange mark. Metal sides and inner plate in the body colour.
 - The Jumbo shares the main board and cameras, but has its own battery, square motor and one long loudspeaker, as in the repair photos.
 - The front cut-out of all three phones is now as wide as on the real ones; it was less than half of that.
+
+### Pulse 14 pair
+
+- Own: crisp flat sides, shiny glass back, a notch in the picture, thicker black edges, six colours, older processor and memory chips, smaller battery, own screw lengths, and the old flat charging port ("Pip") with eight springs.
+- Shared with the Pulse 15 pair, because the real ones are built almost the same: main board layout, camera housing, covers.
+
+### Pulse 16 pair
+
+- Own: upright camera pill with the lamp beside it in the glass, touch key for the camera, small action button, five strong colours, a wide main board head with a big metal can, slim motor, one large glue sheet under the battery, 8 GB memory chips.
+
+### Pulse 16 Slice
+
+- Own: one big lens standing alone in the glass (no camera island), notch, narrow board along the right edge with its own modem chips, long battery, no ring of magnets, black and white only.
+
+### Pulse 17 and 17 Slice
+
+- Pulse 17: taller and 0.2 mm thicker body, larger picture in thin black edges, two 48 MP cameras, newer processor, five soft colours, 256 or 512 GB. Its insides follow the Pulse 16: for the real one only opening, battery and screen guides exist.
+- Pulse 17 Slice: the 16 Slice with a magnet ring in the back, newer processor, soft pink as a third colour.
+- Corrected at the same time: the black edge around the picture of the Pulse 15 and 16 pairs is now 3.25 mm (was 2.6), worked out from the real screen size.
 
 ### For the repair table
 
