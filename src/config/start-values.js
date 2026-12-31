@@ -31,7 +31,7 @@ export const config = {
     turn: 10,                    // START VALUE: radians per second Joe turns towards where he walks
     bodyRadius: 0.22,            // START VALUE: metres kept from walls and furniture
     reach: 0.9,                  // START VALUE: metres from which he can use a thing
-    mouseTurn: 0.0024,           // START VALUE: radians the view turns per pixel of mouse movement
+    mouseTurn: 0.0015,           // START VALUE: radians the view turns per pixel of mouse movement
   },
   camera: {
     distance: 2.1,               // START VALUE: metres behind Joe in third person
