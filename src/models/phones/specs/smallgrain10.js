@@ -60,7 +60,7 @@ export const spec = {
     ],
     cameraPlate: { z: 2.36, material: 'port_insert', outline: [[-28.4, 9.6], [-18.8, 9.6], [-18.8, 13], [-17.2, 16], [-17.2, 24.8], [-13.6, 24.8], [-13.6, 28.4], [-17.2, 28.4], [-17.2, 74.2], [-30.6, 74.2], [-30.6, 44], [-34.2, 44], [-34.2, 39.8], [-30.6, 39.8], [-30.6, 20], [-28.4, 16.8]], field: [-23.7, 33.6, 8, 1.8], marks: [['flash_lens', -23.2, 15.6, 4.4, 4.4, 0.4]] },
     cameraBars: [],
-    frontCamera: { x: 24.6, y: 75.2, w: 8, h: 6.8, z: [-2.1], modules: [{ name: 'camera', x: 24.6, y: 75.2, w: 6.4, h: 6, z: 1.9 }] },
+    frontCamera: { x: -24.6, y: 75.2, w: 8, h: 6.8, z: [-2.1], modules: [{ name: 'camera', x: -24.6, y: 75.2, w: 6.4, h: 6, z: 1.9 }] },
     speakers: [
       { // the whole upper cover: ear speaker under a steel plate, a second steel plate over the small board, printed aerials
         slot: 'earpiece', outline: [[-4, 62.4, 0.8], [33.2, 62.4, 1], [33.2, 73.4, 3], [28.6, 78.4, 2], [-21.4, 78.4, 1], [-21.4, 74.6, 0.8], [-15.6, 74.6, 0.8], [-15.6, 67.2, 0.8], [-4, 67.2, 0.8]], z: [2.07, 2.68], mouth: [11, 77.6, 12, 0.8], deep: [[11, 70.4, 14.4, 10.6, -1.3]], contacts: [[-6, 74], [28, 74]],

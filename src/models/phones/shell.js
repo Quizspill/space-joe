@@ -269,7 +269,8 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
       if (h.l) bump.cap(h.outline, [bores[i]], -h.depth, true, topUV).loft(bores[i], new Path(0, -h.depth).line(0, LOW), { uv: topUV });
     });
     if (!C.bare) own.push(bump.part('camera_plateau', C.material, place(0, 0))); // bare: no housing, every lens stands in the back glass by itself (high: 0)
-    for (const [x, y, w, h, r = h / 2, m = 'phone_bump_glass'] of C.pills ?? []) own.push(new Mesh().slab(move(roundRect(w, h, r, n(48, 8)), x, y), -0.02, 0.025, 0.02, { seg: 1, holes: onIsland.filter((l) => Math.abs(l.x - x) < w / 2 && Math.abs((l.y ?? 0) - y) < h / 2).map((l) => move(form(l, 0.03, 112), l.x, l.y ?? 0)), uv: tile }).part(C.pills.length > 1 ? `plateau_pill_${x < 0 ? 1 : 2}` : 'plateau_pill', m, place(0, 0))); // black glass windows over the lenses in a metal bar
+    for (const [x, y, w, h, r = h / 2, m = 'phone_bump_glass', up = 0.025, z = -0.02] of C.pills ?? []) own.push(new Mesh().slab(move(roundRect(w, h, r, n(48, 8)), x, y), z, up, Math.min(0.35, up * 0.8), { seg: up > 0.1 ? 4 : 1, holes: onIsland.filter((l) => Math.abs(l.x - x) < w / 2 && Math.abs((l.y ?? 0) - y) < h / 2).map((l) => move(form(l, 0.03, 112), l.x, l.y ?? 0)), uv: tile }).part(C.pills.length > 1 ? `plateau_pill_${C.pills.findIndex((q) => q[0] === x && q[1] === y) + 1}` : 'plateau_pill', m, place(0, 0))); // black glass windows over the lenses in a metal bar
+    if (C.mini) { const { x, y, w, h } = C.mini; own.push(new Mesh().slab(roundRect(w, h, 1.6, 8), -0.02, 0.012, 0.01, { seg: 1, uv: unitUV(w, h) }).part('rear_screen', on ? `phone_${P.id}_mini` : 'display_off', place(x, y))); } // second small screen under the glass of the island
     if (C.line) own.push(new Mesh().slab(offset(shape, foot + C.line), -0.02, 0.012, 0.004, { seg: 1, holes: [offset(shape, foot - 0.12)], uv: topUV }).part('plateau_line', 'phone_band', place(0, 0, true))); // antenna gap around the foot of the housing
 
     for (const l of C.lenses) {
@@ -309,7 +310,9 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
         .cap(round(r * 0.59, 96), [], -1, true, unitUV(2 * r, 2 * r)).cap(round(r, 96), [], -high - rise - 1.3, false, unitUV(2 * r, 2 * r)).part(`lens_${l.name}_barrel`, 'display_border', pose));
       barrels.push(dome(r * 0.59 - 0.02, -1, -0.75, 0.35, 64).part(`lens_${l.name}_element`, 'lens_glass', pose));
     }
-    if (C.print) { const [x, y, w, h, label] = C.print; own.push(Object.assign(new Mesh().slab(roundRect(w, h, 0.2, 2), -0.01, 0.006, 0.002, { seg: 1, uv: printUV(label, w, h) }).part('plateau_print', atlasOf(label), place(x, y)), { tint: '#5a5a5a' })); } // dark, so only the letters show on the black glass
+    if (C.print) { const [x, y, w, h, label, up, z = 0] = C.print, m = new Mesh().slab(roundRect(w, h, 0.2, 2), z - 0.01, z + 0.006, 0.002, { seg: 1, uv: printUV(label, w, h) });
+      if (up) for (const q of [m.p, m.n]) for (let j = 0; j < q.length; j += 3) [q[j], q[j + 1]] = [-q[j + 1], q[j]]; // up: the line of print runs upwards
+      own.push(Object.assign(m.part('plateau_print', atlasOf(label), place(x, y)), { tint: '#5a5a5a' })); } // dark, so only the letters show on the black glass
     if (X.flash) for (const [i, dy] of [0, ...(X.flash.also ?? [])].entries()) { // also: more lamps above or below the first; thin steel trim around a diffuser with moulded concentric ridges
       const R = X.flash.r, pose = place(X.flash.x, X.flash.y + dy, X.flash.flat), flashUV = unitUV(2 * R, 2 * R), nth = i ? `_${i + 1}` : '';
       own.push(ring(R + 0.27, 96, new Path(0, -0.78).line(0, 0), (p) => p.arc('z', -0.12, 0.12, 5).arc('d', -0.25, -0.02, 5).line(-0.25, -0.1), (p) => p.line(-0.25, -0.78).line(0, -0.78)).part(`flash_ring${nth}`, 'lens_ring', pose));
