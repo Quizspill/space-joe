@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, portPiece, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as smallgrain17ultra } from '../models/phones/specs/smallgrain17ultra.js';
 import { spec as smallgrain17 } from '../models/phones/specs/smallgrain17.js';
 import { spec as smallgrain15ultra } from '../models/phones/specs/smallgrain15ultra.js';
 import { spec as smallgrain15 } from '../models/phones/specs/smallgrain15.js';
@@ -105,8 +106,8 @@ function back(P, draw, shiny, leathery, two) { // leathery: a soft leather-like 
   const baseColorMap = fill(W, H, 'srgb', 'clamp', (i, x, y, c) => {
     const logo = ink[i * 4] / 255, print = ink[i * 4 + 1] / 255, g = fine[at512(x, y)] * 0.4 + soft[at512(x, y)] * 0.6, grip = smooth(0.05, 0.75, blot[at512(x >> 1, y >> 2)]) * smooth(0, 0.35, Math.abs(x / W - 0.5)), scratch = hair[at512(x, y)] * smooth(0.55, 0.05, y / H);
     const metal = two && x / W * mw < two.from, hide = two ? !metal : leathery, cell = hide ? leather()[at512(x >> 1, y >> 1)] : 1, v = 236 - (1 - cell) * 34 * (1 - logo) + cloud[at512(x >> 1, y >> 2)] * 3 + g * 1.6 * (1 - logo) - grip * 1.5 + scratch * 8 + logo * 14 - print * 88;
-    const b = badge && badge[i * 4 + 2] ? badge.subarray(i * 4, i * 4 + 3) : null, dark = !two ? 1 : metal ? 1 - logo * 0.6 : two.dark; // the badge brings its own colours; the company word is dark on the metal
-    for (let k = 0; k < 3; k++) c[k] = b ? b[k] : v * dark;
+    const b = badge && badge[i * 4 + 2] ? badge.subarray(i * 4, i * 4 + 3) : null, dark = !two ? 1 : metal ? 1 - logo * (two.ink ?? 0.6) : two.dark; // the badge brings its own colours; the company word is dark on the metal
+    for (let k = 0; k < 3; k++) c[k] = b ? b[k] + (v * dark - b[k]) * Math.min(1, logo + print) : v * dark;
     if (x & 1 || y & 1) return;
     const j = (y >> 1) * w + (x >> 1); height[j] = shiny ? soft[at512(x, y)] * 0.14 - scratch * 0.9 : g * (1 - logo) - logo * 0.5 - scratch * 0.5;
     if (hide) height[j] = (cell * 1.7 + g * 0.3) * (1 - logo) + logo * 1.2;
@@ -287,12 +288,24 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
     c.restore(); c.textAlign = 'left'; c.fillStyle = '#f00'; c.font = `600 3.9px ${FONT}`; c.fillText(smallgrain.name.toLowerCase(), w / 2 - 9, h * 0.845 + 1.3, 26); c.restore();
     c.textAlign = 'center'; c.fillStyle = '#0f0'; c.font = `400 1.35px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 11, 46); c.fillText(smallgrain.madeIn, w / 2, h - 8.8, 46);
   };
+  const seventeen = (c, w, h) => { // the word runs upwards low on the left; a small one stands beside the red bar at the top
+    const dev = smallgrain.devices.smallgrain17ultra; smallgrainBack(dev, '20 V 4.5 A', [-26.6, -54.4])(c, w, h);
+    c.save(); c.translate(w / 2 - 29.3, h / 2 - 71); c.rotate(-Math.PI / 2); c.fillStyle = '#f00'; c.textAlign = 'center'; c.font = `italic 600 2.7px ${FONT}`; c.fillText(dev.name.split(' ').at(-1), 0, 0.6, 5.8); c.restore();
+  };
   const samwichBack = (dev, rating) => (c, w, h) => { // company word low on the back, fine print under it
     c.textAlign = 'center'; c.fillStyle = '#f00'; c.font = `800 4.3px ${FONT}`; c.letterSpacing = '0.35px'; c.fillText(samwich.name.toUpperCase(), w / 2, h * 0.805, 30); c.letterSpacing = '0px';
     c.fillStyle = '#0f0'; c.font = `400 1.35px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 9.4, 46); c.fillText(samwich.madeIn, w / 2, h - 7.2, 46);
   };
   return {
     ...SHARED,
+    ...model(smallgrain17ultra, {
+      mark: seventeen, cell: { brand: smallgrain.name, model: 'GB-17U', volts: 3.81, limit: 4.55, mah: 6000 },
+      two: { from: 999, ink: 0.15, badge: (c, w, h) => { // green version: pale mineral specks in the paint
+        c.fillStyle = '#274a3f'; c.fillRect(0, 0, w, h);
+        for (let i = 0; i < 9000; i++) { const u = (i * 0.754877666) % 1, v = (i * 0.569840291) % 1, k = (i * 0.618033989) % 1; c.fillStyle = `rgba(${k > 0.7 ? '232,236,214' : '120,178,150'},${0.15 + 0.5 * k * k})`; c.fillRect((u + 0.013 * Math.sin(i * 12.9898)) * w, (v + 0.011 * Math.sin(i * 78.233)) * h, 0.06 + 0.1 * k, 0.06 + 0.1 * k); }
+      } },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 84, sky: ['#02060a', '#06351f', '#7fe06a'], folds: [[0.12, 0.3, 0.98, 0.62, '#c4f06a', '#031a12', 'rgba(230,255,200,.7)'], [0.0, 0.62, 0.72, 0.9, '#2f6be0', '#020608', 'rgba(200,225,255,.45)']] }),
+    }),
     ...model(smallgrain17, {
       mark: smallgrainBack(smallgrain.devices.smallgrain17, '20 V 5 A', 5.4), cell: { brand: smallgrain.name, model: 'GB-17A', volts: 3.81, limit: 4.55, mah: 6330 },
       wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 91, sky: ['#04140e', '#0c7a4c', '#9ff0a8'], folds: [[0.0, 0.42, 0.52, 0.72, '#3be06c', '#032417', 'rgba(210,255,215,.6)'], [0.5, 0.36, 0.98, 0.78, '#17b45c', '#02140d', 'rgba(210,255,215,.6)']] }),
