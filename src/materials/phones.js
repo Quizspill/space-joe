@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, portPiece, sideBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as flourish27 } from '../models/phones/specs/flourish27.js';
 import { spec as flourish } from '../models/phones/specs/flourish.js';
 import { spec as ledge60pro } from '../models/phones/specs/ledge60pro.js';
 import { spec as ledge50ultra } from '../models/phones/specs/ledge50ultra.js';
@@ -111,19 +112,19 @@ const weave = once(() => Float32Array.from({ length: 512 * 512 }, (_, q) => { //
   return Math.floor(x) + Math.floor(y) & 1 ? v ** 0.6 * (0.55 + 0.45 * u) : 0.7 * u ** 0.6 * (0.55 + 0.45 * v);
 }));
 /** Glass back in light grey (each colour tints it), matte or shiny: brand mark, fine print, faint marks from hands. */
-function back(P, draw, shiny, leathery, two) { // leathery: a soft leather-like back, a number below 1 = finer grain, 'weave' = woven cloth; two: { from, dark, badge } = metal-like strip on the left, black leather from x on
+function back(P, draw, shiny, leathery, two) { // leathery: a soft leather-like back, a number below 1 = finer grain, 'weave' = woven cloth; two: { from, dark, badge } = metal-like strip on the left, black leather from x on; above: the metal-like part is the top of the back instead, down to this many mm
   const mw = P.back.pane?.w ?? P.size.w - 2 * (P.frame.seat + 0.03), mh = P.back.pane?.h ?? P.size.h - 2 * (P.frame.seat + 0.03), W = 1024, H = 2048, { fine, soft, cloud, hair, blot } = wear();
   const badge = two && paint(W, H, mw, mh, (c) => two.badge(c, mw, mh)), ink = paint(W, H, mw, mh, (c) => draw(c, mw, mh)); // red = polished mark, green = fine print
   const w = W / 2, height = new Float32Array(w * H / 2), rough = new Uint8Array(w * H * 2); // relief and gloss at half size: 7 dots per mm is finer than their grain
   const baseColorMap = fill(W, H, 'srgb', 'clamp', (i, x, y, c) => {
     const logo = ink[i * 4] / 255, print = ink[i * 4 + 1] / 255, g = fine[at512(x, y)] * 0.4 + soft[at512(x, y)] * 0.6, grip = smooth(0.05, 0.75, blot[at512(x >> 1, y >> 2)]) * smooth(0, 0.35, Math.abs(x / W - 0.5)), scratch = hair[at512(x, y)] * smooth(0.55, 0.05, y / H);
-    const metal = two && x / W * mw < two.from, hide = two ? !metal : leathery, cell = hide === 'weave' ? weave()[at512(x, y)] : hide ? 1 - (1 - leather()[at512(x >> 1, y >> 1)]) * (+leathery || 1) : 1, v = 236 - (1 - cell) * 34 * (1 - logo) + cloud[at512(x >> 1, y >> 2)] * 3 + g * 1.6 * (1 - logo) - grip * 1.5 + scratch * 8 + logo * 14 - print * 88;
+    const metal = two && (two.above ? (1 - y / H) * mh < two.above : x / W * mw < two.from), hide = two ? !metal && (!two.above || leathery) : leathery, cell = hide === 'weave' ? weave()[at512(x, y)] : hide ? 1 - (1 - leather()[at512(x >> 1, y >> 1)]) * (+leathery || 1) : 1, v = 236 - (1 - cell) * 34 * (1 - logo) + cloud[at512(x >> 1, y >> 2)] * 3 + g * 1.6 * (1 - logo) - grip * 1.5 + scratch * 8 + logo * 14 - print * 88;
     const b = badge && badge[i * 4 + 2] ? badge.subarray(i * 4, i * 4 + 3) : null, dark = !two ? 1 : metal ? 1 - logo * (two.ink ?? 0.6) : two.dark; // the badge brings its own colours; the company word is dark on the metal
     for (let k = 0; k < 3; k++) c[k] = b ? b[k] + (v * dark - b[k]) * Math.min(1, logo + print) : v * dark;
     if (x & 1 || y & 1) return;
     const j = (y >> 1) * w + (x >> 1); height[j] = shiny ? soft[at512(x, y)] * 0.14 - scratch * 0.9 : g * (1 - logo) - logo * 0.5 - scratch * 0.5 + (two?.grain ? badge[i * 4] / 90 * (1 - logo) : 0); // grain: the light and dark of the badge is also felt
-    if (hide) height[j] = (cell * 1.7 + g * 0.3) * (1 - logo) + logo * 1.2;
-    rough[j * 4] = 255; rough[j * 4 + 1] = shiny ? 255 * (0.12 + grip * 0.14 + scratch * 0.1 + g * 0.015 + print * 0.25) : 255 * (((hide ? 0.72 - cell * 0.14 : 0.5) + g * 0.035 - grip * 0.05 + scratch * 0.12) * (1 - logo) + 0.16 * logo - print * 0.1); rough[j * 4 + 2] = 225 * logo; rough[j * 4 + 3] = 255;
+    const gloss = metal && two.above; if (hide) height[j] = (cell * 1.7 + g * 0.3) * (1 - logo) + logo * 1.2;
+    rough[j * 4] = 255; rough[j * 4 + 1] = shiny ? 255 * (0.12 + grip * 0.14 + scratch * 0.1 + g * 0.015 + print * 0.25) : 255 * (((hide ? 0.72 - cell * 0.14 : 0.5) + g * 0.035 - grip * 0.05 + scratch * 0.12) * (1 - logo) + 0.16 * logo - print * 0.1); if (gloss) rough[j * 4 + 1] = 255 * (0.3 + grip * 0.1 + scratch * 0.1); rough[j * 4 + 2] = gloss ? 190 : 225 * logo; rough[j * 4 + 3] = 255;
   });
   return { baseColor: [1, 1, 1, 1], baseColorMap, metallic: 1, roughness: 1, ormMap: tex(w, H / 2, rough, 'linear', 'clamp'), normalMap: normalTex(height, w, H / 2, 0.36, 'clamp'), normalScale: FINE, ior: 1.5 };
 }
@@ -278,7 +279,7 @@ const SHARED = {
 const model = (P, { mark, wall, cell, shiny, hide, two }) => {
   const id = `phone_${P.id}`;
   return {
-    [`${id}_back`]: () => back(P, mark, shiny, hide), ...(two && { [`${id}_back_two`]: () => back(P, mark, shiny, false, two) }), [`${id}_screen`]: () => screen(P, false, wall), [`${id}_screen_bad`]: () => screen(P, true, wall), [`${id}_battery`]: () => battery(P, cell),
+    [`${id}_back`]: () => back(P, mark, shiny, hide, two?.above && two), ...(two && { [`${id}_back_two`]: () => back(P, mark, shiny, two.hide, two) }), [`${id}_screen`]: () => screen(P, false, wall), [`${id}_screen_bad`]: () => screen(P, true, wall), [`${id}_battery`]: () => battery(P, cell),
     ...(P.camera.mini && { [`${id}_mini`]: () => mini(P.camera.mini) }),
     ...(P.inside.portFlex.board && { [`${id}_port_front`]: () => board(portBoard(P), 'front'), ...(P.inside.portFlex.board.faces.inner && { [`${id}_port_inner`]: () => board(portBoard(P), 'inner') }) }),
     ...(P.inside.portFlex.piece && { [`${id}_port2_front`]: () => board(portPiece(P), 'front') }),
@@ -326,6 +327,14 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(flourish27, { // the raised top of the back: ribbed glass above, brushed metal below, a dark seam under each
+      hide: 'weave', two: { above: 45.6, hide: 0.35, dark: 1, ink: 0, grain: true, badge: (c, w) => {
+        for (let y = 0; y < 45.6; y += 0.5) { const low = y >= 25.4, v = low ? 236 + 10 * Math.sin(y * 9.7) : 214; c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(0, y, w, 0.52); if (!low) { c.fillStyle = 'rgb(160,160,160)'; c.fillRect(0, y, w, 0.14); } }
+        c.fillStyle = 'rgb(50,50,50)'; c.fillRect(0, 25.3, w, 0.22); c.fillRect(0, 45.3, w, 0.3); c.textAlign = 'center'; c.font = `500 1.7px ${FONT}`; c.fillText('tuned by ear', w / 2 - 1.3, 32.6); c.font = `600 3.4px ${FONT}`; c.fillText('))) (((', w / 2 - 1.3, 37);
+      } },
+      mark: motormothBack(motormoth.devices.flourish27, '20 V 4.5 A', 4, 1), cell: { brand: motormoth.name, model: 'MB-FL27', volts: 3.79, limit: 4.53, mah: 7000, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: motormoth.name, sky: ['#0b0d0c', '#27302b', '#a9b8a6'], folds: [[0.36, 0.52, 0.64, 0.4, '#dfe7d8', '#5e6c58', 'rgba(255,255,245,.8)'], [0.6, 0.7, 0.5, 0.72, '#3c4a35', '#10140e', 'rgba(210,225,190,.5)'], [0.86, 0.8, 0.9, 0.78, '#171b14', '#050605', 'rgba(200,215,180,.35)']] }),
+    }),
     ...model(flourish, {
       hide: 'weave', mark: motormothBack(motormoth.devices.flourish, '20 V 4.5 A', -13, 0.9), cell: { brand: motormoth.name, model: 'MB-FL1', volts: 3.74, limit: 4.53, mah: 5200, light: true },
       wall: (c, w, h) => lock(c, w, h, { brand: motormoth.name, sky: ['#14150f', '#4d4b2a', '#d8c68a'], folds: [[0.42, 0.5, 0.6, 0.46, '#e9d9a4', '#7b6a34', 'rgba(255,248,220,.75)'], [0.62, 0.74, 0.56, 0.7, '#6f7346', '#23240f', 'rgba(230,235,190,.55)'], [0.88, 0.78, 0.88, 0.8, '#26220f', '#070603', 'rgba(255,225,150,.35)']] }),

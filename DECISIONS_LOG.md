@@ -169,3 +169,4 @@ Both hold the screen's 60 fps cap up to 16 phones; under heavy load three.js is 
 - 2026-12-31 (phones): Ledge 50 Ultra: the main board, cover, coil and vibration motor are judged from the frame photo; the glossy camera plate stops just short of the edge instead of flowing over it
 - 2026-12-31 (phones): Ledge 60 Pro: new woven cloth material; processor maker is called MEDLEY; frame, main board, cover and plug places are judged from the glue sheets, cables and boards
 - 2026-12-31 (phones): Flourish: line name chosen after 'Squiggle' turned out to be a live trademark that covers phones; no phone called Flourish found; main board, frame and motor are judged from the cover, glue pads and small boards
+- 2026-12-31 (phones): Flourish 27: inside follows a written teardown report and the Flourish, no photo of the inside seen; the version with a smaller battery is left out; other Ledge models of 2024-2026 that were not the top phone of their year are left out

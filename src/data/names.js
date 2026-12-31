@@ -24,6 +24,7 @@ export const names = {
         ledge50ultra: { name: 'Motormoth Ledge 50 Ultra', short: 'Ledge 50 Ultra', modelNumber: 'MM-50U' },
         ledge60pro: { name: 'Motormoth Ledge 60 Pro', short: 'Ledge 60 Pro', modelNumber: 'MM-60P' },
         flourish: { name: 'Motormoth Flourish', short: 'Flourish', modelNumber: 'MM-FL1' },
+        flourish27: { name: 'Motormoth Flourish 27', short: 'Flourish 27', modelNumber: 'MM-FL27' },
       },
     },
     smallgrain: { // phones, much phone for little money

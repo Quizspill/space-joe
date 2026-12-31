@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as flourish27 } from '../../models/phones/specs/flourish27.js';
 import { spec as flourish } from '../../models/phones/specs/flourish.js';
 import { spec as ledge60pro } from '../../models/phones/specs/ledge60pro.js';
 import { spec as ledge50ultra } from '../../models/phones/specs/ledge50ultra.js';
@@ -160,6 +161,22 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_motormoth_flourish27', company: 'motormoth', model: 'flourish27', spec: flourish27, year: 2026, weightG: 227, chargePort: 'USB-C', waterproof: 'IP69',
+    price: { new: 1599, usedWorking: [980, 1250], broken: [220, 420] }, chip: 'QUORK SD8EE6', screen: { inches: 6.8, px: [1264, 2780], hz: 165, kind: 'OLED' }, cameras: { rear: ['50 MP main', '50 MP ultrawide', '200 MP folded zoom', 'action sensor'], front: '50 MP' },
+    battery: { kind: 'Li-ion pouch, silicon-carbon', mAh: 7000, volts: 3.79, fullVolts: 4.53, connection: 'ribbon', heldBy: 'glue pads, no pull strip' },
+    colours: { smoke: 'Smoke grey woven back', olive: 'Dark olive textile back' },
+    own: {
+      back_glass: ['Textured back with a raised glossy top; the lens rings and the ring lamp belong to it', 'glue all round; the lamp cable still holds it when it comes loose', 'ribbon', 'sell', [0.05, 0.1]], battery: ['Very large thin white battery with yellow ends and two plugs at the top', 'glue pads; needs alcohol or gentle heat and a flat tool; bends easily', 'ribbon', 'sell', [0.05, 0.1]], coil: ['Dark cover over the main board with windows for the cameras; the charging coil and a black heat sheet hang from it', 'seven screws', 'contacts', 'sell', [0.02, 0.05]],
+      lower_cover: ['Dark cover over the bottom board, with printed aerials', 'six screws', 'contacts', 'keep', [0.003, 0.01]], loudspeaker: ['Loudspeaker box with a silver lid and contact pads', 'two screws', 'contacts', 'sell', [0.01, 0.03]], sensor_cover: ['Tiny board with the light sensor', 'light glue', 'ribbon', 'keep', [0.005, 0.015]],
+      port_cable: ['Wide black cable from the main board to the bottom board', 'light glue, a plug at each end; the battery must come out first', 'ribbon', 'keep', [0.005, 0.015]], antenna_cable: ['Thin white aerial wire', 'clipped in beside the battery, small round plugs', 'ribbon', 'keep', [0.003, 0.01]],
+      earpiece: ['Slim ear speaker with a silver lid at the top edge', 'light glue', 'contacts', 'sell', [0.01, 0.03]], port: ['Bottom board with the charge port, the card reader and a microphone', 'the screws of its cover', 'ribbon', 'sell', [0.04, 0.08]], radio_board: ['Tiny aerial board with two spring clips and a round plug', 'light glue', 'ribbon', 'keep', [0.003, 0.01]],
+      rear_camera: ['Four rear cameras: a very big main one, a wide-angle one, a small action sensor in a row, and a large folded zoom below', 'glue; four plugs', 'ribbon', 'sell', [0.14, 0.28]], front_camera: ['Front camera in the middle with a long thin cable', 'light glue', 'ribbon', 'sell', [0.02, 0.05]], buttons_left: ['Cable of the helper key', 'light glue', 'ribbon', 'keep', [0.003, 0.01]],
+    },
+    look: 'A tall, heavy top phone. The lower two thirds of the back feel like cloth, smoke grey or dark olive, with a moth in a ring in the middle. Then the whole back slopes up into a raised top: fine ribs above, a smooth brushed band below. Three large round lenses stand in a row at the top, a fourth with a square shaft behind the glass sits under the left one, and a bright ring-shaped lamp round a dark window sits under the right one. Volume and power are on the right, a helper key high on the left, two long speaker slots at the bottom. When the back comes off, the cable of the lamp still holds it. Inside, a dark cover carries the coil and a black heat sheet over a very big white battery with yellow ends. One board fills the bottom right, with the port in the middle and the card reader at the side.',
+    unverified: { 'main board': 'Not seen; laid out by us in the space the cameras, the ear speaker and the battery leave.', inside: 'No photo of the inside was seen. A written report gives the order (back with lamp cable, coil with cover, heat sheet, battery, small bottom board) and fifteen screws; shapes and places follow the phone before it.', battery: 'Its shape, plugs, glue and voltage are judged; the size follows from the space. A version with a smaller battery exists and is left out.', 'raised back': 'Height and slope measured in side photos, about 3 mm.', 'lens writing': 'The small ring of writing round the third lens is left out.', 'vibration motor': 'Not seen.', colours: 'Olive was judged from photos in different light; smoke was only read about.', price: 'START VALUE.' },
+    sources: { specs: ['S491'], teardown: ['S493'], battery: ['S491', 'S493'], outside: ['S492'], cameras: ['S492'], board: ['S493'], portBoard: ['S493'], colours: ['S492', 'S494'] },
+  }),
   sheet({
     id: 'phn_motormoth_flourish', company: 'motormoth', model: 'flourish', spec: flourish, year: 2026, weightG: 186, chargePort: 'USB-C', waterproof: 'IP69',
     price: { new: 999, usedWorking: [560, 740], broken: [110, 230] }, chip: 'QUORK SD8G5', screen: { inches: 6.8, px: [1264, 2780], hz: 165, kind: 'OLED' }, cameras: { rear: ['50 MP main', '50 MP ultrawide', '50 MP folded zoom'], front: '50 MP' },
