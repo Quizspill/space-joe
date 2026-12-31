@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Samwich Milkyway 20 | 2020 | $999 | $110 to $180 | $25 to $70 | 69.1 x 151.7 x 7.9 mm | 4000 mAh | 128, 128 GB |
 | Mango Pulse 14 | 2022 | $799 | $200 to $290 | $50 to $115 | 71.5 x 146.7 x 7.8 mm | 3279 mAh | 128, 256, 512 GB |
 | Mango Pulse 14 Plus | 2022 | $899 | $230 to $330 | $60 to $130 | 78.1 x 160.8 x 7.8 mm | 4323 mAh | 128, 256, 512 GB |
 | Mango Pulse 15 | 2023 | $799 | $270 to $370 | $70 to $150 | 71.6 x 147.6 x 7.8 mm | 3349 mAh | 128, 256, 512 GB |
@@ -80,6 +81,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Samwich Milkyway 20 (2020, model SW-20A)
+
+Slim and shiny, with glass that curves into a thin polished metal rim on both long sides. The picture fills nearly the whole front; the front camera is a small round hole at the top middle. On the back a tall black glass island in the corner holds three lenses in a column and a lamp; the company word stands low on the back. Volume and power button on the right, the tray for SIM and memory card in the top edge. It opens from the back: a black heat sheet with the charging coil, two black plastic covers with printed aerials, a blue main board at the top, a big silver battery with three flat cables over it and a small blue board with the charge port at the bottom.
+
+- **Outside:** 69.1 x 151.7 x 7.9 mm, 163 g, USB-C, IP68. Colours: Grey, Sky blue, Pink, White, Red.
+- **Screen:** 6.2 inch OLED, 1440 x 3200, 120 Hz. **Cameras:** 12 MP main, 64 MP tele, 12 MP ultrawide; front 10 MP.
+- **Chip:** QUORK SD65G, 8 GB RAM. **Battery:** Li-ion pouch, 4000 mAh, 3.86 V (full 4.4 V), held by strong glue.
+- **Opens from:** the back. **Screws:** 5 x PH000 4 mm (charging coil with its steel plate); 4 x PH000 4 mm (upper cover with aerials); 5 x PH000 4 mm (loudspeaker with the lower cover); 2 x PH000 4/2.6 mm (main board); 3 x PH000 1.7 mm (small board with the charge port).
+- **Parts:** Metal frame with middle plate $3.5-9; Screen with display $22-46; Screen seal $0-0; Back glass with camera housing $3.5-9; Upper cover with aerials $0.5-1.5; Battery $4.5-11; Rear cameras $9-20; Front camera $3.5-7.5; Ear speaker $1-3.5; Loudspeaker with the lower cover $1-3.5; Round vibration motor $0.5-1.5; Small board with the charge port $2-5.5; Long cable to the charge port $0.5-2; Long aerial cable $0.5-2; Charging coil with its steel plate $1-3.5; Right button strip $0.5-2; SIM tray $0.5-1; SIM reader $0.5-1; Main board $22-44; Steel shield over the main chips $0-0.5; Memory (RAM) chip $3.5-6.5; Storage chip $3.5-9; Power chip $1-3.5; Charging chip $0.5-1.5.
+- **UNVERIFIED:** screws.port: The real ones are 3.4 mm long; ours are drawn shorter because they end in the middle plate. screws.board: One of the two holds the camera frame, as in the real one. The other is 3 mm long in the real one; ours is 2.6 mm so its tip stays in the plate. camera height: How far the island stands out is judged from pictures. chips: Which chip sits where on the screen side of the board is partly judged from pictures. positions: Measured from repair photos, about 1 mm accurate. price: START VALUE.
+- **Sources:** specs S202; board S203; coil S204; loudspeaker S205; portBoard S206; battery S207; cameras S208; earSpeaker S209; frontCamera S210; screen S211; simTray S212
 
 ## Mango Pulse 14 (2022, model MP14-A)
 
@@ -624,3 +637,14 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S199 | mini model of 2020: vibration motor | https://www.ifixit.com/Guide/Guide/139696 |
 | S200 | mini model of 2020: straight photo of the opened phone, measured | https://www.ifixit.com/Teardown/Teardown/138505 |
 | S201 | big top model of 2020: photo of its board and battery next to those of the others | https://www.ifixit.com/Teardown/Teardown/138640 |
+| S202 | small top model of 2020 from the big rival: size, weight, screen, memory versions, battery, cameras, colours | https://www.gsmarena.com/samsung_galaxy_s20-10081.php |
+| S203 | small top model of 2020 from the big rival: board, covers and cables, step by step; two straight photos, measured | https://www.ifixit.com/Guide/Guide/136953 |
+| S204 | small top model of 2020 from the big rival: charging coil and heat sheet | https://www.ifixit.com/Guide/Guide/136932 |
+| S205 | small top model of 2020 from the big rival: loudspeaker and lower cover | https://www.ifixit.com/Guide/Guide/136937 |
+| S206 | small top model of 2020 from the big rival: port board; straight photo, measured | https://www.ifixit.com/Guide/Guide/151721 |
+| S207 | small top model of 2020 from the big rival: battery | https://www.ifixit.com/Guide/Guide/137077 |
+| S208 | small top model of 2020 from the big rival: rear cameras | https://www.ifixit.com/Guide/Guide/136951 |
+| S209 | small top model of 2020 from the big rival: ear speaker, SIM tray | https://www.ifixit.com/Guide/Guide/136954 |
+| S210 | small top model of 2020 from the big rival: front camera | https://www.ifixit.com/Guide/Guide/136956 |
+| S211 | small top model of 2020 from the big rival: screen and the back of the display | https://www.ifixit.com/Guide/Guide/138829 |
+| S212 | small top model of 2020 from the big rival: SIM and memory card tray | https://www.ifixit.com/Guide/Guide/136928 |

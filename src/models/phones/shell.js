@@ -37,7 +37,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     const holes = { top: [], left: [], bottom: [], right: [] };
     const add = (side, s, outline, depth, z = 0, bore = 0) => holes[side].push({ outline: move(outline, s, z), s, z, depth, bore }); // depth 0 = right through; bore = narrower hole on through the wall
     for (const b of S.buttons) add(b.side, b.side === 'right' ? b.y : -b.y, roundRect(b.len + 0.24, b.w + 0.24, b.w * 0.45 + 0.12, n(16, 4)), 1.25, b.z ?? 0);
-    if (S.sim) add(S.sim.side, S.sim.side === 'right' ? S.sim.y : S.sim.side === 'left' ? -S.sim.y : S.sim.y, slot(S.sim.len + 0.12, S.sim.w + 0.12, 24), 0, S.sim.z);
+    if (S.sim) add(S.sim.side, S.sim.side === 'right' ? S.sim.y : S.sim.side === 'left' ? -S.sim.y : S.sim.side === 'top' ? -S.sim.x : S.sim.y, slot(S.sim.len + 0.12, S.sim.w + 0.12, 24), 0, S.sim.z);
     add('bottom', 0, slot(S.port.w, S.port.h, 28), 0, S.port.z ?? 0);
     if (S.jack) add(S.jack.side ?? 'bottom', S.jack.x, round(S.jack.r ?? 1.85, 48), 0, S.jack.z ?? 0);
     for (const x of S.screws) add('bottom', x, round(0.92, 40), 1, 0, 0.6);
@@ -241,11 +241,11 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
         .cap(offset(o, -0.5), [], high).cap(offset(o, -0.05), [], -1.2, false).part(b.name, S.buttonMaterial, { position: [right ? W / 2 : -W / 2, b.y, b.z ?? 0], rotation: right ? FACE.right : FACE.left })]));
     }
     if (S.sim) { // SIM tray: outer face with its eject hole, and the real drawer behind it with the opening for the card
-      const { len, w, side, y, z, lift = 0, deep = 17.6 } = S.sim, eject = move(round(0.45, 40), 0, -len / 2 + 1.7), face = roundRect(w, len, w / 2, n(24, 4)), tray = new Mesh();
+      const { len, w, side, y, z, lift = 0, deep = 17.6 } = S.sim, up = side === 'top', eject = up ? move(round(0.45, 40), -len / 2 + 1.7, 0) : move(round(0.45, 40), 0, -len / 2 + 1.7), face = up ? roundRect(len, w, w / 2, n(24, 4)) : roundRect(w, len, w / 2, n(24, 4)), tray = new Mesh();
       tray.loft(face, new Path(-0.05, -2.3).arc('d', 0, -2.25, 2).line(0, -0.1).arc('z', -0.1, 0, n(5, 2)));
       tray.cap(offset(face, -0.1), [offset(eject, 0.06)], 0).cap(offset(face, -0.05), [], -2.3, false).pocket(eject, 0.06, 2.1);
-      if (q > 0.2) tray.setBasis([side === 'right' ? -lift : lift, 0, -2.2 - deep / 2], [0, 1, 0], [0, 0, 1], [1, 0, 0]).slab(roundRect(13.4, deep, 0.8, 8), -0.4, 0.4, 0.06, { holes: [move(roundRect(9, 12.5, 0.7, 8), 0, 0.8 - (deep - 12.5) / 2)] }).setBasis(); // lift = the drawer sits off-centre, above the board; not seen on the far version
-      const pose = { left: { position: [-W / 2, y, z], rotation: FACE.left }, right: { position: [W / 2, y, z], rotation: FACE.right } }[side];
+      if (q > 0.2) tray.setBasis([up ? 0 : side === 'right' ? -lift : lift, up ? lift : 0, -2.2 - deep / 2], up ? [1, 0, 0] : [0, 1, 0], [0, 0, 1], up ? [0, -1, 0] : [1, 0, 0]).slab(roundRect(13.4, deep, 0.8, 8), -0.4, 0.4, 0.06, { holes: deep > 22 ? [move(roundRect(10.8, 11.2, 0.6, 8), 0, 4.6), move(roundRect(10.8, 8.6, 0.6, 8), 0, -6.4)] : [move(roundRect(9, 12.5, 0.7, 8), 0, 0.8 - (deep - 12.5) / 2)] }).setBasis(); // lift = the drawer sits off-centre, above the board; not seen on the far version
+      const pose = { left: { position: [-W / 2, y, z], rotation: FACE.left }, right: { position: [W / 2, y, z], rotation: FACE.right }, top: { position: [S.sim.x, H / 2, z], rotation: FACE.top } }[side];
       parts.push(...at({ slot: 'sim_tray' }, [tray.part('sim_tray', 'phone_tray', pose)]));
     }
     S.screws.forEach((x, i) => parts.push(...at({ hole: `bottom_${i + 1}` }, [pentalobe(0.4 + i * 0.65, S.screwMm ?? 4).part(`screw_bottom_${i + 1}`, 'screw_steel', { position: [x, -H / 2, 0], rotation: FACE.bottom })])));

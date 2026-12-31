@@ -32,6 +32,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 26. Mango Pulse 12 Pro | steel frame, three cameras, depth sensor; shares board and battery with the Pulse 12 | `pulse12nectar-*.jpg` | 354 | 472,356 / 256,904 / 18,978 |
 | 27. Mango Pulse 12 Pro Max | short main board of its own, L-shaped battery, SIM reader halfway down | `pulse12nectarjumbo-*.jpg` | 356 | 478,364 / 264,676 / 18,978 |
 | 28. Mango Pulse 12 mini | small body, wide notch, two lenses above each other, SIM reader soldered to the board | `pulse12bite-*.jpg` | 331 | 445,464 / 240,804 / 16,968 |
+| 29. Milkyway 20 | The small one of its year from the second maker, two boards, two memory versions, five colours | `milkyway20-*.jpg` | 304 | 476,064 / 265,980 / 15,470 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
@@ -126,6 +127,9 @@ All phones:
 - Every size measured on a straight photo of the real one opened.
 - **New: the ear speaker is screwed to the back of the screen** (four screws) and shares a cable with the light sensor. When you swap the screen, you have to move it over. See `pulse12-lid.jpg`.
 - The wide older notch, with the ear speaker slit cut through the glass.
+
+### Milkyway 20: a new way of building
+The first phone of the second maker (Samwich). It comes apart in another order: back glass, charging coil on its steel plate (5 screws), lower cover with the loudspeaker (5 screws), two long cables, upper cover (4 screws), then the main board with the cameras still on it. New pieces the repair rules now know: two long cables, a shield over the memory and storage chips that has to be heated off first, a small board with the charge port, and a SIM tray in the top edge that also takes a memory card. The colours and the wallpaper are my own picks.
 
 ### For the repair table
 

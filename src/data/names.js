@@ -12,6 +12,13 @@ export const names = {
 
   // Companies that make things
   companies: {
+    samwich: { // phones, the big rival of Mango
+      name: 'Samwich',
+      madeIn: 'Made by Samwich Electronics',
+      devices: {
+        milkyway20: { name: 'Samwich Milkyway 20', short: 'Milkyway 20', modelNumber: 'SW-20A' },
+      },
+    },
     mango: { // phones and other devices (AGENTS.md C18, Nate's own example)
       name: 'Mango',
       madeIn: 'Designed by Mango in Owlsburg', // fine print on the back of its devices

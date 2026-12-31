@@ -37,6 +37,8 @@ export const PRINTS = [
   ['MSP-13N', 'L 8R', '2136'], ['MVB-13N', '0.17A'], ['QUORK', 'SD60M', 'JE128GMW', '001'], ['RIMECO', 'LP4X 4GB', 'R4X-4266', '2130 KTB'], ['MSP-13', 'L 8R', '2136'], ['MVB-13', '0.17A'], ['MCM-12B', 'F1.6', '21360512'],
   ['PIT-14', 'MGA1402', 'L05KW512', '2036'], ['QUORK', 'SD55M', 'JE036GMW', '001'], ['STASHA', 'NV-064G', 'S7F064T', '2034'], ['MSP-12', 'L 8R', '2037'], ['MVB-12', '0.17A'],
   ['MSP-12J', 'L 8R', '2038'], ['MVB-12J', '0.2A'],
+  // Milkyway 20 family
+  ['QUORK', 'SD65G', 'JE008GMW', '001'], ['RIMECO', 'LP5 12GB', 'R12-5500', '2004 KTB'], ['SPM981', 'A2', '2003'], ['SCP77', '2003'], ['S50'], ['MAIN \u25b2'], ['SUB \u25bc'], ['UMF20', 'V42 A'], ['SDD790', '2002 A', 'S6BK1'],
 ];
 function indexOf(print) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0;

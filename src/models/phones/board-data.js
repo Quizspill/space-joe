@@ -43,3 +43,6 @@ export function boardData(spec) {
   cache.set(spec.id, out);
   return out;
 }
+
+/** The small board with the charge port as a phone of its own, so the same board builder and painter can be used. */
+export const portBoard = (P) => ({ id: `${P.id}_port`, boardMaterial: `phone_${P.id}_port`, sides: {}, inside: {}, variants: P.variants, board: { ...P.inside.portFlex.board, sockets: P.inside.portFlex.sockets } });
