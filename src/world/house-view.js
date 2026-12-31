@@ -298,7 +298,10 @@ export function createHouseView(house, kit, scene, renderer) {
       const { room, around } = rooms[roomId], [xs, zs] = [0, 1].map((k) => room.floors[0].polygon.map((p) => p[k])), mid = (l) => (Math.min(...l) + Math.max(...l)) / 2;
       show(visibleRooms([roomId], openings()), false);
       renderer.updateFrame();
+      const { unseen } = view, was = unseen?.visible; // Joe is not part of the room: in the picture he would ghost in its reflections
+      if (unseen) unseen.visible = false;
       pmrem.fromScene(scene, 0, 0.05, 150, { position: new THREE.Vector3(mid(xs), room.ceilingY - 1.15, mid(zs)), renderTarget: around });
+      if (unseen) unseen.visible = was;
       rooms[roomId].stale--;
     },
     /** The light that hangs on this switch. */

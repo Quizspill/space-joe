@@ -47,6 +47,7 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   const { spawn, bench } = house;
   const figure = createFigure(joe, kit, view.rooms[spawn.room].lamps);
   scene.add(figure.group);
+  view.unseen = figure.group;
 
   let mode = 'walk', target = null, speed = 0, yaw = 0, pitch = -0.15, back = cam.distance, seat = 0, step = null, holding = null, idle = 0, level = 0; // level: height of the floor under him
   const lightsOn = (id) => saved().lights?.[id] ?? house.rooms.flatMap((r) => r.lights ?? []).find((l) => l.switchId === id)?.on ?? true;
@@ -377,6 +378,12 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   const culled = [];
   scene.traverse((o) => { o.visible = true; if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
   await (post ? post.compile() : renderer.compileAsync(scene, camera));
+  // Joe is lit by the lamps of the room he is in, which gives him new materials there: make them all now, not at the first visit.
+  for (const { lamps } of Object.values(view.rooms)) {
+    figure.setLamps(lamps);
+    await (post ? post.compile() : renderer.compileAsync(scene, camera));
+  }
+  figure.setLamps(view.rooms[spawn.room].lamps);
   for (const mesh of culled) mesh.frustumCulled = true;
   for (const id of Object.keys(view.rooms)) view.lookAround(id); // the second look comes when he sees the room
   if (game.isPlaying) enter(); // the player was quicker than the download
