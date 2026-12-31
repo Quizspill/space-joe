@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as bitmap10pro } from '../../models/phones/specs/bitmap10pro.js';
 import { spec as bitmap10 } from '../../models/phones/specs/bitmap10.js';
 import { spec as bitmap9proxl } from '../../models/phones/specs/bitmap9proxl.js';
 import { spec as bitmap9pro } from '../../models/phones/specs/bitmap9pro.js';
@@ -134,6 +135,21 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_askalot_bitmap10pro', company: 'askalot', model: 'bitmap10pro', spec: bitmap10pro, year: 2025, weightG: 207, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 999, usedWorking: [560, 740], broken: [160, 310] }, chip: 'CRUNCH G5', screen: { inches: 6.3, px: [1280, 2856], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '48 MP ultrawide', '48 MP folded 5x zoom'], front: '42 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 4870, volts: 3.9, fullVolts: 4.5, connection: 'ribbon', heldBy: 'plastic sleeve that peels off with a round green pull tab' },
+    colours: { black: 'Glass black', moonstone: 'Moonstone', jade: 'Jade', porcelain: 'Porcelain' },
+    own: {
+      back_glass: ['Matte back glass with metal camera pill, lamp and heat sensor', 'glue all around; the charging coil is stuck to it', 'none', 'sell', [0.07, 0.15]], coil: ['Wireless charging coil with its ring of magnets', 'stuck to the back glass, one wide flat cable', 'ribbon', 'sell', [0.02, 0.05]], coil_cover: ['Steel bracket over the plugs of battery and back glass', 'two screws and small hooks', 'none', 'keep', [0.001, 0.004]], board_cover: ['Small steel cover over the plug of the narrow cable', 'one screw and a hook', 'none', 'keep', [0.001, 0.003]],
+      middle_cover: ['Long steel cover over the plugs of front camera and zoom camera', 'one screw', 'none', 'keep', [0.001, 0.004]], camera_cover: ['Steel bracket over the front camera', 'one screw and a hook', 'none', 'keep', [0.002, 0.006]], sensor_cover: ['Corner clip with the top microphone', 'one screw', 'contacts', 'keep', [0.005, 0.015]], lower_cover: ['Ribbed steel cover over the port board', 'two screws', 'none', 'keep', [0.002, 0.006]],
+      screen: ['Flat screen with fingerprint reader behind it', 'glue all around, comes off from the front by itself', 'ribbon', 'sell', [0.22, 0.44]], screen_cover: ['Clip over the screen plug', 'snaps on, no screw', 'none', 'keep', [0.001, 0.003]], port_cable: ['Very wide main cable under the battery', 'light glue', 'ribbon', 'keep', [0.01, 0.02]], antenna_cable: ['Narrow second cable over the battery', 'two plugs', 'ribbon', 'keep', [0.006, 0.015]], wave_top: ['Fast-radio aerial at the top edge', 'one screw', 'ribbon', 'keep', [0.01, 0.03]],
+      port: ['Long port board with charge port', 'held by the screws of the parts above it', 'ribbon', 'sell', [0.03, 0.07]], earpiece: ['Ear speaker in a steel box', 'light glue', 'contacts', 'keep', [0.01, 0.03]], loudspeaker: ['Loudspeaker with a steel face', 'two screws', 'contacts', 'keep', [0.01, 0.03]], front_camera: ['Front camera with a long cable over the zoom camera', 'light glue', 'ribbon', 'sell', [0.03, 0.07]], rear_camera: ['Three rear cameras in one metal holder', 'one screw of its own and the screws of the brackets', 'ribbon', 'sell', [0.1, 0.22]],
+    },
+    look: 'Shiny metal sides and a flat matte back glass in a soft colour. High on the back sits a wide metal pill with a black glass window for two round lenses and one square zoom window; a lamp and a small sensor sit one above the other at its right end. The bottom edge has two equal slots left and right of the charge port and there is no card tray. Under the back glass there is no big plate: you look straight at three cameras in a silver holder with a black ribbon looping over the zoom camera, a dark brown board with one big shield with a black heat pad and four smaller shields, a black battery with a round green pull tab between two white strips, and a loudspeaker with a slotted steel face.',
+    unverified: { 'main board, hidden side': 'No photo of it was found: its shields and chips are our own layout, and so are the plugs of the ultrawide camera and the wide main cable there.', 'chip places': 'Which chip sits under which shield is our reading.', 'screen cable': 'In the real phone the cable belongs to the body and plugs into the back of the screen; here it hangs on the screen and plugs into the port board.', 'charging coil': 'Its cable leaves the coil towards the middle here; in the real phone it folds in from the side edge.', 'card tray': 'We built the version without a card tray.', 'thin aerial wires': 'The thin round aerial wires are left out; their plugs are drawn as gold pads.', depth: 'Sources say 8.5 or 8.6 mm; we use 8.5.', battery: 'The full-charge voltage is from memory.', colours: 'Colour shades are judged from pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S388'], teardown: ['S389', 'S390', 'S391', 'S392'], parts: ['S393'], outside: ['S388', 'S393'], board: ['S390'] },
+  }),
   sheet({
     id: 'phn_askalot_bitmap10', company: 'askalot', model: 'bitmap10', spec: bitmap10, year: 2025, weightG: 204, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 799, usedWorking: [430, 580], broken: [130, 240] }, chip: 'CRUNCH G5', screen: { inches: 6.3, px: [1080, 2424], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '13 MP ultrawide', '10.8 MP folded 5x zoom'], front: '10.5 MP' },
