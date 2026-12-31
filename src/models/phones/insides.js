@@ -399,7 +399,9 @@ function buildBoard(P, { unit, has, variant }, slot = 'board') {
       k.as(`${side}_small`, () => k.in([0, 0, z], down ? { ry: 180 } : {}, () => { for (const [size, x, y, a, kind] of f.tiny) tiny(k, size, down ? -x : x, y, a, kind); }));
       k.as(`${side}_coils`, () => { for (const c of f.coils ?? []) on(k, c.x, c.y, 0, () => coil(k, 0, 0, c.a, [c.w, c.h, c.t])); });
       k.as(`${side}_sockets`, () => { for (const s of f.sockets) on(k, s.x, s.y, s.a ?? 0, () => socket(k, { ...s, crust: has('corrosion') && s.joint === B.wet })); });
-      for (const c of f.chips.filter((v) => !v.slot)) k.as(`${side}_chip_${c.id}`, () => on(k, c.x, c.y, c.a ?? 0, () => k.in([0, 0, c.lift ?? 0], {}, () => bga(k, c))));
+      for (const c of f.chips.filter((v) => !v.slot)) k.as(`${side}_chip_${c.id}`, () => on(k, c.x, c.y, c.a ?? 0, () => k.in([0, 0, c.lift ?? 0], {}, () => {
+        bga(k, c); if (c.paste) k.m('heat_paste').slab(roundPoly(Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 2 * Math.PI, q = (0.36 + 0.05 * noise(i * 1.7 + 3)) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.7; return [c.w * q * Math.cos(a), c.h * q * Math.sin(a)]; }), 1.5, 4), c.t - 0.01, c.t + 0.09, 0.05, { seg: 2 }); // smeared grey paste that leads the heat into the shield
+      })));
       if (has('corrosion') && side === 'front') k.as('crust', () => { for (const [x, y, w, h] of B.wetSpots ?? []) k.in([x, y, z], {}, () => crustOn(k, w, h, 40, Math.round(w * 7))); });
       if (has('damaged_traces') && side === 'front' && B.scrape) k.as('scrape', () => k.in([0, 0, z + 0.006], {}, () => { // a slipped tool cut through the lacquer and the copper lines under it
         const [x, y, a, L] = B.scrape; k.in([x, y, 0], { rz: a }, () => {
@@ -412,7 +414,7 @@ function buildBoard(P, { unit, has, variant }, slot = 'board') {
     for (const c of f.chips.filter((v) => v.slot)) unit({ slot: c.slot }, (k) => {
       const memory = c.slot === 'storage' ? spare.storage : c.slot === 'ram' ? spare.ram : null;
       on(k, c.x, c.y, c.a ?? 0, () => k.in([0, 0, c.lift ?? 0], {}, () => bga(k, { ...c, print: memory?.print ?? c.print, damage: damageFor(c.slot, has) })));
-    }, `chip_${c.slot}`);
+    }, `chip_${c.slot}${c.nr ?? ''}`);
     for (const c of f.cans ?? []) unit(c.slot ? { slot: c.slot } : home, (k) => { on(k, c.x, c.y, 0, () => can(k, c)); if (c.tape) k.as('tape', () => on(k, c.x, c.y, 0, () => { for (const [x, y, w, h, m = 'coil_label', up = 0.05] of [c.tape, c.pad].filter(Boolean)) k.box(m, w, h, c.t - 0.01, c.t + up, { cx: x, cy: y, e: 0.01, r: 0.4 }); })); if (c.films) k.as('films', () => on(k, 0, 0, 0, () => { for (const [i, [m, o, t = 0.05]] of c.films.entries()) k.m(m).slab(roundPoly(down ? o.map(([x, ...q]) => [-x, ...q]).reverse() : o, 0.8, 5), c.t - 0.01, c.t + t + i * 0.02, 0.01, { seg: 1 }); })); }, c.slot ? c.slot + (c.nr ?? '') : `${side}_can_${c.id}`); // nr: a second lid that comes off with the first
   };
   const stack = B.stack, rings = (k, { z: [z0, z1] }, holes) => k.as('rings', () => { for (const h of holes) for (const z of [z0, z1 - 0.05]) k.m('contact_gold').slab(move(circle(h.r + 0.55, 28), h.x, h.y), z, z + 0.05, 0.015, { seg: 1, holes: [move(circle(h.r + 0.02, 28), h.x, h.y)] }); });

@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone or tablet | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Mango Slab Air 5 | 2022 | $599 | $280 to $370 | $70 to $140 | 178.5 x 247.6 x 6.1 mm | 7606 mAh | 64, 256 GB |
 | Mango Slab Air 4 | 2020 | $599 | $200 to $280 | $50 to $110 | 178.5 x 247.6 x 6.1 mm | 7606 mAh | 64, 256 GB |
 | Mango Slab 9 | 2021 | $329 | $130 to $190 | $30 to $70 | 174.1 x 250.6 x 7.5 mm | 8686 mAh | 64, 256 GB |
 | Mango Slab 8 | 2020 | $329 | $90 to $140 | $20 to $50 | 174.1 x 250.6 x 7.5 mm | 8686 mAh | 32, 128 GB |
@@ -143,6 +144,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Mango Slab Air 5 (2022, model MSA5-A)
+
+The same thin body as the Slab Air 4: flat metal sides, an even black border, the long power key with its fingerprint reader on top, two volume keys and a pencil strip on the right, and four rows of round speaker holes. It comes in softer colours, and the dot of the front camera is a little bigger. Under the shields of the long board sits a real computer chip: a bright metal lid with two black memory chips beside it.
+
+- **Outside:** 178.5 x 247.6 x 6.1 mm, 461 g, USB-C, no water rating. Colours: Dark grey, Warm white, Pink, Purple, Blue.
+- **Screen:** 10.9 inch LCD, 1640 x 2360, 60 Hz. **Cameras:** 12 MP; front 12 MP ultrawide.
+- **Chip:** STONE 1, 8 GB RAM. **Battery:** Li-ion pouch, 7606 mAh, 3.77 V (full 4.35 V), held by eight strips of glue.
+- **Opens from:** the front. **Screws:** 1 x PH000 1.2 mm (steel plate over the front camera plug); 2 x PH000 1.1 mm (steel plate over the touch plug); 1 x PH000 1.5 mm (steel plate over the two screen plugs); 1 x PH000 1.8 mm (steel plate over the battery plug); 1 x PH000 1.8 mm (steel plate over the rear camera plug); 2 x PH000 1.4 mm (main board); 2 x PH000 2 mm (charge port on a wide flat cable).
+- **Parts:** Aluminium body in one piece $22.5-45; Screen: glass, touch layer and picture in one piece $56-112; Screen seal $0-0; Keyboard contacts with their long cable $1.5-5.5; Steel plate over the front camera plug $0.5-1; Steel plate over the battery plug $0.5-1; Steel plate over the two screen plugs $0.5-1; Steel plate over the touch plug $0.5-1; Steel plate over the rear camera plug $0.5-1; Battery with two flat cells side by side $17-36.5; Rear cameras $22.5-50.5; Front camera $8.5-19.5; Lower loudspeaker box $3-7; Upper loudspeaker box $3-7; Charge port on a wide flat cable $5.5-14; Left Wi-Fi aerial $1-3; Right Wi-Fi aerial $1-3; Cable of the volume keys and of the power key with its fingerprint reader $5.5-14; Main board $56-112; Steel shield over the main chips $0-1; Two memory (RAM) chips beside the computer chip $14-33.5; Storage chip $8.5-22.5; Power chip $3-8.5; Charging chip $1.5-4.
+- **UNVERIFIED:** mobile version: Left out, as on the Slab Air 4. inside layout: The repair guides of both years use the same photos, so both share one layout. The chips under the shields are laid out by us. memory: The size of the memory comes from a news report before the launch. battery print: Same cell charge as the year before; the voltage is worked out from the energy. price: START VALUE.
+- **Sources:** specs S517 S518; memory S519; board S520; battery S521; frontCamera S522; screen S523
 
 ## Mango Slab Air 4 (2020, model MSA4-A)
 
@@ -1758,3 +1771,10 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S514 | Thin tablet of the mango company, 2020: battery, its glue and print | https://www.ifixit.com/Guide/iPad+Air+4+Battery+Replacement/156646 |
 | S515 | Thin tablet of the mango company, 2020: front camera | https://www.ifixit.com/Guide/iPad+Air+4+Front+Camera+Replacement/156570 |
 | S516 | Thin tablet of the mango company, 2020: rear camera | https://www.ifixit.com/Guide/iPad+Air+4+Rear+Camera+Replacement/156643 |
+| S517 | Thin tablet of the mango company, 2022: size, weight, colours, price | https://www.wikipedia.org/wiki/IPad_Air_(5th_generation) |
+| S518 | Thin tablet of the mango company, 2022: screen, cameras, battery energy | https://support.apple.com/en-ae/111887 |
+| S519 | Thin tablet of the mango company, 2022: memory | https://www.macrumors.com/2022/03/08/ipad-air-5-m1-chip-8gb-ram-128gb-storage/ |
+| S520 | Thin tablet of the mango company, 2022: main board and all plugs | https://www.ifixit.com/Guide/iPad+Air+5th+Generation+Logic+Board+Replacement/157165 |
+| S521 | Thin tablet of the mango company, 2022: battery, its glue and the floor under it | https://www.ifixit.com/Guide/iPad+Air+5th+Generation+Battery+Replacement/156671 |
+| S522 | Thin tablet of the mango company, 2022: front camera | https://www.ifixit.com/Guide/iPad+Air+5th+Generation+Front+Camera+Replacement/157164 |
+| S523 | Thin tablet of the mango company, 2022: screen | https://www.ifixit.com/Guide/iPad+Air+5th+Generation+Screen+Replacement/156699 |

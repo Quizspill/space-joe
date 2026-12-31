@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as slabair5 } from '../../models/phones/specs/slabair5.js';
 import { spec as slabair4 } from '../../models/phones/specs/slabair4.js';
 import { spec as slab9 } from '../../models/phones/specs/slab9.js';
 import { spec as slab8 } from '../../models/phones/specs/slab8.js';
@@ -176,6 +177,17 @@ const airOwn = {
   port: ['Charge port on a wide flat cable', 'two screws, soldered to the board', 'soldered', 'keep', [0.02, 0.05]], buttons_right: ['Cable of the volume keys and of the power key with its fingerprint reader', 'light glue', 'ribbon', 'keep', [0.02, 0.05]],
 };
 export const phones = [ // tablets are in the same list with kind: 'tablet'
+  sheet({
+    id: 'tab_mango_slabair5', kind: 'tablet', company: 'mango', model: 'slabair5', spec: slabair5,
+    year: 2022, weightG: 461, chargePort: 'USB-C',
+    price: { new: 599, usedWorking: [280, 370], broken: [70, 140] }, chip: 'STONE 1', screen: { inches: 10.9, px: [1640, 2360], hz: 60, kind: 'LCD' }, cameras: { rear: ['12 MP'], front: '12 MP ultrawide' },
+    battery: { kind: 'Li-ion pouch', cells: 2, mAh: 7606, volts: 3.77, fullVolts: 4.35, connection: 'ribbon', heldBy: 'eight strips of glue' },
+    colours: { grey: 'Dark grey', starlight: 'Warm white', pink: 'Pink', purple: 'Purple', blue: 'Blue' },
+    own: { ...airOwn, ram: ['Two memory (RAM) chips beside the computer chip', 'solder', 'soldered', 'sell', [0.05, 0.12]] },
+    look: 'The same thin body as the Slab Air 4: flat metal sides, an even black border, the long power key with its fingerprint reader on top, two volume keys and a pencil strip on the right, and four rows of round speaker holes. It comes in softer colours, and the dot of the front camera is a little bigger. Under the shields of the long board sits a real computer chip: a bright metal lid with two black memory chips beside it.',
+    unverified: { 'mobile version': 'Left out, as on the Slab Air 4.', 'inside layout': 'The repair guides of both years use the same photos, so both share one layout. The chips under the shields are laid out by us.', memory: 'The size of the memory comes from a news report before the launch.', 'battery print': 'Same cell charge as the year before; the voltage is worked out from the energy.', price: 'START VALUE.' },
+    sources: { specs: ['S517', 'S518'], memory: ['S519'], board: ['S520'], battery: ['S521'], frontCamera: ['S522'], screen: ['S523'] },
+  }),
   sheet({
     id: 'tab_mango_slabair4', kind: 'tablet', company: 'mango', model: 'slabair4', spec: slabair4, year: 2020, weightG: 458, chargePort: 'USB-C',
     price: { new: 599, usedWorking: [200, 280], broken: [50, 110] }, chip: 'PIT-14', screen: { inches: 10.9, px: [1640, 2360], hz: 60, kind: 'LCD' }, cameras: { rear: ['12 MP'], front: '7 MP' },

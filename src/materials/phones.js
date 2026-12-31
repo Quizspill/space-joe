@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, portPiece, sideBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as slabair5 } from '../models/phones/specs/slabair5.js';
 import { spec as slabair4 } from '../models/phones/specs/slabair4.js';
 import { spec as slab9 } from '../models/phones/specs/slab9.js';
 import { spec as slab8 } from '../models/phones/specs/slab8.js';
@@ -280,7 +281,7 @@ const SHARED = {
   glue_dots_slate: () => dotted([84, 88, 104], [26, 26, 30]), glue_dots_copper: () => dotted([226, 178, 128], [160, 116, 66], 0.35), glue_dots_black: () => dotted([44, 44, 47], [18, 18, 19]), glue_dots_grey: () => dotted([92, 92, 94], [48, 48, 51]), glue_dots_amber: () => dotted([200, 122, 34], [120, 68, 18]), steel_dots: () => ({ ...dotted([168, 168, 166], [212, 212, 210], 1), uvScale: [16, 16] }),
   foil_slate: () => ({ ...paper([0.2, 0.215, 0.27], 0.5, 0.6), metallic: 0.35 }), graphite_sheet: () => ({ ...paper([0.05, 0.05, 0.054], 0.55, 0.6), metallic: 0.35 }), stiffener_steel: () => metal([0.55, 0.55, 0.54], 0.44), sticker_black: () => paper([0.014, 0.014, 0.015], 0.75, 0.6),
   battery_black: () => ({ ...deepplastic([0.022, 0.022, 0.024], 0.5, 2), normalMap: normalTex(new Float32Array(512 * 512).map((_, i) => wear().blot[i] * 7 + wear().fine[i] * 0.1), 512, 512, 0.5), normalScale: 0.6 }),
-  strip_white: () => paper([0.72, 0.72, 0.7], 0.6, 0.5), flex_black: () => ({ baseColor: [1, 1, 1, 1], metallic: 0, roughness: 1, ...cableMaps(), normalScale: 0.6 }), inductor_plain: () => paleplastic([0.085, 0.085, 0.09], 0.78),
+  heat_paste: () => ({ ...paleplastic([0.62, 0.62, 0.62], 0.7), normalScale: 1 }), strip_white: () => paper([0.72, 0.72, 0.7], 0.6, 0.5), flex_black: () => ({ baseColor: [1, 1, 1, 1], metallic: 0, roughness: 1, ...cableMaps(), normalScale: 0.6 }), inductor_plain: () => paleplastic([0.085, 0.085, 0.09], 0.78),
   pcb_black: () => deepplastic([0.022, 0.018, 0.016], 0.6), pcb_fr4_bare: () => paleplastic([0.3, 0.26, 0.15], 0.8), chip_crack: () => paleplastic([0.42, 0.42, 0.44], 0.7), port_lint: () => paper([0.2, 0.2, 0.22], 1, 3), ...Object.fromEntries(PRINT_ATLASES.map((a) => [a, () => prints(a)])), phone_soot: () => ({ ...paper([0.012, 0.01, 0.009], 1, 1), transparent: true, opacity: 0.42 }),
 };
 
@@ -340,6 +341,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(slabair5, {
+      metal: true, mark: slabBack(mango.devices.slabair5, '5 V 4 A'), cell: { brand: mango.name, model: 'MB-SA5', volts: 3.77, limit: 4.35, mah: 7606 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, right: 210, sky: ['#1d1a4a', '#4a3a92', '#9a72c8', '#eab7cf', '#fff0dc'], folds: [[0.34, 0.24, 0.4, 0.3, 'rgba(84,96,190,.9)', '#23205c', 'rgba(210,214,255,.8)'], [0.62, 0.72, 0.56, 0.66, 'rgba(236,160,190,.9)', '#8a4a9c', 'rgba(255,235,240,.75)'], [0.86, 0.78, 0.92, 0.84, 'rgba(34,26,80,.95)', '#0a0820', 'rgba(190,170,240,.5)']] }),
+    }),
     ...model(slabair4, {
       metal: true, mark: slabBack(mango.devices.slabair4, '5 V 4 A'), cell: { brand: mango.name, model: 'MB-SA4', volts: 3.8, limit: 4.35, mah: 7606 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, right: 210, sky: ['#e9f3e2', '#a9d6b2', '#5aa58c', '#2b6a78', '#12283f'], folds: [[0.3, 0.44, 0.34, 0.5, 'rgba(250,196,150,.9)', '#d4637a', 'rgba(255,244,226,.8)'], [0.6, 0.5, 0.64, 0.52, 'rgba(120,190,170,.9)', '#256478', 'rgba(230,255,240,.7)'], [0.78, 0.9, 0.8, 0.88, 'rgba(18,42,70,.95)', '#060f1e', 'rgba(150,210,220,.5)']] }),
