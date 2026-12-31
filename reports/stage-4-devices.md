@@ -29,6 +29,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 23. Mango Pulse 13 Bite | mini, two cameras on a diagonal, separate SIM reader | `pulse13bite-*.jpg` | 338 | 386,248 / 217,680 / 17,232 |
 | 24. Mango Pulse 13 | everyday model of its year | `pulse13-*.jpg` | 338 | 388,004 / 219,256 / 17,232 |
 | 25. Mango Pulse 12 | wide notch, ear speaker on the screen | `pulse12-*.jpg` | 342 | 452,308 / 250,560 / 17,592 |
+| 26. Mango Pulse 12 Nectar | steel frame, three cameras, depth sensor; shares board and battery with the Pulse 12 | `pulse12nectar-*.jpg` | 354 | 472,356 / 256,904 / 18,978 |
 
 **Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB). The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
 

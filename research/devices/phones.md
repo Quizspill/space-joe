@@ -42,6 +42,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Mango Pulse 16 Nectar | 2024 | $999 | $480 to $610 | $140 to $260 | 71.5 x 149.6 x 8.3 mm | 3582 mAh | 128, 256, 512, 1024 GB |
 | Mango Pulse 16 Nectar Jumbo | 2024 | $1199 | $590 to $740 | $170 to $310 | 77.6 x 163 x 8.3 mm | 4685 mAh | 256, 512, 1024 GB |
 | Mango Pulse 12 | 2020 | $799 | $115 to $180 | $30 to $75 | 71.5 x 146.7 x 7.4 mm | 2815 mAh | 64, 128, 256 GB |
+| Mango Pulse 12 Nectar | 2020 | $999 | $155 to $235 | $45 to $100 | 71.5 x 146.7 x 7.4 mm | 2815 mAh | 128, 256, 512 GB |
 | Mango Pulse 13 Bite | 2021 | $699 | $130 to $200 | $35 to $85 | 64.2 x 131.5 x 7.7 mm | 2438 mAh | 128, 256, 512 GB |
 | Mango Pulse 13 | 2021 | $799 | $160 to $240 | $45 to $100 | 71.5 x 146.7 x 7.7 mm | 3240 mAh | 128, 256, 512 GB |
 | Mango Pulse 13 Nectar | 2021 | $999 | $210 to $310 | $60 to $130 | 71.5 x 146.7 x 7.7 mm | 3095 mAh | 128, 256, 512, 1024 GB |
@@ -281,6 +282,18 @@ Flat matte metal sides with crisp edges and a glossy glass back in the same colo
 - **Parts:** Metal frame with middle plate $3.5-9; Screen with display $23-48.5; Screen seal $0-0; Back glass with camera housing $3.5-9; Board cover $0-0.5; Lower cover $0-0.5; Steel cover over the rear cameras $0-0.5; Battery pull strip x4 $0-0; Battery $4.5-11.5; Rear cameras $9-20.5; Front camera $3.5-8; Ear speaker with light sensor, on the back of the screen $1-3.5; Loudspeaker $1-3.5; Vibration motor $1-2.5; Charge port with cable board $2.5-6; Wireless charging coil $1-3.5; Left button strip $0.5-2.5; Right button strip $0.5-2.5; SIM tray $0.5-1; SIM reader $0.5-1; Main board $23-46; Radio board $3.5-9; Memory (RAM) chip $3.5-7; Storage chip $3.5-9; Power chip $1-3.5; Charging chip $0.5-1.5.
 - **UNVERIFIED:** screws.board: No source gave their length. screws.sim_reader: The real one also has a 2.8 mm hexagon standoff and a small cover over its plug. screws.vibration_motor: Two of the real ones are hexagon standoffs. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
 - **Sources:** specs S163; opening S164; battery S165; cover S165; earSpeaker S164 S166; frontCamera S167; speakers S168; cameras S169 S172; simReader S170; motor S171; positions S172
+
+## Mango Pulse 12 Nectar (2020, model MP12-N)
+
+Flat sides of polished steel with crisp edges and a matte glass back in the same colour. A wide black notch at the top of the screen with the ear speaker slit in its middle and the front camera beside it. A raised square island in the top left corner with three ringed lenses, a lamp and a dark depth sensor. A silent switch and two volume buttons on the left with the SIM tray low below them, the power button on the right, the old narrow port at the bottom. It opens from the front.
+
+- **Outside:** 71.5 x 146.7 x 7.4 mm, 189 g, Pip, IP68. Colours: Graphite, Silver, Gold, Ocean blue.
+- **Screen:** 6.1 inch OLED, 1170 x 2532, 60 Hz. **Cameras:** 12 MP main, 12 MP ultrawide, 12 MP 2x tele; front 12 MP.
+- **Chip:** PIT-14, 6 GB RAM. **Battery:** Li-ion pouch, 2815 mAh, 3.83 V (full 4.4 V), held by four pull strips.
+- **Opens from:** the front. **Screws:** 2 x P2 6.75 mm (screen with display); 4 x TRI0 1.1/1.4 mm (board cover); 2 x TRI0 1.1 mm (lower cover); 2 x PH000 2.6 mm (main board); 4 x PH000 1.4/1.7/1.2 mm (ear speaker with light sensor, on the back of the screen); 4 x PH000 1.6 mm (loudspeaker); 3 x PH000 2.8/1.8 mm (vibration motor); 3 x TRI0 1.4/1.1 mm (sim reader); 2 x PH000 1 mm (charge port with cable board); 4 x TRI0 1.6/1.4 mm (steel cover over the rear cameras).
+- **Parts:** Metal frame with middle plate $4.5-12.5; Screen with display $31-65; Screen seal $0-0; Back glass with camera housing $4.5-12.5; Board cover $0.5-1; Lower cover $0.5-1; Steel cover over the rear cameras $0.5-1; Battery pull strip x4 $0-0; Battery $6-15.5; Rear cameras $12.5-28; Front camera $4.5-11; Ear speaker with light sensor, on the back of the screen $1.5-4.5; Loudspeaker $1.5-4.5; Vibration motor $1.5-3; Charge port with cable board $3-8; Wireless charging coil $1.5-4.5; Left button strip $1-3; Right button strip $1-3; SIM tray $1-1.5; SIM reader $0.5-1.5; Main board $31-62; Radio board $4.5-12.5; Memory (RAM) chip $4.5-9.5; Storage chip $4.5-12.5; Power chip $1.5-4.5; Charging chip $1-2.5.
+- **UNVERIFIED:** screws.board: No source gave their length. screws.sim_reader: The real one also has a 2.8 mm hexagon standoff and a small cover over its plug. screws.vibration_motor: Two of the real ones are hexagon standoffs. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
+- **Sources:** specs S173; opening S174; battery S175; cover S175; earSpeaker S176; frontCamera S177; speakers S178; cameras S179; simReader S180; motor S181; positions S172
 
 ## Mango Pulse 13 Bite (2021, model MP13-B)
 
@@ -556,3 +569,12 @@ The Pulse 15 Nectar grown by 5 mm in width and 13 mm in height, with the same fl
 | S170 | full-size model of 2020: SIM reader | https://www.ifixit.com/Guide/Guide/140584 |
 | S171 | full-size model of 2020: vibration motor | https://www.ifixit.com/Guide/Guide/140585 |
 | S172 | full-size model of 2020 and its top version: straight photo of both opened phones, measured | https://www.ifixit.com/Teardown/Teardown/137669 |
+| S173 | top model of 2020: size, weight, screen, memory versions, battery, cameras, colours | https://www.gsmarena.com/apple_iphone_12_pro-10508.php |
+| S174 | top model of 2020: screen | https://www.ifixit.com/Guide/Guide/140593 |
+| S175 | top model of 2020: battery and covers | https://www.ifixit.com/Guide/Guide/140611 |
+| S176 | top model of 2020: ear speaker and front sensors | https://www.ifixit.com/Guide/Guide/140594 |
+| S177 | top model of 2020: front cameras | https://www.ifixit.com/Guide/Guide/140596 |
+| S178 | top model of 2020: loudspeaker | https://www.ifixit.com/Guide/Guide/140595 |
+| S179 | top model of 2020: rear cameras | https://www.ifixit.com/Guide/Guide/140597 |
+| S180 | top model of 2020: SIM reader | https://www.ifixit.com/Guide/Guide/140609 |
+| S181 | top model of 2020: vibration motor | https://www.ifixit.com/Guide/Guide/140610 |
