@@ -81,6 +81,8 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 75. Smallgrain 14 Ultra | camera phone with a stepped island like a real lens (silver disc, gold ring, ribbed ring) and a back that swells up round it | `smallgrain14ultra-*.jpg` | 576 | 585,644 / 347,504 / 19,778 |
 | 76. Smallgrain 15 | small flat phone with a wide square island of four equal rings and a long lamp beside it | `smallgrain15-*.jpg` | 536 | 548,178 / 329,898 / 19,640 |
 | 77. Smallgrain 15 Ultra | black, white, silver with black leather; 12/256, 16/512, 16/1 TB | `smallgrain15ultra-*.jpg` | 505 | 599,940 / 349,108 / 19,870 |
+| 78. Smallgrain 17 | black, ice blue, forest green, pale pink; 12/256, 12/512 | `smallgrain17-*.jpg` | 493 | 509,178 / 304,818 / 19,148 |
+| 79. Smallgrain 17 Ultra | black, white, speckled green; 16/512, 16/1024 | `smallgrain17ultra-*.jpg` | 533 | 523,768 / 320,672 / 19,636 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
