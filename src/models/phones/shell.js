@@ -230,7 +230,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     if (C.line) own.push(new Mesh().slab(offset(shape, foot + C.line), -0.02, 0.012, 0.004, { seg: 1, holes: [offset(shape, foot - 0.12)], uv: topUV }).part('plateau_line', 'phone_band', place(0, 0, true))); // antenna gap around the foot of the housing
 
     for (const l of C.lenses) {
-      const rise = l.rise ?? 0, pose = place(l.x, l.y ?? 0), R = l.r, dz = HI + rise - 1.7 + 1.42 + (C.bare ? 0.35 : 0); pose.position[2] -= rise; // dz = depth of the ring's foot; rise: a taller lens
+      const rise = l.rise ?? 0, pose = place(l.x, l.y ?? 0), K = C.collar ?? 0, R = l.r - K, dz = HI + rise - 1.7 + 1.42 + (C.bare ? 0.35 : 0); pose.position[2] -= rise; // K: extra width of the flat ring; dz = depth of the ring's foot; rise: a taller lens
       if (l.box) { // steel frame, flat glass, a dark shaft and at its foot the slanted mirror that sends the light sideways
         const [w, h] = l.box.map((v) => v - 2.5), o = form(l, 0, 0), low = -HI - rise - 1.3, shaft = form(l, -1.27, 0), uv = unitUV(w, h);
         own.push(new Mesh().slab(o, -dz, 0.62, 0.22, { seg: n(8, 2), holes: [form(l, -1.24, 0)], uv: tile }).part(`lens_${l.name}_ring`, C.ringMaterial ?? 'lens_ring', pose));
@@ -240,8 +240,8 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
         barrels.push(new Mesh().setBasis([0, 0, (z0 + z1) / 2], [c, 0, s], [0, 1, 0], [-s, 0, c]).slab(roundRect(L, h - 1.8, 0.2, 2), -0.1, 0, 0.02, { seg: 1, uv }).setBasis().part(`lens_${l.name}_element`, 'lens_glass', pose));
         continue;
       }
-      own.push(ring(R, 112, new Path(-0.04, -dz).arc('d', 0, -dz + 0.04, 2).line(0, 0), (p) => p.line(0, 0.75).arc('z', -0.32, 1.05, n(10, 3))
-        .line(-0.6, 1.05).arc('d', -0.95, 0.68, n(10, 3)).line(-0.95, 0.35).line(-1.25, 0.35), (p) => p.line(-1.25, -dz).line(-0.04, -dz)).part(`lens_${l.name}_ring`, C.ringMaterial ?? 'lens_ring', pose));
+      own.push(ring(l.r, 112, new Path(-0.04, -dz).arc('d', 0, -dz + 0.04, 2).line(0, 0), (p) => p.line(0, 0.75).arc('z', -0.32, 1.05, n(10, 3))
+        .line(-0.6 - K, 1.05).arc('d', -0.95 - K, 0.68, n(10, 3)).line(-0.95 - K, 0.35).line(-1.25 - K, 0.35), (p) => p.line(-1.25 - K, -dz).line(-0.04, -dz)).part(`lens_${l.name}_ring`, C.ringMaterial ?? 'lens_ring', pose));
       if (l.dark) { own.push(new Mesh().slab(round(R - 0.97, 96), 0.3, 0.6, 0.04, { uv: unitUV(2 * R, 2 * R) }).part(`lens_${l.name}_glass`, 'sensor_window', pose)); continue; } // dark: a sensor behind it, no camera
       own.push(dome(R - 0.97, 0.37, 0.62, 0.16, 112).part(`lens_${l.name}_glass`, 'lens_glass', pose));
       if (l.window) { // folded zoom behind a round glass: a square shaft with the slanted mirror at its foot

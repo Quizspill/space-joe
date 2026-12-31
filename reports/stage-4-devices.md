@@ -47,6 +47,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 41. Milkyway 24 | flat sides, one long loudspeaker slot, amber windows in the coil foil, foam over the second microphone, seven colours | `milkyway24-*.jpg` | 447 | 530,240 / 309,116 / 14,362 |
 | 42. Milkyway 24 Plus | The Milkyway 24 in a bigger body, with a main board of its own | `milkyway24plus-*.jpg` | 446 | 568,744 / 327,448 / 14,362 |
 | 43. Milkyway 24 Ultra | The big one with the pen: titanium frame, flat screen, new main board with all camera plugs along one edge | `milkyway24ultra-*.jpg` | 526 | 564,524 / 328,240 / 16,272 |
+| 44. Samwich Milkyway 25 | thinner body, wide black lens rings, new board with one shield over nearly the whole screen side | `milkyway25-*.jpg` | 439 | 523,208 / 298,776 / 13,990 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
