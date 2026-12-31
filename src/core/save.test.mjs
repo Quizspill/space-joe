@@ -304,10 +304,12 @@ assert.deepEqual(
   { saveVersion: 3, state: 'abc' },
 );
 assert.throws(() => migrate({ saveVersion: 4 }, {}, 3), /newer version/);
-// The table: a new game brings three speakers, what happens to them is saved at once, and a broken table is refused
+// The table: a new game starts empty, what happens to devices on it is saved at once, and a broken table is refused
 {
   const page = make(), { game } = page;
   game.newGame();
+  assert.deepEqual(game.state.repair.devices, {}, 'nothing to start with');
+  game.repair.newGame(1);
   assert.deepEqual(Object.values(game.state.repair.devices).map((d) => d.role).sort(), ['customer', 'donor', 'own']);
   await game.save.now();
   const settle = () => new Promise((resolve) => setTimeout(resolve, 5));

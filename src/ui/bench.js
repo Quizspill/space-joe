@@ -96,9 +96,9 @@ export function createBench(root, ui) {
     step.hidden = !text;
     put($.next, esc(text));
     if (button !== next) { button = next; go.hidden = !next; }
-    if (next) put(go, next === 'job' ? 'Open the job card' : `Get ${esc(name)}`);
+    if (next) put(go, next === 'job' ? 'Open the job card' : next.startsWith('browse:') ? `Browse for ${esc(name)}` : next.startsWith('new:') ? `Fit ${esc(name.replace(/^an? /, 'the '))}` : `Get ${esc(name)}`);
   }
-  go.addEventListener('click', () => { if (button === 'job') openJob(ui, device()); else if (button) events.dispatchEvent(new CustomEvent('fetch', { detail: { id: button } })); go.blur(); });
+  go.addEventListener('click', () => { if (button === 'job') openJob(ui, device()); else if (button?.startsWith('browse:')) ui.browsePart(button.slice(7)); else if (button) events.dispatchEvent(new CustomEvent('fetch', { detail: { id: button } })); go.blur(); });
 
   const calm = () => { feel({}); clearTimeout(fade); $.say.classList.remove('show'); };
 

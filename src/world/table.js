@@ -172,6 +172,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     if (dev.done === 'return' || dev.stored) return; // the neighbour has it back, or it is put away
     if (!models[dev.sheet]) { console.warn(`No 3D model yet for ${dev.sheet}`); return; }
     speakers[id] = createSpeaker(id, models[dev.sheet].revisions[dev.revision] ?? models[dev.sheet], kit, lamps, R);
+    speakers[id].of = dev; // a new device under the same name needs a new model
     frame.add(speakers[id].root);
     const wanted = R().benchDevice === id ? 'work' : w.places[id];
     const ok = (p) => ['work', 'hands', ...FREE].includes(p) && !taken.has(p);
@@ -179,20 +180,11 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     taken.add(w.places[id]);
     if (!Array.isArray(w.turns[id]) || w.turns[id].length !== 4 || !w.turns[id].every(Number.isFinite) || Math.hypot(...w.turns[id]) < 0.5) w.turns[id] = facingUp(speakers[id]);
   }
-  /** The next neighbour's phone takes the place of the one that went back. */
-  function arrive() {
-    if (speakers.phone) frame.remove(speakers.phone.root);
-    delete speakers.phone;
-    delete world().places.phone;
-    delete world().turns.phone;
-    setDown('phone', R().devices.phone, new Set(Object.keys(speakers).map((id) => world().places[id])));
-    shapeBits();
-  }
   /** Something was bought, sold, put away or got out. */
   function restock() { // something was bought, sold, put away or got out
     const w = world(), devices = R().devices ?? {};
     for (const [id, s] of Object.entries(speakers)) {
-      if (devices[id] && !devices[id].stored) continue;
+      if (devices[id] === s.of && !s.of.stored && s.of.done !== 'return') continue;
       frame.remove(s.root);
       delete speakers[id];
       filed.delete(id);
@@ -211,7 +203,6 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     const w = world(), isMap = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
     if (!isMap(w.places)) w.places = {};
     if (!isMap(w.turns)) w.turns = {};
-    game.repair.phoneJob(); // a neighbour's phone, also into a save from before there were phones
     const taken = new Set();
     for (const [id, dev] of Object.entries(R().devices ?? {})) setDown(id, dev, taken);
     drop();
@@ -409,7 +400,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     shine(piece);
     BOX.visible = !!dragging;
     const f = hand.now, ring = f && { ...mouse, share: f.share };
-    const detail = { say: step?.say ?? '', button: step?.job ? 'job' : step?.fresh ? `new:${step.fresh}` : step?.bench ? step.bench : null, name: step?.fresh ? step.name : step?.bench ? (R().devices[step.bench].sheet.startsWith('phn_') ? (R().devices[step.bench].role === 'customer' ? 'the neighbour’s phone' : 'your phone') : { customer: 'the neighbour’s speaker', donor: 'the cracked speaker' }[R().devices[step.bench].role] ?? 'Joe’s speaker') : '', spot, ring };
+    const detail = { say: step?.say ?? '', button: step?.job ? 'job' : step?.fresh ? `${game.repair.ownsPart(step.fresh) ? 'new' : 'browse'}:${step.fresh}` : step?.bench ? step.bench : null, name: step?.fresh ? step.name : step?.bench ? (R().devices[step.bench].sheet.startsWith('phn_') ? (R().devices[step.bench].role === 'customer' ? 'the neighbour’s phone' : 'your phone') : { customer: 'the neighbour’s speaker', donor: 'the cracked speaker' }[R().devices[step.bench].role] ?? 'Joe’s speaker') : '', spot, ring };
     const text = JSON.stringify(detail);
     if (text !== shownGuide) { shownGuide = text; game.events.dispatchEvent(new CustomEvent('guide', { detail })); }
   }
@@ -494,7 +485,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   addEventListener('blur', () => { if (game.repair) stopHold(); turning = dragging = null; });
   addEventListener('contextmenu', (e) => { if (active() && !onUI(e)) e.preventDefault(); });
   addEventListener('wheel', (e) => { if (active() && !onUI(e)) zoom = Math.min(1, Math.max(-1, zoom - Math.sign(e.deltaY) * 0.15)); }, { passive: true });
-  game.events.addEventListener('fetch', ({ detail }) => { if (!active()) return; if (detail.id.startsWith('new:')) { const got = game.repair.freshPart(detail.id.slice(4)); if (!got.ok) say(got.say); for (const s of Object.values(speakers)) s.build(); } else toWork(detail.id); }); // the button in the hint
+  game.events.addEventListener('fetch', ({ detail }) => { if (!active()) return; if (detail.id.startsWith('browse:')) return; if (detail.id.startsWith('new:')) { const got = game.repair.freshPart(detail.id.slice(4)); if (!got.ok) say(got.say); for (const s of Object.values(speakers)) s.build(); } else toWork(detail.id); }); // the button in the hint
 
   // ---------- from across the room ----------
   function acrossTheRoom(on) {
@@ -766,7 +757,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
         if (sitting) guide(dt);
         if (f.reading) reading = f.reading;
         if (f.events.some((e) => ['part_cracked', 'battery_punctured', 'wire_torn', 'cleaned', 'finished', 'power_on', 'power_off'].includes(e.type))) for (const s of Object.values(speakers)) s.build();
-        if (f.events.some((x) => x.type === 'finished') && game.repair.phoneJob()) arrive(); // the next neighbour is at the door
+        if (f.events.some((x) => x.type === 'finished' && x.record.how === 'return')) restock(); // the neighbour takes it away
         if (probing || hand.now || f.tint > 0 || tinted) feel({ tint: f.tint, risk: f.risk, reading });
         tinted = f.tint > 0;
         if (sitting) inspect(dt);

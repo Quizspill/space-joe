@@ -7,6 +7,9 @@ import { nextStep } from './guide.js';
 import { planOf, sheets } from './mechanics.js';
 import { setup } from './robot.mjs';
 
+/** What e-Buy would have delivered: a new part for the phone on the table. */
+const buy = (game, slot) => game.state.hooks.inventory.push({ kind: 'part', sheet: game.state.repair.devices.phone.sheet, slot, paid: 10, listed: null });
+
 // Every job every model can arrive with: the guide alone leads to a phone that works, goes back and is paid for. Then the next one comes.
 for (const sheet of Object.keys(sheets).filter((id) => id.startsWith('phn_'))) for (const fault of ['swollen_battery', 'dead_battery', 'cracked_back', 'cracked_screen', 'bad_display', 'dead_display', 'cracked_lens', 'blown_speaker', 'bad_port', 'worn_buttons', 'port_dirt', 'loose_plug']) {
   const { game, repair } = setup(1), r = () => game.state.repair;
@@ -21,7 +24,7 @@ for (const sheet of Object.keys(sheets).filter((id) => id.startsWith('phn_'))) f
   for (let i = 0; i < 400 && !nextStep(r(), repair.tuning).job; i++) {
     const step = nextStep(r(), repair.tuning), name = `${sheet} ${fault}: ${step.say}`;
     said.push(step.say);
-    if (step.fresh) { assert.ok(repair.freshPart(step.fresh).ok, name); continue; }
+    if (step.fresh) { buy(game, step.fresh); assert.ok(repair.freshPart(step.fresh).ok, name); continue; }
     if (step.wait) { game.step(5); continue; }
     assert.ok(step.thing, `stuck, ${name}`);
     const offer = hand.start(step.thing, step.flow);
@@ -113,7 +116,7 @@ console.log('ok: practice phones');
   let knocked = false;
   for (let i = 0; i < 400 && !nextStep(r(), repair.tuning).job; i++) {
     const step = nextStep(r(), repair.tuning);
-    if (step.fresh) { repair.freshPart(step.fresh); continue; }
+    if (step.fresh) { buy(game, step.fresh); repair.freshPart(step.fresh); continue; }
     if (!knocked && step.flow === 'in' && step.thing.slot === 'board_cover') { Object.assign(d().holes.board, { turned: 0.4, tight: 0 }); knocked = true; run(step.thing, 'in', step.say); continue; }
     run(step.thing, step.flow, step.say);
   }

@@ -27,7 +27,7 @@ const before = game.state.money;
 const bought = market.buy(cheap.id);
 assert.ok(bought.ok);
 assert.equal(game.state.money, before - price);
-assert.equal(market.inventory().length, 2, 'the bought thing and Joe’s own speaker');
+assert.equal(market.inventory().length, 1, 'a new game starts with nothing but what was bought');
 assert.equal(market.buy(cheap.id).ok, false, 'sold items cannot be bought twice');
 
 const item = bought.item;
@@ -41,7 +41,7 @@ market.reply(chat.id, 'accept');
 const cash = game.state.money;
 market.reply(chat.id, 'collect');
 assert.ok(game.state.money > cash, 'money arrives');
-assert.equal(market.inventory().length, 1);
+assert.equal(market.inventory().length, 0);
 assert.equal(market.state.rep.marketplace.reviews.length, 1);
 
 // e-Buy: buy now, auction, sell with fee, dispute

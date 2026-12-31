@@ -6,19 +6,21 @@ import { photoKey } from './market/parts.js';
 import { readyPhoto, takePhoto } from './market/photos.js';
 import { marketplace } from './market/app.js';
 import { ebuy } from './ebuy/app.js';
+import { texts } from './texts.js';
 
-const APPS = { marketplace, ebuy };
+const APPS = { texts, marketplace, ebuy };
 for (const href of ['phone.css', 'market/market.css', 'ebuy/ebuy.css']) {
   if (typeof document !== 'undefined') document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL(`./${href}`, import.meta.url).href }));
 }
 
-export function openPhone(ui, market) {
+/** show: { app, view, filters } to open straight on a page. */
+export function openPhone(ui, market, show) {
   market.update();
   document.exitPointerLock?.(); // walking holds the mouse; the phone needs it
   const { game } = ui;
   let app = null; // null = the phone's home screen
   const trail = [{ view: 'home' }];
-  const local = { marketplace: {}, ebuy: {} }; // what each app remembers while the phone is out: filters, drafts
+  const local = { texts: {}, marketplace: {}, ebuy: {} }; // what each app remembers while the phone is out: filters, drafts
   const screen = ui.stack.push({
     className: 'phone-screen', label: 'Phone', covers: true, onEsc: () => back(),
     html: `<div class="phone">
@@ -88,7 +90,7 @@ export function openPhone(ui, market) {
     const focused = el.contains(document.activeElement) ? document.activeElement.getAttribute('data-key') ?? document.activeElement.outerHTML.split('>')[0] : null;
     if (app) phone.dataset.app = app; else delete phone.dataset.app;
     if (!app) {
-      el.innerHTML = `<div class="springboard">${Object.entries(APPS).map(([id, a]) => `<button class="app-icon ${id}" data-do="open" data-arg="${id}"><span aria-hidden="true">${a.mark}</span>${a.title(game)}${market.unread(id) ? `<i>${market.unread(id)}</i>` : ''}</button>`).join('')}</div>`;
+      el.innerHTML = `<div class="springboard">${Object.entries(APPS).map(([id, a]) => `<button class="app-icon ${id}" data-do="open" data-arg="${id}"><span aria-hidden="true">${a.mark}</span>${a.title(game)}${(a.unread?.(game) ?? market.unread(id)) ? `<i>${a.unread?.(game) ?? market.unread(id)}</i>` : ''}</button>`).join('')}</div>`;
     } else {
       const a = APPS[app], { view, arg } = trail.at(-1), v = a.views[view](ctx, arg);
       el.innerHTML = `<header class="bar">${v.header ?? `<h2>${v.title}</h2>`}</header>
@@ -126,6 +128,6 @@ export function openPhone(ui, market) {
     APPS[app].actions[form.dataset.form](ctx, Object.fromEntries(new FormData(form)), form.dataset.arg);
     render(false);
   });
-  render(true);
+  if (show) { app = show.app; local[app].filters = show.filters; ctx.home(show.view); } else render(true);
   return screen;
 }

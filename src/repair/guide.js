@@ -136,6 +136,7 @@ const good = (u) => u && !u.dead && u.wire === 'ok' && u.coil === 'ok' && u.cone
  */
 export function nextStep(r, T) {
   const bench = r.benchDevice && r.devices[r.benchDevice], all = Object.values(r.devices).filter((d) => d.done !== 'return' && !d.stored);
+  if (!bench && !all.length) return { say: r.text ? 'A neighbour has texted. Press P to read it' : 'Nothing to fix right now. Wait for a text, or press P and buy something broken' };
   if (!bench) { const d = all.find((x) => x.role === 'customer') ?? all.find((x) => x.role === 'own' && !x.done); return d ? { bench: d.id, say: d.sheet.startsWith('phn_') ? (d.role === 'customer' ? 'Now the neighbour’s phone' : 'Now fix your own phone') : d.role === 'customer' ? 'Start with the neighbour’s speaker' : 'Now fix Joe’s own speaker' } : null; }
   if (bench.sheet.startsWith('phn_') && !bench.done) return phoneSteps(r, T, bench).next().value ?? null;
   // the donor is only opened for the part another speaker waits for
