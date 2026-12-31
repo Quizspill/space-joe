@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Askalot Bitmap 6 Pro | 2021 | $899 | $150 to $230 | $45 to $90 | 75.9 x 163.9 x 8.9 mm | 5003 mAh | 128, 256, 512 GB |
 | Askalot Bitmap 6 | 2021 | $599 | $110 to $170 | $30 to $65 | 74.8 x 158.6 x 8.9 mm | 4614 mAh | 128, 256 GB |
 | Askalot Bitmap 5 | 2020 | $699 | $90 to $140 | $25 to $55 | 70.4 x 144.7 x 8 mm | 4080 mAh | 128 GB |
 | Samwich Milkyway 26 Ultra | 2026 | $1300 | $720 to $950 | $190 to $400 | 78.1 x 163.6 x 7.9 mm | 5000 mAh | 256, 512, 1024 GB |
@@ -104,6 +105,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Askalot Bitmap 6 Pro (2021, model AB-06P)
+
+A tall, square-cut phone with a black glass bar for the cameras across the whole back, standing out about two millimetres. The back glass has two colours: a strip above the bar and the big panel below it. Unlike its small sister the frame is shiny and matches the colour, and the screen bends down at both long sides. In the bar sit two round lenses, a square window for the folded zoom, a tiny light sensor and a lamp. Under the screen a long nickel-grey cover runs down the left side and along the bottom, a T-shaped plate lies between the grey zoom camera and the copper-taped main camera, and a tall black battery fills the rest. The fingerprint reader is a green square glued a little askew to the copper back of the screen.
+
+- **Outside:** 75.9 x 163.9 x 8.9 mm, 210 g, USB-C, IP68. Colours: Stormy black, Cloudy white, Sort of sunny.
+- **Screen:** 6.71 inch OLED, 1440 x 3120, 120 Hz. **Cameras:** 50 MP main, 12 MP ultrawide, 48 MP folded 4x zoom; front 11 MP.
+- **Chip:** CRUNCH G1, 12 GB RAM. **Battery:** Li-ion pouch, 5003 mAh, 3.85 V (full 4.43 V), held by glue at the top and bottom end.
+- **Opens from:** the front. **Screws:** 5 x TRI0 5.1 mm (long metal cover over the board); 2 x TRI0 5.1 mm (t-shaped plate over the camera plugs); 1 x TRI0 2 mm (small plate over the screen plug); 2 x TRI0 5.1 mm (strap over the charge port); 2 x TRI0 3.3 mm (loudspeaker); 1 x TRI0 3.3 mm (three rear cameras in one holder); 2 x TRI0 3.3 mm (ear speaker over the front camera plug); 1 x TRI0 3.3 mm (metal bar with the fast-radio aerial); 2 x TRI0 3.3 mm (main board).
+- **Parts:** Metal frame with middle plate $4.5-12; Curved screen with fingerprint reader behind it $33-67.5; Screen seal $0-0; Two-colour back glass with camera bar $7.5-18; Long metal cover over the board $1-2.5; Metal bar with the fast-radio aerial $0.5-1.5; Strap over the charge port $0.5-1; Small plate over the screen plug $0-0.5; T-shaped plate over the camera plugs $0.5-1; Battery $6-15; Three rear cameras in one holder $12-27; Front camera $4.5-10.5; Ear speaker over the front camera plug $1.5-4.5; Loudspeaker $1.5-4.5; Vibration motor $1.5-3; Charge port $1.5-4.5; Wireless charging coil $1.5-4.5; Right button strip $1-3; SIM tray $1-1.5; SIM reader $0.5-1.5; Main board $30-60; Steel shield over the main chips $0-0.5; Memory (RAM) chip $4.5-9; Storage chip $4.5-12; Power chip $1.5-4.5; Charging chip $1-2.5.
+- **UNVERIFIED:** board.inner: No photo of the hidden side of the board was found; the shields there are laid out by us. board.chips: Which chip sits under which shield is our reading. vibration_motor: Its place under the lower end of the board is a guess. sim: The height of the card tray on the left side is judged, not measured. buttons plug: Where the side key cable plugs in is our reading. black heat sheets: The thin black sheets over cameras, cover and battery and the clear band on the battery are left out. colours: Colour shades are judged from pictures. price: START VALUE.
+- **Sources:** specs S344; teardown S345 S346 S347 S348; parts S349; outside S344 S349; board S345 S347
 
 ## Askalot Bitmap 6 (2021, model AB-06A)
 
@@ -1078,3 +1091,9 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S341 | top model of 2021 from the search company: loudspeaker repair guide: screws and the board under the sound box | https://www.ifixit.com/Guide/Google+Pixel+6+Loudspeaker+Replacement/148961 |
 | S342 | top model of 2021 from the search company: rear camera repair guide: screws, plugs and the top of the board | https://www.ifixit.com/Guide/Google+Pixel+6+Rear+Camera+Replacement/148959 |
 | S343 | top model of 2021 from the search company: spare parts one by one: body with back glass, screen from behind, cover, cameras, loudspeaker, battery; photos | https://2repair.parts/category/google-pixel-6-907 |
+| S344 | big top model of 2021 from the search company: size, weight, screen, battery, cameras, memory; read through a web search | https://www.gsmarena.com/google_pixel_6_pro-10918.php |
+| S345 | big top model of 2021 from the search company: battery repair guide: order of taking apart, cover screws, screen from behind, photos from above, measured | https://www.ifixit.com/Guide/Google+Pixel+6+Pro+Battery+Replacement/148769 |
+| S346 | big top model of 2021 from the search company: ear speaker repair guide: screws, and the front camera plug under it | https://www.ifixit.com/Guide/Google+Pixel+6+Pro+Earpiece+Speaker+Replacement/148962 |
+| S347 | big top model of 2021 from the search company: rear camera repair guide: plate over the plugs, screws, the top of the board | https://www.ifixit.com/Guide/Google+Pixel+6+Pro+Rear+Camera+Replacement/148964 |
+| S348 | big top model of 2021 from the search company: front camera repair guide: its place and plug | https://www.ifixit.com/Guide/Google+Pixel+6+Pro+Front+Camera+Replacement/148963 |
+| S349 | big top model of 2021 from the search company: spare parts one by one: body with back glass, screen from behind, cover, cameras, ear speaker, battery; photos | https://2repair.parts/product/google-pixel-6-pro-back-battery-cover-sorta-sunny-25761 |

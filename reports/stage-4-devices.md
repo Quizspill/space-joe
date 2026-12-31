@@ -56,6 +56,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 50. Samwich Milkyway 26 Ultra | Big one of 2026 with a pen: three lenses on a pill and two in the back glass, two battery cables, forked charging cable, new main board | `milkyway26ultra-*.jpg` | 518 | 584,876 / 338,020 / 18,308 |
 | 51. Askalot Bitmap 5 | one painted metal body, no glass back; fingerprint dish; board around the battery | `bitmap5-*.jpg` | 316 | 470,524 / 268,216 / 12,180 |
 | 52. Askalot Bitmap 6 | black camera bar across the whole back, two back glass colours, port soldered to the board | `bitmap6-*.jpg` | 315 | 515,344 / 285,468 / 12,736 |
+| 53. Askalot Bitmap 6 Pro | third camera is a folded zoom behind a square window, curved screen, shiny frame, T-shaped plate over the camera plugs | `bitmap6pro-*.jpg` | 339 | 484,400 / 270,652 / 14,016 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
