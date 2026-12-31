@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as slabpro13b } from '../../models/phones/specs/slabpro13b.js';
 import { spec as slabpro13a } from '../../models/phones/specs/slabpro13a.js';
 import { spec as slabpro11b } from '../../models/phones/specs/slabpro11b.js';
 import { spec as slabpro11a } from '../../models/phones/specs/slabpro11a.js';
@@ -187,6 +188,17 @@ const proOwn = {
   ram: ['Two memory (RAM) chips beside the processor', 'solder', 'soldered', 'sell', [0.05, 0.12]], port: ['Charge port on a flat cable', 'two screws', 'ribbon', 'keep', [0.02, 0.05]], buttons_right: ['Cable of the volume keys and the power key', 'light glue', 'ribbon', 'keep', [0.01, 0.03]],
 };
 export const phones = [ // tablets are in the same list with kind: 'tablet'
+  sheet({
+    id: 'tab_mango_slabpro13b', kind: 'tablet', company: 'mango', model: 'slabpro13b', spec: slabpro13b,
+    year: 2021, weightG: 682, chargePort: 'USB-C',
+    price: { new: 1099, usedWorking: [430, 560], broken: [110, 220] }, chip: 'STONE 1', screen: { inches: 12.9, px: [2048, 2732], hz: 120, kind: 'LCD with many small lamps' }, cameras: { rear: ['12 MP main', '10 MP ultrawide', 'depth sensor'], front: '12 MP ultrawide with face reader' },
+    battery: { kind: 'Li-ion pouch', cells: 4, mAh: 10566, volts: 3.82, fullVolts: 4.4, connection: 'ribbon', heldBy: 'strips of glue' },
+    colours: { grey: 'Dark grey', silver: 'Silver' },
+    own: { ...proOwn, battery: ['Battery with four flat cells, joined by a strip in the middle', 'strips of glue under the main board and all cells; needs solvent and a flat plastic card', 'ribbon', 'sell', [0.05, 0.12]], lower_cover: ['Big black steel plate over the plugs at the bottom', 'five screws', 'none', 'keep', [0.001, 0.004]], screen_cover: ['Small steel plate over the two upper plugs of the screen', 'two screws', 'none', 'keep', [0.001, 0.004]], board_cover: ['Black steel plate over the plugs at the top', 'three screws', 'none', 'keep', [0.001, 0.004]], sensor_cover: ['Small steel plate over the plug of the light sensor', 'two screws', 'none', 'keep', [0.001, 0.004]], camera_cover: ['Steel plate over the plugs of the rear cameras; also holds the cameras', 'five screws', 'none', 'keep', [0.001, 0.004]], rear_camera: ['Two rear cameras in one steel frame', 'held by the plate over them', 'ribbon', 'sell', [0.05, 0.11]], port: ['Charge port on a wide flat cable', 'two screws', 'ribbon', 'keep', [0.02, 0.05]], ram: ['Two memory (RAM) chips beside the computer chip', 'solder', 'soldered', 'sell', [0.06, 0.14]] },
+    look: 'From the outside like the Slab Pro 13 of 2020, only half a millimetre thicker. The extra room holds a much brighter screen: its back is a dark metal plate with a gold corner strip at the top and a row of steel plates along the hinge side. The screen has four plugs, two in the middle of the tablet and two near the bottom. Inside lie four battery cells joined in the middle, four big loudspeaker boxes with oval cones and four slim ones at the edges, and a long main board under black film with a real computer chip in its middle.',
+    unverified: { 'mobile version': 'Our photos show the version with mobile radio. Its card reader and its extra aerials with their thin cables are left out.', 'chips under the shields': 'Their places are laid out by us; the shields, plugs and screws follow our photos.', memory: 'The split by storage size, 8 GB or 16 GB, is taken over from the Slab Pro 11 of 2021.', price: 'START VALUE for used and broken ones.' },
+    sources: { specs: ['S544', 'S545'], opening: ['S546'], board: ['S547'], battery: ['S548'], positions: ['S547', 'S548'] },
+  }),
   sheet({
     id: 'tab_mango_slabpro13a', kind: 'tablet', company: 'mango', model: 'slabpro13a', spec: slabpro13a,
     year: 2020, weightG: 641, chargePort: 'USB-C',
