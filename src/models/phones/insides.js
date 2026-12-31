@@ -303,8 +303,9 @@ function buildBoard(P, { unit, has, variant }) {
     });
     face('radio', stack.z[0], { slot: 'radio_board' });
   }
-  if (P.sides.sim) unit({ slot: 'sim_reader' }, (k) => {
-    const { x, y, w, h } = P.inside.simReader, z = B.z[0], t = (P.sides.sim.z + P.sides.sim.lift) * (P.opens === 'back' ? -1 : 1) + 0.55 - z;
+  if (P.sides.sim) unit({ slot: 'sim_reader' }, (k) => { // own: a part of its own on a foot, held by screws, instead of soldered to the board
+    const { x, y, w, h, own } = P.inside.simReader, z = B.z[0], t = (P.sides.sim.z + P.sides.sim.lift) * (P.opens === 'back' ? -1 : 1) + 0.55 - z;
+    if (own) k.as('foot', () => { const low = P.inside.z.plate[1]; k.box('port_insert', w - 0.6, h - 0.6, low + 0.02, z + 0.02, { cx: x, cy: y, e: 0.08, r: 0.4 }); for (const s of P.inside.screws.filter((v) => v.part === 'sim_reader')) { const u = Math.max(x - w / 2 + 1, Math.min(x + w / 2 - 1, s.x)), v = Math.max(y - h / 2 + 1, Math.min(y + h / 2 - 1, s.y)); k.box('stiffener_steel', Math.abs(s.x - u) + 2, Math.abs(s.y - v) + 2, s.z - 0.25, s.z - 0.02, { cx: (s.x + u) / 2, cy: (s.y + v) / 2, e: 0.03, r: 0.8, n: 4 }); } });
     k.in([x, y, z], {}, () => {
       k.as('base', () => { k.box('port_insert', w - 0.4, h - 0.4, 0, 0.28, { e: 0.04 }); for (let i = 0; i < 3; i++) for (const s of [1, -1]) k.in([s * 2.6 + 1, (i - 1) * 2.54, 0.24], {}, () => finger(k, s > 0 ? 0 : 180, { h: 0.2, L: 2, w: 0.7 })); });
       k.as('cage', () => {

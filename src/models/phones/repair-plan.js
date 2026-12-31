@@ -22,7 +22,7 @@ export function repairTable(P) {
     battery_strip: { under: [lid], bond: ['tape', 1] }, battery: tray ? { under: plugs } : { under: on.includes('battery_strip') ? [lid, 'battery_strip'] : [lid], bond: ['tape', on.includes('battery_strip') ? 1 : 4] },
     rear_camera: { under: covers.includes('camera_cover') ? [...inside, 'camera_cover'] : inside }, front_camera: { under: inside }, earpiece: { under: open }, loudspeaker: { under: open }, vibration_motor: { under: open }, port: { under: [...open, P.inside.portUnder ?? 'loudspeaker'] }, coil: backFirst(P) ? { on: 'back_glass', under: ['back_glass'], bond: ['tape', 2] } : { under: [lid, 'battery'], bond: ['tape', 2] },
     buttons_left: { under: open, bond: ['tape', 1] }, buttons_right: { under: open, bond: ['tape', 1] }, sim_tray: { bond: ['fit', 1] }, board: { under: inside },
-    sim_reader: { on: 'board', under: ['board'], bond: ['solder', 4] }, radio_board: { on: 'board', under: ['board'], bond: ['solder', 8] },
+    sim_reader: P.inside.simReader?.own ? { under: open } : { on: 'board', under: ['board'], bond: ['solder', 4] }, radio_board: { on: 'board', under: ['board'], bond: ['solder', 8] },
     ...Object.fromEntries(CHIPS.map((c) => [c, { on: chipSide(P, c) === 'radio' ? 'radio_board' : 'board', under: chipSide(P, c) === 'front' ? ['board'] : ['board', ...(P.board.stack ? ['radio_board'] : [])], bond: ['solder', 1] }])),
   };
   const screws = { ...(P.sides.screws.length && { bottom: { part: lid, under: [] } }) };

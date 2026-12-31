@@ -41,6 +41,8 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Mango Pulse 17 Nectar Jumbo | 2025 | $1199 | $860 to $1030 | $270 to $480 | 78 x 163.4 x 8.8 mm | 5088 mAh | 256, 512, 1024, 2048 GB |
 | Mango Pulse 16 Nectar | 2024 | $999 | $480 to $610 | $140 to $260 | 71.5 x 149.6 x 8.3 mm | 3582 mAh | 128, 256, 512, 1024 GB |
 | Mango Pulse 16 Nectar Jumbo | 2024 | $1199 | $590 to $740 | $170 to $310 | 77.6 x 163 x 8.3 mm | 4685 mAh | 256, 512, 1024 GB |
+| Mango Pulse 13 Bite | 2021 | $699 | $130 to $200 | $35 to $85 | 64.2 x 131.5 x 7.7 mm | 2438 mAh | 128, 256, 512 GB |
+| Mango Pulse 13 | 2021 | $799 | $160 to $240 | $45 to $100 | 71.5 x 146.7 x 7.7 mm | 3240 mAh | 128, 256, 512 GB |
 | Mango Pulse 13 Nectar | 2021 | $999 | $210 to $310 | $60 to $130 | 71.5 x 146.7 x 7.7 mm | 3095 mAh | 128, 256, 512, 1024 GB |
 | Mango Pulse 13 Nectar Jumbo | 2021 | $1099 | $260 to $380 | $75 to $160 | 78.1 x 160.8 x 7.7 mm | 4352 mAh | 128, 256, 512, 1024 GB |
 | Mango Pulse 14 Nectar | 2022 | $999 | $270 to $380 | $80 to $160 | 71.5 x 147.5 x 7.9 mm | 3200 mAh | 128, 256, 512, 1024 GB |
@@ -266,6 +268,30 @@ The Pulse 16 Nectar grown by 6 mm in width and 13 mm in height: the same very th
 - **Parts:** Metal frame with middle plate $17.5-47; Screen with display $118-248; Screen seal $0-0; Back glass with camera housing $17.5-47; Board cover $1-3.5; Lower cover $1-3.5; Screen plug cover $1-3.5; Sensor plug cover $1-3.5; Battery pull strip x3 $0-0; Battery $23.5-59; Rear cameras $47-106; Front camera $17.5-41.5; Ear speaker $6-17.5; Loudspeaker $6-17.5; Vibration motor $6-12; Charge port with cable board $12-29.5; Wireless charging coil $6-17.5; Left button strip $3-12; Right button strip $3-12; Main board $118-236; Radio board $17.5-47; Memory (RAM) chip $17.5-35.5; Storage chip $17.5-47; Power chip $6-17.5; Charging chip $3-9.
 - **UNVERIFIED:** screws.board: The real ones are hexagon standoffs of 3.4 to 4.5 mm; ours are cross screws of 2.9 mm. screws.loudspeaker: One of the real ones is a 4.1 mm hexagon standoff; ours is a 2.9 mm cross screw. screws.earpiece: The real one has a sixth screw. positions: Same places as in the smaller phone, moved with the edges. price: START VALUE.
 - **Sources:** specs S93; opening S94; battery S95; board S96; cameras S97; speakers S95 S96; motor S95
+
+## Mango Pulse 13 Bite (2021, model MP13-B)
+
+The small one: hardly bigger than a playing card case. Flat matte metal sides with crisp edges and a glossy glass back in the same colour. A black notch at the top of the screen holds the front camera. A raised square island in the top left corner with two ringed lenses set on a diagonal. A silent switch, two volume buttons and the SIM tray on the left, the power button on the right, the old narrow port at the bottom. It opens from the front.
+
+- **Outside:** 64.2 x 131.5 x 7.7 mm, 141 g, Pip, IP68. Colours: Midnight, Starlight, Blue, Pink, Red, Green.
+- **Screen:** 5.4 inch OLED, 1080 x 2340, 60 Hz. **Cameras:** 12 MP main, 12 MP ultrawide; front 12 MP.
+- **Chip:** PIT-15, 4 GB RAM. **Battery:** Li-ion pouch, 2438 mAh, 3.84 V (full 4.45 V), held by three pull strips.
+- **Opens from:** the front. **Screws:** 2 x P2 6.8 mm (screen with display); 3 x TRI0 1.8/1.4/1.2 mm (board cover); 1 x TRI0 1.2 mm (lower cover); 3 x PH000 1.7 mm (steel cover over the rear cameras); 2 x PH000 2.6 mm (main board); 2 x PH000 1.4 mm (ear speaker); 4 x PH000 1.5 mm (loudspeaker); 3 x PH000 1.5/2.1/1.9 mm (vibration motor); 2 x PH000 1.2/3 mm (sim reader); 2 x PH000 1 mm (charge port with cable board).
+- **Parts:** Metal frame with middle plate $4-10.5; Screen with display $26-54.5; Screen seal $0-0; Back glass with camera housing $4-10.5; Board cover $0.5-1; Lower cover $0.5-1; Steel cover over the rear cameras $0.5-1; Battery pull strip x3 $0-0; Battery $5-13; Rear cameras $10.5-23.5; Front camera $4-9; Ear speaker $1.5-4; Loudspeaker $1.5-4; Vibration motor $1.5-2.5; Charge port with cable board $2.5-6.5; Wireless charging coil $1.5-4; Left button strip $0.5-2.5; Right button strip $0.5-2.5; SIM tray $0.5-1.5; SIM reader $0.5-1.5; Main board $26-52; Radio board $4-10.5; Memory (RAM) chip $4-8; Storage chip $4-10.5; Power chip $1.5-4; Charging chip $0.5-2.
+- **UNVERIFIED:** screws.board: No source gave their length. screws.earpiece: No source gave their length. screws.sim_reader: Lengths taken from the full-size model of the same year. screws.camera_cover: Lengths taken from the full-size model of the same year. screws.vibration_motor: The real one also has a 3 mm hexagon standoff. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
+- **Sources:** specs S150; opening S152; battery S151; cover S151 S153; motor S153; speakers S154; sensors S155; cameras S156; simReader S157; positions S151
+
+## Mango Pulse 13 (2021, model MP13-A)
+
+Flat matte metal sides with crisp edges and a glossy glass back in the same colour. A black notch at the top of the screen holds the front camera. A raised square island in the top left corner with two ringed lenses set on a diagonal. A silent switch, two volume buttons and the SIM tray on the left, the power button on the right, the old narrow port at the bottom. It opens from the front.
+
+- **Outside:** 71.5 x 146.7 x 7.7 mm, 174 g, Pip, IP68. Colours: Midnight, Starlight, Blue, Pink, Red, Green.
+- **Screen:** 6.1 inch OLED, 1170 x 2532, 60 Hz. **Cameras:** 12 MP main, 12 MP ultrawide; front 12 MP.
+- **Chip:** PIT-15, 4 GB RAM. **Battery:** Li-ion pouch, 3240 mAh, 3.84 V (full 4.45 V), held by three pull strips.
+- **Opens from:** the front. **Screws:** 2 x P2 6.8 mm (screen with display); 3 x TRI0 1.8/1.7/1.3 mm (board cover); 1 x TRI0 1.3 mm (lower cover); 3 x PH000 1.7 mm (steel cover over the rear cameras); 2 x PH000 2.6 mm (main board); 2 x PH000 1.4 mm (ear speaker); 4 x PH000 1.7 mm (loudspeaker); 3 x PH000 2.2 mm (vibration motor); 2 x PH000 1.2/3.2 mm (sim reader); 2 x PH000 1 mm (charge port with cable board).
+- **Parts:** Metal frame with middle plate $5-13; Screen with display $32-67; Screen seal $0-0; Back glass with camera housing $5-13; Board cover $0.5-1; Lower cover $0.5-1; Steel cover over the rear cameras $0.5-1; Battery pull strip x3 $0-0; Battery $6.5-16; Rear cameras $13-29; Front camera $5-11; Ear speaker $1.5-5; Loudspeaker $1.5-5; Vibration motor $1.5-3; Charge port with cable board $3-8; Wireless charging coil $1.5-5; Left button strip $1-3; Right button strip $1-3; SIM tray $1-1.5; SIM reader $0.5-1.5; Main board $32-64; Radio board $5-13; Memory (RAM) chip $5-9.5; Storage chip $5-13; Power chip $1.5-5; Charging chip $1-2.5.
+- **UNVERIFIED:** screws.board: No source gave their length. screws.earpiece: No source gave their length. screws.vibration_motor: The real one has a small bracket over two of these screws. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
+- **Sources:** specs S158; opening S159; battery S160; cover S156 S160; motor S161; speakers S162; cameras S156; simReader S157
 
 ## Mango Pulse 13 Nectar (2021, model MP13-N)
 
@@ -494,3 +520,16 @@ The Pulse 15 Nectar grown by 5 mm in width and 13 mm in height, with the same fl
 | S147 | big top model of 2021: depth sensor | https://www.ifixit.com/Guide/Guide/146607 |
 | S148 | big top model of 2021: loudspeaker | https://www.ifixit.com/Guide/Guide/146599 |
 | S149 | big top model of 2021: vibration motor | https://www.ifixit.com/Guide/Guide/146601 |
+| S150 | mini model of 2021: size, weight, screen, memory versions, battery, cameras, colours | https://www.gsmarena.com/apple_iphone_13_mini-11104.php |
+| S151 | mini model of 2021: battery, and a photo of the opened phone, measured | https://www.ifixit.com/Guide/Guide/145508 |
+| S152 | mini model of 2021: screen | https://www.ifixit.com/Guide/Guide/145507 |
+| S153 | mini model of 2021: vibration motor and covers | https://www.ifixit.com/Guide/Guide/145506 |
+| S154 | mini model of 2021: loudspeaker | https://www.ifixit.com/Guide/Guide/145630 |
+| S155 | mini model of 2021: front sensors | https://www.ifixit.com/Guide/Guide/145628 |
+| S156 | full-size model of 2021: rear cameras and their cover | https://www.ifixit.com/Guide/Guide/146278 |
+| S157 | full-size model of 2021: SIM reader | https://www.ifixit.com/Guide/Guide/146282 |
+| S158 | full-size model of 2021: size, weight, screen, memory versions, battery, cameras, colours | https://www.gsmarena.com/apple_iphone_13-11103.php |
+| S159 | full-size model of 2021: screen | https://www.ifixit.com/Guide/Guide/145897 |
+| S160 | full-size model of 2021: battery and its cover | https://www.ifixit.com/Guide/Guide/145896 |
+| S161 | full-size model of 2021: vibration motor | https://www.ifixit.com/Guide/Guide/146281 |
+| S162 | full-size model of 2021: loudspeaker | https://www.ifixit.com/Guide/Guide/146277 |

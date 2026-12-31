@@ -15,6 +15,8 @@ import { spec as pulse17 } from '../models/phones/specs/pulse17.js';
 import { spec as pulse17slice } from '../models/phones/specs/pulse17slice.js';
 import { spec as pulse17peel } from '../models/phones/specs/pulse17peel.js';
 import { spec as pulse16nectarjumbo } from '../models/phones/specs/pulse16nectarjumbo.js';
+import { spec as pulse13bite } from '../models/phones/specs/pulse13bite.js';
+import { spec as pulse13 } from '../models/phones/specs/pulse13.js';
 import { spec as pulse13nectar } from '../models/phones/specs/pulse13nectar.js';
 import { spec as pulse13nectarjumbo } from '../models/phones/specs/pulse13nectarjumbo.js';
 import { spec as pulse14nectar } from '../models/phones/specs/pulse14nectar.js';
@@ -249,6 +251,14 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
     ...model(pulse16nectarjumbo, {
       mark: mangoBack(mango.devices.pulse16nectarjumbo, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-16NJ', volts: 3.88, limit: 4.5, mah: 4685, w: 44 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#120d0a', '#3b2a20', '#8a6a4e', '#cdb08c', '#f3e6d0'], folds: [[0.36, 0.56, 0.4, 0.5, 'rgba(176,138,102,.9)', '#33241a', 'rgba(255,226,180,.7)'], [0.6, 0.5, 0.68, 0.56, 'rgba(92,60,40,.92)', '#170d07', 'rgba(255,190,130,.6)'], [0.84, 0.92, 0.78, 0.84, 'rgba(24,14,10,.95)', '#060302', 'rgba(255,220,180,.45)']] }),
+    }),
+    ...model(pulse13bite, {
+      mark: mangoBack(mango.devices.pulse13bite, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-13B', volts: 3.84, limit: 4.45, mah: 2438, x: 9.8, w: 22.6 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#2b0b3a', '#7a1f6e', '#e0568c', '#ffa9a0', '#ffe6d2'], folds: [[0.4, 0.4, 0.52, 0.5, 'rgba(92,22,104,.9)', '#1c0528', 'rgba(255,170,200,.9)'], [0.6, 0.66, 0.56, 0.62, 'rgba(226,92,140,.88)', '#5c1252', 'rgba(255,222,214,.8)'], [0.84, 0.78, 0.88, 0.82, 'rgba(34,10,48,.95)', '#0a020f', 'rgba(236,130,190,.6)']] }),
+    }),
+    ...model(pulse13, {
+      mark: mangoBack(mango.devices.pulse13, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-13A', volts: 3.83, limit: 4.45, mah: 3240, x: 11.4, w: 28 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#0a2a2c', '#14655f', '#39b08f', '#b5e6a0', '#f6f8d0'], folds: [[0.4, 0.4, 0.52, 0.5, 'rgba(12,74,72,.9)', '#031a1c', 'rgba(180,250,214,.9)'], [0.6, 0.66, 0.56, 0.62, 'rgba(58,176,140,.88)', '#0c4a42', 'rgba(236,255,212,.8)'], [0.84, 0.78, 0.88, 0.82, 'rgba(6,34,36,.95)', '#010a0b', 'rgba(120,224,190,.6)']] }),
     }),
     ...model(pulse13nectar, {
       mark: mangoBack(mango.devices.pulse13nectar, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-13N', volts: 3.84, limit: 4.45, mah: 3095, x: 27.6, w: 33.6 },

@@ -26,6 +26,8 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 20. Mango Pulse 18 Nectar Jumbo | big sister | `pulse18nectarjumbo-*.jpg` | 351 | 462,000 / 264,560 / 19,662 |
 | 21. Mango Pulse 13 Nectar | notch, camera cover, two board covers | `pulse13nectar-*.jpg` | 347 | 515,828 / 277,080 / 19,242 |
 | 22. Mango Pulse 13 Nectar Jumbo | big sister, much larger battery | `pulse13nectarjumbo-*.jpg` | 347 | 516,580 / 277,832 / 19,242 |
+| 23. Mango Pulse 13 Bite | mini, two cameras on a diagonal, separate SIM reader | `pulse13bite-*.jpg` | 338 | 386,248 / 217,680 / 17,232 |
+| 24. Mango Pulse 13 | everyday model of its year | `pulse13-*.jpg` | 338 | 388,004 / 219,256 / 17,232 |
 
 **Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB). The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
 
@@ -108,6 +110,12 @@ All phones:
 - **New part: a steel cover over the rear cameras** with its own five screws. It has to come off before the cameras. See `pulse13nectar-open.jpg` (with covers) and `-under.jpg` (without).
 - A plug can now only be pulled when the exact cover that lies on it is off. This goes for every phone that opens like this.
 - The far-away version of every phone no longer carries the hidden SIM drawer (about 1,150 triangles less each).
+
+### Pulse 13 pair (phones 23 and 24)
+
+- Straight battery, narrow board on the left, steel cover over the two rear cameras.
+- **New: the SIM reader is its own part**, with two screws and its own cable. On newer phones it is soldered to the board.
+- Both use the same main board. The normal one has a taller vibration motor and loudspeaker.
 
 ### For the repair table
 

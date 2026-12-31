@@ -2,11 +2,11 @@
 // Like the real pair, the two share one main board and most small parts. Body, battery, screen, camera set and screw lengths are its own.
 import { spec as small } from './pulse15nectar.js';
 
-/** Grows a phone that opens from the front into its big sister. mm = the big one's own screw lengths, in the order of the small phone's list. */
-export function jumbo(small, id, W, H, mm) {
+/** Grows a phone that opens from the front into its big sister. mm = the big one's own screw lengths, in the order of the small phone's list; bend = where the lower parts end and how long the change is. */
+export function jumbo(small, id, W, H, mm, bend = [-47, 13]) {
   const DX = (W - small.size.w) / 2, DY = (H - small.size.h) / 2, unit = (t) => Math.max(0, Math.min(1, t)) * 2 - 1;
   // Parts keep their distance to the nearest edge; in between, cables stretch.
-  const X = (x) => x + DX * unit((x + 5) / 10), Y = (y) => y + DY * unit((y + 47) / 13);
+  const X = (x) => x + DX * unit((x + 5) / 10), Y = (y) => y + DY * unit((y - bend[0]) / bend[1]);
   const xy = ([x, y, ...rest]) => [X(x), Y(y), ...rest], down = ([x, y, ...rest]) => [x, y - DY, ...rest];
   const onBoard = (o) => ({ ...o, x: o.x - DX, y: o.y + DY }), boardXY = ([x, y, ...rest]) => [x - DX, y + DY, ...rest];
   const I = small.inside, B = small.board;
@@ -31,14 +31,14 @@ export function jumbo(small, id, W, H, mm) {
         strips: [[4, -14, 7, 74, 4, -53.45, -90], [25.4, -14, 7, 74, 25.4, -53.45, -90], [14.7, -6, 7, 74, 14.7, 34.45, 90]], guard: [-7.8, -4.5, 90, 26], tape: [[13.5, 33, 35, 2.4], [13.5, -52, 36, 2.4]],
       },
       cameras: I.cameras.map(corner),
-      cameraBars: I.cameraBars.map(cornerXY), depthSensor: corner(I.depthSensor),
+      cameraBars: I.cameraBars.map(cornerXY), ...(I.depthSensor && { depthSensor: corner(I.depthSensor) }),
       frontCamera: { ...I.frontCamera, y: I.frontCamera.y + DY, modules: I.frontCamera.modules.map((m) => ({ ...m, y: m.y + DY })) },
       speakers: I.speakers.map((s) => ({ ...s, outline: s.outline.map(xy), mouth: xy(s.mouth), vent: xy(s.vent), contacts: s.contacts.map(xy), ...(s.label && { label: xy(s.label) }) })),
       motor: { ...I.motor, x: X(I.motor.x), y: Y(I.motor.y) }, flash: corner(I.flash), simReader: onBoard(I.simReader),
       portFlex: { ...I.portFlex, ...Object.fromEntries(['outline', 'plates', 'mics', 'tiny'].map((k) => [k, I.portFlex[k].map(down)])), sockets: I.portFlex.sockets.map((s) => ({ ...s, y: s.y - DY })) },
       buttonStrips: I.buttonStrips.map((s) => ({ ...s, from: s.from + DY, to: s.to + DY, at: s.at.map((y) => y + DY) })),
       fingers: I.fingers.map(xy), pads: I.pads.map(xy), antennas: I.antennas.map(xy),
-      cables: I.cables.map((c) => ({ ...c, pts: c.pts.map((p) => (c.joint === 'front_camera' && p[1] > 60 ? [p[0], p[1] + DY, p[2]] : xy(p))) })),
+      cables: I.cables.map((c) => ({ ...c, pts: c.pts.map((p, i, l) => (c.joint === 'front_camera' && p[1] > 60 ? [p[0], p[1] + DY, p[2]] : c.joint === 'vibration_motor' && i === l.length - 1 ? down(p) : xy(p))) })),
       covers: I.covers.map((c, i, l, to = c.slot === 'camera_cover' ? cornerXY : boardXY) => ({ ...c, outline: c.outline.map(to), ridges: c.ridges.map(to), foam: c.foam.map(to) })),
       screws: I.screws.map((s) => {
         const n = count[s.id] = (count[s.id] ?? -1) + 1;
