@@ -1,15 +1,15 @@
-// Mango Pulse 13 Bite (names.companies.mango.devices.pulse13bite): the mini of its year. Every size of the model, measured on a straightened repair photo of the real one.
-// Views and signs as in pulse15nectar.js. Inside: a narrow main board in the left column, the SIM reader below it as a part of its own, a straight battery beside both,
-// a square vibration motor in the lower left corner, and one steel cover over the two rear cameras. The Pulse 13 is grown from this one.
+// Mango Pulse 13 mini (names.companies.mango.devices.pulse13bite): the mini of its year. Every size of the model, measured on a straightened repair photo of the real one.
+// Views and signs as in pulse15nectar.js. Inside: a narrow main board in the left column that runs on below the SIM reader soldered to it, a straight battery beside it,
+// a square vibration motor in the lower left corner, and one steel cover over the two rear cameras. The Pulse 13 is grown from the same base, but has a shorter board and a SIM reader of its own.
 import { screwsOf } from '../resize.js';
 import { spec as nectar } from './pulse15nectar.js';
 
-const I = nectar.inside, F = nectar.board.faces, NOTCH = 59.6, PH = 'PH000', plate = 1.35, LOW = 7.75; // LOW: how much higher the bottom edge lies than on the Nectar
+const I = nectar.inside, F = nectar.board.faces, NOTCH = 59.6, PH = 'PH000', plate = 1.35, LOW = 7.75; // LOW: how much higher the bottom edge lies than on the Pro
 const UPPER = [[-9, 40.6, 1.8, 'TRI0'], [-25, 41, 1.4, PH], [-11.1, 33, 1.2, 'TRI0']], LOWER = [[-20, -13.6, 1.2]], BOARD = [[-25.6, 18], [-25.2, -16]];
 const put = (list, at) => list.filter((c) => at[c.id]).map((c) => ({ ...c, x: at[c.id][0], y: at[c.id][1], ...(at[c.id][2] && { print: at[c.id][2] }), ...(at[c.id][3] && { w: at[c.id][3], h: at[c.id][4] }) }));
 const low = ([x, y, ...rest]) => [x, y + LOW, ...rest], small = (l, w, h) => l.map(([x, y]) => ({ x, y, w, h, t: 0.72 }));
 
-export const spec = {
+export const base = {
   id: 'pulse13bite', size: { w: 64.2, h: 131.5, d: 7.7 }, corner: { r: 10.5, ramp: 0.35 }, glassIn: 3.25,
   frame: { ...nectar.frame, flat: 3.33, lip: 3.57, inset: 0.24, shelf: 2.85 }, back: { material: 'phone_pulse13bite_back', curve: 0.45 },
   front: { ...nectar.front, active: 3.3, curve: 0.45, cut: { w: 25, h: 4.7, y: NOTCH, lens: -9.7, sensor: 3.2, r: 1.5, notch: { w: 26.8, h: 5.7, r: 3.2 } } },
@@ -25,7 +25,7 @@ export const spec = {
       { name: 'button_power', side: 'right', y: 21, len: 16, w: 2.9 },
     ],
   },
-  screenMaterial: 'phone_pulse13bite_screen', batteryMaterial: 'phone_pulse13bite_battery', boardMaterial: 'phone_pulse13bite_board',
+  screenMaterial: 'phone_pulse13bite_screen', batteryMaterial: 'phone_pulse13bite_battery', boardMaterial: 'phone_pulse13_board',
   variants: nectar.variants.slice(0, 3).map((v) => ({ ...v, ram: { gb: 4, print: 'RIMECO LP4X 4GB' } })),
   colours: {
     midnight: { back: '#1c222a', bump: '#262d36', metal: '#2a3038', band: '#1b2026' }, starlight: { back: '#f4f0e8', bump: '#ebe6db', metal: '#e6dfd1', band: '#d6cfbf' }, blue: { back: '#2d6285', bump: '#4a7698', metal: '#4b7ea3', band: '#3a6787' },
@@ -100,5 +100,15 @@ export const spec = {
       },
     },
     wet: 'port', wetSpots: [[-15.4, -4, 3, 2.4], [-22, 3.4, 5, 1.4], [-19, 18.2, 6, 1]], short: { side: 'front', x: -15.4, y: 1 }, scrape: [-22, -4.6, 24, 5],
+  },
+};
+
+const inside = base.inside, board = base.board, own = (list, key = 'joint') => list.filter((o) => o[key] !== 'sim_reader');
+export const spec = {
+  ...base, boardMaterial: 'phone_pulse13bite_board',
+  inside: { ...inside, simReader: { x: -19, y: -30.7, w: 16.8, h: 15.6 }, cables: own(inside.cables), screws: own(inside.screws, 'id') },
+  board: {
+    ...board, outline: board.outline.map(([x, y]) => [x, y === -21.8 ? -39.2 : y]), sockets: own(board.sockets),
+    faces: { ...board.faces, front: { ...board.faces.front, keep: [[-27.6, -38.8, -10.4, -22.6]] } },
   },
 };

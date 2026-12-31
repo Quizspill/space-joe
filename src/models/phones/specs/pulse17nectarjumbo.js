@@ -1,4 +1,4 @@
-// Mango Pulse 17 Nectar Jumbo (names.companies.mango.devices.pulse17nectarjumbo): the big sister of the Pulse 17 Nectar.
+// Mango Pulse 17 Pro Max (names.companies.mango.devices.pulse17nectarjumbo): the big sister of the Pulse 17 Pro.
 // Same body plan, cameras and chips; body, screen, battery tray and screw lengths are its own.
 import { spec as small } from './pulse17nectar.js';
 

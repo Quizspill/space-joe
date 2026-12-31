@@ -1,4 +1,4 @@
-// Mango Pulse 16 Nectar Jumbo (names.companies.mango.devices.pulse16nectarjumbo): the big sister of the Pulse 16 Nectar. Same main board, cameras and front parts;
+// Mango Pulse 16 Pro Max (names.companies.mango.devices.pulse16nectarjumbo): the big sister of the Pulse 16 Pro. Same main board, cameras and front parts;
 // body, battery (a black pouch, not a metal can), screen, speakers, motor and screw lengths are its own. Same views and signs as in pulse15.js.
 import { resize, lengths } from '../resize.js';
 import { spec as small } from './pulse16nectar.js';

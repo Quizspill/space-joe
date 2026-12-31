@@ -17,6 +17,7 @@ import { spec as pulse17peel } from '../models/phones/specs/pulse17peel.js';
 import { spec as pulse16nectarjumbo } from '../models/phones/specs/pulse16nectarjumbo.js';
 import { spec as pulse12 } from '../models/phones/specs/pulse12.js';
 import { spec as pulse12nectar } from '../models/phones/specs/pulse12nectar.js';
+import { spec as pulse12nectarjumbo } from '../models/phones/specs/pulse12nectarjumbo.js';
 import { spec as pulse13bite } from '../models/phones/specs/pulse13bite.js';
 import { spec as pulse13 } from '../models/phones/specs/pulse13.js';
 import { spec as pulse13nectar } from '../models/phones/specs/pulse13nectar.js';
@@ -261,6 +262,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
     ...model(pulse12nectar, {
       mark: mangoBack(mango.devices.pulse12nectar, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-12A', volts: 3.83, limit: 4.4, mah: 2815, x: 13.6, w: 26 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#101214', '#3d4247', '#8c9196', '#d9d3c6', '#f7efe0'], folds: [[0.4, 0.4, 0.52, 0.5, 'rgba(50,56,62,.9)', '#0b0d0f', 'rgba(236,226,200,.9)'], [0.6, 0.66, 0.56, 0.62, 'rgba(146,150,152,.88)', '#33383d', 'rgba(255,248,230,.8)'], [0.84, 0.78, 0.88, 0.82, 'rgba(18,20,23,.95)', '#040506', 'rgba(210,196,160,.6)']] }),
+    }),
+    ...model(pulse12nectarjumbo, {
+      mark: mangoBack(mango.devices.pulse12nectarjumbo, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-12NJ', volts: 3.83, limit: 4.45, mah: 3687, x: 33, w: 27 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#07161c', '#1d4a5a', '#5d97a3', '#c9d8c8', '#f6ead0'], folds: [[0.4, 0.4, 0.52, 0.5, 'rgba(22,64,78,.9)', '#04121a', 'rgba(190,226,226,.9)'], [0.6, 0.66, 0.56, 0.62, 'rgba(104,158,166,.88)', '#143c4a', 'rgba(250,240,214,.8)'], [0.84, 0.78, 0.88, 0.82, 'rgba(6,26,34,.95)', '#01080b', 'rgba(140,200,204,.6)']] }),
     }),
     ...model(pulse13bite, {
       mark: mangoBack(mango.devices.pulse13bite, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-13B', volts: 3.84, limit: 4.45, mah: 2438, x: 9.8, w: 22.6 },

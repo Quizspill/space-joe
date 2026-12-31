@@ -1,4 +1,4 @@
-// Mango Pulse 16 Nectar (names.companies.mango.devices.pulse16nectar): the top model of its year. Opens from the back: a steel camera block with three lenses,
+// Mango Pulse 16 Pro (names.companies.mango.devices.pulse16nectar): the top model of its year. Opens from the back: a steel camera block with three lenses,
 // a tall board in two layers down the right side, an L-shaped battery. The version without a SIM tray. Views and signs as in pulse15.js. Millimetres.
 import { spec as base } from './pulse15.js';
 import { spec as sister } from './pulse16.js';

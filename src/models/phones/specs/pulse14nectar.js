@@ -1,4 +1,4 @@
-// Mango Pulse 14 Nectar (names.companies.mango.devices.pulse14nectar): one year older than the Pulse 15 Nectar and built the same way inside. Its own: a polished steel
+// Mango Pulse 14 Pro (names.companies.mango.devices.pulse14nectar): one year older than the Pulse 15 Pro and built the same way inside. Its own: a polished steel
 // frame with crisp flat sides, wider edges around the picture, a silent switch, the old Pip port, older chips and screw lengths. Views and signs as in pulse15nectar.js.
 import { lengths } from '../resize.js';
 import { spec as newer } from './pulse15nectar.js';

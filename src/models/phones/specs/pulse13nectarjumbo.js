@@ -1,4 +1,4 @@
-// Mango Pulse 13 Nectar Jumbo (names.companies.mango.devices.pulse13nectarjumbo): the big sister of the Pulse 13 Nectar, with the same board and cameras and a much larger battery.
+// Mango Pulse 13 Pro Max (names.companies.mango.devices.pulse13nectarjumbo): the big sister of the Pulse 13 Pro, with the same board and cameras and a much larger battery.
 import { spec as small } from './pulse13nectar.js';
 import { jumbo } from './pulse15nectarjumbo.js';
 

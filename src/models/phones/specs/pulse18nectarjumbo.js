@@ -1,4 +1,4 @@
-// Mango Pulse 18 Nectar Jumbo (names.companies.mango.devices.pulse18nectarjumbo): the big sister of the Pulse 18 Nectar, grown like the pair before it.
+// Mango Pulse 18 Pro Max (names.companies.mango.devices.pulse18nectarjumbo): the big sister of the Pulse 18 Pro, grown like the pair before it.
 import { spec as small } from './pulse18nectar.js';
 import { grow, edge } from './pulse17nectarjumbo.js';
 

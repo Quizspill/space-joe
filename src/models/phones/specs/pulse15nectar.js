@@ -1,4 +1,4 @@
-// Mango Pulse 15 Nectar (names.companies.mango.devices.pulse15nectar). Every size of the model: read by shell.js, insides.js and the painted textures.
+// Mango Pulse 15 Pro (names.companies.mango.devices.pulse15nectar). Every size of the model: read by shell.js, insides.js and the painted textures.
 // Millimetres, phone space seen from the front (+x right, +y top, +z screen side). Camera housing coordinates are seen from behind.
 // The board sits high on the left: UP lifts it, ROW puts the SIM reader at its lower end, below the volume buttons.
 const UP = 8.5, ROW = (y) => (y > 21.3 ? y : y > 6.7 ? y - 38.7 : y + 14.6) + UP;

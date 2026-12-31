@@ -18,6 +18,7 @@ import { spec as pulse17peel } from '../../models/phones/specs/pulse17peel.js';
 import { spec as pulse16nectarjumbo } from '../../models/phones/specs/pulse16nectarjumbo.js';
 import { spec as pulse12 } from '../../models/phones/specs/pulse12.js';
 import { spec as pulse12nectar } from '../../models/phones/specs/pulse12nectar.js';
+import { spec as pulse12nectarjumbo } from '../../models/phones/specs/pulse12nectarjumbo.js';
 import { spec as pulse13bite } from '../../models/phones/specs/pulse13bite.js';
 import { spec as pulse13 } from '../../models/phones/specs/pulse13.js';
 import { spec as pulse13nectar } from '../../models/phones/specs/pulse13nectar.js';
@@ -233,7 +234,7 @@ export const phones = [
     price: { new: 1199, usedWorking: [590, 740], broken: [170, 310] }, chip: 'PIT-18N', screen: { inches: 6.9, px: [1320, 2868], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '48 MP ultrawide', '12 MP 5x folded tele'], front: '12 MP' },
     battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 4685, volts: 3.88, fullVolts: 4.5, connection: 'ribbon', heldBy: 'three pull strips' },
     colours: { black: 'Coal black', white: 'Chalk white', natural: 'Raw metal', dune: 'Dune' },
-    look: 'The Pulse 16 Nectar grown by 6 mm in width and 13 mm in height: the same very thin black edges, flat matte metal sides, quiet matte glass back and square island with three big ringed lenses. The touch key for the camera sits low on the right side. Inside, the battery is a black pouch here instead of a metal can, with a taller foot that reaches up to the same narrow main board.',
+    look: 'The Pulse 16 Pro grown by 6 mm in width and 13 mm in height: the same very thin black edges, flat matte metal sides, quiet matte glass back and square island with three big ringed lenses. The touch key for the camera sits low on the right side. Inside, the battery is a black pouch here instead of a metal can, with a taller foot that reaches up to the same narrow main board.',
     unverified: { 'screws.board': 'The real ones are hexagon standoffs of 3.4 to 4.5 mm; ours are cross screws of 2.9 mm.', 'screws.loudspeaker': 'One of the real ones is a 4.1 mm hexagon standoff; ours is a 2.9 mm cross screw.', 'screws.earpiece': 'The real one has a sixth screw.', positions: 'Same places as in the smaller phone, moved with the edges.', price: 'START VALUE.' },
     sources: { specs: ['S93'], opening: ['S94'], battery: ['S95'], board: ['S96'], cameras: ['S97'], speakers: ['S95', 'S96'], motor: ['S95'] },
   }),
@@ -256,13 +257,22 @@ export const phones = [
     sources: { specs: ['S173'], opening: ['S174'], battery: ['S175'], cover: ['S175'], earSpeaker: ['S176'], frontCamera: ['S177'], speakers: ['S178'], cameras: ['S179'], simReader: ['S180'], motor: ['S181'], positions: ['S172'] },
   }),
   sheet({
+    id: 'phn_mango_pulse12nectarjumbo', company: 'mango', model: 'pulse12nectarjumbo', spec: pulse12nectarjumbo,  year: 2020, weightG: 228, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
+    price: { new: 1099, usedWorking: [200, 300], broken: [60, 125] }, chip: 'PIT-14', screen: { inches: 6.7, px: [1284, 2778], hz: 60, kind: 'OLED' }, cameras: { rear: ['12 MP main', '12 MP ultrawide', '12 MP 2.5x tele'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 3687, volts: 3.83, fullVolts: 4.45, connection: 'ribbon', heldBy: 'four pull strips' },
+    colours: { graphite: 'Graphite', silver: 'Silver', gold: 'Gold', oceanblue: 'Ocean blue' },
+    look: 'The large and heavy one. Flat sides of polished steel with crisp edges and a matte glass back in the same colour. A wide black notch at the top of the screen with the ear speaker slit in its middle and the front camera beside it. A raised square island in the top left corner with three ringed lenses, a lamp and a dark depth sensor. A silent switch and two volume buttons on the left with the SIM tray low below them, the power button on the right, the old narrow port at the bottom. It opens from the front.',
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.sim_reader': 'The long one of the real pair is a hexagon standoff.', 'screws.vibration_motor': 'Two of the real ones are hexagon standoffs, and it sits under a small plastic cover.', price: 'START VALUE.' },
+    sources: { specs: ['S182'], opening: ['S183'], battery: ['S184', 'S191'], cover: ['S184'], earSpeaker: ['S185'], frontCamera: ['S186'], speakers: ['S187'], cameras: ['S188'], simReader: ['S189'], motor: ['S190'], positions: ['S191'], board: ['S191'] },
+  }),
+  sheet({
     id: 'phn_mango_pulse13bite', company: 'mango', model: 'pulse13bite', spec: pulse13bite,  year: 2021, weightG: 141, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
     price: { new: 699, usedWorking: [130, 200], broken: [35, 85] }, chip: 'PIT-15', screen: { inches: 5.4, px: [1080, 2340], hz: 60, kind: 'OLED' }, cameras: { rear: ['12 MP main', '12 MP ultrawide'], front: '12 MP' },
     battery: { kind: 'Li-ion pouch', cells: 1, mAh: 2438, volts: 3.84, fullVolts: 4.45, connection: 'ribbon', heldBy: 'three pull strips' },
     colours: { midnight: 'Midnight', starlight: 'Starlight', blue: 'Blue', pink: 'Pink', red: 'Red', green: 'Green' },
     look: 'The small one: hardly bigger than a playing card case. Flat matte metal sides with crisp edges and a glossy glass back in the same colour. A black notch at the top of the screen holds the front camera. A raised square island in the top left corner with two ringed lenses set on a diagonal. A silent switch, two volume buttons and the SIM tray on the left, the power button on the right, the old narrow port at the bottom. It opens from the front.',
-    unverified: { 'screws.board': 'No source gave their length.', 'screws.earpiece': 'No source gave their length.', 'screws.sim_reader': 'Lengths taken from the full-size model of the same year.', 'screws.camera_cover': 'Lengths taken from the full-size model of the same year.', 'screws.vibration_motor': 'The real one also has a 3 mm hexagon standoff.', 'battery.fullVolts': 'Usual value for this kind of cell.', price: 'START VALUE.' },
-    sources: { specs: ['S150'], opening: ['S152'], battery: ['S151'], cover: ['S151', 'S153'], motor: ['S153'], speakers: ['S154'], sensors: ['S155'], cameras: ['S156'], simReader: ['S157'], positions: ['S151'] },
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.earpiece': 'No source gave their length.', 'screws.camera_cover': 'Lengths taken from the full-size model of the same year.', 'screws.vibration_motor': 'The real one also has a 3 mm hexagon standoff.', 'battery.fullVolts': 'Usual value for this kind of cell.', price: 'START VALUE.' },
+    sources: { specs: ['S150'], opening: ['S152'], battery: ['S151'], cover: ['S151', 'S153'], motor: ['S153'], speakers: ['S154'], sensors: ['S155'], cameras: ['S156'], simReader: ['S151'], positions: ['S151'] },
   }),
   sheet({
     id: 'phn_mango_pulse13', company: 'mango', model: 'pulse13', spec: pulse13,  year: 2021, weightG: 174, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
@@ -305,7 +315,7 @@ export const phones = [
     price: { new: 1099, usedWorking: [340, 460], broken: [100, 200] }, chip: 'PIT-16', screen: { inches: 6.7, px: [1290, 2796], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide', '12 MP 3x tele'], front: '12 MP' },
     battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 4323, volts: 3.86, fullVolts: 4.46, connection: 'ribbon', heldBy: 'three pull strips' },
     colours: { black: 'Night black', silver: 'Silver', gold: 'Gold', plum: 'Plum' },
-    look: 'The Pulse 14 Nectar grown by 6 mm in width and 13 mm in height, and clearly heavy in the hand at 240 g because of its polished steel sides. Same three lenses, silent switch, old port and pill-shaped cut in the screen. Inside, a much larger battery fills the extra room next to the same narrow main board.',
+    look: 'The Pulse 14 Pro grown by 6 mm in width and 13 mm in height, and clearly heavy in the hand at 240 g because of its polished steel sides. Same three lenses, silent switch, old port and pill-shaped cut in the screen. Inside, a much larger battery fills the extra room next to the same narrow main board.',
     unverified: { 'screws.board': 'No source gave their length.', 'screws.cover': 'The real one has eight (1.3 to 1.9 mm); ours has six.', 'screws.vibration_motor': 'The real one also has a 2.9 mm hexagon standoff.', 'battery.fullVolts': 'Taken from the smaller phone.', price: 'START VALUE.' },
     sources: { specs: ['S103'], battery: ['S104'], cover: ['S104'], speakers: ['S104', 'S105'], cameras: ['S106'], motor: ['S104'] },
   }),
@@ -323,7 +333,7 @@ export const phones = [
     price: { new: 1199, usedWorking: [430, 560], broken: [120, 240] }, chip: 'PIT-17', screen: { inches: 6.9, px: [1290, 2796], hz: 120, kind: 'OLED' }, cameras: { rear: ['48 MP main', '12 MP ultrawide', '12 MP 5x folded tele'], front: '12 MP' },
     battery: { kind: 'Li-ion pouch, L-shaped', cells: 1, mAh: 4440, volts: 3.88, fullVolts: 4.48, connection: 'ribbon', heldBy: 'three pull strips' },
     colours: { blue: 'Blue', black: 'Black', white: 'White', sand: 'Sand' },
-    look: 'The Pulse 15 Nectar grown by 5 mm in width and 13 mm in height, with the same flat matte metal sides and matte glass back. The same square camera island sits in the top left corner, but a folded long-reach camera sits behind the upper lens. Inside, a much larger battery fills the extra room next to the same narrow main board.',
+    look: 'The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat matte metal sides and matte glass back. The same square camera island sits in the top left corner, but a folded long-reach camera sits behind the upper lens. Inside, a much larger battery fills the extra room next to the same narrow main board.',
     unverified: { 'screws.board': 'No source gave their length.', 'screws.vibration_motor': 'The real one has one cross screw (2.9 mm) and one hexagon standoff (3.8 mm); ours has two cross screws.', 'battery.volts': 'Taken from the smaller phone.', price: 'START VALUE.' },
     sources: { specs: ['S12'], battery: ['S12', 'S13'], cover: ['S14'], speakers: ['S14', 'S15'], cameras: ['S16'], motor: ['S13'], chips: ['S11'] },
   }),
