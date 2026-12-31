@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as smallgrain10 } from '../../models/phones/specs/smallgrain10.js';
 import { spec as bitmap10proxl } from '../../models/phones/specs/bitmap10proxl.js';
 import { spec as bitmap10pro } from '../../models/phones/specs/bitmap10pro.js';
 import { spec as bitmap10 } from '../../models/phones/specs/bitmap10.js';
@@ -137,6 +138,21 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_smallgrain_smallgrain10', company: 'smallgrain', model: 'smallgrain10', spec: smallgrain10, year: 2020, weightG: 208, chargePort: 'USB-C', waterproof: 'none',
+    price: { new: 799, usedWorking: [130, 210], broken: [30, 80] }, chip: 'QUORK SD65G', screen: { inches: 6.67, px: [1080, 2340], hz: 90, kind: 'OLED' }, cameras: { rear: ['108 MP main', '13 MP ultrawide', '2 MP macro', '2 MP depth'], front: '20 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 4680, volts: 3.85, fullVolts: 4.4, connection: 'ribbon', heldBy: 'clear sleeve with an orange pull tab' },
+    colours: { green: 'Coral green', grey: 'Twilight grey', peach: 'Peach gold' },
+    own: {
+      coil: ['Black side strip with the charging coil and the small aerial coil', 'four screws, light glue on the battery', 'ribbon', 'sell', [0.02, 0.05]], board_cover: ['Long steel cover with a copper sheet over all the boards', 'five screws, one under a round orange sticker', 'none', 'keep', [0.003, 0.009]],
+      earpiece: ['Upper cover with the ear speaker', 'three screws', 'contacts', 'keep', [0.01, 0.03]], loudspeaker: ['Lower cover with the loudspeaker and printed aerials', 'four screws', 'contacts', 'keep', [0.01, 0.03]], sensor_cover: ['Small corner board with the top microphone', 'light glue', 'ribbon', 'keep', [0.005, 0.015]],
+      port_cable: ['Short link cable between main board and port board', 'its two plugs', 'ribbon', 'keep', [0.004, 0.01]], antenna_cable: ['Flat cable across the top of the battery', 'light glue', 'ribbon', 'keep', [0.005, 0.012]], port: ['Port board with charge port and card reader', 'three screws', 'ribbon', 'sell', [0.03, 0.07]],
+      rear_camera: ['Four rear cameras in one black holder', 'two silver screws', 'ribbon', 'sell', [0.12, 0.26]], front_camera: ['Front camera with a wide flat cable', 'light glue', 'ribbon', 'sell', [0.03, 0.07]],
+    },
+    look: 'A shiny phone whose glass curves over both long sides on the front and on the back, with thin metal sides and a camera hole in the top left corner of the screen. High on the back sits a narrow raised pill with three lenses, below it a fourth round lens and a lamp. The bottom edge has a row of small speaker holes, the charge port and the card drawer. Under the back glass a black sheet with the charging coil and a label covers the battery; under it all boards stand in one tall strip on one side with a steel cover and a copper sheet, and the long battery stands beside them with an orange pull tab. The main board is two boards on top of each other with gold rings around the screw holes; a narrow part runs past the cameras to the top edge.',
+    unverified: { 'main board, hidden side': 'No photo of it was found: chips, shields and the space between the two boards are our own layout.', 'link cable': 'How main board and port board are joined under the edge is our reading.', 'screen cable': 'We read the wide black cable at the edge of the main board as the screen cable.', vibration_motor: 'No source shows it; put under the black film in the middle of the port board.', 'card drawer': 'Its exact place in the bottom edge is our reading.', 'thin aerial wires': 'The two blue aerial wires are left out; their plugs are drawn as gold pads.', 'side keys': 'Their height is measured from a photo of the open phone.', colours: 'Colour shades are judged from descriptions.', price: 'START VALUE.' },
+    sources: { specs: ['S400', 'S401'], teardown: ['S402', 'S403'], battery: ['S402'], outside: ['S400', 'S402'], board: ['S402'], colours: ['S401'] },
+  }),
   sheet({
     id: 'phn_askalot_bitmap10proxl', company: 'askalot', model: 'bitmap10proxl', spec: bitmap10proxl, year: 2025, weightG: 232, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 1199, usedWorking: [660, 860], broken: [190, 360] }, chip: 'CRUNCH G5', screen: { inches: 6.8, px: [1344, 2992], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '48 MP ultrawide', '48 MP folded 5x zoom'], front: '42 MP' },

@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Smallgrain 10 | 2020 | $799 | $130 to $210 | $30 to $80 | 74.8 x 162.5 x 9 mm | 4680 mAh | 128, 256, 256 GB |
 | Askalot Bitmap 10 Pro XL | 2025 | $1199 | $660 to $860 | $190 to $360 | 76.6 x 162.8 x 8.5 mm | 5200 mAh | 256, 512, 1024 GB |
 | Askalot Bitmap 10 Pro | 2025 | $999 | $560 to $740 | $160 to $310 | 72 x 152.8 x 8.5 mm | 4870 mAh | 128, 256, 512, 1024 GB |
 | Askalot Bitmap 10 | 2025 | $799 | $430 to $580 | $130 to $240 | 72 x 152.8 x 8.6 mm | 4970 mAh | 128, 256 GB |
@@ -115,6 +116,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Smallgrain 10 (2020, model SG-10A)
+
+A shiny phone whose glass curves over both long sides on the front and on the back, with thin metal sides and a camera hole in the top left corner of the screen. High on the back sits a narrow raised pill with three lenses, below it a fourth round lens and a lamp. The bottom edge has a row of small speaker holes, the charge port and the card drawer. Under the back glass a black sheet with the charging coil and a label covers the battery; under it all boards stand in one tall strip on one side with a steel cover and a copper sheet, and the long battery stands beside them with an orange pull tab. The main board is two boards on top of each other with gold rings around the screw holes; a narrow part runs past the cameras to the top edge.
+
+- **Outside:** 74.8 x 162.5 x 9 mm, 208 g, USB-C, none. Colours: Coral green, Twilight grey, Peach gold.
+- **Screen:** 6.67 inch OLED, 1080 x 2340, 90 Hz. **Cameras:** 108 MP main, 13 MP ultrawide, 2 MP macro, 2 MP depth; front 20 MP.
+- **Chip:** QUORK SD65G, 8 GB RAM. **Battery:** Li-ion pouch, 4680 mAh, 3.85 V (full 4.4 V), held by clear sleeve with an orange pull tab.
+- **Opens from:** the back. **Screws:** 4 x PH000 4.9 mm (black side strip with the charging coil and the small aerial coil); 5 x PH000 4.9 mm (long steel cover with a copper sheet over all the boards); 3 x PH000 4.3 mm (upper cover with the ear speaker); 4 x PH000 4.3 mm (lower cover with the loudspeaker and printed aerials); 2 x PH000 3.5 mm (four rear cameras in one black holder); 1 x PH000 1.9 mm (main board); 3 x PH000 2.2 mm (port board with charge port and card reader).
+- **Parts:** Metal frame with middle plate $4-10.5; Screen with display $26-54.5; Screen seal $0-0; Back glass with camera housing $4-10.5; Long steel cover with a copper sheet over all the boards $0.5-1; Small corner board with the top microphone $0.5-2; Battery $5-13; Four rear cameras in one black holder $15.5-34; Front camera with a wide flat cable $4-9; Upper cover with the ear speaker $1.5-4; Lower cover with the loudspeaker and printed aerials $1.5-4; Round vibration motor $0.5-2; Port board with charge port and card reader $4-9; Short link cable between main board and port board $0.5-1.5; Flat cable across the top of the battery $0.5-1.5; Black side strip with the charging coil and the small aerial coil $2.5-6.5; Right button strip $0.5-2.5; SIM tray $0.5-1.5; SIM reader $0.5-1.5; Main board $26-52; Radio board $4-10.5; Steel shield over the main chips $0-0.5; Memory (RAM) chip $4-8; Storage chip $4-10.5; Power chip $1.5-4; Charging chip $0.5-2.
+- **UNVERIFIED:** main board, hidden side: No photo of it was found: chips, shields and the space between the two boards are our own layout. link cable: How main board and port board are joined under the edge is our reading. screen cable: We read the wide black cable at the edge of the main board as the screen cable. vibration_motor: No source shows it; put under the black film in the middle of the port board. card drawer: Its exact place in the bottom edge is our reading. thin aerial wires: The two blue aerial wires are left out; their plugs are drawn as gold pads. side keys: Their height is measured from a photo of the open phone. colours: Colour shades are judged from descriptions. price: START VALUE.
+- **Sources:** specs S400 S401; teardown S402 S403; battery S402; outside S400 S402; board S402; colours S401
 
 ## Askalot Bitmap 10 Pro XL (2025, model AB-10C)
 
@@ -1277,3 +1290,7 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S397 | large pro model of 2025 from the search company: port board repair guide: port board, its plugs, loudspeaker and motor; photos measured | https://www.ifixit.com/Guide/Google+Pixel+10+Pro+XL+USB-C+Board+Removal/200912 |
 | S398 | large pro model of 2025 from the search company: screen repair guide: back of the screen and its cable | https://www.ifixit.com/Guide/Google+Pixel+10+Pro+XL+Screen+Replacement/200994 |
 | S399 | large pro model of 2025 from the search company: spare parts one by one; photos | https://2repair.parts/category/google-pixel-10-pro-xl-1972 |
+| S400 | top model of 2020 from the small-grain company: size, weight, screen, battery, cameras, memory; read through a web search | https://www.gsmarena.com/xiaomi_mi_10_5g-10082.php |
+| S401 | top model of 2020 from the small-grain company: colours, memory; read through a web search | https://www.xda-developers.com/xiaomi-mi-10-5g-108mp-camera-snapdragon-865-ad-free-miui-india-launch/ |
+| S402 | top model of 2020 from the small-grain company: battery repair guide: order of taking apart, screws, coil, covers, main board, battery; photos measured | https://www.ifixit.com/Guide/Xiaomi+Mi+10+Battery+Replacement/136404 |
+| S403 | top model of 2020 from the small-grain company: back glass repair guide; photos | https://www.ifixit.com/Guide/Xiaomi+Mi+10+Rear+Glass+Replacement/136405 |

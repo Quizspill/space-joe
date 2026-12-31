@@ -12,6 +12,13 @@ export const names = {
 
   // Companies that make things
   companies: {
+    smallgrain: { // phones, much phone for little money
+      name: 'Smallgrain',
+      madeIn: 'Designed by Smallgrain',
+      devices: {
+        smallgrain10: { name: 'Smallgrain 10', short: 'Smallgrain 10', modelNumber: 'SG-10A' },
+      },
+    },
     askalot: { // phones, from the company behind the search box everybody asks
       name: 'Askalot',
       madeIn: 'Made by Askalot',

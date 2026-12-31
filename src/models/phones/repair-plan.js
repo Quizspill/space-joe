@@ -58,9 +58,9 @@ export function phoneWorldModel(P) { // at() turns a point of the insides into t
   const socketOf = (joint) => { const s = [...P.board.sockets, ...P.inside.portFlex.sockets].find((q) => q.joint === joint), low = s.side === 'under' || s.side === 'inner', z = s.z ?? (low ? (P.board.stack ?? P.board).z[1] : P.board.z[0]); return { at: at([s.x, s.y, z + (low ? -0.9 : 0.9)]), out: low ? at(BACK) : lidOut }; };
   const table = repairTable(P);
   for (const c of P.inside.cables) { joints[c.joint] = { ...socketOf(c.joint), free: 1.2 }; wires[c.joint] = { ends: [table.joints[c.joint].from, 'plug'], line: [...c.pts.map(at), socketOf(c.joint).at] }; }
-  const sock = (joint) => P.board.sockets.find((q) => q.joint === joint), b = sock('battery'), pin = (s, k) => { const u = k * (s.n / 2 - 1) / 2 * (s.pitch ?? 0.35); return at(s.a === 90 ? [s.x, s.y + u, P.board.z[0] + 0.7] : [s.x + u, s.y, P.board.z[0] + 0.7]); };
+  const sock = (joint) => [...P.board.sockets, ...P.inside.portFlex.sockets].find((q) => q.joint === joint && q.side !== 'under'), b = sock('battery'), pin = (s, k) => { const u = k * (s.n / 2 - 1) / 2 * (s.pitch ?? 0.35); return at(s.a === 90 ? [s.x, s.y + u, (s.z ?? P.board.z[0]) + 0.7] : [s.x + u, s.y, (s.z ?? P.board.z[0]) + 0.7]); };
   const chip = (slot) => { for (const [side, f] of Object.entries(P.board.faces)) for (const c of f.chips) if (c.slot === slot) return at([c.x, c.y, (side === 'radio' ? P.board.stack.z[0] : side === 'under' ? P.board.stack.z[1] : side === 'front' ? P.board.z[0] : P.board.z[1]) + (side === 'inner' || side === 'under' ? -1 : 1) * ((c.lift ?? 0) + c.t)]); };
-  const strips = P.inside.battery.strips ?? [], port = P.board.sockets.find((s) => s.joint === 'port') ?? b;
+  const strips = P.inside.battery.strips ?? [], port = sock('port') ?? sock('port_low') ?? b;
   return {
     faults: phoneFaults(), far: ({ colour }) => buildPhoneModel(P, { colour, far: true }).parts,
     build: ({ faults, colour, revision, on, mid }) => buildPhoneModel(P, { faults, colour, variant: revision ?? P.variants[0].id, on, mid }).parts, // mid: for a camera more than MID_BEYOND metres away
