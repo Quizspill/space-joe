@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as bitmap10 } from '../models/phones/specs/bitmap10.js';
 import { spec as bitmap9proxl } from '../models/phones/specs/bitmap9proxl.js';
 import { spec as bitmap9pro } from '../models/phones/specs/bitmap9pro.js';
 import { spec as bitmap9 } from '../models/phones/specs/bitmap9.js';
@@ -215,7 +216,7 @@ const SHARED = {
   phone_frame_shiny: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.2, ...steel(), ...T32, normalScale: FINE * 0.5 }), lens_ring_dark: () => ({ ...metal([0.03, 0.03, 0.034], 0.34), metallic: 0.8 }),
   phone_resin: () => ({ ...paleplastic([0.84, 0.84, 0.84], 0.52), normalScale: FINE * 0.9 }), tape_yellow: () => paleplastic([0.62, 0.45, 0.015], 0.34, 0.3), flex_amber: () => ({ baseColor: [0.62, 0.22, 0.02, 1], metallic: 0, roughness: 0.9, ormMap: cableMaps().ormMap, normalMap: cableMaps().normalMap, normalScale: 0.6 }),
   coil_label: () => paleplastic([0.42, 0.2, 0.025], 0.42, 0.4), pcb_green: () => deepplastic([0.012, 0.055, 0.028], 0.38), tape_red: () => paleplastic([0.5, 0.05, 0.04], 0.6, 0.4),
-  pcb_blue: () => deepplastic([0.012, 0.075, 0.12], 0.5), cable_blue: () => paleplastic([0.02, 0.2, 0.42], 0.45, 0.4), phone_copper: () => ({ ...metal([0.78, 0.43, 0.3], 0.42), ...T32 }), aerial_print: () => ({ ...metal([0.56, 0.52, 0.44], 0.52), metallic: 0.55 }), speaker_plate: () => metal([0.82, 0.82, 0.8], 0.36), paper_blue: () => paper([0.5, 0.6, 0.76], 0.7, 0.5),
+  tape_mint: () => paleplastic([0.36, 0.72, 0.4], 0.5, 0.4), pcb_blue: () => deepplastic([0.012, 0.075, 0.12], 0.5), cable_blue: () => paleplastic([0.02, 0.2, 0.42], 0.45, 0.4), phone_copper: () => ({ ...metal([0.78, 0.43, 0.3], 0.42), ...T32 }), aerial_print: () => ({ ...metal([0.56, 0.52, 0.44], 0.52), metallic: 0.55 }), speaker_plate: () => metal([0.82, 0.82, 0.8], 0.36), paper_blue: () => paper([0.5, 0.6, 0.76], 0.7, 0.5),
   switch_orange: () => paleplastic([0.85, 0.2, 0.02], 0.6), camera_steel: () => ({ ...metal([0.6, 0.57, 0.53], 0.4), ...T32 }),
   alu_inner: innerAlu, phone_plate: () => ({ ...innerAlu(), baseColor: [0.9, 0.9, 0.9, 1] }), cover_steel: () => ({ ...metal([0.035, 0.035, 0.038], 0.62), metallic: 0.5 }), display_steel: () => metal([0.2, 0.2, 0.21], 0.5),
   foil_slate: () => ({ ...paper([0.2, 0.215, 0.27], 0.5, 0.6), metallic: 0.35 }), graphite_sheet: () => ({ ...paper([0.05, 0.05, 0.054], 0.55, 0.6), metallic: 0.35 }), stiffener_steel: () => metal([0.55, 0.55, 0.54], 0.44), sticker_black: () => paper([0.014, 0.014, 0.015], 0.75, 0.6),
@@ -248,6 +249,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(bitmap10, {
+      shiny: true, mark: askalotBack(askalot.devices.bitmap10, '9 V 3.0 A', -2, 1.4), cell: { brand: askalot.name, model: 'AQ-10S', volts: 3.9, limit: 4.5, mah: 4970, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: askalot.name, sky: ['#c9d6ff', '#5f7fe6', '#15204f'], folds: [[0.26, 0.46, 0.44, 0.62, '#e9f0a8', '#8fa24a', 'rgba(255,255,255,.24)'], [0.74, 0.36, 0.82, 0.5, '#33489c', '#0c1230', 'rgba(255,255,255,.14)']] }),
+    }),
     ...model(bitmap9proxl, {
       mark: askalotBack(askalot.devices.bitmap9proxl, '9 V 4.1 A', -2, 1.4), cell: { brand: askalot.name, model: 'AQ-09X', volts: 3.89, limit: 4.48, mah: 5060 },
       wall: (c, w, h) => lock(c, w, h, { brand: askalot.name, sky: ['#e9dcc6', '#c79a6b', '#3a2a26'], folds: [[0.24, 0.42, 0.5, 0.64, '#f7efe0', '#a67a52', 'rgba(255,255,255,.24)'], [0.74, 0.34, 0.82, 0.5, '#6e4a3c', '#1d1412', 'rgba(255,255,255,.14)']] }),
