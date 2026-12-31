@@ -44,6 +44,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 38. Milkyway 23 | three bare lenses, ear speaker in the upper cover, motor under the port board, two stacked boards, six colours | `milkyway23-*.jpg` | 433 | 519,344 / 300,300 / 14,846 |
 | 39. Milkyway 23 Plus | bigger board with rings for two cover screws, second aerial with its own plug on the coil sheet, six colours | `milkyway23plus-*.jpg` | 444 | 560,348 / 322,812 / 14,942 |
 | 40. Milkyway 23 Ultra | pen, flatter screen edge, ear speaker built into the whole upper cover, laser on the main board, all four board faces from photos, eight colours | `milkyway23ultra-*.jpg` | 528 | 611,506 / 351,222 / 17,284 |
+| 41. Milkyway 24 | flat sides, one long loudspeaker slot, amber windows in the coil foil, foam over the second microphone, seven colours | `milkyway24-*.jpg` | 447 | 530,240 / 309,116 / 14,362 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 

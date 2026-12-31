@@ -44,7 +44,8 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     if (S.pen) add('bottom', S.pen.x, penShape(S.pen, 0.12), 0, S.pen.z);
     if (S.jack) add(S.jack.side ?? 'bottom', S.jack.x, round(S.jack.r ?? 1.85, 48), 0, S.jack.z ?? 0);
     for (const x of S.screws) add('bottom', x, round(0.92, 40), 1, 0, 0.6);
-    for (const { side, r, x, z = 0 } of S.meshes) for (const c of x) add(side, side === 'top' ? -c : c, round(r, 32), MESH_DEPTH + 0.1, z);
+    for (const { side, r, w, x, z = 0 } of S.meshes) for (const c of x) add(side, side === 'top' ? -c : c, w ? slot(w, 2 * r, 24) : round(r, 32), // w = one long slot instead of round holes
+      MESH_DEPTH + 0.1, z);
     return holes;
   }
 
@@ -303,9 +304,9 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
       parts.push(...at({ slot: 'stylus' }, [button.part('stylus_buttons', S.buttonMaterial, pose)]));
     }
     S.screws.forEach((x, i) => parts.push(...at({ hole: `bottom_${i + 1}` }, [pentalobe(0.4 + i * 0.65, S.screwMm ?? 4).part(`screw_bottom_${i + 1}`, 'screw_steel', { position: [x, -H / 2, 0], rotation: FACE.bottom })])));
-    for (const { name, side, r, x, z = 0 } of S.meshes) {
+    for (const { name, side, r, w, x, z = 0 } of S.meshes) {
       const m = new Mesh(), mid = (x[0] + x.at(-1)) / 2;
-      for (const c of x) m.slab(move(round(r - 0.005, 24), c - mid, 0), -MESH_DEPTH - 0.09, -MESH_DEPTH + 0.1, 0.02, { seg: 1 });
+      for (const c of x) m.slab(move(w ? slot(w - 0.01, 2 * r - 0.01, 24) : round(r - 0.005, 24), c - mid, 0), -MESH_DEPTH - 0.09, -MESH_DEPTH + 0.1, 0.02, { seg: 1 });
       parts.push(...at({ slot: 'case' }, [m.part(name, 'speaker_mesh', { position: [mid, side === 'top' ? H / 2 : -H / 2, z], rotation: FACE[side] })]));
     }
     return parts;

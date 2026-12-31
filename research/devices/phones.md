@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Samwich Milkyway 24 | 2024 | $799 | $270 to $400 | $65 to $145 | 70.6 x 147 x 7.6 mm | 4000 mAh | 128, 256, 512 GB |
 | Samwich Milkyway 23 Ultra | 2023 | $1199 | $320 to $480 | $80 to $180 | 78.1 x 163.4 x 8.9 mm | 5000 mAh | 256, 512, 1024 GB |
 | Samwich Milkyway 23 Plus | 2023 | $999 | $240 to $370 | $60 to $135 | 76.2 x 157.8 x 7.6 mm | 4700 mAh | 256, 512 GB |
 | Samwich Milkyway 23 | 2023 | $799 | $200 to $310 | $50 to $115 | 70.9 x 146.3 x 7.6 mm | 3900 mAh | 128, 256, 512 GB |
@@ -92,6 +93,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Samwich Milkyway 24 (2024, model SW-24A)
+
+Small, with flat sides and nearly flat glass on both faces. Very thin, equal borders round the screen and a small round camera hole at its top middle. Three equal round lenses stand straight out of the matte back glass in a column, with a small lamp beside them. The bottom edge has one long loudspeaker slot instead of a row of holes. Under the back lie a steel plate with pale blue foil and four amber windows, and a black heat sheet that is cut away round the aerial cable. The ear speaker is part of the whole upper cover, with black foam over the second microphone. The main board is two boards on top of each other, with a gold screw ring at its upper edge.
+
+- **Outside:** 70.6 x 147 x 7.6 mm, 167 g, USB-C, IP68. Colours: Black, Marble grey, Dark violet, Pale yellow, Jade green, Sapphire blue, Sandstone orange.
+- **Screen:** 6.2 inch OLED, 1080 x 2340, 120 Hz. **Cameras:** 50 MP main, 12 MP ultrawide, 10 MP tele 3x; front 12 MP.
+- **Chip:** QUORK SD8G3, 8 GB RAM. **Battery:** Li-ion pouch, 4000 mAh, 3.88 V (full 4.47 V), held by strong glue.
+- **Opens from:** the back. **Screws:** 6 x PH000 3.5 mm (charging coil with its steel plate); 5 x PH000 3.5 mm (ear speaker); 7 x PH000 3.5 mm (loudspeaker with the lower cover); 2 x PH000 3.4 mm (fast-radio aerial, left side); 2 x PH000 3.5 mm (main board); 3 x PH000 1.9 mm (small board with the charge port).
+- **Parts:** Metal frame with middle plate $8-21.5; Screen with display $54-113.5; Screen seal $0-0; Back glass with camera housing $8-21.5; Battery $11-27; Rear cameras $21.5-48.5; Front camera $8-19; Ear speaker $2.5-8; Loudspeaker with the lower cover $2.5-8; Round vibration motor $1.5-4; Small board with the charge port $5.5-13.5; Long cable to the charge port $1.5-5.5; Long aerial cable $1.5-5.5; Fast-radio aerial, left side $1.5-5.5; Fast-radio aerial, right side $1.5-5.5; Charging coil with its steel plate $2.5-8; Right button strip $1.5-5.5; SIM tray $1.5-2.5; SIM reader $1-2.5; Main board $54-108; Radio board $8-21.5; Steel shield over the main chips $0-1; Memory (RAM) chip $8-16; Storage chip $8-21.5; Power chip $2.5-8; Charging chip $1.5-4.
+- **UNVERIFIED:** screws.port: Drawn shorter than the real ones because they end in the middle plate. battery.fullVolts: Taken over from the Milkyway 23. camera height: How far the lenses stand out is judged from pictures. board: Outline, plugs, the big shield and the parts beside it are measured; what lies under the shields and between the two boards is taken over from the Milkyway 23, because no source shows this board opened. vibration_motor: No source shows it; place taken over from the Milkyway 23. buttons_right: The real side keys touch the board with springs; ours has a small plug. colours: Colour shades are judged from pictures. price: START VALUE.
+- **Sources:** specs S283 S284; battery S285; board S286; portBoard S287
 
 ## Samwich Milkyway 23 Ultra (2023, model SW-23C)
 
@@ -861,3 +874,8 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S280 | big top model of 2023 from the big rival: upper cover and main board; straight photos, measured | https://www.ifixit.com/Guide/Guide/161196 |
 | S281 | big top model of 2023 from the big rival: all four faces of the opened board, chips named | https://www.ifixit.com/Guide/Guide/158052 |
 | S282 | big top model of 2023 from the big rival: port board, pen slot; straight photo, measured | https://www.ifixit.com/Guide/Guide/161197 |
+| S283 | small top model of 2024 from the big rival: size, screen, battery, memory, colours; read through a web search | https://www.gsmarena.com/samsung_galaxy_s24-12773.php |
+| S284 | small top model of 2024 from the big rival: price, which colours are web-shop only | https://www.techradar.com/news/samsung-galaxy-s24 |
+| S285 | small top model of 2024 from the big rival: coil plates, heat sheet, lower cover; straight photo, measured | https://www.ifixit.com/Guide/Guide/175583 |
+| S286 | small top model of 2024 from the big rival: upper cover, cameras, main board; straight photos, measured | https://www.ifixit.com/Guide/Guide/175127 |
+| S287 | small top model of 2024 from the big rival: port board, screen plug, battery; straight photo, measured | https://www.ifixit.com/Guide/Guide/175097 |
