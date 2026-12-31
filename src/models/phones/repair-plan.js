@@ -1,6 +1,7 @@
 // How any phone is held together, worked out from its spec: the same table the speakers have in src/repair/mechanics.js, and the model object of src/world/speaker-models.js.
 import { buildPhoneModel, phoneFaults } from './phone-model.js';
 import { backIn } from './shell.js';
+import { allSockets } from './board-data.js';
 
 const CHIPS = ['ram', 'storage', 'power_chip', 'charge_chip'];
 const has = (P, slot) => ({
@@ -38,7 +39,7 @@ export function repairTable(P) {
     return P.inside.covers.filter((q) => !q.side && !q.under && holds(q.outline)).map((q) => q.slot);
   };
   for (const c of P.inside.cables) {
-    const from = c.from ?? ({ light_sensor: 'screen', camera_main: 'rear_camera', camera_wide: 'rear_camera', camera_tele: 'rear_camera' }[c.joint] ?? c.joint), to = P.inside.portFlex.sockets.some((s) => s.joint === c.joint) ? socketHost(P) : 'board';
+    const from = c.from ?? ({ light_sensor: 'screen', camera_main: 'rear_camera', camera_wide: 'rear_camera', camera_tele: 'rear_camera' }[c.joint] ?? c.joint), to = P.inside.portFlex.piece?.sockets.some((s) => s.joint === c.joint) ? 'port' : P.inside.portFlex.sockets.some((s) => s.joint === c.joint) ? socketHost(P) : 'board';
     joints[c.joint] = { from, to, kind: 'ribbon', under: from === 'screen' || (from === 'coil' && backFirst(P)) ? P.inside.covers.filter((q) => q.slot === 'coil_cover').map((q) => q.slot) : to !== 'board' ? open : tray ? (from === 'battery' ? plugs : inside) : [lid, ...over(c.joint)], slack: from === 'screen' || (from === 'coil' && backFirst(P)) ? 60 : 12 };
   }
   for (const [id, under] of Object.entries(P.inside.order?.joints ?? {})) joints[id].under = under;
@@ -54,10 +55,10 @@ export function phoneWorldModel(P) { // at() turns a point of the insides into t
   const seam = (z, W = P.size.w, H = P.size.h, y0 = 0) => [[0.3, 0.5], [-0.3, 0.5], [-0.5, 0.25], [-0.5, -0.25], [-0.3, -0.5], [0.3, -0.5], [0.5, -0.25], [0.5, 0.25]].map(([x, y]) => [x * W, y * H + y0, z]), pane = P.back.pane;
   P.sides.screws.forEach((x, i, l) => { holes[l.length > 1 ? `bottom_${i + 1}` : 'bottom'] = { at: [x, -H / 2, 0], out: [0, -1, 0], mm: P.sides.screwMm }; });
   for (const s of P.inside.screws) { const n = count[s.id] = (count[s.id] ?? 0) + 1, many = P.inside.screws.filter((q) => q.id === s.id).length > 1; holes[many ? `${s.id}_${n}` : s.id] = { at: at([s.x, s.y, s.z]), out: s.back ? at(BACK) : lidOut, mm: s.mm }; }
-  const socketOf = (joint) => { const s = [...P.board.sockets, ...P.inside.portFlex.sockets].find((q) => q.joint === joint), low = s.side === 'under' || s.side === 'inner', z = s.z ?? (low ? (P.board.stack ?? P.board).z[1] : P.board.z[0]); return { at: at([s.x, s.y, z + (low ? -0.9 : 0.9)]), out: low ? at(BACK) : lidOut }; };
+  const socketOf = (joint) => { const s = allSockets(P).find((q) => q.joint === joint), low = s.side === 'under' || s.side === 'inner', z = s.z ?? (low ? (P.board.stack ?? P.board).z[1] : P.board.z[0]); return { at: at([s.x, s.y, z + (low ? -0.9 : 0.9)]), out: low ? at(BACK) : lidOut }; };
   const table = repairTable(P);
   for (const c of P.inside.cables) { joints[c.joint] = { ...socketOf(c.joint), free: 1.2 }; wires[c.joint] = { ends: [table.joints[c.joint].from, 'plug'], line: [...c.pts.map(at), socketOf(c.joint).at] }; }
-  const sock = (joint) => [...P.board.sockets, ...P.inside.portFlex.sockets].find((q) => q.joint === joint && q.side !== 'under'), b = sock('battery'), pin = (s, k) => { const u = k * (s.n / 2 - 1) / 2 * (s.pitch ?? 0.35); return at(s.a === 90 ? [s.x, s.y + u, (s.z ?? P.board.z[0]) + 0.7] : [s.x + u, s.y, (s.z ?? P.board.z[0]) + 0.7]); };
+  const sock = (joint) => allSockets(P).find((q) => q.joint === joint && q.side !== 'under'), b = sock('battery'), pin = (s, k) => { const u = k * (s.n / 2 - 1) / 2 * (s.pitch ?? 0.35); return at(s.a === 90 ? [s.x, s.y + u, (s.z ?? P.board.z[0]) + 0.7] : [s.x + u, s.y, (s.z ?? P.board.z[0]) + 0.7]); };
   const chip = (slot) => { for (const [side, f] of Object.entries(P.board.faces)) for (const c of f.chips) if (c.slot === slot) return at([c.x, c.y, (side === 'radio' ? P.board.stack.z[0] : side === 'under' ? P.board.stack.z[1] : side === 'front' ? P.board.z[0] : P.board.z[1]) + (side === 'inner' || side === 'under' ? -1 : 1) * ((c.lift ?? 0) + c.t)]); };
   const strips = P.inside.battery.strips ?? [], port = sock('port') ?? sock('port_low') ?? b;
   return {

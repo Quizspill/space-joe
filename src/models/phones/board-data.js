@@ -47,4 +47,7 @@ export function boardData(spec) {
 }
 
 /** The small board with the charge port as a phone of its own, so the same board builder and painter can be used. */
-export const portBoard = (P) => ({ id: `${P.id}_port`, boardMaterial: `phone_${P.id}_port`, sides: {}, inside: {}, variants: P.variants, board: { ...P.inside.portFlex.board, sockets: P.inside.portFlex.sockets } });
+export const portBoard = (P, F = P.inside.portFlex, end = 'port') => ({ id: `${P.id}_${end}`, boardMaterial: `phone_${P.id}_${end}`, sides: {}, inside: {}, variants: P.variants, board: { ...F.board, sockets: F.sockets } });
+/** A port on a small board of its own beside the other small board (portFlex.piece: { board, sockets }). */
+export const portPiece = (P) => P.inside.portFlex.piece && portBoard(P, P.inside.portFlex.piece, 'port2');
+export const allSockets = (P) => [...P.board.sockets, ...P.inside.portFlex.sockets, ...(P.inside.portFlex.piece?.sockets ?? [])];

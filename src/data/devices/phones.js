@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as smallgrain14ultra } from '../../models/phones/specs/smallgrain14ultra.js';
 import { spec as smallgrain13ultra } from '../../models/phones/specs/smallgrain13ultra.js';
 import { spec as smallgrain14 } from '../../models/phones/specs/smallgrain14.js';
 import { spec as smallgrain13pro } from '../../models/phones/specs/smallgrain13pro.js';
@@ -147,6 +148,22 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_smallgrain_smallgrain14ultra', company: 'smallgrain', model: 'smallgrain14ultra', spec: smallgrain14ultra, year: 2024, weightG: 219.8, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1499, usedWorking: [560, 760], broken: [150, 290] }, chip: 'QUORK SD8G3', screen: { inches: 6.73, px: [1440, 3200], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main with an opening that changes size', '50 MP ultrawide', '50 MP zoom', '50 MP folded long zoom'], front: '32 MP' },
+    battery: { kind: 'Li-ion pouch', mAh: 5000, volts: 3.86, fullVolts: 4.5, connection: 'ribbon', heldBy: 'glue' },
+    colours: { black: 'Black', white: 'White', blue: 'Blue', titanium: 'Titanium grey' },
+    own: {
+      back_glass: ['Soft leather-like back that swells up round a camera island like a lens, with a silver disc, a gold ring and a ribbed black ring', 'glue all round; needs heat', 'none', 'sell', [0.05, 0.1]], battery: ['Wide battery with two white plugs', 'glue under it', 'ribbon', 'sell', [0.05, 0.1]], coil: ['Black cover of the main board, open round the cameras, with the lamp and two light sensors on it; the charging coil hangs on it', 'ten short screws, green and pale', 'ribbon', 'sell', [0.02, 0.05]],
+      sensor_cover: ['Small black clamp over the plug of the white aerial wire', 'one screw', 'none', 'keep', [0.001, 0.003]], port: ['Charge port on its own small board with a microphone', 'the screws of the loudspeaker housing; two plugs', 'ribbon', 'sell', [0.02, 0.05]], port_board: ['Small board with the card reader under it and the plug of the screen', 'the screws of the loudspeaker housing', 'ribbon', 'sell', [0.02, 0.05]],
+      port_cable: ['One wide black cable under the battery, two plugs at each end', 'light glue under the battery', 'ribbon', 'sell', [0.01, 0.03]], screen_cable: ['Narrow yellow cable down the side of the battery', 'one small plug at each end', 'ribbon', 'keep', [0.004, 0.01]], antenna_cable: ['Thin black aerial wire on the hidden side of the main board', 'clipped in, small round plugs', 'ribbon', 'keep', [0.002, 0.006]],
+      earpiece: ['Flat ear speaker that also plays music', 'light glue', 'contacts', 'sell', [0.01, 0.03]], loudspeaker: ['Black housing over the whole bottom with the loudspeaker in it, two loose shiny films and a white aerial wire', 'five black and three pale screws', 'contacts and one round plug', 'sell', [0.01, 0.03]],
+      rear_camera: ['Four cameras: a huge main one, a zoom one, and a wide one and a long folded zoom one in one steel frame', 'four plugs on the main board', 'ribbon', 'sell', [0.16, 0.3]], front_camera: ['Small front camera in the middle', 'light glue', 'ribbon', 'sell', [0.03, 0.07]],
+    },
+    look: 'A large, heavy camera phone with flat sides. The soft grained back swells up round an island built like a real lens: a wide silver disc, a thin gold ring, a black ring with fine ribs and on top a round black glass. Four large flat lenses stand in it, one with a square window, with two small lamps and the letters 50MP running upwards. The company word runs upwards low on the left. Inside, a black cover frames the four cameras: the main one is huge, the long zoom one is a flat steel box with a dark window at its end. A bar below them carries a steel-framed sensor, a white double lamp and a small colour sensor. The coil sheet is a big dark disc with a white code sticker and a tail to the bottom. A narrow yellow cable runs down one side of the battery; one wide black cable lies under it. The bottom is one black housing with a white wire across it and two loose shiny films.',
+    unverified: { screws: 'Their places were measured; their lengths are our guess.', 'zoom camera': 'The plug of the smaller zoom camera sits under the board. In the real phone that camera comes out together with the board; here all four cameras come out as one part.', 'moving camera opening': 'The main camera has an opening that changes size; here it is drawn but does not move.', chips: 'What sits under the shields is judged.', 'front camera': 'Its number of megapixels is from memory.', screen: 'Size and dots are from memory of the maker\'s sheet.', battery: 'The measured phone was the home-country version with 5300 mAh; the worldwide one with 5000 mAh is drawn the same size.', colours: 'Colour shades are judged from pictures; blue and titanium grey were sold in one country only.', price: 'START VALUE.' },
+    sources: { specs: ['S443', 'S444'], teardown: ['S445'], battery: ['S443', 'S445'], outside: ['S445', 'S446'], board: ['S445'], portBoard: ['S445'], cameras: ['S445'], colours: ['S444'] },
+  }),
   sheet({
     id: 'phn_smallgrain_smallgrain13ultra', company: 'smallgrain', model: 'smallgrain13ultra', spec: smallgrain13ultra, year: 2023, weightG: 227, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 1499, usedWorking: [400, 560], broken: [100, 220] }, chip: 'QUORK SD8G2', screen: { inches: 6.73, px: [1440, 3200], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main with an opening that changes size', '50 MP ultrawide', '50 MP zoom', '50 MP folded long zoom'], front: '32 MP' },

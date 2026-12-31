@@ -2,8 +2,9 @@
 import { noise, fbm, scratches, fill, orm, normalTex, paint, tex, smooth, clamp01, rng } from './tex.js';
 import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, paleplastic, metal, paper, foam, lumps, hazy } from './surfaces.js';
 import { names } from '../data/names.js';
-import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
+import { boardData, portBoard, portPiece, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as smallgrain14ultra } from '../models/phones/specs/smallgrain14ultra.js';
 import { spec as smallgrain13ultra } from '../models/phones/specs/smallgrain13ultra.js';
 import { spec as smallgrain14 } from '../models/phones/specs/smallgrain14.js';
 import { spec as smallgrain13pro } from '../models/phones/specs/smallgrain13pro.js';
@@ -262,6 +263,7 @@ const model = (P, { mark, wall, cell, shiny, hide }) => {
     [`${id}_back`]: () => back(P, mark, shiny, hide), [`${id}_screen`]: () => screen(P, false, wall), [`${id}_screen_bad`]: () => screen(P, true, wall), [`${id}_battery`]: () => battery(P, cell),
     ...(P.camera.mini && { [`${id}_mini`]: () => mini(P.camera.mini) }),
     ...(P.inside.portFlex.board && { [`${id}_port_front`]: () => board(portBoard(P), 'front'), ...(P.inside.portFlex.board.faces.inner && { [`${id}_port_inner`]: () => board(portBoard(P), 'inner') }) }),
+    ...(P.inside.portFlex.piece && { [`${id}_port2_front`]: () => board(portPiece(P), 'front') }),
     [`${id}_board_front`]: () => board(P, 'front'), [`${id}_board_inner`]: () => board(P, 'inner'), ...(P.board.stack && { [`${id}_board_radio`]: () => board(P, 'radio'), [`${id}_board_under`]: () => board(P, 'under') }),
   };
 };
@@ -287,6 +289,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(smallgrain14ultra, {
+      hide: true, mark: smallgrainBack(smallgrain.devices.smallgrain14ultra, '20 V 4.5 A', [-22, -55]), cell: { brand: smallgrain.name, model: 'GB-14U', volts: 3.86, limit: 4.5, mah: 5000 },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 73, sky: ['#120d0a', '#7a4526', '#f0c58a'], folds: [[0.08, 0.6, 0.46, 0.84, '#2a1810', '#0b0705', 'rgba(255,220,170,.3)'], [0.52, 0.5, 0.92, 0.76, '#6b3a20', '#140b07', 'rgba(255,255,255,.14)']] }),
+    }),
     ...model(smallgrain13ultra, {
       hide: true, mark: smallgrainBack(smallgrain.devices.smallgrain13ultra, '20 V 4.5 A', [-21, -56]), cell: { brand: smallgrain.name, model: 'GB-13U', volts: 3.88, limit: 4.48, mah: 5000 },
       wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 77, sky: ['#0a1a10', '#2f6a3c', '#a9dc8e'], folds: [[0.1, 0.66, 0.5, 0.86, '#0d1c12', '#050806', 'rgba(200,255,180,.3)'], [0.6, 0.56, 0.94, 0.78, '#24502e', '#08110b', 'rgba(255,255,255,.14)']] }),
