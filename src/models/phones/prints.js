@@ -63,6 +63,10 @@ export const PRINTS = [
   ['ZOOM 120X'], ['108MP OIS'],
   // Smallgrain 17
   ['QUORK', 'SD8E5', 'KE524GMZ', '102'],
+  // Ledge 50 Ultra
+  ['QUORK', 'SD8SG3', 'KC226GMZ', '102'],
+  // Ledge 60 Pro
+  ['MEDLEY', 'T8350X', 'EX-ZA', '2512'], ['MEDLEY', 'R6195', '2509'], ['MEDLEY', 'W6639', '2510'],
 ];
 function indexOf(print) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0;
