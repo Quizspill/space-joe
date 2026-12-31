@@ -1,10 +1,11 @@
 // Smallgrain 10 (names.companies.smallgrain.devices.smallgrain10): first phone of its maker here. Glass that curves over both long sides, a narrow camera pill with a fourth
-// lens and a lamp under it, and an unusual inside: the main board is a tall strip on one side, the long battery stands beside it.
+// lens and a lamp under it, and an unusual inside: one long main board runs down one side from the top edge to the
+// charge port that is soldered to it, with a small second board on top; the long battery stands beside it.
 // Views and signs as in pulse15.js (inside and board: seen from BEHIND, +z towards the back glass). Millimetres.
 import { can } from './milkyway22.js';
 import { screws } from './milkyway21.js';
 const PH = 'PH000', top = 1.15, LOW = -0.65, F = 2.72, OVER = 2.22; // F = height of the cable on the battery, OVER = of the screen cable on the big shield
-const COIL = [[-31.8, 14.6], [-32.5, 0.3], [-32.2, -35.5], [-32.5, -51.6]], COVER = [[-8.4, 64.4], [-14.6, 21.8], [-10.5, -0.5], [-10.5, -32.4], [-10.6, -51]], EAR = [[-19.2, 76.5], [-1.1, 76.4], [31.6, 64.6]], FOOT = [[-30.4, -73.4], [32, -64], [30.8, -73], [8.3, -69]], PORT = [[-6.7, -70], [6.9, -65.4], [-25.6, -74.4]];
+const COIL = [[-31.8, 14.6], [-32.5, 0.3], [-32.2, -35.5], [-32.5, -51.6]], COVER = [[-8.4, 64.4], [-14.6, 21.8], [-10.5, -0.5], [-10.5, -32.4], [-10.6, -51]], EAR = [[-19.2, 76.5], [-1.1, 76.4], [31.6, 64.6]], FOOT = [[-30.4, -73.4], [32, -64], [30.8, -73], [8.3, -69]];
 const open = ['back_glass', 'coil'], over = [...open, 'board_cover'], ear = [...open, 'earpiece'], deep = [...over, 'earpiece'];
 const gold = (id, x, y, w, h, t = 0.9) => ({ id, x, y, w, h, t, finish: 'contact_gold', dot: false }), chip = (id, x, y, w, h, print, t = 0.6) => ({ id, x, y, w, h, t, print }), tin = (id, x, y, w, h, t = 0.7) => ({ id, x, y, w, h, t, finish: 'shield_can', dot: false });
 const box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
@@ -23,7 +24,7 @@ export const spec = {
   sides: {
     buttonMaterial: 'phone_button', screws: [],
     buttons: [{ name: 'button_volume', side: 'right', y: 40.4, len: 22, w: 2 }, { name: 'button_power', side: 'right', y: 17.6, len: 11.6, w: 2 }],
-    sim: { side: 'bottom', x: 19.6, len: 15.2, w: 2.4, z: 0.3, lift: 0.8 }, port: { w: 9.04, h: 3.26, deep: 6.9 },
+    sim: { side: 'bottom', x: 19.6, len: 15.2, w: 2.4, z: 0.95, lift: 0.8 }, port: { w: 9.04, h: 3.26, deep: 6.9 },
     meshes: [{ name: 'speaker_mesh_bottom', side: 'bottom', r: 0.6, x: [-12.4, -14.6, -16.8, -19, -21.2, -23.4] }, { name: 'mic_mesh_bottom', side: 'bottom', r: 0.5, x: [-8.4] }, { name: 'mic_mesh_top', side: 'top', r: 0.45, x: [-17] }, { name: 'remote_lamp', side: 'top', r: 1, x: [6.4] }],
     bands: { top: [], left: [-66.6, 66.6], bottom: [], right: [-66.6, 66.6] }, bandW: 1,
   },
@@ -33,11 +34,11 @@ export const spec = {
 
   inside: {
     z: { plate: [-2.7, -2.45], top: 2.8 }, plateMaterial: 'phone_plate', tornCable: 'buttons_right',
-    plateHoles: [[24.6, 75.2, 7, 6], [-8, -15, 2.2, 12, 0.8]], ribs: [[-7.9, 24, 0.7, 62, 3.6], [-7.9, -40, 0.7, 30, 3.6]],
+    plateHoles: [[24.6, 75.2, 7, 6], [-34.1, -43.4, 1.4, 9.4, 0.6]], ribs: [[-7.9, 24, 0.7, 62, 3.6], [-7.9, -40, 0.7, 30, 3.6]],
     coil: {
       x: 2.8, y: -2.6, r: 23.6, bracket: { // black plastic strip down the side of the board, heat sheet with the coil, a thinner sheet above it with the small aerial coil
         z: 2.7, sheetZ: 3.16, plateMaterial: 'port_insert', filmMaterial: 'sticker_black', springs: [],
-        plates: [[[-34.4, -60.4], [-27.9, -60.4], [-27.9, 6.4], [-30, 8.4], [-30, 17], [-34.4, 17]]], cuts: [[-30.7, -8.2, 3.6, 7]],
+        plates: [[[-34.4, -60.4], [-27.9, -60.4], [-27.9, 6.4], [-30, 8.4], [-30, 17], [-34.4, 17]]], cuts: [[-30.7, -10.6, 3.4, 7]],
         films: [[[-11, 29.4], [28, 29.4], [28, 55.8], [19.7, 55.8], [19.7, 74], [5.4, 74], [5.4, 55.8], [-11, 55.8]], [[-25, -60], [13.4, -60], [13.4, -75], [28, -75], [28, -43.4], [-25, -43.4]]],
         labels: [['strip_white', box(6.2, 66, 18.6, 72)], ['stiffener_steel', [[-34, -30], [-29.4, -30], [-29.4, -12.4], [-34, -12.4], [-34, -14.6], [-31.4, -14.6], [-31.4, -19], [-34, -19]]]],
         patches: [[8.5, 53.4, 35, 1.4], [8.5, 31.8, 35, 1.4], [-8.4, 42.6, 1.4, 20], [25.4, 42.6, 1.4, 20], [8.5, 50.8, 29.6, 1.4], [8.5, 34.4, 29.6, 1.4], [-5.8, 42.6, 1.4, 14.8], [22.8, 42.6, 1.4, 14.8]],
@@ -72,33 +73,22 @@ export const spec = {
         aerials: { boxes: [[-2.6, -64.7, 29, 1.2], [2, -63, 19.8, 1.6], [3.6, -68.6, 5.4, 6], [-3.8, -69, 1.5, 7], [-6.2, -66.6, 4.4, 1], [-14.8, -69.8, 1.5, 7], [-9.8, -69.8, 1.5, 5.4], [-12.2, -66.9, 6.4, 1.2], [-12.4, -72.8, 6.4, 1.2]], rings: [[-12.8, -74.8], [-10.2, -74.8], [-3.8, -73.6], [-1, -73.6]], polys: [] },
       },
     ],
-    motor: { x: -20, y: -48.6, w: 10, h: 10, z: [-2.43, 1.2], face: 0.88 },
-    portFlex: {
-      z: -0.6, mics: [], plates: [], tiny: [], sockets: [{ joint: 'port_low', x: -29, y: -49, n: 24, a: 90, z: 0.05 }, { joint: 'battery', x: -11.4, y: -42.4, n: 8, W: 3, pitch: 0.5, a: 90, z: 0.05 }],
-      board: {
-        seed: 121, z: [0.05, -0.5], edge: 'pcb_black', colour: 'black', outline: [[-34.2, -60], [-28, -61.4], [-28, -76], [-25, -78], [11.4, -78], [11.4, -62.4], [-8.4, -62.4], [-8.4, -38.8], [-14, -38.8], [-14, -56], [-26.2, -56], [-26.2, -42.6], [-34.2, -42.6]],
-        holes: [...PORT.map((p) => [...p, 0.75]), [...FOOT[3], 1.1], [...COIL[3], 1], [...COVER[4], 1.1]].map(([x, y, r]) => ({ x, y, r })),
-        faces: { front: { density: 0.6, keep: [[-5, -80, 5.2, -73]], chips: [
-          tin('tuner', -13, -61, 3.6, 2.8), gold('mic', 8.4, -75.4, 2.6, 3.4, 1), chip('gate', -11, -66.4, 2.4, 2.4, 'PM946', 0.5), chip('switch', -18, -64, 2.4, 2.4, 'PM616', 0.5), chip('motor_driver', -21.6, -59, 2.2, 2.6, 'DPS657', 0.5), chip('guard', 0, -66.6, 2.4, 2.4, 'AMP537', 0.5),
-          gold('coax0', -11, -46.6, 2, 2, 0.7), gold('coax1', -30, -57.6, 2, 2, 0.7), gold('spring0', -20, -73, 1.2, 2.4, 1.1), gold('spring1', -14, -73, 1.2, 2.4, 1.1), gold('spring2', 4, -70, 1.2, 2.4, 1.1),
-        ], coils: [{ x: -2.6, y: -70.8, w: 1.2, h: 2 }, { x: -0.6, y: -70.8, w: 1.2, h: 2 }, { x: -9.6, y: -58, w: 1.2, h: 2 }] } },
-      },
-    },
+    motor: { x: 2, y: -64.2, w: 11, h: 4.4, z: [-2.43, 1.9], face: 0.88 },
+    portFlex: { z: LOW, outline: [], plates: [], mics: [], tiny: [], sockets: [], solder: { ears: 'none', earZ: 1.3, block: [10, -69.4, 1.95] } },
     leads: [
-      { slot: 'port_cable', w: 5.4, pts: [[-29, -42.4, 0.85], [-29, -41.2, 0.3], [-29, -39.4, -1.1], [-29, -37.6, -1.75], [-29, -36.2, -1.86]] },
       { slot: 'antenna_cable', w: 3.6, pts: [[-8.2, 57.4, 1.6], [-7.4, 57.5, 2.3], [-5.6, 57.6, F], [2, 57.8, F], [10, 58.2, F], [17, 58.4, F], [21, 59.2, F], [23, 60.6, 2.5]], marks: [[14, 58.3, 6, 1.4, F + 0.07]] },
     ],
     buttonStrips: [{ slot: 'buttons_right', side: 'left', from: 10, to: 52, at: [17.6, 34.4, 46.4] }],
     fingers: [[-26, 77.6, 0], [34, -20, 90], [34, 30, 90]], antennas: [],
     cables: [
-      { joint: 'screen', w: 10, pts: [[-7.7, -15, -2.95], [-7.9, -15, -1.6], [-8.2, -15, 0.6], [-9.1, -15.1, 1.8], [-11.6, -15.6, OVER], [-15.6, -18, OVER], [-18.2, -22, OVER], [-19.4, -26, 2.18]] },
-      { joint: 'port', from: 'port_cable', w: 5.4, pts: [[-29, -36, -1.86], [-29, -34, -1.86]] }, { joint: 'port_low', from: 'port_cable', w: 5.4, pts: [[-29, -42.6, 0.88], [-29, -45, 0.91]] },
+      { joint: 'screen', w: 8, material: 'flex_amber', pts: [[-34.25, -43.4, -2.95], [-34.15, -43.4, -1.6], [-33.9, -43.4, -0.5], [-33.1, -43.4, 0.15], [-32, -43.4, 0.24]] },
+      { joint: 'link', from: 'radio_board', w: 8, pts: [[-7.9, -13, -1.8], [-8, -13, -0.9], [-8.2, -13, 0.4], [-8.8, -13, 1.6], [-10, -13, 2.14], [-11.6, -13.3, OVER], [-14.8, -15.2, OVER], [-17.4, -18.6, OVER], [-19, -23, OVER], [-19.6, -26.8, 2.18]] },
       { joint: 'antenna', from: 'antenna_cable', w: 3.6, pts: [[-8.4, 57.4, 1.45], [-9.4, 57.4, 0.6]] }, { joint: 'antenna_low', from: 'antenna_cable', w: 3.6, pts: [[23.2, 60.8, 2.42], [24, 62.4, 1.5]] },
-      { joint: 'battery', w: 4, pts: [[-6.6, -56.4, 1.4], [-8.4, -56.6, 1.7], [-14, -57, 1.75], [-19, -56, 1.75], [-22.6, -52.6, 1.75], [-23, -48, 1.75], [-21, -44.2, 1.7], [-17, -42.6, 1.4]] },
-      { joint: 'coil', w: 5, pts: [[-26.4, -8.2, 3.1], [-28.6, -8.2, 3.06], [-29.8, -8.2, 2.7]] }, { joint: 'buttons_right', w: 1.8, pts: [[-35.2, 11, 0], [-34, 10.6, 1.4], [-31.4, 9, 2.1], [-29.2, 5.6, 2.2]] },
-      { joint: 'front_camera', w: 5, material: 'flex_black', pts: [[20.6, 73.4, -2], [17, 72.4, -2.05], [9, 70, -2.05], [5, 69.2, -1.9], [2.4, 69, -0.8], [0.8, 69, 0.1]] },
+      { joint: 'battery', w: 4, pts: [[-6.6, -56.4, 1.4], [-8.4, -56.6, 1.7], [-14, -57, 1.75], [-19, -56, 1.75], [-22.6, -52.6, 1.75], [-23, -48, 1.75], [-21, -44.2, 1.6], [-17, -42.6, 1]] },
+      { joint: 'coil', w: 5, pts: [[-25.4, -10.6, 3.1], [-27.8, -10.6, 3.08], [-29.6, -10.6, 2.9], [-30.5, -10.6, 2], [-30.8, -10.6, 1]] }, { joint: 'buttons_right', w: 1.8, pts: [[-35.2, 11, 0], [-34, 10.6, 1.4], [-31.4, 9, 2.1], [-29.2, 5.6, 2.2]] },
+      { joint: 'front_camera', w: 5, pts: [[20.6, 73.4, -2], [17, 72.6, -2.05], [9, 70.4, -2.05], [5, 69.9, -1.95], [2, 69.8, -1.88]] },
       { joint: 'camera_main', w: 5, pts: [[-17.4, 71, 0], [-14.6, 71, 0.35]] }, { joint: 'camera_depth', from: 'rear_camera', w: 3, pts: [[-19.2, 53, 0], [-15, 53, 0.35]] }, { joint: 'camera_macro', from: 'rear_camera', w: 3, pts: [[-19.2, 41, 0], [-15, 41, 0.35]] },
-      { joint: 'camera_wide', w: 4, material: 'flex_amber', pts: [[-22.6, 21, -1.2], [-22.6, 16, -1.1], [-22.8, 11.4, -0.4], [-24.4, 7.8, 0.2], [-27, 6.2, 0.3]] },
+      { joint: 'camera_wide', w: 4, material: 'flex_amber', pts: [[-23.6, 21, -1.1], [-24, 18.6, -0.8], [-24.4, 15.8, -0.1], [-24.6, 13.6, 0.25]] },
     ],
     covers: [
       { // steel plate with a black plastic foot over the whole strip of boards
@@ -114,63 +104,73 @@ export const spec = {
     ],
     screws: [
       ...screws('coil', 'coil', COIL, 4.9, 2.85, { post: false }), ...screws('cover', 'board_cover', COVER, 4.9, 2.6, { under: 0.3 }), ...screws('earpiece', 'earpiece', EAR, 4.3, 2.69, { under: 0.7 }), ...screws('loudspeaker', 'loudspeaker', FOOT, 4.3, 2.71, { under: 0.7 }),
-      ...screws('camera', 'rear_camera', [[-31.8, 41.8], [-15, 26.6]], 3.5, 2.36, { under: 0.45 }), { id: 'board', part: 'board', x: -1.4, y: 64.6, mm: 1.9, z: LOW, drive: PH, post: false }, ...screws('port', 'port', PORT, 3.4, 0.05, { post: false, mm: 2.2 }),
+      ...screws('camera', 'rear_camera', [[-31.8, 41.8], [-15, 26.6]], 3.5, 2.36, { under: 0.45 }), { id: 'board', part: 'board', x: -1.4, y: 64.6, mm: 1.9, z: LOW, drive: PH, post: false },
     ],
-    screen: { z: 3, foil: 'phone_copper', sheet: box(-32, -56, 32, 66), driver: { x: 16, y: -15, w: 14, h: 11 }, driverChips: [[-3, 0, 5, 5], [3.4, 1, 3, 2.2]], hooks: [], pads: [[34, 13], [34, -9], [-34, -15], [-34, 21]], sensor: { x: 6, y: 76 } },
+    screen: { z: 3, foil: 'phone_copper', sheet: box(-32, -56, 32, 66), driver: { x: 22, y: -43.4, w: 14, h: 11 }, driverChips: [[-3, 0, 5, 5], [3.4, 1, 3, 2.2]], hooks: [], pads: [[34, 13], [34, -9], [-34, -15], [-34, 21]], sensor: { x: 6, y: 76 } },
     order: {
       parts: {
         coil: { under: ['back_glass'] }, board_cover: { under: open }, earpiece: { under: open }, loudspeaker: { under: open }, sensor_cover: { under: ear, bond: ['tape', 1] }, antenna_cable: { under: ear, bond: ['tape', 1] }, battery: { under: [...ear, 'antenna_cable'], bond: ['tape', 4] },
-        rear_camera: { under: over }, front_camera: { under: ear, bond: ['tape', 1] }, board: { under: [...deep, 'rear_camera'] }, port_cable: { under: [...deep, 'board'] }, port: { under: [...over, 'loudspeaker'] }, vibration_motor: { under: [...over, 'loudspeaker'], bond: ['tape', 1] }, buttons_right: { under: over, bond: ['tape', 1] },
+        rear_camera: { under: over }, front_camera: { under: ['board'], bond: ['tape', 1] }, board: { under: [...deep, 'loudspeaker', 'rear_camera'] }, port: { on: 'radio_board', under: ['board'], bond: ['solder', 1] }, vibration_motor: { under: [...open, 'loudspeaker'], bond: ['tape', 1] }, buttons_right: { under: over, bond: ['tape', 1] },
         ram: { on: 'board', under: ['board', 'board_shield'], bond: ['solder', 1] }, storage: { on: 'board', under: ['board', 'board_shield'], bond: ['solder', 1] },
       },
-      joints: { coil: ['back_glass'], screen: over, battery: over, port_low: over, port: ['board'], antenna: deep, antenna_low: ear, buttons_right: open, front_camera: ear, camera_main: over, camera_depth: over, camera_macro: over, camera_wide: over },
+      joints: { coil: ['back_glass'], screen: over, battery: over, link: over, antenna: deep, antenna_low: ear, buttons_right: open, front_camera: ['board'], camera_main: over, camera_depth: over, camera_macro: over, camera_wide: over },
     },
-    simReader: { x: -19.6, y: -70, w: 15.4, h: 14, a: -90, low: true, z: -0.5 },
+    simReader: { x: -19.6, y: -69.6, w: 15.4, h: 14, a: -90, low: true, z: -1 },
   },
 
-  board: { // two boards on top of each other beside the battery; the lower one runs on in a narrow strip past the cameras to the top edge
+  board: { // a small board for wireless charging and the screen's power stands on the long main board; processor, memory and storage are on the screen side of the main board
     seed: 120, z: [top, 0.75], colour: 'black',
-    outline: [[-34.4, -37.4], [-8.8, -37.4], [-8.8, -22], [-10.6, -20.6], [-10.6, -9.4], [-8.8, -8], [-8.8, 3.4], [-34.4, 3.4]],
-    stack: { z: [LOW, -1], outline: [[-34.4, -37.4], [-8.8, -37.4], [-8.8, -22], [-10.6, -20.6], [-10.6, -9.4], [-8.8, -8], [-8.8, 62.4], [1, 62.4], [1, 77.6], [-13.4, 77.6], [-13.4, 8.6], [-34.4, 8.6]] },
-    holes: [[...COIL[1], 1.1], [...COIL[2], 1.1], [...COVER[2], 1], [...COVER[3], 1.1]].map(([x, y, r]) => ({ x, y, r })),
+    outline: [[-34.4, -37.4], [-8.8, -37.4], [-8.8, -28.6], [-10.6, -27], [-10.6, -7.4], [-8.8, -6], [-8.8, 3.4], [-34.4, 3.4], [-34.4, -5.6], [-29.4, -7], [-28.4, -28.4], [-34.4, -29.8]],
+    stack: { z: [LOW, -1], outline: [
+      [-34.4, -71], [-31.6, -75.4], [-28, -77.4], [-5.6, -77.4], [-5.6, -72.8], [5.6, -72.8], [5.6, -77.4], [10, -77.4], [10, -67], [-8.8, -67], [-8.8, -22], [-10.4, -20], [-10.4, -8], [-8.8, -6], [-8.8, 62.4], [1, 62.4], [1, 77.6], [-13.4, 77.6], [-13.4, 13.6], [-29.6, 13.6],
+      [-29.6, 16.6], [-34, 16.6], [-34.4, 12], [-34.4, -37.6], [-32.7, -39], [-32.7, -47.8], [-34.4, -49.2]] },
+    holes: [...[COIL[1], COIL[2], COVER[3]].map(([x, y]) => ({ x, y, r: 1.1 })), { x: COVER[2][0], y: COVER[2][1], r: 1 }, ...[COIL[0], COIL[3], COVER[4], FOOT[0], FOOT[3]].map(([x, y]) => ({ x, y, r: 1.05, low: true })), { x: -6.4, y: 70.2, r: 1.8, low: true }],
     sockets: [
-      { joint: 'screen', x: -19.8, y: -31.4, n: 30 }, { joint: 'coil', x: -30.8, y: -8.2, n: 14, a: 90 }, { joint: 'buttons_right', x: -28.2, y: 1.2, n: 8 }, { joint: 'port', side: 'under', x: -29, y: -28.6, n: 24, a: 90 },
-      { joint: 'antenna', side: 'low', x: -11.2, y: 57.4, n: 14, a: 90, z: LOW }, { joint: 'front_camera', side: 'low', x: -1.6, y: 69.2, n: 24, a: 90, z: LOW }, { joint: 'camera_main', side: 'low', x: -11, y: 71, n: 26, a: 90, z: LOW },
-      { joint: 'camera_depth', side: 'low', x: -11.4, y: 48.4, n: 12, a: 90, z: LOW }, { joint: 'camera_macro', side: 'low', x: -11.4, y: 38, n: 12, a: 90, z: LOW }, { joint: 'camera_wide', side: 'low', x: -30.8, y: 6.2, n: 14, z: LOW }, { joint: 'antenna_low', side: 'small', x: 24, y: 65.6, n: 8, z: 0.03 },
+      { joint: 'link', x: -19.8, y: -31.4, n: 30 }, { joint: 'coil', x: -31, y: -10.6, n: 14, a: 90, side: 'low', z: LOW }, { joint: 'buttons_right', x: -28.2, y: 1.2, n: 8 }, { joint: 'screen', side: 'low', x: -30, y: -43.4, n: 22, a: 90, z: LOW }, { joint: 'battery', side: 'low', x: -11.4, y: -42.4, n: 8, W: 3, pitch: 0.5, a: 90, z: LOW },
+      { joint: 'antenna', side: 'low', x: -11.2, y: 57.4, n: 14, a: 90, z: LOW }, { joint: 'front_camera', side: 'under', x: -1.2, y: 69.8, n: 24, a: 90 }, { joint: 'camera_main', side: 'low', x: -11, y: 71, n: 26, a: 90, z: LOW },
+      { joint: 'camera_depth', side: 'low', x: -11.4, y: 48.4, n: 12, a: 90, z: LOW }, { joint: 'camera_macro', side: 'low', x: -11.4, y: 38, n: 12, a: 90, z: LOW }, { joint: 'camera_wide', side: 'low', x: -24.6, y: 10.4, n: 18, z: LOW }, { joint: 'antenna_low', side: 'small', x: 24, y: 65.6, n: 8, z: 0.03 },
     ],
     faces: {
-      front: { // radio under a tall stepped shield with copper on it, plugs and springs down the left
+      front: { // back of the small board: tall stepped shield with copper on it, springs down the left
         density: 0.9,
         chips: [
-          chip('transceiver', -21.6, -16, 7, 7, 'TRX735'), chip('radio_power', -20.6, -5.4, 5, 5, 'PMX65Q'), chip('front_end1', -23.4, -23.6, 3.6, 4.8, 'FEM8245'), chip('front_end2', -18.8, -23.6, 3.4, 3.8, 'FEM5844'), chip('wifi', -13.2, -5.6, 2.8, 2.8, 'MGU298', 0.55), chip('gate', -12.6, -24, 2.4, 2.8, 'PM946', 0.55),
-          ...[-1.8, -3.8, -6.4, -8.4].map((y, i) => gold(`spring${i}`, -26.7, y - 0.6, 2, 1.4)), gold('coax0', -32.3, -17.4, 2, 2, 0.7), gold('spring4', -32.4, -14.6, 2, 1.4), gold('spring5', -32.4, -23.6, 2, 1.4), gold('spring6', -32.4, -26, 2, 1.4), gold('coax1', -32.3, -28.8, 1.8, 1.8, 0.7), chip('motion', -29.6, -22, 2.2, 2.6, '6AXIS', 0.55),
+          chip('nfc', -20.8, -2.4, 4, 4.4, 'NFC210'), chip('receiver', -21.4, -12, 4.6, 4.6, 'WPR5936'), chip('coil_supply', -22, -18.8, 4.4, 4.2, 'SCP77 2003'), chip('screen_power', -22.2, -24.6, 3.6, 3.2, 'DPS657'), chip('gate', -12.6, -24, 2.4, 2.8, 'PM946', 0.55), chip('switch', -13.2, -5.6, 2.8, 2.8, 'PM616', 0.55),
+          ...[-1.8, -3.8, -6.4, -8.4].map((y, i) => gold(`spring${i}`, -26.7, y - 0.6, 2, 1.4)),
         ],
-        coils: [...[-3.4, -5, -6.6].flatMap((y) => [{ x: -16.2, y, w: 1.6, h: 1.1 }]), { x: -12.6, y: -28.2, w: 1.3, h: 1.8 }],
+        coils: [...[-3.4, -5, -6.6].map((y) => ({ x: -16.2, y, w: 1.6, h: 1.1 })), { x: -12.6, y: -28.2, w: 1.3, h: 1.8 }],
         cans: [
-          can({ id: 'radio', t: 0.95, pits: [[0.4, 12.4], [-1.6, -6]], films: [['phone_copper', box(-24, -10.6, -18.4, -4.6)], ['phone_copper', [[-24.6, -26.6], [-21, -26.6], [-21, -12], [-24.6, -12]]]] }, [[-26.8, -27.6], [-18, -27.6], [-17, -16], [-17, -8.4], [-17.8, -7], [-17.8, 2.6], [-24.4, 2.6], [-24.4, -11], [-26.8, -11.6]]),
-          { id: 'corner', x: -31.4, y: -3.4, w: 5.4, h: 3.4, t: 0.95 },
+          can({ id: 'charging', t: 0.95, pits: [[0.4, 12.4], [-1.6, -6]], films: [['phone_copper', box(-24, -10.6, -18.4, -4.6)], ['phone_copper', [[-24.6, -26.6], [-21, -26.6], [-21, -12], [-24.6, -12]]]] }, [[-26.8, -27.6], [-18, -27.6], [-17, -16], [-17, -8.4], [-17.8, -7], [-17.8, 2.6], [-24.4, 2.6], [-24.4, -11], [-26.8, -11.6]]),
+          { id: 'corner', x: -31.4, y: -3.2, w: 5.2, h: 3, t: 0.95 },
         ],
       },
-      inner: { density: 0.7, chips: [chip('radio_main', -20.6, -14, 7.6, 8.6, 'TRX735'), chip('sound', -21, -2, 5, 5, 'DSP843'), chip('buck', -28.6, -17, 3, 3, 'DPS657', 0.55), chip('amp', -28.6, -10, 3, 3, 'AMP537', 0.55), chip('gate', -13.4, -28, 2.6, 2.8, 'PM946', 0.55)], coils: [{ x: -14, y: -2.4, w: 2, h: 1.4 }, { x: -28.6, y: -4.4, w: 2, h: 1.4 }] },
-      radio: { // between the two boards, and the open strip and head beside and above the cameras
-        density: 0.85,
+      inner: { density: 0.75, chips: [chip('touch', -20.6, -12, 4.6, 4.6, 'DSP843', 0.55), chip('buck', -24.6, -22, 3, 3, 'DPS657', 0.55), chip('gate', -14.4, -22, 2.6, 2.8, 'PM946', 0.55)], coils: [{ x: -14.4, y: -14.4, w: 2, h: 1.4 }, { x: -25, y: -16, w: 2, h: 1.4 }] },
+      radio: { // back of the main board: radio at the lower end under a shield with a black heat sheet, power supply under the small board, plugs along the strip
+        density: 0.9, keep: [[-34.4, 11.8, -12, 17]],
         chips: [
-          chip('supply1', -21, -24.4, 5.2, 5.2, 'SPM981 A2'), chip('supply2', -21, -15, 5, 5.2, 'PMX65Q'), chip('buck1', -28.8, -21, 3, 3, 'PM946', 0.55), chip('buck2', -28.8, -12, 3, 3, 'PM946', 0.55), chip('audio', -21, -4.6, 3.4, 3.4, 'DSP843', 0.55), chip('wireless', -14, -3.6, 3.2, 3.2, 'WPR5936'),
-          tin('mic_can', -11, 23.8, 3, 4.4, 1.1), gold('lamp_pad', -11.2, 15, 2.6, 2.8, 0.5), chip('lamp', -11, 10, 2.4, 2.4, 'DPS657', 0.55), chip('front_end3', -11, 31.6, 2.8, 3.4, 'FEM5844'), chip('camera_power', -5.6, 73.8, 2.6, 2.6, 'DPS657', 0.55), chip('secure', -6.6, 69, 2.2, 2.4, 'STC1A3', 0.55), chip('nfc', -5.6, 65.6, 2.4, 2.4, 'NFC210', 0.55),
-          ...[-6.6, -4.4].map((x, i) => gold(`spring${i}`, x, 76.4, 1.2, 1.6)), chip('side', -21, 6.4, 2.4, 2.4, 'PM616', 0.55), chip('side2', -17, 6.2, 2.2, 2.4, 'AMP537', 0.55),
+          chip('front_end1', -29.4, -65.8, 6, 6, 'FEM8245'), chip('front_end2', -19.6, -65.4, 6.4, 6, 'FEM8245'), tin('front_end3', -24, -55, 3.4, 4), chip('radio_gate', -17.6, -50.6, 3, 3, 'PM946', 0.55), chip('front_end4', -20.4, -44.6, 4.6, 3.4, 'FEM5844'),
+          tin('amp1', -26.6, -34.4, 3.8, 4.6), tin('amp2', -21.4, -34.2, 4, 4.8), tin('amp3', -16.2, -34, 4, 4.6), chip('supply1', -25, -18.6, 5, 5, 'SPM981 A2'), chip('supply2', -14.4, -17, 3.6, 5, 'PMX65Q'), chip('codec', -27, -26, 3.2, 3.6, 'DSP843', 0.55), chip('wifi', -24.8, 2.8, 6.6, 7.4, 'MGW1232'), chip('front_end5', -17, 1.6, 3.4, 3.4, 'FEM5844'), chip('front_end6', -17, 7.4, 3.4, 3.4, 'FEM5844'),
+          gold('coax0', -32.2, -17.4, 2, 2, 0.7), gold('spring4', -32.4, -14.6, 2, 1.4), gold('spring5', -32.4, -23.6, 2, 1.4), gold('spring6', -32.4, -26, 2, 1.4), gold('coax1', -30, -57.2, 2, 2, 0.7), gold('coax2', -11, -46.6, 2, 2, 0.7), gold('coax3', -32.4, 8.4, 1.8, 1.8, 0.7), gold('coax4', -10.4, 3.6, 1.8, 1.8, 0.7),
+          tin('mic_can', -11, 23.8, 3, 4.4, 1.1), gold('lamp_pad', -11.2, 15, 2.6, 2.8, 0.5), chip('lamp', -11, 10, 2.4, 2.4, 'DPS657', 0.55), chip('camera_gate', -11, 31.6, 2.8, 3.4, 'PM946', 0.55), chip('camera_power', -4, 73.8, 2.6, 2.6, 'DPS657', 0.55), chip('secure', -3, 66.6, 2.2, 2.4, 'STC1A3', 0.55),
+          ...[-6.6, -4.4].map((x, i) => gold(`spring${i}`, x, 76.4, 1.2, 1.6)), ...[-7.4, -5.4].map((x, i) => gold(`spring${i + 2}`, x, 64.6, 1.2, 1.8)), ...[-9, -3.4, 7.2].map((x, i) => gold(`spring${i + 7}`, x, x > 0 ? -74.4 : -70, 1.4, 2.2, 1.1)), chip('port_guard', 2.8, -69.4, 2.4, 2.6, 'AMP537', 0.55),
         ],
-        coils: [...[-22, -17.6, -13.2, -8.8].map((y) => ({ x: -15.6, y, w: 1.8, h: 2, t: 0.7 })), { x: -11.2, y: 28.4, w: 1.4, h: 1.8 }, { x: -11.2, y: 19.4, w: 1.4, h: 1.8 }],
+        coils: [...[-22.6, -18.6, -14.6, -10.6].map((y) => ({ x: -19.4, y, w: 1.8, h: 2, t: 0.7 })), { x: -11.2, y: 28.4, w: 1.4, h: 1.8 }, { x: -11.2, y: 19.4, w: 1.4, h: 1.8 }],
+        cans: [can({ id: 'radio', t: 1.15, pits: [[-7, -13], [6, 12]], films: [['graphite_sheet', [[-24.6, -69.8], [-13.6, -69.8], [-13.6, -58], [-15.2, -56], [-15.2, -39.8], [-24.6, -39.8]]]] }, [[-33, -70.6], [-12.6, -70.6], [-12.6, -57], [-14.4, -55], [-14.4, -39], [-25.6, -39], [-25.6, -59.4], [-33, -60.6]])],
       },
-      under: { // screen side: processor with the memory on top and the storage under one tall shield, charging chips beside it
-        density: 0.88,
+      under: { // screen side, laid out after a photo: card reader, radio chip, modem, storage, processor with the memory on top, charging chips; a long steel bar stiffens the strip
+        density: 0.88, keep: [[-28.4, -78, -11, -60]],
         chips: [
-          chip('processor', -18.6, -7.4, 13.4, 13.4, 'QUORK SD65G', 0.5), { id: 'ram', slot: 'ram', x: -18.6, y: -7.4, w: 12.8, h: 12.6, t: 0.6, lift: 0.5 }, { id: 'storage', slot: 'storage', x: -19.2, y: -23.6, w: 11, h: 12, t: 0.95 }, { ...chip('power', -29.8, -4.6, 4.8, 4.8, 'PMX65Q'), slot: 'power_chip' }, { ...chip('charge', -29.8, -13.6, 4.8, 4.8, 'SCP77 2003'), slot: 'charge_chip' },
-          chip('charge2', -30.2, 4.6, 2.8, 2.8, 'SCP77 2003', 0.55), chip('coil_supply', -23.6, 5.4, 3.4, 3.4, 'WPR5936'), chip('modem', -16.4, 5, 5, 4, 'QUORK SD60M'), chip('camera_supply', -6.4, 71, 3.6, 3.6, 'DPS657'), chip('front_end4', -11, 22, 2.8, 4, 'FEM8245'), chip('front_end5', -11, 44, 2.8, 4, 'FEM8245'), chip('switch', -11, 33, 2.4, 2.8, 'PM616', 0.55), chip('light', -3.4, 75.4, 2.6, 2.2, 'AMP537', 0.55),
+          chip('processor', -21.4, -8, 12.8, 13.8, 'QUORK SD65G', 0.5), { id: 'ram', slot: 'ram', x: -21.4, y: -8, w: 12.2, h: 13, t: 0.6, lift: 0.5 }, { id: 'storage', slot: 'storage', x: -26.2, y: -23.4, w: 11.4, h: 12.4, t: 0.95 }, chip('modem', -15.8, -23.4, 8, 9, 'QUORK SD60M'),
+          chip('transceiver', -24.6, -46.4, 7, 9, 'TRX735'), chip('radio_power', -15.6, -36.4, 4.4, 4.4, 'PMX65Q'), { ...chip('charge', -25.4, 7, 5, 5, 'SCP77 2003'), slot: 'charge_chip' }, { ...chip('power', -18, 7, 4, 4.4, 'SPM981 A2'), slot: 'power_chip' }, chip('sound', -13.6, 10.4, 2.6, 3, 'AMP537', 0.55),
+          chip('motion', -23, -37.6, 2.6, 3, '6AXIS', 0.55), chip('tracker1', -28, -36.4, 3, 3, 'PM946', 0.55), chip('tracker2', -31, -66, 3.4, 4, 'PM946', 0.55), chip('tracker3', -31, -58.6, 3, 3, 'PM616', 0.55), chip('front_end7', -14.6, -46, 3.6, 5, 'FEM8245'), chip('front_end8', -14.6, -54.6, 3.6, 4, 'FEM5844'),
+          { ...tin('link_plug', -11.8, -13, 2.6, 8.4, 0.8), finish: 'nickel_can' }, { ...tin('link_film', -9.2, -13, 2.4, 8, 0.8), finish: 'flex_black', balls: false }, tin('bar', -11, 41, 2.8, 46, 1.05), chip('camera_supply', -9.8, 73, 3.2, 3.2, 'DPS657'), chip('light', -3.4, 75.4, 2.6, 2.2, 'AMP537', 0.55), chip('head_gate', -9.8, 66, 2.4, 2.6, 'PM616', 0.55),
         ],
-        coils: [...[-32, -30, -28].map((x) => ({ x, y: -9.2, w: 1.3, h: 1.9 })), { x: -11, y: 15, w: 1.6, h: 2 }, { x: -11, y: 53, w: 1.6, h: 2 }],
-        cans: [can({ id: 'shield', slot: 'board_shield', t: 1.35, pits: [[-5, 10], [4, -12]] }, [[-26.2, -30.8], [-12.4, -30.8], [-12.4, -16], [-11.2, -15], [-11.2, 0.4], [-26.2, 0.4]], true)],
+        coils: [...[-31.4, -29.4].map((x) => ({ x, y: 5.4, w: 1.3, h: 1.9 })), ...[-40, -42.6].map((y) => ({ x: -19, y, w: 1.8, h: 1.4 }))],
+        cans: [
+          can({ id: 'shield', slot: 'board_shield', t: 1.35, pits: [[-5, 10], [4, -12]] }, [[-32.8, -30.6], [-11.2, -30.6], [-11.2, -18.4], [-14, -17], [-14, -0.4], [-28.8, -0.4], [-28.8, -15.6], [-32.8, -16.8]], true),
+          { id: 'transceiver', x: -24.6, y: -46.4, w: 8.6, h: 10.8, t: 1.1 }, { id: 'charging', x: -21.6, y: 7, w: 14, h: 7.4, t: 1.1 },
+        ],
       },
     },
-    wet: 'coil', wetSpots: [[-29.6, -20, 3, 1.4], [-23, 1.4, 6, 1.4], [-12.6, -30, 2.4, 1.4]], short: { side: 'front', x: -13, y: -34.6 }, scrape: [-22, -34, 20, 2],
+    wet: 'link', wetSpots: [[-13, -9.6, 2, 2], [-30, -33.4, 3, 1.4], [-12.6, -34, 2.4, 1.4]], short: { side: 'front', x: -13, y: -35.4 }, scrape: [-25, -34.6, 20, 2],
   },
 };
