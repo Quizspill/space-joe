@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as bitmap7 } from '../../models/phones/specs/bitmap7.js';
 import { spec as bitmap6pro } from '../../models/phones/specs/bitmap6pro.js';
 import { spec as bitmap6 } from '../../models/phones/specs/bitmap6.js';
 import { spec as bitmap5 } from '../../models/phones/specs/bitmap5.js';
@@ -127,6 +128,19 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_askalot_bitmap7', company: 'askalot', model: 'bitmap7', spec: bitmap7, year: 2022, weightG: 197, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 599, usedWorking: [140, 210], broken: [40, 80] }, chip: 'CRUNCH G2', screen: { inches: 6.3, px: [1080, 2400], hz: 90, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide'], front: '10.8 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 4355, volts: 3.86, fullVolts: 4.45, connection: 'ribbon', heldBy: 'glue at the top and bottom end, with pull tabs' },
+    colours: { black: 'Glass black', snow: 'Snow', lemon: 'Lemon grass' },
+    own: {
+      back_glass: ['Back glass with metal camera bar', 'glue all around', 'none', 'sell', [0.05, 0.12]], screen: ['Screen with fingerprint reader behind it', 'glue and clips all around', 'ribbon', 'sell', [0.2, 0.42]], screen_cover: ['Spring clip over the screen plug', 'two tongues, no screw', 'none', 'keep', [0.001, 0.004]], board_cover: ['Large metal cover over the board and around the cameras', 'nine screws', 'none', 'keep', [0.006, 0.018]], middle_cover: ['Holder with the fast-radio aerial', 'one screw', 'none', 'keep', [0.003, 0.01]],
+      antenna_cable: ['Flat aerial cable over the shields', 'light glue and a plug', 'ribbon', 'keep', [0.003, 0.01]], port: ['Charge port', 'soldered to the main board', 'soldered', 'keep', [0.01, 0.03]], earpiece: ['Ear speaker', 'one screw', 'contacts', 'keep', [0.01, 0.03]], loudspeaker: ['Loudspeaker with the strap over the charge port', 'three screws', 'contacts', 'keep', [0.01, 0.03]], front_camera: ['Front camera', 'light glue', 'ribbon', 'sell', [0.03, 0.07]], rear_camera: ['Two rear cameras', 'one screw and the metal cover', 'ribbon', 'sell', [0.06, 0.14]],
+    },
+    look: 'A square-cut phone with a dull metal bar for the cameras across the whole back that runs into the metal frame at both ends. A long black glass pill in the bar holds the two round lenses; beside it sit a tiny light sensor and a round lamp. The back glass has one colour. The front is flat with a small camera hole in the middle at the top. Under the screen a large silver cover fills the left side and the top and frames the square main camera; an orange ribbon runs from the front camera over the ear speaker, and a steel-topped sound box covers the bottom right and the charge port. Under the cover lie five bright shields, the yellow card reader and a long flat black aerial cable. The back of the screen is copper with crumpled copper tape at the bottom and a green fingerprint reader.',
+    unverified: { 'board.inner': 'No photo of the hidden side of the board was found; the shields there are laid out by us.', 'board.chips': 'Which chip sits under which shield is our reading.', vibration_motor: 'Its place under the lower end of the board is a guess.', 'buttons plug': 'Where the side key cable plugs in is our reading.', 'thin aerial wires': 'The two thin round aerial wires beside the camera plugs are left out; their small plugs are there.', 'black heat sheets': 'The thin black sheets over cover and battery are left out.', colours: 'Colour shades are judged from pictures.', 'front camera': 'The 10.8 MP figure is from memory; the web search did not confirm it.', price: 'START VALUE.' },
+    sources: { specs: ['S350'], teardown: ['S351', 'S352'], parts: ['S353'], outside: ['S350', 'S353'], board: ['S351'] },
+  }),
   sheet({
     id: 'phn_askalot_bitmap6pro', company: 'askalot', model: 'bitmap6pro', spec: bitmap6pro, year: 2021, weightG: 210, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 899, usedWorking: [150, 230], broken: [45, 90] }, chip: 'CRUNCH G1', screen: { inches: 6.71, px: [1440, 3120], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide', '48 MP folded 4x zoom'], front: '11 MP' },
