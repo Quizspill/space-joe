@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as milkyway22 } from '../models/phones/specs/milkyway22.js';
 import { spec as milkyway21ultra } from '../models/phones/specs/milkyway21ultra.js';
 import { spec as milkyway21plus } from '../models/phones/specs/milkyway21plus.js';
 import { spec as milkyway21 } from '../models/phones/specs/milkyway21.js';
@@ -149,7 +150,7 @@ function board(P, side) {
     for (const q of F?.sockets ?? []) for (let i = 0; i < q.n / 2; i++) for (const f of [1, -1]) { const u = (i - (q.n / 2 - 1) / 2) * (q.pitch ?? 0.35), v = f * ((q.W ?? 2.4) / 2 + 0.1), t = q.a === 90; pad(c, q.x + (t ? -v : u), q.y + (t ? u : v), t ? 0.5 : 0.24, t ? 0.24 : 0.5); }
     c.strokeStyle = '#0f0'; c.lineWidth = 0.4; for (const q of F?.cans ?? []) { c.beginPath(); for (const [u, v] of q.outline ?? [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [a * q.w / 2, b * q.h / 2])) c.lineTo(px(q.x) + u, py(q.y + v)); c.closePath(); c.stroke(); }
     if (side !== 'front' && P.board.stack) { // solder ring that joins the two boards
-      const o = D.outline; for (let i = 0; i < o.length; i++) { const p = o[i], q = o[(i + 1) % o.length], l = Math.hypot(q.x - p.x, q.y - p.y), n = Math.floor(l / 0.62); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; if (side !== 'under') pad(c, p.x + (q.x - p.x) * t - p.nx * 0.82, p.y + (q.y - p.y) * t - p.ny * 0.82, 0.4, 0.4); } }
+      const o = D.ring; for (let i = 0; i < o.length; i++) { const p = o[i], q = o[(i + 1) % o.length], l = Math.hypot(q.x - p.x, q.y - p.y), n = Math.floor(l / 0.62); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; if (side !== 'under') pad(c, p.x + (q.x - p.x) * t - p.nx * 0.82, p.y + (q.y - p.y) * t - p.ny * 0.82, 0.4, 0.4); } }
     }
     for (let i = 0; i < 26; i++) { c.beginPath(); c.arc(r() * w, r() * h, 0.32, 0, 7); c.fill(); } // round test points
     for (const q of holes) { c.fillStyle = '#0f0'; c.beginPath(); c.arc(px(q.x), py(q.y), q.r + 0.55, 0, 7); c.fill(); }
@@ -216,6 +217,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(milkyway22, {
+      mark: samwichBack(samwich.devices.milkyway22, '9 V 2.77 A'), cell: { brand: samwich.name, model: 'SB-22A', volts: 3.88, limit: 4.47, mah: 3700, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#0f2a26', '#2f6a5a', '#d8c9a8'], flowers: { seed: 26, colours: [['#e9d9b0', '#a07f45'], ['#7fb8a0', '#1f5344'], ['#f0b9a0', '#a85f48'], ['#cfe3d2', '#5f8f7a']] } }),
+    }),
     ...model(milkyway21ultra, {
       mark: samwichBack(samwich.devices.milkyway21ultra, '9 V 2.77 A'), cell: { brand: samwich.name, model: 'SB-21C', volts: 3.88, limit: 4.45, mah: 5000, light: true },
       wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#0c0d12', '#33343c', '#8f8a86'], flowers: { seed: 25, colours: [['#c9c4bd', '#5c5853'], ['#8b8f9c', '#33363f'], ['#a98f76', '#4c3d30'], ['#e6e1da', '#8a847c']] } }),

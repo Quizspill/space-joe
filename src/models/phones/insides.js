@@ -86,7 +86,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     if (C) { // screwed on instead: thin steel plates over the board, a black heat sheet over the battery with the coil under it, a paper label
       const holes = IN.screws.filter((s) => s.part === 'coil').map((s) => move(circle(0.75, 16), s.x, s.y)), inside = (o) => holes.filter((h) => { const b = [0, 1].map((i) => o.map((p) => p[i])); return h.every((q) => q.x > Math.min(...b[0]) && q.x < Math.max(...b[0]) && q.y > Math.min(...b[1]) && q.y < Math.max(...b[1])); });
       k.as('plates', () => { for (const o of C.plates) k.m('stiffener_steel').slab(roundPoly(o, 0.5, 4), C.z, C.z + 0.15, 0.04, { seg: 1, holes: inside(o) }); });
-      k.as('sheets', () => { k.m('graphite_sheet').slab(roundPoly(C.sheet, 1, 5), z, z + 0.08, 0.02, { seg: 1, holes: (C.sheetHoles ?? []).map(([u, v, q]) => move(circle(q, 32), u, v)) }); for (const o of C.films) k.m('graphite_sheet').slab(roundPoly(o, 1, 5), C.z + 0.14, C.z + 0.22, 0.02, { seg: 1 }); });
+      k.as('sheets', () => { k.m('graphite_sheet').slab(roundPoly(C.sheet, 1, 5), z, z + 0.08, 0.02, { seg: 1, holes: (C.sheetHoles ?? []).map(([u, v, q]) => move(circle(q, 32), u, v)) }); for (const o of C.films) k.m(C.filmMaterial ?? 'graphite_sheet').slab(roundPoly(o, 1, 5), C.z + 0.14, C.z + 0.22, 0.02, { seg: 1 }); for (const [u, v, w, h] of C.patches ?? []) k.box('graphite_sheet', w, h, C.z + 0.21, C.z + 0.25, { cx: u, cy: v, e: 0.01, r: 0.6 }); });
       k.as('paper', () => { if (Array.isArray(C.paper[0])) { k.m(C.paperMaterial ?? 'paper_blue').slab(roundPoly(C.paper, 0.4, 3), z + 0.07, z + 0.12, 0.01, { seg: 1 }); if (C.tag) { const [u, v, w, h, print] = C.tag; k.box(atlasOf(print), w, h, z + 0.07, z + 0.12, { cx: u, cy: v, e: 0.01, r: 0.8, uv: (a, b) => printUV(print, w, h)(a - u, b - v) }); } return; } const [px, py, w, h, hx, hy] = C.paper; k.m(C.paperMaterial ?? 'paper_blue').slab(move(roundRect(w, h, 1.6, 6), px, py), z + 0.07, z + 0.12, 0.01, { seg: 1, holes: hx === undefined ? [] : [move(roundRect(4.4, 3, 0.8, 6), hx, hy)] }); });
       k.as('springs', () => { for (const [u, v] of C.springs) k.in([u, v, C.z], { ry: 180 }, () => finger(k, 90, { h: 0.5, L: 1.8 })); });
     }
@@ -245,7 +245,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
 
   // ---------- cables that plug onto the board ----------
   for (const c of IN.cables) {
-    const s = [...P.board.sockets, ...IN.portFlex.sockets].find((v) => v.joint === c.joint), under = s.side === 'under', top = s.z ?? (under ? (P.board.stack ?? P.board).z[1] : P.board.z[0]), torn = has('torn_wire') && c.joint === (IN.tornCable ?? 'light_sensor'), end = [s.x, s.y, top + (under ? -0.86 : 0.86)], line = [...c.pts, end];
+    const s = [...P.board.sockets, ...IN.portFlex.sockets].find((v) => v.joint === c.joint), under = s.side === 'under' || s.side === 'inner', top = s.z ?? (under ? (P.board.stack ?? P.board).z[1] : P.board.z[0]), torn = has('torn_wire') && c.joint === (IN.tornCable ?? 'light_sensor'), end = [s.x, s.y, top + (under ? -0.86 : 0.86)], line = [...c.pts, end];
     unit({ joint: c.joint }, (k) => {
       if (!torn) return flex(k, line, c.w);
       const n = Math.max(1, Math.floor(line.length / 2)), a = line[n - 1], b = line[n], cut = a.map((v, i) => v + (b[i] - v) * 0.45), far = a.map((v, i) => v + (b[i] - v) * 0.6);
@@ -298,8 +298,9 @@ function antennaBlock(k, x, y, w, h, z0, z1) {
 // ---------- logic board ----------
 function buildBoard(P, { unit, has, variant }, slot = 'board') {
   const B = P.board, data = boardData(P);
-  const holes = B.holes.map((h) => move(circle(h.r, 28), h.x, h.y)), spare = P.variants.find((v) => v.id === variant) ?? P.variants[0];
+  const drill = (low) => B.holes.filter((h) => !low || !h.top).map((h) => move(circle(h.r, 28), h.x, h.y)), spare = P.variants.find((v) => v.id === variant) ?? P.variants[0];
   const pcb = (k, zTop, zLow, up, down, { outline, bounds: [x0, y0, x1, y1] } = data) => {
+    const holes = drill(outline === data.lower.outline && outline !== data.outline); // top: a hole through the upper board only
     const uv = (x, y) => [(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)], back = (x, y) => [(x1 - x) / (x1 - x0), (y - y0) / (y1 - y0)];
     k.m(B.edge ?? 'pcb_black').slab(outline, zLow, zTop, 0.02, { holes, seg: 1 });
     k.m(up).slab(offset(outline, -0.02), zTop - 0.01, zTop + 0.006, 0.003, { holes: holes.map((h) => offset(h, 0.02)), uv });
@@ -340,7 +341,7 @@ function buildBoard(P, { unit, has, variant }, slot = 'board') {
   if (stack) {
     unit({ slot: 'radio_board' }, (k) => {
       k.as('pcb', () => pcb(k, stack.z[0], stack.z[1], `${P.boardMaterial}_radio`, `${P.boardMaterial}_under`, data.lower));
-      k.as('wall', () => k.m('pcb_black').slab(offset(data.outline, -0.25), stack.z[0], B.z[1], 0.02, { seg: 1, holes: [inset(B.outline, 1.45)] })); // frame that joins the two boards
+      k.as('wall', () => k.m('pcb_black').slab(offset(data.ring, -0.25), stack.z[0], B.z[1], 0.02, { seg: 1, holes: [inset(stack.ring ?? B.outline, 1.45)] })); // frame that joins the two boards
     });
     face('radio', stack.z[0], { slot: 'radio_board' }); if (data.faces.under) face('under', stack.z[1], { slot: 'radio_board' }); // under: the screen side
   }

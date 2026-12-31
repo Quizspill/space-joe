@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as milkyway22 } from '../../models/phones/specs/milkyway22.js';
 import { spec as milkyway21ultra } from '../../models/phones/specs/milkyway21ultra.js';
 import { spec as milkyway21plus } from '../../models/phones/specs/milkyway21plus.js';
 import { spec as milkyway21 } from '../../models/phones/specs/milkyway21.js';
@@ -107,6 +108,15 @@ function sheet({ spec: P, colours, price, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_samwich_milkyway22', company: 'samwich', model: 'milkyway22', spec: milkyway22, year: 2022, weightG: 168, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 799, usedWorking: [150, 240], broken: [35, 90] }, chip: 'QUORK SD8G1', screen: { inches: 6.1, px: [1080, 2340], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide', '10 MP tele 3x'], front: '10 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 3700, volts: 3.88, fullVolts: 4.47, connection: 'ribbon', heldBy: 'strong glue' },
+    colours: { black: 'Black', white: 'White', green: 'Dark green', pink: 'Pink gold', graphite: 'Graphite', sky: 'Sky blue', violet: 'Violet', cream: 'Cream', purple: 'Light purple' },
+    look: 'Small, flat and even all round: a flat screen with thin equal borders and a small round camera hole at its top middle, and a flat matte glass back with a cut-out corner. The metal camera housing there wraps round the edge into the rim, with three equal lenses in a column; the lamp is a small round lens in the back beside it, with a tiny light sensor hole under it. Under the back lie a steel plate with pale blue foil and four dark pads, and a black heat sheet that reaches down over the loudspeaker. The main board is two boards on top of each other, and the motor sits in the loudspeaker cover.',
+    unverified: { 'screws.port': 'Drawn shorter than the real ones because they end in the middle plate.', 'screws.wave_left': 'Length of the side aerial screws is a guess.', 'camera height': 'How far the housing stands out is judged from pictures.', vibration_motor: 'Our sources say it is built into the loudspeaker cover; its exact spot and that it can be lifted out are our guess.', colours: 'Colour shades are judged from pictures.', frame: 'The real rim is cut lower where the camera housing sits; ours runs on under it. The small window for the side aerial in the rim is left out.', price: 'START VALUE.' },
+    sources: { specs: ['S245', 'S246'], board: ['S247', 'S248'], battery: ['S249'], portBoard: ['S250'], motor: ['S251'] },
+  }),
   sheet({
     id: 'phn_samwich_milkyway21ultra', company: 'samwich', model: 'milkyway21ultra', spec: milkyway21ultra, year: 2021, weightG: 227, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 1199, usedWorking: [220, 330], broken: [55, 125] }, chip: 'QUORK SD88G', screen: { inches: 6.8, px: [1440, 3200], hz: 120, kind: 'OLED' }, cameras: { rear: ['108 MP main', '12 MP ultrawide', '10 MP tele 3x', '10 MP folded zoom 10x', 'laser distance meter'], front: '40 MP' },

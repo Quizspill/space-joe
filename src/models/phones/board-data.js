@@ -12,11 +12,11 @@ const cache = new Map();
 /** { outline, bounds: [x0, y0, x1, y1], faces: { front|inner|radio|under: { chips, cans, sockets, coils, tiny: [[size, x, y, angle, kind]], margin } } } */
 export function boardData(spec) {
   if (cache.has(spec.id)) return cache.get(spec.id);
-  const B = spec.board, outline = roundPoly(B.outline, 0.8, 4), faces = {}, lower = B.stack?.outline ? roundPoly(B.stack.outline, 0.8, 4) : outline, top = B.sockets.filter((s) => !s.side), low = B.sockets.filter((s) => s.side === 'under');
+  const B = spec.board, outline = roundPoly(B.outline, 0.8, 4), faces = {}, lower = B.stack?.outline ? roundPoly(B.stack.outline, 0.8, 4) : outline, frame = B.stack?.ring ? roundPoly(B.stack.ring, 0.8, 4) : outline, top = B.sockets.filter((s) => !s.side), low = B.sockets.filter((s) => s.side === 'under');
   if (low.length && B.stack && !B.faces.under) faces.under = { chips: [], sockets: low, tiny: [] }; // screen side of the lower board
-  const socketsOn = (side) => (side === 'front' ? top : side === (B.stack ? 'under' : 'inner') ? low : side === 'radio' ? B.sockets.filter((s) => s.side === 'low') : []); // low: on the part of the lower board that shows past the upper one
+  const socketsOn = (side) => (side === 'front' ? top : side === (B.stack ? 'under' : 'inner') ? low : B.sockets.filter((s) => s.side === (side === 'radio' ? 'low' : side))); // inner: under a part of the upper board that shows past the lower one; low: on the part of the lower board that shows past the upper one
   for (const [side, face] of Object.entries(B.faces)) {
-    const deep = side === 'radio' || side === 'under', own = deep ? lower : outline, ring = B.stack && side !== 'front' && side !== 'under', margin = ring && own === outline ? 1.75 : 0.45, blocks = [], X = own.map((p) => p.x), Y = own.map((p) => p.y); // stack.outline: the lower board reaches past the upper one
+    const deep = side === 'radio' || side === 'under', own = deep ? lower : outline, ring = B.stack && side !== 'front' && side !== 'under', margin = ring && own === frame ? 1.75 : 0.45, blocks = [], X = own.map((p) => p.x), Y = own.map((p) => p.y); // stack.outline: the lower board reaches past the upper one
     const block = (x, y, w, h, grow = 0.25) => blocks.push([x - w / 2 - grow, y - h / 2 - grow, x + w / 2 + grow, y + h / 2 + grow]);
     for (const c of face.chips ?? []) block(c.x, c.y, c.w, c.h);
     for (const c of face.coils ?? []) block(c.x, c.y, ...turned(c.a, c.w + 0.3, c.h));
@@ -26,7 +26,7 @@ export function boardData(spec) {
     for (const h of B.holes) block(h.x, h.y, 2 * h.r + 1.1, 2 * h.r + 1.1, 0.1);
     for (const [x0, y0, x1, y1] of face.keep ?? []) blocks.push([x0, y0, x1, y1]);
     const free = (x, y, w, h) => !blocks.some((b) => x + w / 2 > b[0] && x - w / 2 < b[2] && y + h / 2 > b[1] && y - h / 2 < b[3])
-      && [[-1, -1], [1, -1], [1, 1], [-1, 1]].every(([i, j]) => { const u = x + i * w / 2, v = y + j * h / 2; return inPoly(own, u, v) && nearEdge(own, u, v) > margin && (!ring || nearEdge(outline, u, v) > 1.75); });
+      && [[-1, -1], [1, -1], [1, 1], [-1, 1]].every(([i, j]) => { const u = x + i * w / 2, v = y + j * h / 2; return inPoly(own, u, v) && nearEdge(own, u, v) > margin && (!ring || nearEdge(frame, u, v) > 1.75); });
     // small parts stand in short, straight rows of one kind, like on a real board
     const r = rng(B.seed * 31 + side.length * 7 + side.charCodeAt(0)), tiny = [], cw = 2.7, ch = 2.1;
     for (let y = Math.min(...Y); y < Math.max(...Y); y += ch) for (let x = Math.min(...X); x < Math.max(...X); x += cw) {
@@ -41,7 +41,7 @@ export function boardData(spec) {
     }
     faces[side] = { ...face, sockets: socketsOn(side), tiny, margin };
   }
-  const box = (o) => { const u = o.map((p) => p.x), v = o.map((p) => p.y); return [Math.min(...u), Math.min(...v), Math.max(...u), Math.max(...v)]; }, out = { outline, bounds: box(outline), faces, lower: { outline: lower, bounds: box(lower) } };
+  const box = (o) => { const u = o.map((p) => p.x), v = o.map((p) => p.y); return [Math.min(...u), Math.min(...v), Math.max(...u), Math.max(...v)]; }, out = { outline, bounds: box(outline), faces, ring: frame, lower: { outline: lower, bounds: box(lower) } };
   cache.set(spec.id, out);
   return out;
 }

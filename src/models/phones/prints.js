@@ -43,6 +43,8 @@ export const PRINTS = [
   ['RIMECO', 'LP5 16GB', 'R16G-5500', '2004 KTB'], ['ZOOM 100X'], ['COIL R05'],
   // Milkyway 21 family
   ['QUORK', 'SD88G', 'JE036GMX', '101'], ['M50'], ['NA21', 'E1D'],
+  // Milkyway 22 family
+  ['QUORK', 'SD8G1', 'JE148GMY', '102'], ['NA22', 'D2A'], ['H22', 'M0'],
 ];
 function indexOf(print) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0;
