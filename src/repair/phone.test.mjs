@@ -13,6 +13,7 @@ for (const sheet of Object.keys(sheets).filter((id) => id.startsWith('phn_'))) f
   repair.newGame(1);
   const needs = { cracked_back: 'back_glass', worn_buttons: 'buttons_right' }[fault];
   if (needs && !planOf(sheet).parts[needs]) continue;
+  if (fault === 'bad_port' && planOf(sheet).parts.port.bond?.kind === 'solder') continue; // soldered to the board: needs hot air
   assert.ok(repair.phoneJob(sheet, [fault]));
   assert.equal(works(r(), r().devices.phone, repair.tuning), false, `${sheet} ${fault}: handing it back as it is must not pay`);
   repair.toBench('phone');
@@ -62,14 +63,14 @@ for (const sheet of Object.keys(sheets).filter((id) => id.startsWith('phn_'))) {
   const out = () => Object.entries(d.slots).filter(([slot, s]) => slot !== plan.root && s.state !== 'attached').map(([slot]) => slot);
 
   // letting go half way through a pry goes on prying, not gluing it back
-  const lid = { slot: 'back_glass' };
+  const lid = { slot: plan.parts.back_glass ? 'back_glass' : 'screen' }; // some open from the front
   for (const hole of Object.keys(plan.holes).filter((h) => h.startsWith('bottom'))) hold({ hole }, 'out');
   assert.ok(hand.start(lid).ok);
-  for (let t = 0; t < 30 && d.slots.back_glass.points.every((p) => p >= 0.5); t += 0.025) { game.step(0.025); hand.update(0.025); }
+  for (let t = 0; t < 30 && d.slots[lid.slot].points.every((p) => p >= 0.5); t += 0.025) { game.step(0.025); hand.update(0.025); }
   hand.letGo();
   assert.equal(hand.look(lid).action, 'pry', `${sheet}: half pried stays prying`);
   all('out');
-  for (const slot of ['back_glass', 'screen', 'battery', 'board', 'rear_camera']) assert.ok(out().includes(slot), `${sheet}: the ${slot} comes out (out: ${out()})`);
+  for (const slot of ['back_glass', 'screen', 'battery', 'board', 'rear_camera'].filter((s) => plan.parts[s])) assert.ok(out().includes(slot), `${sheet}: the ${slot} comes out (out: ${out()})`);
   all('in');
   assert.deepEqual(out(), [], `${sheet}: everything goes back`);
   assert.deepEqual(Object.entries(d.holes).filter(([, h]) => h.screw === null || h.turned > 0).map(([h]) => h), [], `${sheet}: every screw is back`);

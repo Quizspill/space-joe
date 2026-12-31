@@ -12,6 +12,14 @@ export const names = {
 
   // Companies that make things
   companies: {
+    askalot: { // phones, from the company behind the search box everybody asks
+      name: 'Askalot',
+      madeIn: 'Made by Askalot',
+      devices: {
+        bitmap6: { name: 'Askalot Bitmap 6', short: 'Bitmap 6', modelNumber: 'AB-06A' },
+        bitmap5: { name: 'Askalot Bitmap 5', short: 'Bitmap 5', modelNumber: 'AB-05A' },
+      },
+    },
     samwich: { // phones, the big rival of Mango
       name: 'Samwich',
       madeIn: 'Made by Samwich Electronics',

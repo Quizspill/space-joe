@@ -1,7 +1,7 @@
 // Prints on the chips of all phones: one shared atlas, 8 x 8 cells, cell 0 blank. Every part number here is invented.
 // PRINTS grows at the end only. UVs keep real proportions: a cell is a square whose side equals the chip's longest side.
 const SHEET = 64; // labels on one texture
-export const PRINT_ATLASES = ['phone_chip', 'phone_chip_2'];
+export const PRINT_ATLASES = ['phone_chip', 'phone_chip_2', 'phone_chip_3'];
 export const PRINTS = [
   '',
   // memory (RAM): maker code, size, speed
@@ -50,6 +50,10 @@ export const PRINTS = [
   ['QUORK', 'SD8G3', 'KA307GMZ', '104'],
   // Milkyway 25
   ['QUORK', 'SD8E', 'KD418GMZ', '101'],
+  // Bitmap 5
+  ['QUORK', 'SD76G', 'JE033GMW', '001'], ['RIMECO', 'LP4X 8GB', 'R8X-4266', '2034 KTB'], ['ASP-5', 'L 8R', '2036'], ['AVM-5', '0.12A'], ['AFR-5', '2033'],
+  // Bitmap 6
+  ['CRUNCH', 'G1', 'AQ1-21', '2131'], ['RIMECO', 'LP5 8GB', 'R8G-6400', '2129 KTB'], ['GAB 5G-1', 'M51', '2129'], ['WAVY', 'W6E+', 'WY2-20'], ['ASP-6', 'L 8R', '2140'], ['AVM-6', '0.17A'], ['PMX-G1', '7759'],
 ];
 function indexOf(print) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0;

@@ -25,6 +25,8 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Askalot Bitmap 6 | 2021 | $599 | $110 to $170 | $30 to $65 | 74.8 x 158.6 x 8.9 mm | 4614 mAh | 128, 256 GB |
+| Askalot Bitmap 5 | 2020 | $699 | $90 to $140 | $25 to $55 | 70.4 x 144.7 x 8 mm | 4080 mAh | 128 GB |
 | Samwich Milkyway 26 Ultra | 2026 | $1300 | $720 to $950 | $190 to $400 | 78.1 x 163.6 x 7.9 mm | 5000 mAh | 256, 512, 1024 GB |
 | Samwich Milkyway 26 Plus | 2026 | $1100 | $580 to $760 | $150 to $300 | 75.8 x 158.4 x 7.3 mm | 4900 mAh | 256, 512 GB |
 | Samwich Milkyway 26 | 2026 | $900 | $480 to $640 | $130 to $260 | 71.7 x 149.6 x 7.2 mm | 4300 mAh | 128, 256 GB |
@@ -102,6 +104,30 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Askalot Bitmap 6 (2021, model AB-06A)
+
+A tall, square-cut phone with a black glass bar for the cameras that runs across the whole back, from one edge to the other, and stands out about two millimetres. The back glass has two colours: a small strip above the bar and the big panel below it. The metal frame is dark and dull on every colour. Two lenses sit on the left of the bar and a lamp on the right. The front is flat with a small camera hole in the middle at the top. Under the screen a long silver-grey cover runs down the left side, a black battery with a yellow taped end lies beside it, and a wide steel-topped sound box fills the bottom around the charge port. The fingerprint reader is a green square glued to the back of the screen.
+
+- **Outside:** 74.8 x 158.6 x 8.9 mm, 207 g, USB-C, IP68. Colours: Stormy black, Pale sea green, Kind of coral.
+- **Screen:** 6.4 inch OLED, 1080 x 2400, 90 Hz. **Cameras:** 50 MP main, 12 MP ultrawide; front 8 MP.
+- **Chip:** CRUNCH G1, 8 GB RAM. **Battery:** Li-ion pouch, 4614 mAh, 3.86 V (full 4.44 V), held by glue at the top and bottom end.
+- **Opens from:** the front. **Screws:** 8 x TRI0 4.8 mm (long metal cover over the board); 1 x TRI0 2.4 mm (long metal cover over the board); 2 x TRI0 4.8 mm (strap over the charge port); 3 x TRI0 4.8 mm (loudspeaker box across the bottom); 2 x TRI0 4.8 mm (rear cameras); 2 x TRI0 3.6 mm (ear speaker); 1 x TRI0 4 mm (metal filler bar at the top).
+- **Parts:** Metal frame with middle plate $3.5-9; Screen with fingerprint reader behind it $22-46; Screen seal $0-0; Two-colour back glass with camera bar $5.5-13; Long metal cover over the board $0.5-1.5; Metal filler bar at the top $0-0.5; Strap over the charge port $0-0.5; Battery $4.5-11; Rear cameras $9-20; Front camera $3.5-7.5; Ear speaker $1-3.5; Loudspeaker box across the bottom $1-3.5; Vibration motor $1-2; Charge port $1-3.5; Wireless charging coil $1-3.5; Right button strip $0.5-2; SIM tray $0.5-1; SIM reader $0.5-1; Main board $22-44; Steel shield over the main chips $0-0.5; Memory (RAM) chip $3.5-6.5; Storage chip $3.5-9; Power chip $1-3.5; Charging chip $0.5-1.5.
+- **UNVERIFIED:** board.inner: No photo of the hidden side of the board was found; the shields there are laid out by us. board.chips: Which chip sits under which shield is our reading. vibration_motor: Its place under the lower end of the board is read from the shape of the body. buttons plug: Where the side key cable plugs in is our reading. black heat sheets: The thin black sheets over the cover and the battery are left out. camera height: The bar height comes from one published thickness with the bar. colours: Colour shades are judged from pictures. price: START VALUE.
+- **Sources:** specs S339; teardown S340 S341 S342; parts S343; outside S339 S343; board S341 S342
+
+## Askalot Bitmap 5 (2020, model AB-05A)
+
+A small, light phone. The body is one piece of metal, painted dull and slightly rough all over, so there is no glass back to break. Two lenses side by side under a black square window in the corner, a lamp above them, and a round dish for the finger in the middle of the back. The front is one flat sheet with an even dark rim and a small camera hole at the top left; there is no slit for the ear speaker. Under the screen a long pale steel cover runs down the left side, and a silver battery with a yellow taped end fills the rest. One C-shaped black board lies around the battery and carries the charge port. The fingerprint reader shows as a yellow disc on a winding amber cable.
+
+- **Outside:** 70.4 x 144.7 x 8 mm, 151 g, USB-C, IP68. Colours: Plain black, Kinda sage.
+- **Screen:** 6 inch OLED, 1080 x 2340, 90 Hz. **Cameras:** 12.2 MP main, 16 MP ultrawide; front 8 MP.
+- **Chip:** QUORK SD76G, 8 GB RAM. **Battery:** Li-ion pouch, 4080 mAh, 3.87 V (full 4.45 V), held by tape with two pull tabs.
+- **Opens from:** the front. **Screws:** 8 x TRI0 4.6 mm (long steel cover); 2 x TRI0 4.6 mm (strap over the charge port); 2 x TRI0 2.9 mm (main board); 1 x TRI0 4.1 mm (rear cameras).
+- **Parts:** Painted metal body with camera window $7-18; Screen with display $18-38; Screen seal $0-0; Long steel cover $0.5-1.5; Strap over the charge port $0-0.5; Battery $3.5-9; Rear cameras $7-16; Front camera $2.5-6.5; Ear speaker that shakes the screen $1-2.5; Loudspeaker $1-2.5; Round vibration motor $0.5-1.5; Charge port $1-2.5; Fast-radio aerial, right side, with its long cable $0.5-2; Fast-radio aerial at the top, with its long cable $0.5-2; Wireless charging coil under a black sheet $1-2.5; Fingerprint reader with side key cable $3.5-9; SIM tray $0.5-1; SIM reader $0.5-1; Main board $18-36; Steel shield over the main chips $0-0.5; Memory (RAM) chip $2.5-5.5; Storage chip $2.5-7; Power chip $1-2.5; Charging chip $0.5-1.5.
+- **UNVERIFIED:** board.inner: The shields on the back of the board are placed from one slanted photo; what lies under and between them is laid out by us. board.chips: Which chip sits under which shield is our reading. screw at the top left: The board screw and the cover screw there are drawn a little further apart than in the real phone. screen plug clip: The small clip over the screen plug is left out. loudspeaker: How it is held is not described; drawn with light glue. camera height: How far the camera window stands out is judged from pictures. colours: Colour shades are judged from pictures. price: START VALUE.
+- **Sources:** specs S336; teardown S337; parts S338; outside S337 S338; board S337 S338
 
 ## Samwich Milkyway 26 Ultra (2026, model SW-26C)
 
@@ -1044,3 +1070,11 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S333 | largest top model of 2026 from the big rival: teardown: order of taking apart, battery wrap, repair score | https://www.ifixit.com/News/116328 |
 | S334 | largest top model of 2026 from the big rival: teardown: two battery cables of 30 W each, battery label, battery and board from behind; stills | https://9to5google.com/2026/03/24/galaxy-s26-ultra-teardown-easy-battery-repairs-parts/ |
 | S335 | largest top model of 2026 from the big rival: teardown: all parts from above, main board from both sides | https://www.phonerepairguru.com/news/68cifi6wxndxpwqy4rkddervtaxfw2 |
+| S336 | small top model of 2020 from the search company: size, weight, screen, battery, cameras, memory, colours; read through a web search | https://www.gsmarena.com/google_pixel_5-10386.php |
+| S337 | small top model of 2020 from the search company: main board repair guide: order of taking apart, all screws with lengths, photos from above, straightened and measured | https://www.ifixit.com/Guide/Google+Pixel+5+Motherboard+Replacement/140529 |
+| S338 | small top model of 2020 from the search company: spare parts one by one: body, board from both sides, fingerprint reader with cable, cameras, screen from behind, loudspeaker, battery, aerials; photos | https://2repair.parts/ |
+| S339 | top model of 2021 from the search company: size, weight, screen, battery, cameras, memory; read through a web search | https://www.gsmarena.com/google_pixel_6-11037.php |
+| S340 | top model of 2021 from the search company: battery repair guide: order of taking apart, cover screws, photos from above, measured | https://www.ifixit.com/Guide/Google+Pixel+6+Battery+Replacement/148798 |
+| S341 | top model of 2021 from the search company: loudspeaker repair guide: screws and the board under the sound box | https://www.ifixit.com/Guide/Google+Pixel+6+Loudspeaker+Replacement/148961 |
+| S342 | top model of 2021 from the search company: rear camera repair guide: screws, plugs and the top of the board | https://www.ifixit.com/Guide/Google+Pixel+6+Rear+Camera+Replacement/148959 |
+| S343 | top model of 2021 from the search company: spare parts one by one: body with back glass, screen from behind, cover, cameras, loudspeaker, battery; photos | https://2repair.parts/category/google-pixel-6-907 |

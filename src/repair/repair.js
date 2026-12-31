@@ -193,7 +193,8 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       const dev = buildDevice(r, id, sheet, null, pick(sheets[sheet].variants.filter((v) => v.kind === 'colour')).id);
       dev.role = 'customer';
       const unit = (slot) => dev.slots[slot] && r.units[dev.slots[slot].unit];
-      faults ??= [pick(Object.keys(PHONE_JOBS).filter((f) => PHONE_JOBS[f].fits(unit)))];
+      const soldered = (slot) => planFor(dev).parts[slot]?.bond?.kind === 'solder'; // no hot air yet: such a part is never the one to swap
+      faults ??= [pick(Object.keys(PHONE_JOBS).filter((f) => PHONE_JOBS[f].fits(unit) && !(PHONE_JOBS[f].swap && soldered(PHONE_JOBS[f].at))))];
       for (const type of faults) {
         const { at, swap, apply } = PHONE_JOBS[type];
         apply(dev, unit);

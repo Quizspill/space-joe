@@ -1,6 +1,7 @@
 // Which finished 3D model belongs to which speaker sheet, and which model part is which part, screw or plug of the repair rules.
 // Points in millimetres in the model's own space. A new speaker = one entry here; add its id to readySpeakers when shell and insides fit.
 import { names } from '../data/names.js';
+import { phones } from '../data/devices/phones.js';
 
 /** Sheet ids whose shell AND insides are finished and fit together. Only these can turn up in a new game. */
 export const readySpeakers = ['spk_square_loop', 'spk_nibble2', 'spk_loudbar_pint', 'spk_big_puck'];
@@ -58,14 +59,14 @@ function fitted({ shell, inner, build, insides, FAULTS, slotOf, up, out }) {
 const slotFrom = (list) => (name) => list.find((p) => isPiece(name, p.name))?.sheetId ?? 'case';
 
 export const speakerModels = {
-  ...Object.fromEntries(['mango', 'samwich'].flatMap((maker) => Object.entries(names.companies[maker].devices).map(([model, named]) => [`phn_${maker}_${model}`, {
-    label: named.short,
+  ...Object.fromEntries(phones.map(({ id, company, model }) => [id, {
+    label: names.companies[company].devices[model].short,
     async load() {
       const [{ phoneWorldModel }, { spec }] = await Promise.all([import('../models/phones/repair-plan.js'), import(`../models/phones/specs/${model}.js`)]);
       const world = phoneWorldModel(spec); // mid: without solder crumbs too small to see, half the triangles
       return { ...world, build: (o) => world.build({ ...o, mid: true }), revisions: {}, spin: world.up[2] < 0 ? Math.PI : 0 }; // a phone that lies on its face has to be turned round // the bottom edge, with its two screws, towards him
     },
-  }]))),
+  }])),
   spk_nibble2: {
     label: names.companies.jabble.devices.nibble2.short,
     async load() {
