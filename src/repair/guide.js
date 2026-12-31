@@ -253,13 +253,17 @@ function* repairs(r, T, dev) {
     else yield* open(r, T, dev, slot, `The ${name} sits crooked. `);
   }
 }
-const PHONE_PARTS = { battery: ['The battery is bad. ', 'new battery'], back_glass: ['The back glass is cracked. ', 'new back glass'], screen: ['The screen is cracked. ', 'new screen'] };
+const PHONE_PARTS = {
+  back_glass: ['The back glass is cracked. ', 'new back glass'], screen: ['The screen is broken. ', 'new screen'], battery: ['The battery is bad. ', 'new battery'],
+  rear_camera: ['The camera lens is cracked. ', 'new camera'], loudspeaker: ['The speaker is blown. ', 'new speaker'], port: ['The charging port is broken. ', 'new charging port'],
+  buttons_right: ['The side button is worn out. ', 'new button strip'],
+};
 
 /** A neighbour's phone: a new part for each bad one (out of its box, no donor needed), then the same as a speaker. */
 function* phoneSteps(r, T, dev) {
   for (const [slot, [why, fresh]] of Object.entries(PHONE_PARTS)) {
     const u = unitIn(r, dev, slot);
-    if (!u || (good(u) && !u.cracks)) continue;
+    if (!u || (good(u) && !u.cracks && !dev.truth.some((f) => f.swap && f.at === slot))) continue;
     if (dev.slots[slot].state !== 'removed') yield* take(r, T, dev, slot, why);
     else yield { fresh: slot, name: `a ${fresh}`, say: `The old one is out. Now get a ${fresh}` };
   }

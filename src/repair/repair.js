@@ -13,13 +13,19 @@ import { repairTuning } from './tuning.js';
 const no = (reason, say) => ({ ok: false, reason, say });
 const RISK_FREE = { danger: 0, tint: 0, risk: null, feel: null, progress: 0, drift: { x: 0, y: 0 }, events: [] };
 
-// What can be wrong with a neighbour's phone, and what they say about it. More kinds come later.
-const cracked = (slot, says) => ({ at: slot, says, fits: (unit) => !!unit(slot), apply: (dev, unit) => { unit(slot).cracks = 2; } });
+// What can be wrong with a neighbour's phone, and what they say about it. swap: only a new part cures it.
+const part = (slot, says, apply = () => {}) => ({ at: slot, says, swap: true, fits: (unit) => !!unit(slot), apply: (dev, unit) => apply(unit(slot)) });
 const PHONE_JOBS = {
-  swollen_battery: { at: 'battery', says: ['It does not close properly any more. Is that bad?', 'The back is bulging.'], fits: () => true, apply: (dev, unit) => Object.assign(unit('battery'), { swollen: 0.7, health: 0.4 }) },
-  dead_battery: { at: 'battery', says: ['It is flat by lunch, even after a whole night on the charger.'], fits: () => true, apply: (dev, unit) => Object.assign(unit('battery'), { health: 0.3 }) },
-  cracked_back: cracked('back_glass', ['I dropped it on the drive. The back is all cracked.']),
-  cracked_screen: cracked('screen', ['It slid off the table. The screen is cracked.']),
+  swollen_battery: part('battery', ['It does not close properly any more. Is that bad?', 'The back is bulging.'], (u) => Object.assign(u, { swollen: 0.7, health: 0.4 })),
+  dead_battery: part('battery', ['It is flat by lunch, even after a whole night on the charger.'], (u) => { u.health = 0.3; }),
+  cracked_back: part('back_glass', ['I dropped it on the drive. The back is all cracked.'], (u) => { u.cracks = 2; }),
+  cracked_screen: part('screen', ['It slid off the table. The screen is cracked.'], (u) => { u.cracks = 2; }),
+  bad_display: part('screen', ['There are lines across the screen since it fell.']),
+  dead_display: part('screen', ['It rings, but the screen stays black.']),
+  cracked_lens: part('rear_camera', ['My photos have a blur right through them.']),
+  blown_speaker: part('loudspeaker', ['Music crackles. It sounds awful.']),
+  bad_port: part('port', ['It only charges if I hold the cable just so.']),
+  worn_buttons: part('buttons_right', ['The button on the side does nothing.']),
   port_dirt: { at: 'port', says: ['It will not charge. The cable does not go in properly.'], fits: (unit) => !!unit('port'), apply: (dev, unit) => { unit('port').dirt = 0.8; } },
   loose_plug: { at: 'battery', says: ['I dropped it and now it will not switch on.'], fits: () => true, apply: (dev) => { dev.joints.battery.seat = 0.3; } },
 };
@@ -181,7 +187,11 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       dev.role = 'customer';
       const unit = (slot) => dev.slots[slot] && r.units[dev.slots[slot].unit];
       faults ??= [pick(Object.keys(PHONE_JOBS).filter((f) => PHONE_JOBS[f].fits(unit)))];
-      for (const type of faults) { PHONE_JOBS[type].apply(dev, unit); dev.truth.push({ type, at: PHONE_JOBS[type].at }); }
+      for (const type of faults) {
+        const { at, swap, apply } = PHONE_JOBS[type];
+        apply(dev, unit);
+        dev.truth.push({ type, at, ...(swap && { swap }) });
+      }
       dev.complaint = pick(PHONE_JOBS[faults[0]]?.says ?? ['']);
       return true;
     },
@@ -194,6 +204,7 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       const old = r.units[s.unit];
       r.units[s.unit] = newUnit(old.type, old.sheet, old.revision, 'shop');
       s.broken.fill(false);
+      dev.truth = dev.truth.filter((f) => !(f.swap && f.at === slot));
       dev.damage = dev.damage.filter((d) => d.at !== slot); // what he broke on the old part left with it
       return { ok: true };
     },

@@ -1,6 +1,6 @@
 // node src/repair/phone.test.mjs    Every phone job ends paid, and every phone comes fully apart and goes back together, with the one-button hand.
 import assert from 'node:assert/strict';
-import { planFor } from './device.js';
+import { planFor, works } from './device.js';
 import { checkRepairState } from './save.js';
 import { createHand } from './hand.js';
 import { nextStep } from './guide.js';
@@ -8,11 +8,13 @@ import { planOf, sheets } from './mechanics.js';
 import { setup } from './robot.mjs';
 
 // Every job every model can arrive with: the guide alone leads to a phone that works, goes back and is paid for. Then the next one comes.
-for (const sheet of Object.keys(sheets).filter((id) => id.startsWith('phn_'))) for (const fault of ['swollen_battery', 'dead_battery', 'cracked_back', 'cracked_screen', 'port_dirt', 'loose_plug']) {
+for (const sheet of Object.keys(sheets).filter((id) => id.startsWith('phn_'))) for (const fault of ['swollen_battery', 'dead_battery', 'cracked_back', 'cracked_screen', 'bad_display', 'dead_display', 'cracked_lens', 'blown_speaker', 'bad_port', 'worn_buttons', 'port_dirt', 'loose_plug']) {
   const { game, repair } = setup(1), r = () => game.state.repair;
   repair.newGame(1);
-  if (fault === 'cracked_back' && !planOf(sheet).parts.back_glass) continue;
+  const needs = { cracked_back: 'back_glass', worn_buttons: 'buttons_right' }[fault];
+  if (needs && !planOf(sheet).parts[needs]) continue;
   assert.ok(repair.phoneJob(sheet, [fault]));
+  assert.equal(works(r(), r().devices.phone, repair.tuning), false, `${sheet} ${fault}: handing it back as it is must not pay`);
   repair.toBench('phone');
   const hand = createHand(repair, r), dev = () => r().devices.phone, said = [];
   for (let i = 0; i < 400 && !nextStep(r(), repair.tuning).job; i++) {
