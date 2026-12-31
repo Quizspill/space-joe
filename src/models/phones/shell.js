@@ -264,6 +264,9 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     const solid = P.back.solid, finger = P.inside.finger; // solid: the whole body with its back is one painted piece, no glass comes off; finger: a round fingerprint reader in a hole of that back
     if (solid) {
       metal.push(new Mesh().slab(offset(body(), -F.back.soft), FLOOR + 0.1 - D / 2, 0, 0.004, { holes: [...through.map((h) => h.hole), ...(X.mic?.flat ? [move(round(X.mic.r, 32), X.mic.x, C.y + X.mic.y)] : []), ...(finger ? [move(round(finger.r, 96), -finger.x, finger.y)] : []), ...(P.back.dots?.at ?? []).map((x) => move(round(P.back.dots.r, 40), x, P.back.dots.y))], uv }).part('case_back', P.back.material, { position: [0, 0, -D / 2], rotation: FACE.back }));
+      if (P.back.trace) { const { d, w, y } = P.back.trace, m = new Mesh(); // aerial line let into the back, following the rounded corners
+        for (const s of [1, -1]) { const line = (e) => { const o = offset(body(), -e), i = o.findIndex((p, j) => p.y * s > y && o.at(j - 1).y * s <= y); const c = [...o.slice(i), ...o.slice(0, i)].filter((p) => p.y * s > y), end = (p) => ({ ...p, y: p.y - s * 0.02, nx: 0, ny: -s, end: true }); return [end(c[0]), ...c, end(c.at(-1))]; }; const o = line(d), q = line(d + w).reverse().map((p) => (p.end ? p : { ...p, nx: -p.nx, ny: -p.ny })); m.slab([...o, ...q], -0.1, 0.012, 0.004, { seg: 1 }); }
+        parts.push(...at({ slot: 'case' }, [m.part('back_trace', 'phone_band', { position: [0, 0, -D / 2], rotation: FACE.back })])); }
       if (P.back.dots) { const { at: spots, y, r } = P.back.dots, m = new Mesh(); for (const x of spots) m.slab(move(round(r - 0.03, 40), x, y), -0.3, -0.03, 0.06, { seg: 2 }); parts.push(...at({ slot: 'dock' }, [m.part('dock_dots', 'contact_gold', { position: [0, 0, -D / 2], rotation: FACE.back })])); }
       if (finger) { // shallow dish with a fine bright rim
         const r = finger.r - 0.06, m = new Mesh(), pose = { position: [finger.x, finger.y, -D / 2], rotation: FACE.back };
@@ -290,6 +293,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     const rim = -D / 2 - HI + 0.04, hug = new Path(-G, LOW).line(-G, F.lip + rim).line(-F.inset, F.lip + rim).arc('d', 0, F.flat + rim, n(10, 3)).line(0, -edge).arc('z', -edge, 0, n(12, 4)); // wrapped: the edge lies on the frame's rounded lip, a plug fits inside it
     const over = new Path(-F.inset, LIP).arc('d', 0, F.flat - F.lip + LIP, n(10, 3)).line(0, -edge).arc('z', -edge, 0, n(12, 4));
     const bores = onIsland.map((l) => move(form(l, -1.22, 96), l.x, l.y ?? 0));
+    if (C.rim) metal.push(new Mesh().slab(offset(shape, 0.5), -HI - 0.1, -0.12, 0.14, { seg: 3, holes: [offset(shape, -0.03)] }).part('camera_rim', 'phone_button', place(0, 0))); // bright metal ring around the glass
     const mouths = wells.map((h) => offset(h.outline, 0.06)), bump = wrap ? wrapped(...wrapArcs(wrap, 0).map((o) => move(o, 0, -C.y)), hug, LOW, 0, topUV, mouths, bores) : new Mesh().loft(shape, C.hug ? over : base, { uv: topUV });
     if (C.hug) for (let j = 0; j < bump.p.length; j += 3) if (bump.p[j + 2] < LIP) { // only the ends reach down, the long sides stop in the glass
       const s = Math.max(0.04, Math.min(1, (Math.abs(bump.p[j]) - W / 2 + F.inset) / F.inset)), N = [bump.n[j], bump.n[j + 1], bump.n[j + 2] / s], l = Math.hypot(...N);

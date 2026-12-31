@@ -38,6 +38,18 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
   }); };
 
   // ---------- chassis: belongs to the case ----------
+  const lamps = (k) => { // lamp of the rear cameras and the depth sensor: part of the body, or (lamp: true) a piece of their own on one cable
+    if (IN.depthSensor) k.as('depth_sensor', () => { const { x, y, w, h, z = Z.plate[1] } = IN.depthSensor; k.in([x, y, z], {}, () => {
+      if (BACK) { // its face: black window with a sender and a receiver above each other
+        k.box('stiffener_steel', w + 5, h - 3, 0, 0.3, { cx: 2, e: 0.04, r: 0.5 }).box('shield_can', w, h, 0.2, 3.5, { e: 0.2, r: 0.8, n: 4 }).box('display_border', w - 2.6, h - 1.4, 3.4, 3.8, { e: 0.08, r: 1.2, n: 4 });
+        for (const s of [1, -1]) k.in([0, s * h * 0.2, 3.8], {}, () => k.turn('port_insert', [[0, 0], [1.7, 0], [1.7, 0.25], [1.2, 0.25], [1.1, 0.1], [0, 0.1]], 32).turn('lens_glass', [[0, 0.09], [1.05, 0.09], [1.05, 0.12], [0.6, 0.28], [0, 0.34]], 32));
+        k.box('flex_black', 5, 2.4, 0.3, 0.45, { cx: w / 2 + 3, e: 0.02 }); return;
+      } // else its back: folded can with a code sticker and its cable
+      k.box('port_insert', w - 1, h - 1, -0.02, 0.4, { e: 0.05, r: 0.4 }).box('shield_can', w, h, 0.3, 1.5, { e: 0.15, r: 0.6, n: 4 }).box(atlasOf('MDS-15'), 4, 3.4, 1.49, 1.55, { e: 0.01, r: 0.3, uv: printUV('MDS-15', 4, 3.4) }).box('flex_black', 5, 2.4, 0.25, 0.4, { cx: -w / 2 - 1.6, e: 0.02 });
+    }); });
+    if (IN.flash && !BACK) k.as('flash_board', () => k.in([IN.flash.x, IN.flash.y, Z.plate[1]], {}, () => lampBoard(k)));
+  };
+  if (IN.lamp) unit({ slot: 'lamp' }, lamps, 'lamp_body');
   unit({ slot: 'case' }, (k) => {
     const wells = BACK ? IN.plateHoles.map(([x, y, w, h, r = 1]) => move(roundRect(w, h, r, 6), x, y)) : (FINGER ? [move(circle(FINGER.r + 0.1, 48), FINGER.x, FINGER.y)] : []).concat(P.camera.lenses.map((l) => move(circle(l.r - 1.0, 48), -l.x, P.camera.y + (l.y ?? 0)))).concat((IN.plateHoles ?? []).map(([x, y, w, h, r = 1]) => move(roundRect(w, h, r, 6), x, y))), c = !BACK && !PANE && IN.coil;
     const ring = c ? [move(circle(c.r + 0.5, 72), c.x, c.y)] : [];
@@ -62,15 +74,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
       for (const [x, y, a] of IN.pads ?? []) k.in([x, y, Z.plate[1]], { rz: a }, () => k.box('contact_gold', 2.2, 1.1, 0, 0.1, { e: 0.03, r: 0.15 }));
     });
     k.as('antenna', () => { for (const [x, y, w, h, z1] of IN.antennas ?? []) antennaBlock(k, x, y, w, h, Z.plate[1], z1); });
-    if (IN.depthSensor) k.as('depth_sensor', () => { const { x, y, w, h, z = Z.plate[1] } = IN.depthSensor; k.in([x, y, z], {}, () => {
-      if (BACK) { // its face: black window with a sender and a receiver above each other
-        k.box('stiffener_steel', w + 5, h - 3, 0, 0.3, { cx: 2, e: 0.04, r: 0.5 }).box('shield_can', w, h, 0.2, 3.5, { e: 0.2, r: 0.8, n: 4 }).box('display_border', w - 2.6, h - 1.4, 3.4, 3.8, { e: 0.08, r: 1.2, n: 4 });
-        for (const s of [1, -1]) k.in([0, s * h * 0.2, 3.8], {}, () => k.turn('port_insert', [[0, 0], [1.7, 0], [1.7, 0.25], [1.2, 0.25], [1.1, 0.1], [0, 0.1]], 32).turn('lens_glass', [[0, 0.09], [1.05, 0.09], [1.05, 0.12], [0.6, 0.28], [0, 0.34]], 32));
-        k.box('flex_black', 5, 2.4, 0.3, 0.45, { cx: w / 2 + 3, e: 0.02 }); return;
-      } // else its back: folded can with a code sticker and its cable
-      k.box('port_insert', w - 1, h - 1, -0.02, 0.4, { e: 0.05, r: 0.4 }).box('shield_can', w, h, 0.3, 1.5, { e: 0.15, r: 0.6, n: 4 }).box(atlasOf('MDS-15'), 4, 3.4, 1.49, 1.55, { e: 0.01, r: 0.3, uv: printUV('MDS-15', 4, 3.4) }).box('flex_black', 5, 2.4, 0.25, 0.4, { cx: -w / 2 - 1.6, e: 0.02 });
-    }); });
-    if (IN.flash && !BACK) k.as('flash_board', () => k.in([IN.flash.x, IN.flash.y, Z.plate[1]], {}, () => lampBoard(k)));
+    if (!IN.lamp) lamps(k);
   }, 'chassis');
 
   // ---------- inside of a back that comes off first: steel sheet with black film, lamp board, screw tabs, hooks and its glue ----------
@@ -136,7 +140,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     });
     if (bat.sheets) k.as('stickers', () => { for (const [i, [m, o, up = i]] of bat.sheets.entries()) k.m(m).slab(roundPoly(o, 1, 5), z1 + 0.02, z1 + 0.07 + up * 0.02, 0.01, { seg: 1 }); });
     k.as('edge_tape', () => { for (const [x, y, w, h, m = 'tape_black'] of bat.tape ?? []) k.box(m, w, h, z1 - 0.01, z1 + 0.06, { cx: x, cy: y, e: 0.015, r: 0.3 }); });
-    k.as('guard_board', () => { const [x, y, a, L] = bat.guard; k.in([x, y, 0], { rz: a }, () => { k.box('pcb_black', L, 2.6, z1 - 1.4, z1 - 0.95, { e: 0.03 }); const N = bat.guardParts ?? 6; for (let i = 0; i < N; i++) k.in([0, 0, z1 - 0.95], {}, () => (i % 3 === 1 ? k.in([N > 6 ? (i - N / 2 + 0.4) * L / (N + 1) : 0, 0, 0], {}, () => bga(k, { w: 1.9, h: 1.7, t: 0.5, balls: false })) : tiny(k, '0402', (i - N / 2 + 0.4) * L / (N + 1), 0, 90))); k.box('tape_black', L + 0.4, 3, z1 - 0.4, z1 - 0.34, { e: 0.02 }); }); });
+    k.as('guard_board', () => { for (const [x, y, a, L] of bat.guards ?? [bat.guard]) k.in([x, y, 0], { rz: a }, () => { k.box('pcb_black', L, 2.6, z1 - 1.4, z1 - 0.95, { e: 0.03 }); const N = bat.guardParts ?? 6; for (let i = 0; i < N; i++) k.in([0, 0, z1 - 0.95], {}, () => (i % 3 === 1 ? k.in([N > 6 ? (i - N / 2 + 0.4) * L / (N + 1) : 0, 0, 0], {}, () => bga(k, { w: 1.9, h: 1.7, t: 0.5, balls: false })) : tiny(k, '0402', (i - N / 2 + 0.4) * L / (N + 1), 0, 90))); k.box('tape_black', L + 0.4, 3, z1 - 0.4, z1 - 0.34, { e: 0.02 }); }); });
   });
   (bat.strips ?? []).forEach(([x, y, w, h, tx, ty, a], i) => unit({ slot: `battery_strip${bat.strips.length > 1 ? `_${i + 1}` : ''}` }, (k) => { // stretch-release tape under the cell, black pull tab folded up over the edge
     k.box('strip_white', w, h, bat.z[0] - 0.13, bat.z[0] - 0.01, { cx: x, cy: y, e: 0.02, r: 0.5 });
@@ -201,10 +205,11 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     box(k, b);
     if (b.mouth) k.as('gasket', () => { const [x, y, w, h] = b.mouth; k.m('foam_tape').slab(move(roundRect(w, h, Math.min(0.6, h * 0.45), 4), x, y), (b.deep?.[0][4] ?? b.z[0]) + 0.6, b.z[1] - 0.6, 0.1, { seg: 1 }); });
     if (b.print) k.as('label', () => { const [x, y, w, h] = b.label; k.box(atlasOf(b.print), w, h, b.z[1] - 0.01, b.z[1] + 0.04, { cx: x, cy: y, e: 0.01, r: 0.4, uv: (u, v) => printUV(b.print, w, h)(u - x, v - y) }); });
+    if (b.track) k.as('cone', () => { const [x, y, w, h] = b.track, ring = (r) => move(roundRect(w - 2 * r, h - 2 * r, h / 2 - r, 20), x, y), z = b.z[1]; k.m('sticker_black').slab(offset(roundPoly(b.outline, 1.8, 5), -1.2), z - 0.02, z + 0.02, 0.005, { seg: 1, holes: [ring(0)] }); k.m('port_insert').slab(ring(0.1), z - 0.01, z + 0.12, 0.06, { seg: 2, holes: [ring(2.2)] }).slab(ring(0.8), z + 0.05, z + 0.2, 0.06, { seg: 2, holes: [ring(1.6)] }).slab(ring(2.6), z - 0.01, z + 0.08, 0.04, { seg: 2 }); }); // flat oval cone with its soft folded rim
     if (b.vent) k.as('vent', () => { const [x, y] = b.vent; k.in([x, y, b.z[1]], {}, () => { k.m('speaker_mesh').slab(roundRect(5, 2.6, 0.8, 6), -0.02, 0.04, 0.01, { seg: 1 }); }); });
     k.as('contacts', () => { for (const [x, y] of b.contacts) k.in([x, y, b.z[0]], { ry: 180 }, () => finger(k, 0, { h: 0.35, L: 1.6 })); });
     if (has('blown_speaker') && b.slot === 'loudspeaker') k.as('burn', () => k.in([(b.vent ?? b.window)[0], (b.vent ?? b.window)[1], b.z[1] + 0.05], {}, () => soot(k, 2.6)));
-  }));
+  }), q.slot && `${q.slot}${q.nr ?? ''}`);
   if (IN.motor) unit({ slot: 'vibration_motor' }, (k) => {
     const m = IN.motor, [z0, z1] = m.z;
     if (m.r) return k.in([m.x, m.y, 0], {}, () => { // round coin motor, glued into the frame
