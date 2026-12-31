@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Samwich Milkyway 21 Ultra | 2021 | $1199 | $220 to $330 | $55 to $125 | 75.6 x 165.1 x 8.9 mm | 5000 mAh | 128, 256, 512 GB |
 | Samwich Milkyway 21 Plus | 2021 | $999 | $160 to $250 | $40 to $95 | 75.6 x 161.5 x 7.8 mm | 4800 mAh | 128, 256 GB |
 | Samwich Milkyway 21 | 2021 | $799 | $130 to $210 | $30 to $80 | 71.2 x 151.7 x 7.9 mm | 4000 mAh | 128, 256 GB |
 | Samwich Milkyway 20 Ultra | 2020 | $1399 | $160 to $260 | $40 to $100 | 76 x 166.9 x 8.8 mm | 5000 mAh | 128, 256, 512 GB |
@@ -85,6 +86,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Samwich Milkyway 21 Ultra (2021, model SW-21C)
+
+The biggest of the Milkyway 21 family: a large screen with slightly curved long edges and a small round camera hole at its top middle, matte glass back with a cut-out corner. The metal camera housing there wraps round the edge into the rim and is wide enough for two columns: three equal large lenses, and beside them a smaller lens, the lamp and a dark laser window. Under the back lie a black heat sheet, steel plates with foil and a small green board with the lamp and the laser. The folded zoom camera lies on its side as a long steel box. The main board is two boards on top of each other.
+
+- **Outside:** 75.6 x 165.1 x 8.9 mm, 227 g, USB-C, IP68. Colours: Black, Silver, Titanium grey, Navy blue, Brown.
+- **Screen:** 6.8 inch OLED, 1440 x 3200, 120 Hz. **Cameras:** 108 MP main, 12 MP ultrawide, 10 MP tele 3x, 10 MP folded zoom 10x, laser distance meter; front 40 MP.
+- **Chip:** QUORK SD88G, 12 GB RAM. **Battery:** Li-ion pouch, 5000 mAh, 3.88 V (full 4.45 V), held by strong glue.
+- **Opens from:** the back. **Screws:** 5 x PH000 3.9 mm (charging coil with its steel plate); 4 x PH000 3.9 mm (ear speaker); 4 x PH000 3.9 mm (loudspeaker with the lower cover); 1 x PH000 3.5 mm (main board); 3 x PH000 2.2 mm (small board with the charge port).
+- **Parts:** Metal frame with middle plate $6.5-17.5; Screen with display $44-92.5; Screen seal $0-0; Back glass with camera housing $6.5-17.5; Sensor plug cover $0.5-1.5; Battery $9-22; Rear cameras $17.5-39.5; Front camera $6.5-15.5; Ear speaker $2-6.5; Loudspeaker with the lower cover $2-6.5; Round vibration motor $1-3.5; Small board with the charge port $4.5-11; Long cable to the charge port $1-4.5; Long aerial cable $1-4.5; Charging coil with its steel plate $2-6.5; Right button strip $1-4.5; SIM tray $1-2; SIM reader $1-2; Main board $44-88; Radio board $6.5-17.5; Steel shield over the main chips $0-1; Memory (RAM) chip $6.5-13; Storage chip $6.5-17.5; Power chip $2-6.5; Charging chip $1-3.5.
+- **UNVERIFIED:** screws.port: Drawn shorter than the real ones because they end in the middle plate. camera height: How far the housing stands out is judged from pictures. board: Chip positions come from photos of the American version of the board, plugs and shields from the international one; small differences are possible. digitizer: What the wide side cable goes to is read from the pen chip on the board, not from a labelled photo. vibration_motor: Which plug belongs to the motor is a guess. frame: The real rim is cut lower where the camera housing sits; ours runs on under it. price: START VALUE.
+- **Sources:** specs S236 S237; board S238 S239; cameras S240; portBoard S241; loudspeaker S242; coil S243; earpiece S244
 
 ## Samwich Milkyway 21 Plus (2021, model SW-21B)
 
@@ -723,3 +736,12 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S233 | middle top model of 2021 from the big rival: port board, cables, card drawer; one straight photo, measured | https://www.ifixit.com/Guide/Guide/149373 |
 | S234 | middle top model of 2021 from the big rival: loudspeaker cover; one straight photo, measured | https://www.ifixit.com/Guide/Guide/148577 |
 | S235 | middle top model of 2021 from the big rival: motor | https://www.ifixit.com/Guide/Guide/149372 |
+| S236 | large top model of 2021 from the big rival: size, weight, screen, battery, storage; read through a web search | https://www.samsung.com/us/app/smartphones/galaxy-s21-ultra-5g/models |
+| S237 | large top model of 2021 from the big rival: colours, cameras, memory; read through a web search | https://m.gsmarena.com/samsung_galaxy_s21_ultra_5g-10596.php |
+| S238 | large top model of 2021 from the big rival: both boards from all sides, chips named | https://www.ifixit.com/Guide/Guide/141188 |
+| S239 | large top model of 2021 from the big rival: board and cameras in the phone, plugs, screws; straight photo, measured | https://www.ifixit.com/Guide/Guide/149716 |
+| S240 | large top model of 2021 from the big rival: camera modules on the board, seen from both sides | https://www.ifixit.com/Guide/Guide/149717 |
+| S241 | large top model of 2021 from the big rival: port board, cables, card drawer; straight photo, measured | https://www.ifixit.com/Guide/Guide/149529 |
+| S242 | large top model of 2021 from the big rival: loudspeaker cover, battery; straight photo, measured | https://www.ifixit.com/Guide/Guide/148256 |
+| S243 | large top model of 2021 from the big rival: coil plates and foil; straight photo, measured | https://www.ifixit.com/Guide/Guide/148252 |
+| S244 | large top model of 2021 from the big rival: ear speaker cover; straight photo, measured | https://www.ifixit.com/Guide/Guide/149527 |

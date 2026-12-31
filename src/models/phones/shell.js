@@ -240,6 +240,12 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
       own.push(ring(R, 112, new Path(-0.04, -dz).arc('d', 0, -dz + 0.04, 2).line(0, 0), (p) => p.line(0, 0.75).arc('z', -0.32, 1.05, n(10, 3))
         .line(-0.6, 1.05).arc('d', -0.95, 0.68, n(10, 3)).line(-0.95, 0.35).line(-1.25, 0.35), (p) => p.line(-1.25, -dz).line(-0.04, -dz)).part(`lens_${l.name}_ring`, C.ringMaterial ?? 'lens_ring', pose));
       own.push(dome(R - 0.97, 0.37, 0.62, 0.16, 112).part(`lens_${l.name}_glass`, 'lens_glass', pose));
+      if (l.window) { // folded zoom behind a round glass: a square shaft with the slanted mirror at its foot
+        const [w, h] = l.window, r = R - 1.27, low = -HI - rise - 1.3, mouth = roundRect(w, h, 0.6, n(8, 2)), uv = unitUV(2 * r, 2 * r), a = w / 2 - 0.15, z0 = low + 0.4, z1 = -0.3, L = Math.hypot(2 * a, z1 - z0), c = 2 * a / L, d = (z1 - z0) / L;
+        barrels.push(new Mesh().loft(round(r, 96), new Path(0, low).line(0, 0.27).arc('z', -0.05, 0.32, 3), { uv }).cap(offset(round(r, 96), -0.05), [mouth], 0.32, true, uv).loft(mouth, new Path(0, 0.32).line(0, low + 0.2), { uv }).cap(mouth, [], low + 0.2, true, uv).cap(round(r, 96), [], low, false, uv).part(`lens_${l.name}_barrel`, 'display_border', pose));
+        barrels.push(new Mesh().setBasis([0, 0, (z0 + z1) / 2], [c, 0, d], [0, 1, 0], [-d, 0, c]).slab(roundRect(L, h - 0.3, 0.2, 2), -0.1, 0, 0.02, { seg: 1, uv }).setBasis().part(`lens_${l.name}_element`, 'lens_glass', pose));
+        continue;
+      }
       // black barrel with light-trap steps, closed at the bottom: it is the snout of the camera under it
       const r = R - 1.27, step = (k) => -r * k, barrel = new Path(0, -HI - rise - 1.3).line(0, 0.27).arc('z', -0.05, 0.32, 3).line(step(0.12), 0.32).line(step(0.2), 0.05);
       for (const [k, z] of [[0.2, -0.1], [0.27, -0.1], [0.27, -0.25], [0.34, -0.25], [0.34, -0.4], [0.41, -0.4], [0.41, -1]]) barrel.line(step(k), z);

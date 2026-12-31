@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as milkyway21ultra } from '../models/phones/specs/milkyway21ultra.js';
 import { spec as milkyway21plus } from '../models/phones/specs/milkyway21plus.js';
 import { spec as milkyway21 } from '../models/phones/specs/milkyway21.js';
 import { spec as milkyway20ultra } from '../models/phones/specs/milkyway20ultra.js';
@@ -128,7 +129,7 @@ function battery(P, info) {
 // ---------- boards ----------
 /** One face of a phone board from its layout data: pads under every part, copper lines and via holes under dark lacquer, white marks. */
 function board(P, side) {
-  const D = boardData(P), [x0, y0, x1, y1] = D.bounds, w = x1 - x0, h = y1 - y0, F = D.faces[side], from = side === 'inner' || side === 'under' ? -1 : 1, W = near(w, 24), H = near(h, 24), px = (x) => (from > 0 ? x - x0 : x1 - x), py = (y) => y1 - y;
+  const D = boardData(P), [x0, y0, x1, y1] = (side === 'radio' || side === 'under' ? D.lower : D).bounds, w = x1 - x0, h = y1 - y0, F = D.faces[side], from = side === 'inner' || side === 'under' ? -1 : 1, W = near(w, 24), H = near(h, D.lower?.outline !== D.outline ? 22 : 24), px = (x) => (from > 0 ? x - x0 : x1 - x), py = (y) => y1 - y;
   const r = rng(P.board.seed * 13 + side.length), tiny = F?.tiny ?? [], chips = F?.chips ?? [], holes = P.board.holes;
   const pad = (c, x, y, a, b, turn = 0) => { c.save(); c.translate(px(x), py(y)); c.rotate(-from * turn * Math.PI / 180); c.beginPath(); c.roundRect(-a / 2, -b / 2, a, b, 0.05); c.fill(); c.restore(); };
   const blue = P.board.colour === 'blue', ground = blue ? [8, 62, 88] : [19, 17, 17], lines = blue ? [10, 42, 46] : [31, 25, 21]; // colour of the lacquer, and what the copper under it adds
@@ -156,7 +157,7 @@ function board(P, side) {
   const silk = paint(W, H, w, h, (c) => {
     c.fillStyle = c.strokeStyle = '#fff'; c.lineWidth = 0.09; c.textAlign = 'center';
     for (const q of chips) { c.strokeRect(px(q.x) - q.w / 2 - 0.16, py(q.y) - q.h / 2 - 0.16, q.w + 0.32, q.h + 0.32); c.beginPath(); c.arc(px(q.x) - q.w / 2 - 0.36, py(q.y) - q.h / 2 - 0.02, 0.11, 0, 7); c.fill(); }
-    c.save(); c.translate(px((x0 + x1) / 2), py((y0 + y1) / 2)); if (side === 'under') { c.rotate(-Math.PI / 2); c.font = `600 2.2px ${FONT}`; c.fillText(`821-0${P.board.seed}73-A`, 0, 0); c.font = `500 1.3px ${FONT}`; c.fillText('94V-0   E1   2331', 0, 2.6); for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) if (r() < 0.5 || !i || !j) c.fillRect(14 + i * 0.36, -2 + j * 0.36, 0.35, 0.35); } c.restore();
+    c.save(); c.translate(px((x0 + x1) / 2), py((y0 + y1) / 2)); if (side === 'under' && !P.board.stack.outline) { c.rotate(-Math.PI / 2); c.font = `600 2.2px ${FONT}`; c.fillText(`821-0${P.board.seed}73-A`, 0, 0); c.font = `500 1.3px ${FONT}`; c.fillText('94V-0   E1   2331', 0, 2.6); for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) if (r() < 0.5 || !i || !j) c.fillRect(14 + i * 0.36, -2 + j * 0.36, 0.35, 0.35); } c.restore();
   });
   const { fine, cloud } = wear(), s = (a, k, x, y) => a[(y * W + x) * 4 + k] / 255, hw = W / 2, hh = H / 2, height = new Float32Array(hw * hh).map((_, i) => { const x = i % hw * 2, y = (i / hw | 0) * 2; return s(copper, 0, x, y) * 1.4 + s(copper, 1, x, y) * 0.9 + s(silk, 0, x, y) * 0.4 + fine[at512(x, y)] * 0.05; });
   return { baseColor: [1, 1, 1, 1], metallic: 1, roughness: 1, normalScale: 0.5, normalMap: normalTex(height, hw, hh, 0.7, 'clamp'),
@@ -215,6 +216,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(milkyway21ultra, {
+      mark: samwichBack(samwich.devices.milkyway21ultra, '9 V 2.77 A'), cell: { brand: samwich.name, model: 'SB-21C', volts: 3.88, limit: 4.45, mah: 5000, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#0c0d12', '#33343c', '#8f8a86'], flowers: { seed: 25, colours: [['#c9c4bd', '#5c5853'], ['#8b8f9c', '#33363f'], ['#a98f76', '#4c3d30'], ['#e6e1da', '#8a847c']] } }),
+    }),
     ...model(milkyway21plus, {
       mark: samwichBack(samwich.devices.milkyway21plus, '9 V 2.77 A'), cell: { brand: samwich.name, model: 'SB-21B', volts: 3.88, limit: 4.47, mah: 4800, light: true },
       wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#1f1a33', '#5b4a86', '#c9a2b8'], flowers: { seed: 24, colours: [['#b59be6', '#54408f'], ['#e8b8c6', '#a2566f'], ['#6f63c4', '#2b2162'], ['#f1d9c6', '#b3836b']] } }),

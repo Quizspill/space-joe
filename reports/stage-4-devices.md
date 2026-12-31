@@ -37,6 +37,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 31. Milkyway 20 Ultra | The big one of its year, folded zoom camera, 5000 mAh battery, three memory versions, two colours | `milkyway20ultra-*.jpg` | 376 | 495,508 / 289,100 / 17,362 |
 | 32. Milkyway 21 | The small one of 2021, wrap-round camera corner, two storage versions, four colours | `milkyway21-*.jpg` | 342 | 458,158 / 268,170 / 13,802 |
 | 33. Milkyway 21 Plus | The middle one of 2021, glass back, two storage versions, six colours | `milkyway21plus-*.jpg` | 338 | 462,498 / 266,774 / 13,802 |
+| 34. Milkyway 21 Ultra | The big one of 2021, two-column camera corner, folded zoom, two boards on top of each other, three storage versions, five colours | `milkyway21ultra-*.jpg` | 444 | 583,756 / 330,804 / 14,900 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
