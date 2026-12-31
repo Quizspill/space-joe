@@ -345,9 +345,9 @@ function antennaBlock(k, x, y, w, h, z0, z1) {
 // ---------- logic board ----------
 function buildBoard(P, { unit, has, variant }, slot = 'board') {
   const B = P.board, data = boardData(P);
-  const drill = (low) => B.holes.filter((h) => !low || !h.top).map((h) => move(circle(h.r, 28), h.x, h.y)), spare = P.variants.find((v) => v.id === variant) ?? P.variants[0];
+  const drill = (low) => B.holes.filter((h) => !(low ? h.top : h.low)).map((h) => move(circle(h.r, 28), h.x, h.y)), spare = P.variants.find((v) => v.id === variant) ?? P.variants[0];
   const pcb = (k, zTop, zLow, up, down, { outline, bounds: [x0, y0, x1, y1] } = data) => {
-    const holes = drill(outline === data.lower.outline && outline !== data.outline); // top: a hole through the upper board only
+    const holes = drill(outline === data.lower.outline && outline !== data.outline); // top: a hole through the upper board only, low: through the lower one only
     const uv = (x, y) => [(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)], back = (x, y) => [(x1 - x) / (x1 - x0), (y - y0) / (y1 - y0)];
     k.m(B.edge ?? 'pcb_black').slab(outline, zLow, zTop, 0.02, { holes, seg: 1 });
     k.m(up).slab(offset(outline, -0.02), zTop - 0.01, zTop + 0.006, 0.003, { holes: holes.map((h) => offset(h, 0.02)), uv });
@@ -376,10 +376,10 @@ function buildBoard(P, { unit, has, variant }, slot = 'board') {
     }, `chip_${c.slot}`);
     for (const c of f.cans ?? []) unit(c.slot ? { slot: c.slot } : home, (k) => { on(k, c.x, c.y, 0, () => can(k, c)); if (c.tape) k.as('tape', () => on(k, c.x, c.y, 0, () => { for (const [x, y, w, h, m = 'coil_label', up = 0.05] of [c.tape, c.pad].filter(Boolean)) k.box(m, w, h, c.t - 0.01, c.t + up, { cx: x, cy: y, e: 0.01, r: 0.4 }); })); if (c.films) k.as('films', () => on(k, 0, 0, 0, () => { for (const [i, [m, o, t = 0.05]] of c.films.entries()) k.m(m).slab(roundPoly(o, 0.8, 5), c.t - 0.01, c.t + t + i * 0.02, 0.01, { seg: 1 }); })); }, c.slot ? c.slot + (c.nr ?? '') : `${side}_can_${c.id}`); // nr: a second lid that comes off with the first
   };
-  const stack = B.stack;
+  const stack = B.stack, rings = (k, { z: [z0, z1] }, holes) => k.as('rings', () => { for (const h of holes) for (const z of [z0, z1 - 0.05]) k.m('contact_gold').slab(move(circle(h.r + 0.55, 28), h.x, h.y), z, z + 0.05, 0.015, { seg: 1, holes: [move(circle(h.r + 0.02, 28), h.x, h.y)] }); });
   unit({ slot }, (k) => {
     k.as('pcb', () => pcb(k, B.z[0], B.z[1], `${P.boardMaterial}_front`, B.faces.inner ? `${P.boardMaterial}_inner` : B.edge));
-    k.as('rings', () => { for (const h of B.holes) for (const z of [B.z[0], B.z[1] - 0.05]) k.m('contact_gold').slab(move(circle(h.r + 0.55, 28), h.x, h.y), z, z + 0.05, 0.015, { seg: 1, holes: [move(circle(h.r + 0.02, 28), h.x, h.y)] }); });
+    rings(k, B, B.holes.filter((h) => !h.low));
     if (has('dead_board') && B.short) k.as('scorch', () => k.in([B.short.x + 3, B.short.y + 2, B.z[0] + 0.01], {}, () => soot(k, 4.2)));
   }, slot === 'board' ? slot : `${slot}_board`);
   face('front', B.z[0], { slot });
@@ -388,6 +388,7 @@ function buildBoard(P, { unit, has, variant }, slot = 'board') {
   if (stack) {
     unit({ slot: 'radio_board' }, (k) => {
       k.as('pcb', () => pcb(k, stack.z[0], stack.z[1], `${P.boardMaterial}_radio`, `${P.boardMaterial}_under`, data.lower));
+      if (B.holes.some((h) => h.low)) rings(k, stack, B.holes.filter((h) => h.low));
       k.as('wall', () => k.m('pcb_black').slab(offset(data.ring, -0.25), stack.z[0], B.z[1], 0.02, { seg: 1, holes: [inset(stack.ring ?? B.outline, 1.45)] })); // frame that joins the two boards
     });
     face('radio', stack.z[0], { slot: 'radio_board' }); if (data.faces.under) face('under', stack.z[1], { slot: 'radio_board' }); // under: the screen side
