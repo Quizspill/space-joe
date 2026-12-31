@@ -173,6 +173,8 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     k.as('body', () => { k.m(material).slab(o, z0, z1 - 0.25, 0.15, { seg: 2, holes }).slab(offset(o, -0.7), z1 - 0.3, z1 - 0.1, 0.06, { seg: 1, holes }); });
     if (!b.window) k.as('lid', () => k.m('stiffener_steel').slab(offset(o, -1.5), z1 - 0.12, z1, 0.04, { seg: 1 }));
     else k.as('lid', () => { const [x, y, w, h, plate = 'speaker_plate'] = b.window; for (const [X, Y, u, v, low] of b.deep) k.box(material, u, v, low, z0 + 0.1, { cx: X, cy: Y, e: 0.15, r: 1 }); k.m('foam_tape').slab(move(roundRect(w + 2.4, h + 2.4, 1.6, 6), x, y), z1 - 0.12, z1 + 0.06, 0.04, { seg: 1, holes: [move(roundRect(w, h, 0.8, 6), x, y)] }); k.box(plate, w + 0.2, h + 0.2, z1 - 0.2, z1 - 0.04, { cx: x, cy: y, e: 0.03, r: 0.8 }); });
+    if (b.steel) k.as('steel', () => { const cut = b.steel.holes.map(([x, y, w, h]) => move(roundRect(w, h, Math.min(0.8, h * 0.4), 6), x, y)); for (const s of b.steel.plates) k.m('camera_steel').slab(roundPoly(s, 0.6, 4), z1 - 0.12, z1 + 0.03, 0.03, { seg: 1, holes: cut }); }); // steel plates let into the plastic
+    if (b.boxes) k.as('mounted', () => { for (const [m, x, y, w, h, a, c] of b.boxes) k.box(m, w, h, a, c, { cx: x, cy: y, e: 0.04, r: 0.6 }); });
     if (b.aerials) aerials(k, z1 - 0.1, b.aerials);
     k.as('ears', () => { for (const s of IN.screws.filter((v) => v.part === b.slot).map((v) => (b.on === 'screen' ? { ...v, x: -v.x, z: -v.z } : v))) k.m('stiffener_steel').slab(move(circle(1.35, 20), s.x, s.y), s.z - 0.3, s.z, 0.05, { seg: 1, holes: [move(circle(0.72, 14), s.x, s.y)] }); });
   };
@@ -334,7 +336,7 @@ function buildBoard(P, { unit, has, variant }, slot = 'board') {
       const memory = c.slot === 'storage' ? spare.storage : c.slot === 'ram' ? spare.ram : null;
       on(k, c.x, c.y, c.a ?? 0, () => k.in([0, 0, c.lift ?? 0], {}, () => bga(k, { ...c, print: memory?.print ?? c.print, damage: damageFor(c.slot, has) })));
     }, `chip_${c.slot}`);
-    for (const c of f.cans ?? []) unit(c.slot ? { slot: c.slot } : home, (k) => on(k, c.x, c.y, 0, () => can(k, c)), c.slot ?? `${side}_can_${c.id}`);
+    for (const c of f.cans ?? []) unit(c.slot ? { slot: c.slot } : home, (k) => { on(k, c.x, c.y, 0, () => can(k, c)); if (c.tape) k.as('tape', () => on(k, c.x, c.y, 0, () => { const [x, y, w, h] = c.tape; k.box('coil_label', w, h, c.t - 0.01, c.t + 0.05, { cx: x, cy: y, e: 0.01, r: 0.4 }); })); }, c.slot ?? `${side}_can_${c.id}`);
   };
   const stack = B.stack;
   unit({ slot }, (k) => {

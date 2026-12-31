@@ -41,6 +41,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 35. Milkyway 22 | The small one of 2022, wrap-round camera corner, two stacked boards, motor in the loudspeaker cover, two storage versions, nine colours | `milkyway22-*.jpg` | 425 | 523,582 / 299,302 / 14,106 |
 | 36. Samwich Milkyway 22 Plus | Bigger 22 with a board of its own and a finder aerial on the coil sheet | `milkyway22plus-*.jpg` | 424 | 561,942 / 315,022 / 13,878 |
 | 37. Milkyway 22 Ultra | square corners, five bare lenses, pen in a slot with its own charging coil, two stacked boards, seven colours | `milkyway22ultra-*.jpg` | 485 | 615,402 / 349,250 / 17,284 |
+| 38. Milkyway 23 | three bare lenses, ear speaker in the upper cover, motor under the port board, two stacked boards, six colours | `milkyway23-*.jpg` | 433 | 519,344 / 300,300 / 14,846 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
