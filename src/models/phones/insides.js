@@ -131,7 +131,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
       for (const s of IN.screws.filter((v) => v.part === 'battery')) m.slab(move(circle(1.35, 20), s.x, s.y), s.z - 0.2, s.z, 0.04, { seg: 1, holes: [move(circle(0.72, 14), s.x, s.y)] });
       for (const [x, y, w, h] of bat.tray.ridges ?? []) k.box('cover_steel', w, h, z[1] - 0.01, z[1] + 0.07, { cx: x, cy: y, e: 0.03, r: 0.8, n: 4 });
     });
-    if (bat.sheets) k.as('stickers', () => { for (const [m, o] of bat.sheets) k.m(m).slab(roundPoly(o, 1, 5), z1 + 0.02, z1 + 0.07, 0.01, { seg: 1 }); });
+    if (bat.sheets) k.as('stickers', () => { for (const [i, [m, o]] of bat.sheets.entries()) k.m(m).slab(roundPoly(o, 1, 5), z1 + 0.02, z1 + 0.07 + i * 0.02, 0.01, { seg: 1 }); });
     k.as('edge_tape', () => { for (const [x, y, w, h, m = 'tape_black'] of bat.tape ?? []) k.box(m, w, h, z1 - 0.01, z1 + 0.06, { cx: x, cy: y, e: 0.015, r: 0.3 }); });
     k.as('guard_board', () => { const [x, y, a, L] = bat.guard; k.in([x, y, 0], { rz: a }, () => { k.box('pcb_black', L, 2.6, z1 - 1.4, z1 - 0.95, { e: 0.03 }); for (let i = 0; i < 6; i++) k.in([0, 0, z1 - 0.95], {}, () => (i % 3 === 1 ? bga(k, { w: 1.9, h: 1.7, t: 0.5, balls: false }) : tiny(k, '0402', (i - 2.6) * L / 7, 0, 90))); k.box('tape_black', L + 0.4, 3, z1 - 0.4, z1 - 0.34, { e: 0.02 }); }); });
   });
@@ -374,7 +374,7 @@ function buildBoard(P, { unit, has, variant }, slot = 'board') {
       const memory = c.slot === 'storage' ? spare.storage : c.slot === 'ram' ? spare.ram : null;
       on(k, c.x, c.y, c.a ?? 0, () => k.in([0, 0, c.lift ?? 0], {}, () => bga(k, { ...c, print: memory?.print ?? c.print, damage: damageFor(c.slot, has) })));
     }, `chip_${c.slot}`);
-    for (const c of f.cans ?? []) unit(c.slot ? { slot: c.slot } : home, (k) => { on(k, c.x, c.y, 0, () => can(k, c)); if (c.tape) k.as('tape', () => on(k, c.x, c.y, 0, () => { for (const [x, y, w, h, m = 'coil_label', up = 0.05] of [c.tape, c.pad].filter(Boolean)) k.box(m, w, h, c.t - 0.01, c.t + up, { cx: x, cy: y, e: 0.01, r: 0.4 }); })); }, c.slot ? c.slot + (c.nr ?? '') : `${side}_can_${c.id}`); // nr: a second lid that comes off with the first
+    for (const c of f.cans ?? []) unit(c.slot ? { slot: c.slot } : home, (k) => { on(k, c.x, c.y, 0, () => can(k, c)); if (c.tape) k.as('tape', () => on(k, c.x, c.y, 0, () => { for (const [x, y, w, h, m = 'coil_label', up = 0.05] of [c.tape, c.pad].filter(Boolean)) k.box(m, w, h, c.t - 0.01, c.t + up, { cx: x, cy: y, e: 0.01, r: 0.4 }); })); if (c.films) k.as('films', () => on(k, 0, 0, 0, () => { for (const [i, [m, o, t = 0.05]] of c.films.entries()) k.m(m).slab(roundPoly(o, 0.8, 5), c.t - 0.01, c.t + t + i * 0.02, 0.01, { seg: 1 }); })); }, c.slot ? c.slot + (c.nr ?? '') : `${side}_can_${c.id}`); // nr: a second lid that comes off with the first
   };
   const stack = B.stack;
   unit({ slot }, (k) => {
