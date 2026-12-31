@@ -22,7 +22,7 @@ export const spec = {
     buttons: [{ name: 'button_power', side: 'right', y: 26.8, len: 9.8, w: 2.1, z: 0.2 }, { name: 'button_volume', side: 'right', y: 1.9, len: 19.6, w: 2.1, z: 0.2 }],
     sim: { side: 'left', y: -25.6, len: 16.4, w: 2.2, z: 0.6, lift: 0.5, deep: 16.6 }, port: { w: 9.04, h: 3.26, deep: 7.2, z: 0.1 },
     meshes: [{ name: 'speaker_mesh_bottom', side: 'bottom', r: 0.75, w: 11, x: [17.4] }, { name: 'mic_mesh_bottom', side: 'bottom', r: 0.75, w: 11, x: [-17.4] }, { name: 'mic_mesh_top', side: 'top', r: 0.45, x: [-22.6] }],
-    bands: { top: [0], left: [-60, 42, 63], bottom: [8.5], right: [-60, 42, 63] },
+    bands: { top: [0], left: [-63, -42, 60], bottom: [8.5], right: [-60, 42, 63] },
   },
   screenMaterial: 'phone_bitmap7_screen', batteryMaterial: 'phone_bitmap7_battery', boardMaterial: 'phone_bitmap7_board',
   variants: [128, 256].map((gb) => ({ id: `gb${gb}`, gb, ram: { gb: 8, print: 'RIMECO LP5 8GB' }, storage: { print: `STASHA NV-${gb}G` } })),
