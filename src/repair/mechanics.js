@@ -4,7 +4,7 @@ import { bluetoothSpeakers } from '../data/devices/bluetooth-speakers.js';
 import { phones } from '../data/devices/phones.js';
 import { repairTable } from '../models/phones/repair-plan.js';
 
-// Phones are only practice pieces for now: their faults have no repair rules yet, so no job ever rolls one.
+// What can go wrong with a phone, so far, is in repair.js (PHONE_JOBS): their own fault lists have no repair rules yet.
 export const sheets = Object.fromEntries([...bluetoothSpeakers, ...phones].map((s) => [s.id, s]));
 
 /*

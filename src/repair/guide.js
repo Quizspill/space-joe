@@ -136,14 +136,14 @@ const good = (u) => u && !u.dead && u.wire === 'ok' && u.coil === 'ok' && u.cone
  */
 export function nextStep(r, T) {
   const bench = r.benchDevice && r.devices[r.benchDevice], all = Object.values(r.devices).filter((d) => d.done !== 'return');
-  if (!bench) { const d = all.find((x) => x.role === 'customer') ?? all.find((x) => x.role === 'own' && !x.done); return d ? { bench: d.id, say: d.role === 'customer' ? 'Start with the neighbour’s speaker' : 'Now fix Joe’s own speaker' } : null; }
-  if (bench.sheet.startsWith('phn_')) return phoneSteps(r, T, bench).next().value;
+  if (!bench) { const d = all.find((x) => x.role === 'customer') ?? all.find((x) => x.role === 'own' && !x.done); return d ? { bench: d.id, say: d.sheet.startsWith('phn_') ? 'Now the neighbour’s phone' : d.role === 'customer' ? 'Start with the neighbour’s speaker' : 'Now fix Joe’s own speaker' } : null; }
+  if (bench.sheet.startsWith('phn_') && !bench.done) return phoneSteps(r, T, bench).next().value ?? null;
   // the donor is only opened for the part another speaker waits for
   const patient = bench.role === 'donor' ? all.find((d) => d.role !== 'donor' && !d.done && d.sheet === bench.sheet && needsPart(r, d)) ?? null : bench;
   // never a dead end: with nothing left to do here, the next speaker goes on the table
   if (!patient || bench.done) {
     const next = all.find((d) => d.role !== 'donor' && !d.done);
-    return next ? { bench: next.id, say: 'Now the next speaker' } : { say: 'All speakers are done. Press Esc to stand up' };
+    return next ? { bench: next.id, say: 'Now the next job' } : { say: 'All jobs are done. Press Esc to stand up' };
   }
   return stepsFor(r, T, patient, bench).next().value ?? null;
 }
@@ -253,20 +253,19 @@ function* repairs(r, T, dev) {
     else yield* open(r, T, dev, slot, `The ${name} sits crooked. `);
   }
 }
-const PHONE_FAULTS = { battery: ['The battery is swollen. ', 'new battery'], back_glass: ['The back glass is cracked. ', 'new back glass'] };
+const PHONE_PARTS = { battery: ['The battery is bad. ', 'new battery'], back_glass: ['The back glass is cracked. ', 'new back glass'], screen: ['The screen is cracked. ', 'new screen'] };
 
-/** The practice phone: a new part for each bad one, then shut it and switch it on. With nothing wrong it is his to play with. */
+/** A neighbour's phone: a new part for each bad one (out of its box, no donor needed), then the same as a speaker. */
 function* phoneSteps(r, T, dev) {
-  if (!dev.truth.length && !dev.repaired) { yield { say: 'Practice phone: hold any part to take it apart, then drag it back' }; return; }
-  for (const [slot, [why, fresh]] of Object.entries(PHONE_FAULTS)) {
+  for (const [slot, [why, fresh]] of Object.entries(PHONE_PARTS)) {
     const u = unitIn(r, dev, slot);
     if (!u || (good(u) && !u.cracks)) continue;
     if (dev.slots[slot].state !== 'removed') yield* take(r, T, dev, slot, why);
     else yield { fresh: slot, name: `a ${fresh}`, say: `The old one is out. Now get a ${fresh}` };
   }
+  yield* repairs(r, T, dev);
   yield* closing(r, T, dev);
-  for (const step of testing(r, T, dev)) if (!step.job) yield step;
-  yield { say: dev.on ? 'Fixed! The phone powers on and works' : 'The phone will not switch on yet' };
+  yield* testing(r, T, dev);
 }
 
 const drying = (r, dev) => ({ wait: true, say: `Let the alcohol dry: ${plural(wetFor(r, dev), 'more minute')}` });

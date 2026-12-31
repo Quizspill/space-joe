@@ -1,39 +1,45 @@
-// node src/repair/phone.test.mjs    A practice phone comes fully apart and goes back together with the one-button hand.
+// node src/repair/phone.test.mjs    Every phone job ends paid, and every phone comes fully apart and goes back together, with the one-button hand.
 import assert from 'node:assert/strict';
 import { planFor } from './device.js';
+import { checkRepairState } from './save.js';
 import { createHand } from './hand.js';
 import { nextStep } from './guide.js';
-import { sheets } from './mechanics.js';
+import { planOf, sheets } from './mechanics.js';
 import { setup } from './robot.mjs';
 
-// The problem it can arrive with: the guide alone leads from a swollen battery (and a cracked back) to a phone that switches on
-for (const sheet of ['phn_mango_pulse15', 'phn_mango_pulse15jumbo']) {
-  const { game, repair } = setup(1);
+// Every job every model can arrive with: the guide alone leads to a phone that works, goes back and is paid for. Then the next one comes.
+for (const sheet of Object.keys(sheets).filter((id) => id.startsWith('phn_'))) for (const fault of ['swollen_battery', 'dead_battery', 'cracked_back', 'cracked_screen', 'port_dirt', 'loose_plug']) {
+  const { game, repair } = setup(1), r = () => game.state.repair;
   repair.newGame(1);
-  repair.toBench(repair.addPractice(sheet, ['battery', 'back']));
-  const hand = createHand(repair, () => game.state.repair), r = () => game.state.repair, dev = () => r().devices.practice, said = new Set();
-  for (let i = 0; i < 400 && !/^Fixed/.test(nextStep(r(), repair.tuning).say); i++) {
-    const step = nextStep(r(), repair.tuning);
-    said.add(step.say);
-    if (step.flow === 'in' && step.thing?.slot === 'back_glass' && /^Drag/.test(step.say)) assert.ok(dev().joints.coil.seat >= 1, 'the coil cable goes in before the back is shut');
-    if (step.fresh) { assert.ok(repair.freshPart(step.fresh).ok); continue; }
-    assert.ok(step.thing, `stuck at: ${step.say}`);
+  if (fault === 'cracked_back' && !planOf(sheet).parts.back_glass) continue;
+  assert.ok(repair.phoneJob(sheet, [fault]));
+  repair.toBench('phone');
+  const hand = createHand(repair, r), dev = () => r().devices.phone, said = [];
+  for (let i = 0; i < 400 && !nextStep(r(), repair.tuning).job; i++) {
+    const step = nextStep(r(), repair.tuning), name = `${sheet} ${fault}: ${step.say}`;
+    said.push(step.say);
+    if (step.fresh) { assert.ok(repair.freshPart(step.fresh).ok, name); continue; }
+    if (step.wait) { game.step(5); continue; }
+    assert.ok(step.thing, `stuck, ${name}`);
     const offer = hand.start(step.thing, step.flow);
-    assert.ok(offer.ok, `${step.say}: ${JSON.stringify(offer)}`);
+    assert.ok(offer.ok, `${name}: ${JSON.stringify(offer)}`);
     for (let t = 0; t < 900 && hand.now; t++) { game.step(1 / 30); if (game.clock.isExhausted) game.clock.passNight(); if (hand.update(1 / 30).tint > 0.1) hand.letGo(); }
     hand.stop();
   }
-  assert.ok(dev().on, 'it switches on');
-  assert.ok([...said].some((s) => /swollen/.test(s)) && [...said].some((s) => /cracked/.test(s)));
-  assert.equal(r().units[dev().slots.battery.unit].swollen, 0);
-  console.log(`ok: ${sheet} repaired`);
+  checkRepairState(JSON.parse(JSON.stringify(r()))); // a game saved now loads again
+  const money = game.state.money, done = repair.finish('phone', 'return');
+  assert.ok(done.ok && done.record.paid > 0 && game.state.money > money, `${sheet} ${fault}: ${JSON.stringify(done.record ?? done)} | ${said.slice(-6).join(' / ')}`);
+  assert.ok(repair.phoneJob(), 'the next one arrives');
+  checkRepairState(JSON.parse(JSON.stringify(r())));
+  console.log(`ok: ${sheet} ${fault} repaired and paid $${done.record.paid}`);
 }
 
 for (const sheet of Object.keys(sheets).filter((id) => id.startsWith('phn_'))) {
   const { game, repair } = setup(1), R = () => game.state.repair;
   repair.newGame(1, { sheets: ['spk_square_loop'] });
-  assert.ok(repair.toBench(repair.addPractice(sheet)).ok);
-  const hand = createHand(repair, R), d = R().devices.practice, plan = planFor(d);
+  repair.phoneJob(sheet, []);
+  assert.ok(repair.toBench('phone').ok);
+  const hand = createHand(repair, R), d = R().devices.phone, plan = planFor(d);
   const hold = (thing, flow) => {
     const what = hand.look(thing, flow);
     if (!what?.action || what.flow !== flow || !hand.start(thing, flow).ok) return false;
