@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Samwich Milkyway 25 Edge | 2025 | $1099 | $430 to $620 | $120 to $240 | 75.6 x 158.2 x 5.8 mm | 3900 mAh | 256, 512 GB |
 | Samwich Milkyway 25 Plus | 2025 | $999 | $440 to $620 | $120 to $240 | 75.8 x 158.4 x 7.3 mm | 4900 mAh | 256, 512 GB |
 | Samwich Milkyway 25 | 2025 | $799 | $360 to $500 | $100 to $200 | 70.5 x 146.9 x 7.2 mm | 4000 mAh | 128, 256, 512 GB |
 | Samwich Milkyway 24 Ultra | 2024 | $1299 | $480 to $680 | $120 to $250 | 79 x 162.3 x 8.6 mm | 5000 mAh | 256, 512, 1024 GB |
@@ -97,6 +98,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Samwich Milkyway 25 Edge (2025, model SW-25C)
+
+The very thin one of the 2025 family: less than six millimetres deep, with a shiny metal frame. Two big lenses with wide flat black rings and the lamp share one raised, pill-shaped island in the corner; there is no zoom camera. Inside, a black heat sheet with a blue lower edge covers the battery, and a narrow aerial cable with blue stiffeners runs down beside it. The charge port is a piece of its own: its long black cable climbs over the battery to the main board and sends a side arm to a small blue board next to the port. The main board carries two stepped shields on its back and one shield with a window full of grey heat paste on the screen side.
+
+- **Outside:** 75.6 x 158.2 x 5.8 mm, 163 g, USB-C, IP68. Colours: Jet black, Icy blue, Silver.
+- **Screen:** 6.7 inch OLED, 1440 x 3120, 120 Hz. **Cameras:** 200 MP main, 12 MP ultrawide; front 12 MP.
+- **Chip:** QUORK SD8E, 12 GB RAM. **Battery:** Li-ion pouch, 3900 mAh, 3.9 V (full 4.5 V), held by a wrap with pull tabs.
+- **Opens from:** the back. **Screws:** 4 x PH000 2.8 mm (charging coil with its steel plate); 5 x PH000 2.8 mm (ear speaker); 6 x PH000 2.8 mm (loudspeaker with the lower cover); 2 x PH000 2.6 mm (main board); 2 x PH000 1.9 mm (charge port on its own cable); 1 x PH000 1.3 mm (small board beside the charge port).
+- **Parts:** Metal frame with middle plate $13-34.5; Screen with display $86-180.5; Screen seal $0-0; Back glass with camera housing $13-34.5; Battery $17-43; Rear cameras $34.5-77.5; Front camera $13-30; Ear speaker $4.5-13; Loudspeaker with the lower cover $4.5-13; Round vibration motor $2-6.5; Charge port on its own cable $8.5-21.5; Small board beside the charge port $4.5-13; Long aerial cable $2-8.5; Fast-radio aerial, right side $2-8.5; Charging coil with its steel plate $4.5-13; Right button strip $2-8.5; SIM tray $2-4.5; SIM reader $1.5-4.5; Main board $86-172; Steel shield over the main chips $0-1.5; Memory (RAM) chip $13-26; Storage chip $13-34.5; Power chip $4.5-13; Charging chip $2-6.5.
+- **UNVERIFIED:** screws.port: Drawn shorter than the real ones because they end in the middle plate. vibration_motor: We take the small steel can beside the port for the motor; no source names it. board: Both outer faces are measured. That it is a single board, and what lies under the shields, is our reading: no source shows this board opened. wave_right: The screw and bracket that hold this aerial in the real phone are left out. buttons_right: The real side keys touch the board with springs; ours has a small plug. cables: Where the hidden parts of the cables run is our reading. size: The middle plate and the glass are drawn thin so the battery fits; their real thickness is not known. camera height: How far the island and the lenses stand out is judged from pictures. colours: Colour shades are judged from descriptions and pictures. price: START VALUE.
+- **Sources:** specs S311 S312; colours S312; battery S313; board S314 S315; portBoard S316; outside S317
 
 ## Samwich Milkyway 25 Plus (2025, model SW-25B)
 
@@ -954,3 +967,10 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S308 | plus-size top model of 2025 from the big rival: upper cover, shield, plugs, both faces of the main board; photos, straightened and measured | https://www.ifixit.com/Guide/Guide/205867 |
 | S309 | plus-size top model of 2025 from the big rival: cameras and their plugs; photos, measured | https://www.ifixit.com/Guide/Guide/205870 |
 | S310 | plus-size top model of 2025 from the big rival: port board; straight photo, measured | https://www.ifixit.com/Guide/Guide/205800 |
+| S311 | very thin model of 2025 from the big rival: size, weight, screen, battery, cameras, memory; read through a web search | https://www.gsmarena.com/samsung_galaxy_s25_edge-13506.php |
+| S312 | very thin model of 2025 from the big rival: price per version, colours; read through a web search | https://www.gsmarena.com/here_is_the_samsung_galaxy_s25_edge_pricing_breakdown-news-67752.php |
+| S313 | very thin model of 2025 from the big rival: coil plate, heat sheet, covers, battery label, long cables; photos, straightened and measured | https://www.ifixit.com/Guide/Guide/190026 |
+| S314 | very thin model of 2025 from the big rival: upper cover, shields, plugs, both faces of the main board; photos, straightened and measured | https://www.ifixit.com/Guide/Guide/190069 |
+| S315 | very thin model of 2025 from the big rival: cameras and their plugs; photos, measured | https://www.ifixit.com/Guide/Guide/190077 |
+| S316 | very thin model of 2025 from the big rival: separate charge port and the small board; photos, straightened and measured | https://www.ifixit.com/Guide/Guide/190083 |
+| S317 | very thin model of 2025 from the big rival: outside, camera island; photos | https://www.ifixit.com/Guide/Guide/190024 |
