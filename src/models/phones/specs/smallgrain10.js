@@ -50,8 +50,8 @@ export const spec = {
       foil: true, outline: box(-6.9, -59.5, 33.6, 60.2), r: 2.4, z: [-2.43, 2.6], belly: [14, 0], bellyR: [14, 32], guard: [13, -59.9, 180, 30], tape: [],
       sheets: [ // clear sleeve edge with black teeth, and the orange tab that pulls the battery out
         ['foil_slate', [[28, -50], [33.2, -50], [33.2, 53], [24.6, 53], [24.6, 40], [28.4, 34], [28.4, -34]]],
-        ...Array.from({ length: 24 }, (_, i) => ['tape_black', box(28.7, -47.6 + i * 4, 32.4, -44.8 + i * 4)]),
-        ['flex_amber', [[-6, -50], [9, -50], [11.4, -46], [11.4, -34], [8.4, -22], [8.4, 24], [11, 36], [11, 50], [8, 54], [-6, 54]]],
+        ...Array.from({ length: 24 }, (_, i) => ['tape_black', box(28.7, -47.6 + i * 4, 32.4, -44.8 + i * 4), 1]),
+        ['flex_amber', [[-6, -50], [9, -50], [11.4, -46], [11.4, -34], [8.4, -22], [8.4, 24], [11, 36], [11, 50], [8, 54], [-6, 54]], 2],
       ],
     },
     cameras: [
@@ -73,7 +73,7 @@ export const spec = {
         aerials: { boxes: [[-2.6, -64.7, 29, 1.2], [2, -63, 19.8, 1.6], [3.6, -68.6, 5.4, 6], [-3.8, -69, 1.5, 7], [-6.2, -66.6, 4.4, 1], [-14.8, -69.8, 1.5, 7], [-9.8, -69.8, 1.5, 5.4], [-12.2, -66.9, 6.4, 1.2], [-12.4, -72.8, 6.4, 1.2]], rings: [[-12.8, -74.8], [-10.2, -74.8], [-3.8, -73.6], [-1, -73.6]], polys: [] },
       },
     ],
-    motor: { x: 2, y: -64.2, w: 11, h: 4.4, z: [-2.43, 1.9], face: 0.88 },
+    motor: { x: 0.8, y: -64.2, w: 16.4, h: 4.4, z: [-2.43, 1.9], face: 0.88 },
     portFlex: { z: LOW, outline: [], plates: [], mics: [], tiny: [], sockets: [], solder: { ears: 'none', earZ: 1.3, block: [10, -69.4, 1.95] } },
     leads: [
       { slot: 'antenna_cable', w: 3.6, pts: [[-8.2, 57.4, 1.6], [-7.4, 57.5, 2.3], [-5.6, 57.6, F], [2, 57.8, F], [10, 58.2, F], [17, 58.4, F], [21, 59.2, F], [23, 60.6, 2.5]], marks: [[14, 58.3, 6, 1.4, F + 0.07]] },
@@ -88,6 +88,7 @@ export const spec = {
       { joint: 'coil', w: 5, pts: [[-25.4, -10.6, 3.1], [-27.8, -10.6, 3.08], [-29.6, -10.6, 2.9], [-30.5, -10.6, 2], [-30.8, -10.6, 1]] }, { joint: 'buttons_right', w: 1.8, pts: [[-35.2, 11, 0], [-34, 10.6, 1.4], [-31.4, 9, 2.1], [-29.2, 5.6, 2.2]] },
       { joint: 'front_camera', w: 5, pts: [[20.6, 73.4, -2], [17, 72.6, -2.05], [9, 70.4, -2.05], [5, 69.9, -1.95], [2, 69.8, -1.88]] },
       { joint: 'camera_main', w: 5, pts: [[-17.4, 71, 0], [-14.6, 71, 0.35]] }, { joint: 'camera_depth', from: 'rear_camera', w: 3, pts: [[-19.2, 53, 0], [-15, 53, 0.35]] }, { joint: 'camera_macro', from: 'rear_camera', w: 3, pts: [[-19.2, 41, 0], [-15, 41, 0.35]] },
+      { joint: 'flash', from: 'rear_camera', w: 2.6, material: 'flex_amber', pts: [[-23.2, 11, 1.9], [-23.5, 8.8, 1.5], [-25, 7, 0.9], [-27.4, 6.4, 0.45]] },
       { joint: 'camera_wide', w: 4, material: 'flex_amber', pts: [[-23.6, 21, -1.1], [-24, 18.6, -0.8], [-24.4, 15.8, -0.1], [-24.6, 13.6, 0.25]] },
     ],
     covers: [
@@ -113,7 +114,7 @@ export const spec = {
         rear_camera: { under: over }, front_camera: { under: ['board'], bond: ['tape', 1] }, board: { under: [...deep, 'loudspeaker', 'rear_camera'] }, port: { on: 'radio_board', under: ['board'], bond: ['solder', 1] }, vibration_motor: { under: [...open, 'loudspeaker'], bond: ['tape', 1] }, buttons_right: { under: over, bond: ['tape', 1] },
         ram: { on: 'board', under: ['board', 'board_shield'], bond: ['solder', 1] }, storage: { on: 'board', under: ['board', 'board_shield'], bond: ['solder', 1] },
       },
-      joints: { coil: ['back_glass'], screen: over, battery: over, link: over, antenna: deep, antenna_low: ear, buttons_right: open, front_camera: ['board'], camera_main: over, camera_depth: over, camera_macro: over, camera_wide: over },
+      joints: { coil: ['back_glass'], screen: over, battery: over, link: over, antenna: deep, antenna_low: ear, buttons_right: open, front_camera: ['board'], camera_main: over, camera_depth: over, camera_macro: over, camera_wide: over, flash: over },
     },
     simReader: { x: -19.6, y: -69.6, w: 15.4, h: 14, a: -90, low: true, z: -1 },
   },
@@ -128,7 +129,7 @@ export const spec = {
     sockets: [
       { joint: 'link', x: -19.8, y: -31.4, n: 30 }, { joint: 'coil', x: -31, y: -10.6, n: 14, a: 90, side: 'low', z: LOW }, { joint: 'buttons_right', x: -28.2, y: 1.2, n: 8 }, { joint: 'screen', side: 'low', x: -30, y: -43.4, n: 22, a: 90, z: LOW }, { joint: 'battery', side: 'low', x: -11.4, y: -42.4, n: 8, W: 3, pitch: 0.5, a: 90, z: LOW },
       { joint: 'antenna', side: 'low', x: -11.2, y: 57.4, n: 14, a: 90, z: LOW }, { joint: 'front_camera', side: 'under', x: -1.2, y: 69.8, n: 24, a: 90 }, { joint: 'camera_main', side: 'low', x: -11, y: 71, n: 26, a: 90, z: LOW },
-      { joint: 'camera_depth', side: 'low', x: -11.4, y: 48.4, n: 12, a: 90, z: LOW }, { joint: 'camera_macro', side: 'low', x: -11.4, y: 38, n: 12, a: 90, z: LOW }, { joint: 'camera_wide', side: 'low', x: -24.6, y: 10.4, n: 18, z: LOW }, { joint: 'antenna_low', side: 'small', x: 24, y: 65.6, n: 8, z: 0.03 },
+      { joint: 'camera_depth', side: 'low', x: -11.4, y: 48.4, n: 12, a: 90, z: LOW }, { joint: 'camera_macro', side: 'low', x: -11.4, y: 38, n: 12, a: 90, z: LOW }, { joint: 'flash', side: 'low', x: -30.6, y: 6.4, n: 12, z: LOW }, { joint: 'camera_wide', side: 'low', x: -24.6, y: 10.4, n: 18, z: LOW }, { joint: 'antenna_low', side: 'small', x: 24, y: 65.6, n: 8, z: 0.03 },
     ],
     faces: {
       front: { // back of the small board: tall stepped shield with copper on it, springs down the left
@@ -149,7 +150,7 @@ export const spec = {
         chips: [
           chip('front_end1', -29.4, -65.8, 6, 6, 'FEM8245'), chip('front_end2', -19.6, -65.4, 6.4, 6, 'FEM8245'), tin('front_end3', -24, -55, 3.4, 4), chip('radio_gate', -17.6, -50.6, 3, 3, 'PM946', 0.55), chip('front_end4', -20.4, -44.6, 4.6, 3.4, 'FEM5844'),
           tin('amp1', -26.6, -34.4, 3.8, 4.6), tin('amp2', -21.4, -34.2, 4, 4.8), tin('amp3', -16.2, -34, 4, 4.6), chip('supply1', -25, -18.6, 5, 5, 'SPM981 A2'), chip('supply2', -14.4, -17, 3.6, 5, 'PMX65Q'), chip('codec', -27, -26, 3.2, 3.6, 'DSP843', 0.55), chip('wifi', -24.8, 2.8, 6.6, 7.4, 'MGW1232'), chip('front_end5', -17, 1.6, 3.4, 3.4, 'FEM5844'), chip('front_end6', -17, 7.4, 3.4, 3.4, 'FEM5844'),
-          gold('coax0', -32.2, -17.4, 2, 2, 0.7), gold('spring4', -32.4, -14.6, 2, 1.4), gold('spring5', -32.4, -23.6, 2, 1.4), gold('spring6', -32.4, -26, 2, 1.4), gold('coax1', -30, -57.2, 2, 2, 0.7), gold('coax2', -11, -46.6, 2, 2, 0.7), gold('coax3', -32.4, 8.4, 1.8, 1.8, 0.7), gold('coax4', -10.4, 3.6, 1.8, 1.8, 0.7),
+          gold('coax0', -32.2, -17.4, 2, 2, 0.7), gold('spring4', -32.4, -14.6, 2, 1.4), gold('spring5', -32.4, -23.6, 2, 1.4), gold('spring6', -32.4, -26, 2, 1.4), gold('coax1', -30, -57.2, 2, 2, 0.7), gold('coax2', -11, -46.6, 2, 2, 0.7), gold('coax4', -10.4, 3.6, 1.8, 1.8, 0.7),
           tin('mic_can', -11, 23.8, 3, 4.4, 1.1), gold('lamp_pad', -11.2, 15, 2.6, 2.8, 0.5), chip('lamp', -11, 10, 2.4, 2.4, 'DPS657', 0.55), chip('camera_gate', -11, 31.6, 2.8, 3.4, 'PM946', 0.55), chip('camera_power', -4, 73.8, 2.6, 2.6, 'DPS657', 0.55), chip('secure', -3, 66.6, 2.2, 2.4, 'STC1A3', 0.55),
           ...[-6.6, -4.4].map((x, i) => gold(`spring${i}`, x, 76.4, 1.2, 1.6)), ...[-7.4, -5.4].map((x, i) => gold(`spring${i + 2}`, x, 64.6, 1.2, 1.8)), ...[-9, -3.4, 7.2].map((x, i) => gold(`spring${i + 7}`, x, x > 0 ? -74.4 : -70, 1.4, 2.2, 1.1)), chip('port_guard', 2.8, -69.4, 2.4, 2.6, 'AMP537', 0.55),
         ],
