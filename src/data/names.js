@@ -16,6 +16,9 @@ export const names = {
       name: 'Askalot',
       madeIn: 'Made by Askalot',
       devices: {
+        bitmap9proxl: { name: 'Askalot Bitmap 9 Pro XL', short: 'Bitmap 9 Pro XL', modelNumber: 'AB-09PX' },
+        bitmap9pro: { name: 'Askalot Bitmap 9 Pro', short: 'Bitmap 9 Pro', modelNumber: 'AB-09P' },
+        bitmap9: { name: 'Askalot Bitmap 9', short: 'Bitmap 9', modelNumber: 'AB-09A' },
         bitmap8pro: { name: 'Askalot Bitmap 8 Pro', short: 'Bitmap 8 Pro', modelNumber: 'AB-08P' },
         bitmap8: { name: 'Askalot Bitmap 8', short: 'Bitmap 8', modelNumber: 'AB-08A' },
         bitmap7pro: { name: 'Askalot Bitmap 7 Pro', short: 'Bitmap 7 Pro', modelNumber: 'AB-07P' },
