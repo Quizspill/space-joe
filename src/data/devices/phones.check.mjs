@@ -7,21 +7,21 @@ import { phoneFaults, buildPhoneModel } from '../../models/phones/phone-model.js
 import { phoneWorldModel, repairTable, slotsOf } from '../../models/phones/repair-plan.js';
 
 // Real makers and product names. They may stand only inside web addresses of the research file.
-const FORBIDDEN = ['apple', 'iphone', 'ios', 'samsung', 'galaxy', 'google', 'pixel', 'xiaomi', 'redmi', 'poco', 'motorola', 'moto', 'razr', 'qualcomm', 'snapdragon', 'broadcom', 'cirrus', 'kioxia', 'micron', 'hynix', 'exynos', 'tensor', 'mediatek', 'dimensity', 'skyworks', 'qorvo', 'magsafe', 'gorilla', 'android', 'ifixit', 'gsmarena', 'sandisk', 'murata'];
+const FORBIDDEN = ['apple', 'iphone', 'ipad', 'ios', 'samsung', 'galaxy', 'google', 'pixel', 'xiaomi', 'redmi', 'poco', 'motorola', 'moto', 'razr', 'qualcomm', 'snapdragon', 'broadcom', 'cirrus', 'kioxia', 'micron', 'hynix', 'exynos', 'tensor', 'mediatek', 'dimensity', 'skyworks', 'qorvo', 'magsafe', 'gorilla', 'android', 'ifixit', 'gsmarena', 'sandisk', 'murata'];
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8'), specs = readdirSync(new URL('../../models/phones/specs/', import.meta.url)), sheetText = read('../../../research/devices/phones.md');
 const texts = { 'phones.js': read('./phones.js'), 'names.js': read('../names.js'), 'textures': read('../../materials/phones.js'), prints: read('../../models/phones/prints.js'), 'research file': sheetText.replace(/https?:\/\/\S+/g, ''), ...Object.fromEntries(specs.map((f) => [f, read(`../../models/phones/specs/${f}`)])) };
 for (const [file, t] of Object.entries(texts)) for (const w of FORBIDDEN) assert(!new RegExp(`(?<![a-z])${w}(?![a-z])`, 'i').test(t), `real name "${w}" in ${file}`);
 
-assert.equal(phones.length, specs.length, 'every finished 3D phone has one sheet');
+assert.equal(phones.length, specs.length, 'every finished 3D phone or tablet has one sheet');
 assert.deepEqual(Object.keys(phoneFaultTypes).filter((k) => k !== 'loose_plug').sort(), phoneFaults().filter((k) => k !== 'punctured').sort(), 'fault types and damage looks differ');
 for (const s of phones) {
   const { spec } = await import(`../../models/phones/specs/${s.model}.js`), at = (x) => `${s.id}.${x}`, name = names.companies[s.company]?.devices?.[s.model];
   assert(name?.name && name.short && name.modelNumber, at('name')); assert(sheetText.includes(`${name.name} (`), at('no sheet in the research file'));
-  for (const [k, lo, hi] of [['w', 55, 85], ['h', 110, 175], ['d', 5, 12]]) assert(s.sizeMm[k] >= lo && s.sizeMm[k] <= hi, at(k));
-  const density = s.weightG / (s.sizeMm.w * s.sizeMm.h * s.sizeMm.d / 1000); assert(density > 1.5 && density < 2.7, at(`density ${density}`));
+  const tablet = s.kind === 'tablet'; for (const [k, lo, hi] of tablet ? [['w', 110, 240], ['h', 180, 340], ['d', 4.5, 30]] : [['w', 55, 85], ['h', 110, 175], ['d', 5, 12]]) assert(s.sizeMm[k] >= lo && s.sizeMm[k] <= hi, at(k));
+  const density = s.weightG / (s.sizeMm.w * s.sizeMm.h * s.sizeMm.d / 1000); assert(density > (tablet ? 0.8 : 1.5) && density < 2.7, at(`density ${density}`));
   assert(s.price.broken[0] < s.price.broken[1] && s.price.broken[1] < s.price.usedWorking[1] && s.price.usedWorking[0] < s.price.usedWorking[1] && s.price.usedWorking[1] < s.price.new, at('price order'));
   // up to 1090: silicon-carbon cells of 2025 and 2026 are denser, and our floor plates leave them a little less room than the real ones
-  const wh = s.battery.mAh / 1000 * s.battery.volts, a = spec.inside.battery.outline, area = Math.abs(a.reduce((n, p, i) => { const q = a[(i + 1) % a.length]; return n + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, litres = area * (spec.inside.battery.z[1] - spec.inside.battery.z[0]) / 1e6;
+  const wh = s.battery.mAh / 1000 * s.battery.volts, areaOf = (a) => Math.abs(a.reduce((n, p, i) => { const q = a[(i + 1) % a.length]; return n + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, area = [spec.inside.battery.outline, spec.inside.battery.more ?? []].reduce((n, a) => n + areaOf(a), 0), litres = area * (spec.inside.battery.z[1] - spec.inside.battery.z[0]) / 1e6;
   assert(wh / litres > 380 && wh / litres < 1090, at(`battery ${Math.round(wh / litres)} Wh per litre does not fit its cell`));
   assert(Math.abs(s.faults.reduce((n, f) => n + f.weight, 0) - 100) < 1e-6, at('fault weights')); for (const f of s.faults) assert(phoneFaultTypes[f.type] && f.fix && f.tier >= 1 && f.tier <= 4, at(f.type));
   assert.deepEqual(s.variants.filter((v) => v.kind === 'colour').map((v) => v.id), Object.keys(spec.colours), at('colours')); for (const v of s.variants) if (v.hex) assert.match(v.hex, /^#[0-9a-f]{6}$/);

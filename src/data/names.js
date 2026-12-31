@@ -101,6 +101,7 @@ export const names = {
       madeIn: 'Designed by Mango in Owlsburg', // fine print on the back of its devices
       oldPlug: 'Pip', // the small flat charging plug of its older devices
       devices: {
+        slab8: { name: 'Mango Slab 8', short: 'Slab 8', modelNumber: 'MS8-A' }, // tablets: Slab
         pulse14: { name: 'Mango Pulse 14', short: 'Pulse 14', modelNumber: 'MP14-A' },
         pulse14jumbo: { name: 'Mango Pulse 14 Plus', short: 'Pulse 14 Plus', modelNumber: 'MP14-J' },
         pulse15: { name: 'Mango Pulse 15', short: 'Pulse 15', modelNumber: 'MP15-A' },

@@ -71,6 +71,8 @@ export const PRINTS = [
   ['QUORK', 'SD8G5', 'KE326GMZ', '101'],
   // Flourish 27
   ['QUORK', 'SD8EE6', 'KE341GMZ', '102'],
+  // Slab 8
+  ['PIT-12', 'MGA1202', 'L04KW377', '2033'], ['RIMECO', 'LP4X 3GB', 'R3X-4266', '2031 KTB'], ['STASHA', 'NV-032G', 'S7F032T', '2030'], ['MWL-52C', '339S00', '2032'], ['MTC-15', '343S', '2029'], ['MSP-S8', 'L 4R', '2033'], ['LCD-102R', '2160x1620', 'LTN 2034'], ['TCN-77', 'JK2', '2028'],
 ];
 function indexOf(print) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0;

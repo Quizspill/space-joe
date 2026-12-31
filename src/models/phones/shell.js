@@ -47,7 +47,8 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
   function sideHoles() {
     const holes = { top: [], left: [], bottom: [], right: [] };
     const add = (side, s, outline, depth, z = 0, bore = 0) => holes[side].push({ outline: move(outline, s, z), s, z, depth, bore }); // depth 0 = right through; bore = narrower hole on through the wall
-    for (const b of S.buttons) add(b.side, b.side === 'right' ? b.y : -b.y, roundRect(b.len + 0.24, b.w + 0.24, b.w * 0.45 + 0.12, n(16, 4)), 1.25, b.z ?? 0);
+    for (const d of S.dots?.at ?? []) add('left', -d, round(S.dots.r, 40), 0.35, S.dots.z);
+    for (const b of S.buttons) add(b.side, b.side === 'right' ? b.y : b.side === 'top' ? -b.x : -b.y, roundRect(b.len + 0.24, b.w + 0.24, b.w * 0.45 + 0.12, n(16, 4)), 1.25, b.z ?? 0);
     if (S.sim) add(S.sim.side, S.sim.side === 'right' ? S.sim.y : S.sim.side === 'left' ? -S.sim.y : S.sim.side === 'top' ? -S.sim.x : S.sim.x, slot(S.sim.len + 0.12, S.sim.w + 0.12, 24), 0, S.sim.z);
     add('bottom', 0, slot(S.port.w, S.port.h, 28), 0, S.port.z ?? 0);
     if (S.pen) add('bottom', S.pen.x, penShape(S.pen, 0.12), 0, S.pen.z);
@@ -60,16 +61,16 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
 
   // ---------- frame and antenna bands ----------
   // Cross-section of the frame wall: d = 0 is the outer face, "rim" is the edge, lip and glass ledge.
-  const { flat: FLAT, lip: LIP, inset: IN, seat: SEAT, shelf: SHELF, wall: WALL } = F;
+  const { flat: FLAT, lip: LIP, inset: IN, seat: SEAT, shelf: SHELF, wall: WALL, floor: FLOOR = SHELF } = F; // floor: how deep the body is hollowed out towards the back
   // A metal back (F.back) has its own rounding there: the rim ends in the plane of the back, where the case back carries on.
   const Z0 = -(F.back?.flat ?? FLAT), rimPath = (top) => {
-    const f = top ? 1 : -1, p = top ? new Path(0, FLAT) : new Path(-WALL, -SHELF);
-    if (!top && F.back) return p.line(-F.back.soft, -SHELF).line(-F.back.soft, -D / 2).arc('d', 0, Z0, n(18, 4));
+    const f = top ? 1 : -1, p = top ? new Path(0, FLAT) : new Path(-WALL, -FLOOR);
+    if (!top && F.back) return p.line(-F.back.soft, -FLOOR).line(-F.back.soft, -D / 2).arc('d', 0, Z0, n(18, 4));
     if (top) p.arc('z', -IN, LIP, n(10, 3)).line(-SEAT + 0.05, LIP).arc('d', -SEAT, LIP - 0.05, 3).line(-SEAT, SHELF).line(-WALL, SHELF);
     else p.line(-SEAT, f * SHELF).line(-SEAT, f * (LIP - 0.05)).arc('z', -SEAT + 0.05, f * LIP, 3).line(-IN, f * LIP).arc('d', 0, f * FLAT, n(10, 3));
     return p;
   };
-  const RIMS = [rimPath(true), rimPath(false)], OUTER = new Path(0, Z0).line(0, FLAT), INNER = new Path(-WALL, SHELF).line(-WALL, -SHELF);
+  const RIMS = [rimPath(true), rimPath(false)], OUTER = new Path(0, Z0).line(0, FLAT), INNER = new Path(-WALL, SHELF).line(-WALL, -FLOOR);
   const onSide = (side, s) => ({ x: side.o[0] + side.t[0] * s, y: side.o[1] + side.t[1] * s, nx: side.n[0], ny: side.n[1] });
 
   // Straight run of frame wall from s = a to b, with its openings.
@@ -88,7 +89,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
         bores.push(c);
       }
     }
-    m.cap(rect(SHELF), bores, -WALL, false, uv);
+    m.cap(rect(SHELF, -FLOOR), bores, -WALL, false, uv);
     m.setBasis();
   }
 
@@ -154,20 +155,22 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
   }
 
   function buildFront() {
-    const { active: A, cut: C, earpiece: E } = P.front, edge = frontOutline(), active = C.notch ? notched(offset(body(), -A), C.notch) : offset(body(), -A), parts = [], TOP = D / 2, dome0 = P.front.curve ?? 1.1, gz = TOP - dome0 * 0.41;
+    const { active: A, cut: C, earpiece: E } = P.front, edge = frontOutline(), X = P.front.lcd, home = P.front.home, FACE_M = P.front.faceMaterial ?? 'display_border', active = X ? roundRect(...P.front.lit, 0.3, 2) : C.notch ? notched(offset(body(), -A), C.notch) : offset(body(), -A), parts = [], TOP = D / 2, dome0 = P.front.curve ?? 1.1, gz = TOP - dome0 * 0.41;
     const uv = unitUV(W - 2 * G, H - 2 * G), INK = GLASS_IN - 0.015, SHELF_UP = SHELF, lay = F.shelf + 0.05;
     const glass = new Mesh();
     glass.loft(edge, new Path(-0.05, GLASS_IN).arc('d', 0, GLASS_IN + 0.05, 3).line(0, gz).arc('z', -dome0, TOP, n(12, 4)), { uv });
     const slit = E?.kind === 'slit' ? [move(slot(E.w, E.h, n(24, 6)), E.x ?? 0, E.y)] : []; // ear speaker slit cut through the glass, inside the notch
-    glass.cap(offset(edge, -dome0), slit, TOP, true, uv).cap(offset(edge, -0.05), slit, GLASS_IN, false, uv);
-    for (const s of slit) glass.loft(s, new Path(0, TOP).line(0, GLASS_IN));
+    const cuts = home ? [...slit, move(round(home.r + 0.06, 96), 0, home.y)] : slit; // a round key sits in the glass
+    glass.cap(offset(edge, -dome0), cuts, TOP, true, uv).cap(offset(edge, -0.05), cuts, GLASS_IN, false, uv);
+    for (const s of cuts) glass.loft(s, new Path(0, TOP).line(0, GLASS_IN));
     parts.push(glass.part('cover_glass', 'cover_glass', { origin: [0, 0, GLASS_IN] }));
 
     for (const s of slit) parts.push(new Mesh().slab(offset(move(s, -(E.x ?? 0), -E.y), -0.02), 0, 0.2, 0.03).part('earpiece_mesh', 'speaker_mesh', { position: [E.x ?? 0, E.y, GLASS_IN + 0.1] }));
     const cut = move(slot(C.w, C.h, 24), C.x ?? 0, C.y);
-    parts.push(new Mesh().slab(active, lay, INK - UNDER, 0.004, { holes: C.notch ? [] : [cut], uv: unitUV(W - 2 * A, H - 2 * A) })
-      .part('display_panel', on ? P.screenMaterial : 'display_off', { origin: [0, 0, lay] }));
-    parts.push(new Mesh().slab(offset(edge, -0.06), INK - 0.185, INK, 0.004, { holes: [offset(active, -LAP), ...(C.notch ? [cut] : [])], uv }).part('display_border', 'display_border', { origin: [0, 0, INK - 0.185] }));
+    const panel = new Mesh().slab(active, X ? X.z[1] - 0.3 : lay, X ? X.z[1] : INK - UNDER, 0.004, { holes: C.notch || X ? [] : [cut], uv: X ? unitUV(...P.front.lit) : unitUV(W - 2 * A, H - 2 * A) })
+      .part('display_panel', on ? P.screenMaterial : 'display_off', { origin: [0, 0, X ? X.z[1] - 0.3 : lay] }); // lcd: the picture is a part of its own under the glass, with a little air between them
+    if (!X) parts.push(panel);
+    parts.push(new Mesh().slab(offset(edge, -0.06), INK - 0.185, INK, 0.004, { holes: [offset(active, X ? 0.7 : -LAP), ...(C.notch || X ? [cut] : []), ...(home ? [move(round(home.r + 0.02, 96), 0, home.y)] : [])], uv }).part('display_border', FACE_M, { origin: [0, 0, INK - 0.185] }));
 
     // front camera island: black plate with an opening for the camera and one for the sensors
     const o = [C.x ?? 0, C.y, INK], r = C.r ?? 1.28, lensHole = move(round(r, 64), C.lens ?? 0, 0), sensors = C.sensor === undefined ? [] : [move(slot(3.4, 1.5), C.sensor, 0)];
@@ -178,11 +181,15 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     const barrel = [new Mesh().loft(round(r, 64), new Path(0, -1.3).line(0, -0.31).line(-0.2 * k, -0.31).line(-0.4 * k, -0.4).line(-0.4 * k, -0.5).line(-0.5 * k, -0.5).line(-0.5 * k, -0.8), { uv: unitUV(2 * r, 2 * r) })
       .cap(round(r - 0.5 * k, 64), [], -0.8, true, unitUV(2 * r, 2 * r)).cap(round(r, 64), [], -1.3, false, unitUV(2 * r, 2 * r)).part('front_camera_barrel', 'display_border', cam),
     dome(r * 0.6, -0.8, -0.62, 0.17, 64).part('front_camera_lens', 'lens_glass', cam)];
-    const rest = [];
+    const rest = [], key = [];
+    if (home) { // round key with a shallow dish and a fine bright rim that reads fingerprints
+      const r = home.r - 0.52, pose = { position: [0, home.y, TOP] }, m = new Mesh().loft(round(r, 96), new Path(-0.02, -1.4).line(0, -1.38).line(0, -0.1).curve((v) => [-v * (r - 0.1), -0.1 - 0.3 * Math.sin(v * Math.PI / 2)], n(14, 4))).cap(round(0.1, 96), [], -0.4).cap(round(r - 0.02, 96), [], -1.4, false);
+      key.push(m.part('home_key', FACE_M, pose), ring(home.r - 0.02, 96, new Path(0, -1.2).line(0, -0.1), (p) => p.arc('z', -0.05, -0.05, 3).line(-0.43, -0.05).arc('d', -0.48, -0.1, 3), (p) => p.line(-0.48, -1.2).line(0, -1.2)).part('home_ring', 'phone_button', pose));
+    }
     if (E?.kind === 'edge') rest.push(new Mesh().slab(slot(E.w, 0.42, 12), 2.89, 3.2, 0.03).part('earpiece_mesh', 'speaker_mesh', { origin: [0, 0, 3.2], position: [0, H / 2 - SEAT - 0.225, SHELF_UP + 0.5] }));
     // black adhesive gasket on the frame's ledge: seals the glass and darkens the gap around it
     const seal = new Mesh().slab(offset(body(), -SEAT - 0.01), SHELF, INK - 0.195, 0.004, { holes: [offset(body(), -WALL + 0.3)], uv }).part('display_gasket', 'phone_adhesive', { origin: [0, 0, SHELF] });
-    return [...at({ slot: 'screen' }, parts), ...at({ slot: 'front_camera' }, barrel), ...at({ slot: 'case' }, rest), ...at({ slot: 'screen_seal' }, [seal])];
+    return [...at({ slot: 'screen' }, parts), ...(X ? at({ slot: 'lcd' }, [panel]) : []), ...at({ slot: 'home_button' }, key), ...at({ slot: 'front_camera' }, barrel), ...at({ slot: 'case' }, rest), ...at({ slot: 'screen_seal' }, [seal])];
   }
 
   // Glass disc with a gently domed top: z0 = underside, z1 = top at the rim.
@@ -256,7 +263,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     };
     const solid = P.back.solid, finger = P.inside.finger; // solid: the whole body with its back is one painted piece, no glass comes off; finger: a round fingerprint reader in a hole of that back
     if (solid) {
-      metal.push(new Mesh().slab(offset(body(), -F.back.soft), F.shelf + 0.1 - D / 2, 0, 0.004, { holes: [...through.map((h) => h.hole), ...(finger ? [move(round(finger.r, 96), -finger.x, finger.y)] : [])], uv }).part('case_back', P.back.material, { position: [0, 0, -D / 2], rotation: FACE.back }));
+      metal.push(new Mesh().slab(offset(body(), -F.back.soft), FLOOR + 0.1 - D / 2, 0, 0.004, { holes: [...through.map((h) => h.hole), ...(X.mic?.flat ? [move(round(X.mic.r, 32), X.mic.x, C.y + X.mic.y)] : []), ...(finger ? [move(round(finger.r, 96), -finger.x, finger.y)] : [])], uv }).part('case_back', P.back.material, { position: [0, 0, -D / 2], rotation: FACE.back }));
       if (finger) { // shallow dish with a fine bright rim
         const r = finger.r - 0.06, m = new Mesh(), pose = { position: [finger.x, finger.y, -D / 2], rotation: FACE.back };
         m.loft(round(r - 0.24, 96), new Path(-0.02, -1.1).line(0, -1.08).line(0, -0.12).curve((v) => [-v * (r - 0.3), -0.12 - 0.42 * Math.sin(v * Math.PI / 2)], n(14, 4))).cap(round(0.06, 96), [], -0.54).cap(round(r - 0.26, 96), [], -1.1, false);
@@ -362,10 +369,11 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
           new Mesh().loft(lever, new Path(-0.05, -1.04).arc('d', 0, -0.99, 2).line(0, 0.2).arc('z', -0.3, 0.5, n(8, 3))).cap(offset(lever, -0.3), [], 0.5).cap(offset(lever, -0.05), [], -1.04, false).part(b.name, S.buttonMaterial, pose)]));
         continue;
       }
-      const right = b.side === 'right', o = roundRect(b.w, b.len, b.w * 0.45, n(16, 4)), high = b.high ?? 0.42;
+      const right = b.side === 'right', up = b.side === 'top', o = up ? roundRect(b.len, b.w, b.w * 0.45, n(16, 4)) : roundRect(b.w, b.len, b.w * 0.45, n(16, 4)), high = b.high ?? 0.42;
       parts.push(...at({ slot: 'case' }, [new Mesh().loft(o, new Path(-0.05, -1.2).arc('d', 0, -1.15, 2).line(0, high - 0.3).arc('z', -0.5, high, n(10, 3)))
-        .cap(offset(o, -0.5), [], high).cap(offset(o, -0.05), [], -1.2, false).part(b.name, S.buttonMaterial, { position: [right ? W / 2 : -W / 2, b.y, b.z ?? 0], rotation: right ? FACE.right : FACE.left })]));
+        .cap(offset(o, -0.5), [], high).cap(offset(o, -0.05), [], -1.2, false).part(b.name, S.buttonMaterial, up ? { position: [b.x, H / 2, b.z ?? 0], rotation: FACE.top } : { position: [right ? W / 2 : -W / 2, b.y, b.z ?? 0], rotation: right ? FACE.right : FACE.left })]));
     }
+    if (S.dots) { const { at: spots, r, z } = S.dots, m = new Mesh(); for (const d of spots) m.slab(move(round(r - 0.03, 40), 0, d), -0.3, -0.02, 0.06, { seg: 2 }); parts.push(...at({ slot: 'dock' }, [m.part('dock_dots', 'contact_gold', { position: [-W / 2, 0, z], rotation: FACE.left })])); } // round contacts for a clip-on keyboard
     if (S.sim) { // SIM tray: outer face with its eject hole, and the real drawer behind it with the opening for the card
       const { len, w, side, y, z, lift = 0, deep = 17.6 } = S.sim, up = side === 'top' || side === 'bottom', eject = up ? move(round(0.45, 40), -len / 2 + 1.7, 0) : move(round(0.45, 40), 0, -len / 2 + 1.7), face = up ? roundRect(len, w, w / 2, n(24, 4)) : roundRect(w, len, w / 2, n(24, 4)), tray = new Mesh();
       tray.loft(face, new Path(-0.05, -2.3).arc('d', 0, -2.25, 2).line(0, -0.1).arc('z', -0.1, 0, n(5, 2)));
@@ -393,7 +401,8 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     S.screws.forEach((x, i) => parts.push(...at({ hole: `bottom_${i + 1}` }, [pentalobe(0.4 + i * 0.65, S.screwMm ?? 4).part(`screw_bottom_${i + 1}`, 'screw_steel', { position: [x, -H / 2, 0], rotation: FACE.bottom })])));
     for (const { name, side, r, w, x, z = 0 } of S.meshes) {
       const m = new Mesh(), mid = (x[0] + x.at(-1)) / 2;
-      for (const c of x) m.slab(move(w ? slot(w - 0.01, 2 * r - 0.01, 24) : round(r - 0.005, 24), c - mid, 0), -MESH_DEPTH - 0.09, -MESH_DEPTH + 0.1, 0.02, { seg: 1 });
+      for (const c of q < 0.2 && x.length > 12 ? [] : x) m.slab(move(w ? slot(w - 0.01, 2 * r - 0.01, 24) : round(r - 0.005, 24), c - mid, 0), -MESH_DEPTH - 0.09, -MESH_DEPTH + 0.1, 0.02, { seg: 1 });
+      if (q < 0.2 && x.length > 12) m.slab(slot(x.at(-1) - x[0] + 2 * r, 2 * r, 8), -MESH_DEPTH - 0.09, -MESH_DEPTH + 0.1, 0.02, { seg: 1 }); // seen from afar: one strip behind a long row of holes
       parts.push(...at({ slot: 'case' }, [m.part(name, 'speaker_mesh', { position: [mid, side === 'top' ? H / 2 : -H / 2, z], rotation: FACE[side] })]));
     }
     if (S.jack?.len) { // headphone jack: black block with a real bore, a bright lip and two springs in it
@@ -401,7 +410,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
       m.slab(roundRect(w, h, 0.6, n(8, 4)), z1 - len, z1, 0.15, { holes: [round(r, 48)] }).slab(round(r + 0.3, 48), z1 - len - 0.3, z1 - len + 0.4, 0.05, { seg: 1 });
       lip.slab(round(r + 0.25, 48), z1 - 0.6, z1 + 0.02, 0.04, { seg: 1, holes: [round(r - 0.1, 48)] });
       for (const f of [-1, 1]) gold.slab(move(roundRect(0.9, 0.7, 0.2, 4), 0, f * (r - 0.15)), z1 - len * (0.55 + 0.15 * f), z1 - len * (0.25 + 0.15 * f), 0.05, { seg: 1 });
-      parts.push(...at({ slot: 'sensor_cover' }, [m.part('jack_body', 'port_insert', pose), lip.part('jack_lip', 'nickel_can', pose), gold.part('jack_springs', 'contact_gold', pose)]));
+      parts.push(...at({ slot: S.jack.slot ?? 'sensor_cover' }, [m.part('jack_body', 'port_insert', pose), lip.part('jack_lip', 'nickel_can', pose), gold.part('jack_springs', 'contact_gold', pose)]));
     }
     return parts;
   }

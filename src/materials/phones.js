@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, portPiece, sideBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as slab8 } from '../models/phones/specs/slab8.js';
 import { spec as flourish27 } from '../models/phones/specs/flourish27.js';
 import { spec as flourish } from '../models/phones/specs/flourish.js';
 import { spec as ledge60pro } from '../models/phones/specs/ledge60pro.js';
@@ -112,19 +113,19 @@ const weave = once(() => Float32Array.from({ length: 512 * 512 }, (_, q) => { //
   return Math.floor(x) + Math.floor(y) & 1 ? v ** 0.6 * (0.55 + 0.45 * u) : 0.7 * u ** 0.6 * (0.55 + 0.45 * v);
 }));
 /** Glass back in light grey (each colour tints it), matte or shiny: brand mark, fine print, faint marks from hands. */
-function back(P, draw, shiny, leathery, two) { // leathery: a soft leather-like back, a number below 1 = finer grain, 'weave' = woven cloth; two: { from, dark, badge } = metal-like strip on the left, black leather from x on; above: the metal-like part is the top of the back instead, down to this many mm
-  const mw = P.back.pane?.w ?? P.size.w - 2 * (P.frame.seat + 0.03), mh = P.back.pane?.h ?? P.size.h - 2 * (P.frame.seat + 0.03), W = 1024, H = 2048, { fine, soft, cloud, hair, blot } = wear();
+function back(P, draw, shiny, leathery, two, metal) { // metal: bare blasted aluminium; // leathery: a soft leather-like back, a number below 1 = finer grain, 'weave' = woven cloth; two: { from, dark, badge } = metal-like strip on the left, black leather from x on; above: the metal-like part is the top of the back instead, down to this many mm
+  const mw = P.back.pane?.w ?? P.size.w - 2 * (P.frame.seat + 0.03), mh = P.back.pane?.h ?? P.size.h - 2 * (P.frame.seat + 0.03), W = mw > 120 ? 2048 : 1024, H = 2048, { fine, soft, cloud, hair, blot } = wear();
   const badge = two && paint(W, H, mw, mh, (c) => two.badge(c, mw, mh)), ink = paint(W, H, mw, mh, (c) => draw(c, mw, mh)); // red = polished mark, green = fine print
   const w = W / 2, height = new Float32Array(w * H / 2), rough = new Uint8Array(w * H * 2); // relief and gloss at half size: 7 dots per mm is finer than their grain
   const baseColorMap = fill(W, H, 'srgb', 'clamp', (i, x, y, c) => {
     const logo = ink[i * 4] / 255, print = ink[i * 4 + 1] / 255, g = fine[at512(x, y)] * 0.4 + soft[at512(x, y)] * 0.6, grip = smooth(0.05, 0.75, blot[at512(x >> 1, y >> 2)]) * smooth(0, 0.35, Math.abs(x / W - 0.5)), scratch = hair[at512(x, y)] * smooth(0.55, 0.05, y / H);
-    const metal = two && (two.above ? (1 - y / H) * mh < two.above : x / W * mw < two.from), hide = two ? !metal && (!two.above || leathery) : leathery, cell = hide === 'weave' ? weave()[at512(x, y)] : hide ? 1 - (1 - leather()[at512(x >> 1, y >> 1)]) * (+leathery || 1) : 1, v = 236 - (1 - cell) * 34 * (1 - logo) + cloud[at512(x >> 1, y >> 2)] * 3 + g * 1.6 * (1 - logo) - grip * 1.5 + scratch * 8 + logo * 14 - print * 88;
-    const b = badge && badge[i * 4 + 2] ? badge.subarray(i * 4, i * 4 + 3) : null, dark = !two ? 1 : metal ? 1 - logo * (two.ink ?? 0.6) : two.dark; // the badge brings its own colours; the company word is dark on the metal
+    const strip = two && (two.above ? (1 - y / H) * mh < two.above : x / W * mw < two.from), hide = two ? !strip && (!two.above || leathery) : leathery, cell = hide === 'weave' ? weave()[at512(x, y)] : hide ? 1 - (1 - leather()[at512(x >> 1, y >> 1)]) * (+leathery || 1) : 1, v = 236 - (1 - cell) * 34 * (1 - logo) + cloud[at512(x >> 1, y >> 2)] * 3 + g * 1.6 * (1 - logo) - grip * 1.5 + scratch * 8 + logo * 14 - print * 88;
+    const b = badge && badge[i * 4 + 2] ? badge.subarray(i * 4, i * 4 + 3) : null, dark = !two ? (metal ? 1 - logo * 0.62 : 1) : strip ? 1 - logo * (two.ink ?? 0.6) : two.dark; // the badge brings its own colours; the company word is dark on the metal
     for (let k = 0; k < 3; k++) c[k] = b ? b[k] + (v * dark - b[k]) * Math.min(1, logo + print) : v * dark;
     if (x & 1 || y & 1) return;
     const j = (y >> 1) * w + (x >> 1); height[j] = shiny ? soft[at512(x, y)] * 0.14 - scratch * 0.9 : g * (1 - logo) - logo * 0.5 - scratch * 0.5 + (two?.grain ? badge[i * 4] / 90 * (1 - logo) : 0); // grain: the light and dark of the badge is also felt
-    const gloss = metal && two.above; if (hide) height[j] = (cell * 1.7 + g * 0.3) * (1 - logo) + logo * 1.2;
-    rough[j * 4] = 255; rough[j * 4 + 1] = shiny ? 255 * (0.12 + grip * 0.14 + scratch * 0.1 + g * 0.015 + print * 0.25) : 255 * (((hide ? 0.72 - cell * 0.14 : 0.5) + g * 0.035 - grip * 0.05 + scratch * 0.12) * (1 - logo) + 0.16 * logo - print * 0.1); if (gloss) rough[j * 4 + 1] = 255 * (0.3 + grip * 0.1 + scratch * 0.1); rough[j * 4 + 2] = gloss ? 190 : 225 * logo; rough[j * 4 + 3] = 255;
+    const gloss = strip && two.above; if (hide) height[j] = (cell * 1.7 + g * 0.3) * (1 - logo) + logo * 1.2;
+    rough[j * 4] = 255; rough[j * 4 + 1] = shiny ? 255 * (0.12 + grip * 0.14 + scratch * 0.1 + g * 0.015 + print * 0.25) : 255 * (((hide ? 0.72 - cell * 0.14 : 0.5) + g * 0.035 - grip * 0.05 + scratch * 0.12) * (1 - logo) + 0.16 * logo - print * 0.1); if (gloss) rough[j * 4 + 1] = 255 * (0.3 + grip * 0.1 + scratch * 0.1); rough[j * 4 + 2] = metal ? 255 : gloss ? 190 : 225 * logo; if (metal) rough[j * 4 + 1] = 255 * (0.42 + g * 0.03 + grip * 0.06 - logo * 0.3 + print * 0.2); rough[j * 4 + 3] = 255;
   });
   return { baseColor: [1, 1, 1, 1], baseColorMap, metallic: 1, roughness: 1, ormMap: tex(w, H / 2, rough, 'linear', 'clamp'), normalMap: normalTex(height, w, H / 2, 0.36, 'clamp'), normalScale: FINE, ior: 1.5 };
 }
@@ -133,7 +134,7 @@ const wiped = once(() => { const { cloud, blot, hair } = wear(); return { metall
 
 /** What the screen shows: lock screen (on) or a broken panel (bad): dead bands, bright lines and a black bruise. */
 function screen(P, bad, draw) {
-  const W = 1024, H = 2048, w = 390, h = Math.round(390 * (P.size.h - 2 * P.front.active) / (P.size.w - 2 * P.front.active));
+  const lit = P.front.lit, W = lit ? 2048 : 1024, H = 2048, w = lit ? 600 : 390, h = Math.round(lit ? w * lit[1] / lit[0] : 390 * (P.size.h - 2 * P.front.active) / (P.size.w - 2 * P.front.active)); // lit: a tablet's picture has a size of its own
   const px = paint(W, H, w, h, (c) => {
     draw(c, w, h);
     if (!bad) return;
@@ -201,11 +202,15 @@ function battery(P, info) {
 // ---------- boards ----------
 /** One face of a phone board from its layout data: pads under every part, copper lines and via holes under dark lacquer, white marks. */
 function board(P, side) {
-  const D = boardData(P), [x0, y0, x1, y1] = (side === 'radio' || side === 'under' ? D.lower : D).bounds, w = x1 - x0, h = y1 - y0, F = D.faces[side], from = side === 'inner' || side === 'under' ? -1 : 1, W = near(w, 24), H = near(h, D.lower?.outline !== D.outline ? 22 : 24), px = (x) => (from > 0 ? x - x0 : x1 - x), py = (y) => y1 - y;
+  const D = boardData(P), [x0, y0, x1, y1] = (side === 'radio' || side === 'under' ? D.lower : D).bounds, w = x1 - x0, h = y1 - y0, F = D.faces[side], from = side === 'inner' || side === 'under' ? -1 : 1, fold = P.board.fold, W = near(w, 24), H = near(fold ? y1 - fold.y : h, D.lower?.outline !== D.outline ? 22 : 24), px = (x) => (from > 0 ? x - x0 : x1 - x), py = (y) => y1 - y;
   const r = rng(P.board.seed * 13 + side.length), tiny = F?.tiny ?? [], chips = F?.chips ?? [], holes = P.board.holes;
   const pad = (c, x, y, a, b, turn = 0) => { c.save(); c.translate(px(x), py(y)); c.rotate(-from * turn * Math.PI / 180); c.beginPath(); c.roundRect(-a / 2, -b / 2, a, b, 0.05); c.fill(); c.restore(); };
   const blue = P.board.colour === 'blue', ground = blue ? [8, 62, 88] : [19, 17, 17], lines = blue ? [10, 42, 46] : [31, 25, 21]; // colour of the lacquer, and what the copper under it adds
-  const copper = paint(W, H, w, h, (c) => { // red = copper under the lacquer, green = bare pad, blue = drilled hole
+  const sheet = (draw) => (fold ? paint(W, H, w, y1 - fold.y, (c) => { // folded: the lower part of a long board is drawn beside the upper part
+    draw(c); const s = -from * fold.dx, low = P.board.outline.filter((p) => p[1] <= fold.y).map((p) => px(p[0])), a = Math.min(...low) - 1, b = Math.max(...low) + 1;
+    c.save(); c.translate(s, fold.down - (y1 - fold.y)); c.beginPath(); c.rect(a, y1 - fold.y - 0.5, b - a, h); c.clip(); draw(c); c.restore();
+  }) : paint(W, H, w, h, draw));
+  const copper = sheet((c) => { // red = copper under the lacquer, green = bare pad, blue = drilled hole
     c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#a00'; c.fillStyle = '#500'; c.fillRect(0, 0, w, h);
     const ends = [...chips.map((q) => [q.x, q.y, q.w, q.h]), ...(F?.sockets ?? []).map((q) => [q.x, q.y, 4, 3])];
     c.strokeStyle = '#000'; for (let i = 0; i < 150; i++) { const x = r() * w, y = r() * h; c.lineWidth = 0.4 + r(); c.beginPath(); c.moveTo(x, y); c.lineTo(x + (r() - 0.5) * 9, y); c.stroke(); } // gaps in the ground copper
@@ -226,7 +231,7 @@ function board(P, side) {
     for (let i = 0; i < 26; i++) { c.beginPath(); c.arc(r() * w, r() * h, 0.32, 0, 7); c.fill(); } // round test points
     for (const q of holes) { c.fillStyle = '#0f0'; c.beginPath(); c.arc(px(q.x), py(q.y), q.r + 0.55, 0, 7); c.fill(); }
   });
-  const silk = paint(W, H, w, h, (c) => {
+  const silk = sheet((c) => {
     c.fillStyle = c.strokeStyle = '#fff'; c.lineWidth = 0.09; c.textAlign = 'center';
     for (const q of chips) { c.strokeRect(px(q.x) - q.w / 2 - 0.16, py(q.y) - q.h / 2 - 0.16, q.w + 0.32, q.h + 0.32); c.beginPath(); c.arc(px(q.x) - q.w / 2 - 0.36, py(q.y) - q.h / 2 - 0.02, 0.11, 0, 7); c.fill(); }
     c.save(); c.translate(px((x0 + x1) / 2), py((y0 + y1) / 2)); if (side === 'under' && !P.board.stack.outline) { c.rotate(-Math.PI / 2); c.font = `600 2.2px ${FONT}`; c.fillText(`821-0${P.board.seed}73-A`, 0, 0); c.font = `500 1.3px ${FONT}`; c.fillText('94V-0   E1   2331', 0, 2.6); for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) if (r() < 0.5 || !i || !j) c.fillRect(14 + i * 0.36, -2 + j * 0.36, 0.35, 0.35); } c.restore();
@@ -258,6 +263,8 @@ const dotted = (sheet, dot, metallic = 0) => { const at = (x, y) => 1 - smooth(1
 const SHARED = {
   phone_frame: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.42, ...aluminium(), ...T32, normalScale: FINE * 0.5 }), phone_button: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.28, ...steel(), ...T32, normalScale: FINE * 0.7 }),
   phone_band: () => ({ ...paleplastic([0.9, 0.9, 0.9], 0.6), normalScale: FINE * 0.8 }), phone_tray: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.36, ...aluminium(), ...T32, normalScale: FINE * 0.35 }),
+  phone_cell: () => ({ baseColor: [0.024, 0.024, 0.026, 1], metallic: 0, roughness: 0.55, normalScale: 0.5, normalMap: foil().normalMap }), // battery cell without print
+  phone_face: () => ({ ...wiped(), baseColor: [0.9, 0.9, 0.9, 1], roughness: 0.3 }), // painted border under the front glass
   phone_back_top: () => ({ ...wiped(), baseColor: [0.9, 0.9, 0.9, 1], roughness: 0.28 }),
   phone_bump_glass: () => ({ ...wiped(), baseColor: [0.9, 0.9, 0.9, 1], roughness: 0.3, uvScale: [0.86, 0.36] }), display_off: () => ({ ...wiped(), baseColor: [0.006, 0.006, 0.0075, 1], roughness: 0.25 }),
   phone_adhesive: () => ({ ...paper([0.016, 0.016, 0.017], 0.7, 1), clearcoat: 0.3, clearcoatRoughness: 0.5 }), glass_crack: () => ({ ...hazy([0.85, 0.88, 0.9], 0.4, 0.85), ior: 1.5 }),
@@ -276,10 +283,10 @@ const SHARED = {
 };
 
 // ---------- models ----------
-const model = (P, { mark, wall, cell, shiny, hide, two }) => {
+const model = (P, { mark, wall, cell, shiny, hide, two, metal }) => {
   const id = `phone_${P.id}`;
   return {
-    [`${id}_back`]: () => back(P, mark, shiny, hide, two?.above && two), ...(two && { [`${id}_back_two`]: () => back(P, mark, shiny, two.hide, two) }), [`${id}_screen`]: () => screen(P, false, wall), [`${id}_screen_bad`]: () => screen(P, true, wall), [`${id}_battery`]: () => battery(P, cell),
+    [`${id}_back`]: () => back(P, mark, shiny, hide, two?.above && two, metal), ...(two && { [`${id}_back_two`]: () => back(P, mark, shiny, two.hide, two) }), [`${id}_screen`]: () => screen(P, false, wall), [`${id}_screen_bad`]: () => screen(P, true, wall), [`${id}_battery`]: () => battery(P, cell),
     ...(P.camera.mini && { [`${id}_mini`]: () => mini(P.camera.mini) }),
     ...(P.inside.portFlex.board && { [`${id}_port_front`]: () => board(portBoard(P), 'front'), ...(P.inside.portFlex.board.faces.inner && { [`${id}_port_inner`]: () => board(portBoard(P), 'inner') }) }),
     ...(P.inside.portFlex.piece && { [`${id}_port2_front`]: () => board(portPiece(P), 'front') }),
@@ -291,6 +298,10 @@ const mango = names.companies.mango, samwich = names.companies.samwich, askalot 
 export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, in library.js
   const mangoBack = (dev, rating) => (c, w, h) => {
     c.save(); c.translate(w / 2, h / 2); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 1.75px ${FONT}`; c.fillText(mango.madeIn, w / 2, h - 15.4, 50); c.font = `400 1.45px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 12.7, 50);
+  };
+  const slabBack = (dev, rating) => (c, w, h) => { // tablet: the brand mark twice as big, the line's own word and fine print near the lower edge
+    c.save(); c.translate(w / 2, h / 2); c.scale(1.9, 1.9); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 9px ${FONT}`; c.fillText(dev.short.split(' ')[0], w / 2, h - 31, 60);
+    c.font = `500 2.2px ${FONT}`; c.fillText(`${mango.madeIn}   Model ${dev.modelNumber}`, w / 2, h - 23.4, 90); c.fillText(`Rated ${rating}   Serial ${dev.modelNumber.replace('-', '')}F9Q7K2`, w / 2, h - 20, 90);
   };
   const askalotBack = (dev, rating, at = 36, size = 1) => (c, w, h) => { // question mark whose dot is an open ring; at = how far below the middle of the back
     c.save(); c.translate(w / 2, h / 2 + at); c.scale(size, size); c.strokeStyle = '#f00'; c.lineWidth = 1.25; c.lineCap = 'round'; c.beginPath(); c.arc(0, -1.9, 2.5, Math.PI, Math.PI * 2.32); c.quadraticCurveTo(0, 1.2, 0, 2.1); c.stroke(); c.lineWidth = 0.75; c.beginPath(); c.arc(0, 4.5, 0.85, 0, 7); c.stroke(); c.restore();
@@ -327,6 +338,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(slab8, {
+      metal: true, mark: slabBack(mango.devices.slab8, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-S8', volts: 3.73, limit: 4.3, mah: 8686 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, right: 210, sky: ['#2b1230', '#8a2f56', '#f07a4a', '#ffc46b', '#fff1cf'], folds: [[0.34, 0.5, 0.36, 0.52, 'rgba(255,120,90,.9)', '#8c1f4a', 'rgba(255,226,190,.8)'], [0.58, 0.48, 0.7, 0.56, 'rgba(255,176,84,.9)', '#c2453a', 'rgba(255,240,200,.7)'], [0.82, 0.9, 0.72, 0.8, 'rgba(70,20,60,.95)', '#1a0718', 'rgba(255,170,150,.5)']] }),
+    }),
     ...model(flourish27, { // the raised top of the back: ribbed glass above, brushed metal below, a dark seam under each
       hide: 'weave', two: { above: 45.6, hide: 0.35, dark: 1, ink: 0, grain: true, badge: (c, w) => {
         for (let y = 0; y < 45.6; y += 0.5) { const low = y >= 25.4, v = low ? 236 + 10 * Math.sin(y * 9.7) : 214; c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(0, y, w, 0.52); if (!low) { c.fillStyle = 'rgb(160,160,160)'; c.fillRect(0, y, w, 0.14); } }

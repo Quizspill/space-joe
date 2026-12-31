@@ -5,7 +5,7 @@ import { phones, phoneFaultTypes } from './phones.js';
 
 const file = new URL('../../../research/devices/phones.md', import.meta.url), list = (a) => a.join(', '), money = ([a, b]) => `$${a} to $${b}`;
 const nameOf = (s) => names.companies[s.company].devices[s.model].name;
-const out = ['## The phones', '', '| Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |', '|---|---|---|---|---|---|---|---|',
+const out = ['## The phones and tablets', '', '| Phone or tablet | Year | New | Used, working | Broken | Size | Battery | Memory versions |', '|---|---|---|---|---|---|---|---|',
   ...phones.map((s) => `| ${nameOf(s)} | ${s.year} | $${s.price.new} | ${money(s.price.usedWorking)} | ${money(s.price.broken)} | ${s.sizeMm.w} x ${s.sizeMm.h} x ${s.sizeMm.d} mm | ${s.battery.mAh} mAh | ${list([s.memory.storageGB, ...s.variants.filter((v) => v.storageGB).map((v) => v.storageGB)])} GB |`), '',
   '## Faults: what the player sees and how to find the cause', '', '| Fault | What it looks like | Why it happens | How to test |', '|---|---|---|---|', ...Object.values(phoneFaultTypes).map((f) => `| ${f.label} | ${f.symptom} | ${f.cause} | ${f.test} |`), ''];
 for (const s of phones) out.push(`## ${nameOf(s)} (${s.year}, model ${names.companies[s.company].devices[s.model].modelNumber})`, '', s.look, '',

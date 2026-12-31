@@ -21,10 +21,11 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 - **Storage and RAM versions** differ only in which chip is fitted. The board and the empty pads are the same.
 
 <!-- sheets: written by src/data/devices/phones.sheet.mjs, do not edit by hand -->
-## The phones
+## The phones and tablets
 
-| Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
+| Phone or tablet | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Mango Slab 8 | 2020 | $329 | $90 to $140 | $20 to $50 | 174.1 x 250.6 x 7.5 mm | 8686 mAh | 32, 128 GB |
 | Motormoth Flourish 27 | 2026 | $1599 | $980 to $1250 | $220 to $420 | 77 x 162 x 7.99 mm | 7000 mAh | 256, 512, 512 GB |
 | Motormoth Flourish | 2026 | $999 | $560 to $740 | $110 to $230 | 76.4 x 162.1 x 6.99 mm | 5200 mAh | 256, 512, 1024 GB |
 | Motormoth Ledge 60 Pro | 2025 | $600 | $290 to $400 | $65 to $145 | 73.1 x 160.7 x 8.2 mm | 6000 mAh | 256, 256, 512, 512 GB |
@@ -140,6 +141,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Mango Slab 8 (2020, model MS8-A)
+
+A plain flat tablet as big as a school book. The body is one smooth piece of matte aluminium with softly rounded edges, the brand mark shines in the middle of the back, and one small flush camera sits in the corner. The front has wide borders, thick above and below, black on the grey one and white on the others, with a round key that has a thin metal ring at the bottom. The power key and a headphone jack are on the top edge, two volume keys on the right, three round gold contacts for a keyboard on the left, and the old narrow port between two double rows of speaker holes at the bottom. The touch glass is glued on. Under it lies the picture panel on four screws, and under that two big black battery cells with one long narrow board beside them.
+
+- **Outside:** 174.1 x 250.6 x 7.5 mm, 490 g, Pip, no water rating. Colours: Grey with a black front, Silver with a white front, Pale gold with a white front.
+- **Screen:** 10.2 inch LCD, 1620 x 2160, 60 Hz. **Cameras:** 8 MP; front 1.2 MP.
+- **Chip:** PIT-12, 3 GB RAM. **Battery:** Li-ion pouch, 8686 mAh, 3.73 V (full 4.3 V), held by strips of glue under both cells.
+- **Opens from:** the front. **Screws:** 4 x PH000 4.3 mm (picture panel under the touch glass); 3 x PH000 1.4 mm (steel strip over the plugs along the top); 3 x PH000 1.4 mm (steel plate over the screen plugs); 1 x PH000 2.3 mm (small steel plate over the battery plug); 2 x PH000 1.9 mm (main board); 2 x PH000 2.3 mm (right loudspeaker with an aerial); 2 x PH000 2.3 mm (left loudspeaker with an aerial); 2 x PH000 2.2 mm (charge port on a long flat cable); 1 x PH000 4.2 mm (headphone jack).
+- **Parts:** Aluminium body in one piece $4.5-11; Touch glass $11-22.5; Screen seal $0-0; Round key that reads fingerprints; only works fully with its own board $2-4.5; Picture panel under the touch glass $9-22.5; Headphone jack $1-2.5; Keyboard contacts with their long cable $0.5-2; Steel strip over the plugs along the top $0-0.5; Small steel plate over the battery plug $0-0.5; Steel plate over the screen plugs $0-0.5; Battery with two flat cells side by side $7-14.5; Rear camera $2.5-7; Front camera $2.5-6.5; Right loudspeaker with an aerial $1-2.5; Left loudspeaker with an aerial $1-2.5; Charge port on a long flat cable $2.5-5.5; Cable of the volume and power keys $1-2; Main board $18-36; Steel shield over the main chips $0-0.5; Memory (RAM) chip $2.5-5.5; Storage chip $2.5-7; Power chip $1-2.5; Charging chip $0.5-1.5.
+- **UNVERIFIED:** mobile version: The real one is also sold with mobile radio, a card tray and a plastic strip at the top. We only build the plain Wi-Fi version. board underside: No photo without its shields was found; laid out by us. chip places: Measured on the very similar tablet of the year before. back mark: Sizes of the word and fine print are judged. price: START VALUE.
+- **Sources:** specs S495 S496; opening S497; battery S498; board S499 S500; jack S501; speakers S502; homeKey S503; positions S500
 
 ## Motormoth Flourish 27 (2026, model MM-FL27)
 
@@ -1697,3 +1710,12 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S492 | Big top phone of the moth company, late 2026: review photos of the back, front and all four edges; camera places, finish of both parts of the raised top | https://www.yankodesign.com/2026/12/03/motorola-signature-27-review-a-flagship-comeback-with-a-style-of-its-own/amp/ |
 | S493 | Big top phone of the moth company, late 2026: written report of a teardown: lamp cable in the back, fifteen screws, coil with cover, heat sheet, battery, small bottom board | https://www.notebookcheck.net/Motorola-Signature-27-Teardown-reveals-internals-of-pricey-flagship-with-12-000-nit-display.1478723.0.html |
 | S494 | Big top phone of the moth company, late 2026: names and feel of the two colours, helper key | https://www.phonescoop.com/articles/article.php?a=23811&p=all |
+| S495 | Plain tablet of the mango company, 2020: size, weight, screen, memory, battery, prices | https://everymac.com/systems/apple/ipad/specs/apple-ipad-10-2-inch-8th-gen-2020-a2270-wi-fi-only-specs.html |
+| S496 | Plain tablet of the mango company, 2020: size, ports, cameras, colours | https://cuit.columbia.edu/sites/default/files/content/ipad_8genspecs.pdf |
+| S497 | Plain tablet of the mango company, 2020: opening, glue, order of layers, picture panel with its screws and plate | https://www.ifixit.com/Guide/iPad+8+Screen+Digitizer+Replacement/151030 |
+| S498 | Plain tablet of the mango company, 2020: battery, its screw and glue | https://www.ifixit.com/Guide/iPad+8+Battery+Replacement/150929 |
+| S499 | Plain tablet of the mango company, 2020: main board, all plates, aerials, port screws | https://www.ifixit.com/Guide/iPad+8+Logic+Board+Replacement/150937 |
+| S500 | Plain tablet of the mango company, 2020: X-ray and straight photos of the tablet of the year before with the same body; every place in the model | https://www.ifixit.com/Teardown/iPad+7+Teardown/126291 |
+| S501 | Plain tablet of the mango company, 2020: headphone jack | https://www.ifixit.com/Guide/iPad+8+Headphone+Jack+Replacement/150932 |
+| S502 | Plain tablet of the mango company, 2020: loudspeakers | https://www.ifixit.com/Guide/iPad+8+Left+Speaker+Replacement/150936 |
+| S503 | Plain tablet of the mango company, 2020: round key | https://www.ifixit.com/Guide/iPad+8+Home+Button+Assembly+Replacement/150933 |
