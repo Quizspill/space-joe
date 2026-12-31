@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, portPiece, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as smallgrain15ultra } from '../models/phones/specs/smallgrain15ultra.js';
 import { spec as smallgrain15 } from '../models/phones/specs/smallgrain15.js';
 import { spec as smallgrain14ultra } from '../models/phones/specs/smallgrain14ultra.js';
 import { spec as smallgrain13ultra } from '../models/phones/specs/smallgrain13ultra.js';
@@ -96,14 +97,15 @@ const leather = once(() => { // rounded cells with creases between them, about 1
   });
 });
 /** Glass back in light grey (each colour tints it), matte or shiny: brand mark, fine print, faint marks from hands. */
-function back(P, draw, shiny, hide) { // hide: a soft leather-like back
+function back(P, draw, shiny, leathery, two) { // leathery: a soft leather-like back; two: { from, dark, badge } = metal-like strip on the left, black leather from x on
   const mw = P.back.pane?.w ?? P.size.w - 2 * (P.frame.seat + 0.03), mh = P.back.pane?.h ?? P.size.h - 2 * (P.frame.seat + 0.03), W = 1024, H = 2048, { fine, soft, cloud, hair, blot } = wear();
-  const ink = paint(W, H, mw, mh, (c) => draw(c, mw, mh)); // red = polished mark, green = fine print
+  const badge = two && paint(W, H, mw, mh, (c) => two.badge(c, mw, mh)), ink = paint(W, H, mw, mh, (c) => draw(c, mw, mh)); // red = polished mark, green = fine print
   const w = W / 2, height = new Float32Array(w * H / 2), rough = new Uint8Array(w * H * 2); // relief and gloss at half size: 7 dots per mm is finer than their grain
   const baseColorMap = fill(W, H, 'srgb', 'clamp', (i, x, y, c) => {
     const logo = ink[i * 4] / 255, print = ink[i * 4 + 1] / 255, g = fine[at512(x, y)] * 0.4 + soft[at512(x, y)] * 0.6, grip = smooth(0.05, 0.75, blot[at512(x >> 1, y >> 2)]) * smooth(0, 0.35, Math.abs(x / W - 0.5)), scratch = hair[at512(x, y)] * smooth(0.55, 0.05, y / H);
-    const cell = hide ? leather()[at512(x >> 1, y >> 1)] : 1, v = 236 - (1 - cell) * 34 * (1 - logo) + cloud[at512(x >> 1, y >> 2)] * 3 + g * 1.6 * (1 - logo) - grip * 1.5 + scratch * 8 + logo * 14 - print * 88;
-    c[0] = c[1] = c[2] = v;
+    const metal = two && x / W * mw < two.from, hide = two ? !metal : leathery, cell = hide ? leather()[at512(x >> 1, y >> 1)] : 1, v = 236 - (1 - cell) * 34 * (1 - logo) + cloud[at512(x >> 1, y >> 2)] * 3 + g * 1.6 * (1 - logo) - grip * 1.5 + scratch * 8 + logo * 14 - print * 88;
+    const b = badge && badge[i * 4 + 2] ? badge.subarray(i * 4, i * 4 + 3) : null, dark = !two ? 1 : metal ? 1 - logo * 0.6 : two.dark; // the badge brings its own colours; the company word is dark on the metal
+    for (let k = 0; k < 3; k++) c[k] = b ? b[k] : v * dark;
     if (x & 1 || y & 1) return;
     const j = (y >> 1) * w + (x >> 1); height[j] = shiny ? soft[at512(x, y)] * 0.14 - scratch * 0.9 : g * (1 - logo) - logo * 0.5 - scratch * 0.5;
     if (hide) height[j] = (cell * 1.7 + g * 0.3) * (1 - logo) + logo * 1.2;
@@ -258,10 +260,10 @@ const SHARED = {
 };
 
 // ---------- models ----------
-const model = (P, { mark, wall, cell, shiny, hide }) => {
+const model = (P, { mark, wall, cell, shiny, hide, two }) => {
   const id = `phone_${P.id}`;
   return {
-    [`${id}_back`]: () => back(P, mark, shiny, hide), [`${id}_screen`]: () => screen(P, false, wall), [`${id}_screen_bad`]: () => screen(P, true, wall), [`${id}_battery`]: () => battery(P, cell),
+    [`${id}_back`]: () => back(P, mark, shiny, hide), ...(two && { [`${id}_back_two`]: () => back(P, mark, shiny, false, two) }), [`${id}_screen`]: () => screen(P, false, wall), [`${id}_screen_bad`]: () => screen(P, true, wall), [`${id}_battery`]: () => battery(P, cell),
     ...(P.camera.mini && { [`${id}_mini`]: () => mini(P.camera.mini) }),
     ...(P.inside.portFlex.board && { [`${id}_port_front`]: () => board(portBoard(P), 'front'), ...(P.inside.portFlex.board.faces.inner && { [`${id}_port_inner`]: () => board(portBoard(P), 'inner') }) }),
     ...(P.inside.portFlex.piece && { [`${id}_port2_front`]: () => board(portPiece(P), 'front') }),
@@ -290,6 +292,13 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(smallgrain15ultra, {
+      mark: smallgrainBack(smallgrain.devices.smallgrain15ultra, '20 V 4.5 A', [-26.2, -53.8]), cell: { brand: smallgrain.name, model: 'GB-15U', volts: 3.69, limit: 4.42, mah: 5410 },
+      two: { from: 20.1, dark: 0.15, badge: (c, w, h) => { // silver version: small black plate with a red line high on the metal strip
+        c.save(); c.translate(w / 2 - 27.7, h / 2 - 69.9); c.rotate(-Math.PI / 2); c.fillStyle = '#141416'; c.beginPath(); c.roundRect(-3.7, -3, 7.4, 6, 1.3); c.fill(); c.fillStyle = '#e2281e'; c.fillRect(-2.7, 1.3, 5.4, 0.5); c.fillStyle = '#f4f4f2'; c.textAlign = 'center'; c.font = `italic 600 2.5px ${FONT}`; c.fillText(smallgrain.devices.smallgrain15ultra.name.split(' ').at(-1), 0, 0.3, 5.6); c.restore();
+      } },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 81, sky: ['#0c0d0f', '#4b4d52', '#c9cacc'], folds: [[0.3, 0.4, 1.0, 0.66, '#b9babd', '#55575b', 'rgba(255,255,255,.45)'], [0.02, 0.62, 0.62, 0.9, '#1a1b1d', '#050506', 'rgba(255,255,255,.2)']] }),
+    }),
     ...model(smallgrain15, {
       mark: smallgrainBack(smallgrain.devices.smallgrain15, '20 V 4.5 A', [-22.5, -50]), cell: { brand: smallgrain.name, model: 'GB-15A', volts: 3.8, limit: 4.48, mah: 5240 },
       wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 88, sky: ['#2f86d6', '#8cc8ee', '#eef7e4'], folds: [[0.02, 0.66, 0.5, 0.86, '#a6d98a', '#3f8a3c', 'rgba(255,255,255,.5)'], [0.56, 0.44, 0.96, 0.7, '#7cc46a', '#2c7434', 'rgba(255,255,255,.35)']] }),
