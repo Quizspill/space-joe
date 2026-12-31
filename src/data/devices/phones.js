@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as milkyway25ultra } from '../../models/phones/specs/milkyway25ultra.js';
 import { spec as milkyway25edge } from '../../models/phones/specs/milkyway25edge.js';
 import { spec as milkyway25plus } from '../../models/phones/specs/milkyway25plus.js';
 import { spec as milkyway25 } from '../../models/phones/specs/milkyway25.js';
@@ -120,6 +121,15 @@ function sheet({ spec: P, colours, price, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_samwich_milkyway25ultra', company: 'samwich', model: 'milkyway25ultra', spec: milkyway25ultra, year: 2025, weightG: 218, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 1299, usedWorking: [620, 860], broken: [150, 320] }, chip: 'QUORK SD8E', screen: { inches: 6.9, px: [1440, 3120], hz: 120, kind: 'OLED' }, cameras: { rear: ['200 MP main', '50 MP ultrawide', '10 MP tele 3x', '50 MP folded tele 5x'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 5000, volts: 3.88, fullVolts: 4.47, connection: 'ribbon', heldBy: 'a wrap with pull tabs' },
+    colours: { black: 'Titanium black', grey: 'Titanium grey', silverblue: 'Titanium silver blue', whitesilver: 'Titanium white silver', jade: 'Titanium jade green', jetblack: 'Titanium jet black', pinkgold: 'Titanium pink gold' },
+    look: 'The big one of the 2025 family: a flat screen with very thin borders, a flat titanium frame and slightly rounded corners. Three big lenses with wide flat black rings stand in a column on the matte back glass, with a smaller lens, the laser window and the lamp beside them. A pen sits in a slot at the bottom. Under the back lie a black film over a steel plate, and a black heat sheet with a small amber sticker over the battery. The main board is two boards on top of each other, with a notch for a screw at its left edge, one stepped shield on the back and one covered with grey heat paste on the screen side. A wide black charging cable, split along its middle, and a narrow blue and amber aerial cable cross the battery.',
+    unverified: { 'screws.port': 'Drawn shorter than the real ones because they end in the middle plate.', vibration_motor: 'No source shows it; put in a free spot beside the port board.', 'corner radius': 'The real corners are a little rounder; ours are kept tighter so the pen slot fits beside them.', pen: 'Length, tip and side button are taken over from the Milkyway 24 Ultra. This pen has no radio and no charging coil.', wave_right: 'The screw and bracket that hold this aerial in the real phone are left out.', board: 'All four board faces are measured from photos with the shields off; the small parts between the chips are ours.', 'screen.px': 'Taken over from the Milkyway 24 Ultra.', buttons_right: 'The real side keys touch the board with springs; ours has a small plug.', cables: 'Where the hidden parts of the cables run is our reading.', 'camera height': 'How far the lenses stand out is judged from pictures.', colours: 'Colour shades are judged from descriptions and pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S318', 'S319'], colours: ['S318'], battery: ['S320'], board: ['S321', 'S322'], portBoard: ['S323'], cameras: ['S324'], outside: ['S325'] },
+  }),
   sheet({
     id: 'phn_samwich_milkyway25edge', company: 'samwich', model: 'milkyway25edge', spec: milkyway25edge, year: 2025, weightG: 163, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 1099, usedWorking: [430, 620], broken: [120, 240] }, chip: 'QUORK SD8E', screen: { inches: 6.7, px: [1440, 3120], hz: 120, kind: 'OLED' }, cameras: { rear: ['200 MP main', '12 MP ultrawide'], front: '12 MP' },

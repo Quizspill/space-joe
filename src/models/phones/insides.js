@@ -231,7 +231,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
   if (P.sides.pen) { // plastic tube that takes the pen, with the flat coil that charges it glued on top
     const { x, z, w, h, len } = P.sides.pen, Q = IN.penCoil, y0 = P.frame.wall - 0.05 - H / 2, y1 = len + 0.6 - H / 2, wall = 0.35;
     unit({ slot: 'case' }, (k) => k.as('pen_tube', () => k.in([-x, y0, -z], { rx: 90 }, () => { const o = roundRect(w + 1.2, h + 2 * wall, 1, 6); k.m('port_insert').slab(o, y0 - y1, 0, 0.05, { seg: 1, holes: [roundRect(w + 0.24, h + 0.24, h * 0.48 + 0.12, 10)] }).slab(o, y0 - y1 - 0.5, y0 - y1 + 0.02, 0.05, { seg: 1 }); })), 'pen_tube');
-    unit({ slot: 'stylus_coil' }, (k) => { k.as('coil', () => k.box('flex_black', Q.w, Q.h, Q.z, Q.z + 0.12, { cx: Q.x, cy: Q.y, e: 0.02, r: 0.6 })); k.as('film', () => k.box('paper_blue', Q.w - 0.5, Q.h - 0.5, Q.z + 0.1, Q.z + 0.17, { cx: Q.x, cy: Q.y, e: 0.01, r: 0.5 })); });
+    if (Q) unit({ slot: 'stylus_coil' }, (k) => { k.as('coil', () => k.box('flex_black', Q.w, Q.h, Q.z, Q.z + 0.12, { cx: Q.x, cy: Q.y, e: 0.02, r: 0.6 })); k.as('film', () => k.box('paper_blue', Q.w - 0.5, Q.h - 0.5, Q.z + 0.1, Q.z + 0.17, { cx: Q.x, cy: Q.y, e: 0.01, r: 0.5 })); });
   }
 
   // ---------- side buttons: a cable strip along the wall with a dome switch behind every button ----------
@@ -254,7 +254,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     k.as('ears', () => { for (const s of IN.screws.filter((v) => v.part === w.slot)) { const d = Math.sign(s.y - w.y), y = w.y + d * (L / 2 - 0.4); k.m('stiffener_steel').slab(move(circle(1.35, 20), s.x, s.y), s.z - 0.3, s.z, 0.05, { seg: 1, holes: [move(circle(0.72, 14), s.x, s.y)] }); k.box('stiffener_steel', 1.5, Math.abs(s.y - y) - 0.9, s.z - 0.3, s.z - 0.05, { cx: w.x, cy: (y + s.y - d * 0.9) / 2, e: 0.03 }); } });
   });
   for (const c of IN.leads ?? []) unit({ slot: c.slot }, (k) => { // long cables of their own, with a plug at both ends (the plugs are in `cables`)
-    k.as('film', () => flex(k, c.pts, c.w)); k.as('marks', () => { for (const [x, y, w, h, z, print] of c.marks ?? []) k.box(print ? atlasOf(print) : 'cable_blue', w, h, z, z + 0.04, { cx: x, cy: y, e: 0.01, r: 0.2, ...(print && { uv: (u, v) => printUV(print, w, h)(u - x, v - y) }) }); });
+    k.as('film', () => { flex(k, c.pts, c.w); for (const [z, o, slits = []] of c.sheets ?? []) k.m('flex_black').slab(roundPoly(o, 1.2, 5), z - 0.06, z + 0.06, 0.02, { seg: 1, uv: (u, v) => [0.5 + u / 200, v / UV_TILE_MM], holes: slits.map((s) => roundPoly(s, 0.3, 2)) }); }); k.as('marks', () => { for (const [x, y, w, h, z, print] of c.marks ?? []) k.box(print ? atlasOf(print) : 'cable_blue', w, h, z, z + 0.04, { cx: x, cy: y, e: 0.01, r: 0.2, ...(print && { uv: (u, v) => printUV(print, w, h)(u - x, v - y) }) }); });
   });
 
   // ---------- cables that plug onto the board ----------
