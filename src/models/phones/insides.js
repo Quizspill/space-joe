@@ -45,7 +45,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
       const m = k.m(IN.plateMaterial ?? 'alu_inner'), edge = outer(P.frame.wall - 0.15);
       m.slab(edge, Z.plate[0], Z.plate[1], 0.03, { holes: [...wells, ...ring], seg: 1 });
       if (c) m.slab(move(circle(c.r + 0.65, 72), c.x, c.y), Z.plate[0] - 0.02, Z.plate[0] + 0.08, 0.02, { seg: 1 }); // thin floor under the charging coil
-      for (const [x, y, w, h, z = 0.5] of IN.ribs ?? []) k.box(IN.plateMaterial ?? 'alu_inner', w, h, Z.plate[1] - 0.05, Z.plate[1] + z, { cx: x, cy: y, e: 0.08, r: 0.2 });
+      for (const [x, y, w, h, z = 0.5, mat = IN.plateMaterial ?? 'alu_inner'] of IN.ribs ?? []) k.box(mat, w, h, Z.plate[1] - 0.05, Z.plate[1] + z, { cx: x, cy: y, e: 0.08, r: 0.2 });
     });
     // behind the plate: black glue frame for the back glass, a heat-spreading sheet and the ring of magnets around the charging coil
     if (!BACK && !PANE && !SOLID) {
@@ -294,7 +294,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     k.as('film', () => { flex(k, c.pts, c.w, c); for (const [w, pts] of c.branches ?? []) flex(k, pts, w, c); for (const [z, o, slits = []] of c.sheets ?? []) k.m('flex_black').slab(roundPoly(o, 1.2, 5), z - 0.06, z + 0.06, 0.02, { seg: 1, uv: (u, v) => [0.5 + u / 200, v / UV_TILE_MM], holes: slits.map((s) => roundPoly(s, 0.3, 2)) }); }); k.as('marks', () => { for (const [x, y, w, h, z, print] of c.marks ?? []) k.box(print ? atlasOf(print) : 'cable_blue', w, h, z, z + 0.04, { cx: x, cy: y, e: 0.01, r: 0.2, ...(print && { uv: (u, v) => printUV(print, w, h)(u - x, v - y) }) }); });
   }, IN.leads.slice(0, i).some((q) => q.slot === c.slot) || c.slot === 'port' ? `${c.slot}_${i + 1}` : c.slot);
 
-  if (IN.dock) unit({ slot: 'dock' }, (k) => { const { x, y, w, h, z: [z0, z1] } = IN.dock; k.as('block', () => { k.box('port_insert', w, h, z0, z1, { cx: x, cy: y, e: 0.12, r: 0.5, n: 4 }).box('tape_black', w - 0.6, h - 1.4, z1 - 0.01, z1 + 0.06, { cx: x, cy: y, e: 0.02, r: 0.3 }); for (const d of P.sides.dots.at) k.box('contact_gold', 0.5, 2, z0 + 0.6, z1 - 0.6, { cx: x + w / 2 + 0.15, cy: y + d, e: 0.04 }); }); }); // back of the keyboard contacts
+  if (IN.dock) unit({ slot: 'dock' }, (k) => { const { x, y, w, h, z: [z0, z1] } = IN.dock; k.as('block', () => { k.box('port_insert', w, h, z0, z1, { cx: x, cy: y, e: 0.12, r: 0.5, n: 4 }).box('tape_black', w - 0.6, h - 1.4, z1 - 0.01, z1 + 0.06, { cx: x, cy: y, e: 0.02, r: 0.3 }); for (const d of P.sides.dots?.at ?? []) k.box('contact_gold', 0.5, 2, z0 + 0.6, z1 - 0.6, { cx: x + w / 2 + 0.15, cy: y + d, e: 0.04 }); }); }); // back of the keyboard contacts
 
   // ---------- cables that plug onto the board ----------
   for (const c of IN.cables) {

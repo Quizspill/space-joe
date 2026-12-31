@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone or tablet | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Mango Slab Air 4 | 2020 | $599 | $200 to $280 | $50 to $110 | 178.5 x 247.6 x 6.1 mm | 7606 mAh | 64, 256 GB |
 | Mango Slab 9 | 2021 | $329 | $130 to $190 | $30 to $70 | 174.1 x 250.6 x 7.5 mm | 8686 mAh | 64, 256 GB |
 | Mango Slab 8 | 2020 | $329 | $90 to $140 | $20 to $50 | 174.1 x 250.6 x 7.5 mm | 8686 mAh | 32, 128 GB |
 | Motormoth Flourish 27 | 2026 | $1599 | $980 to $1250 | $220 to $420 | 77 x 162 x 7.99 mm | 7000 mAh | 256, 512, 512 GB |
@@ -142,6 +143,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Mango Slab Air 4 (2020, model MSA4-A)
+
+A thin tablet with flat sides, like a slice cut from a sheet of coloured aluminium. The screen nearly fills the front, with an even black border and no key. The long power key on the top edge also reads fingerprints. Two volume keys sit on the right near the top, with a smooth strip in the middle of that side where a pencil sticks and charges. Each short edge has two rows of eleven round speaker holes, and the bottom has a USB-C port in the middle. The back has the shiny brand mark, one round camera on a low ring in the corner with a pinhole beside it, and three gold contacts near the bottom edge. The screen is glued on and folds open like a book. Inside, two black battery cells fill the middle, a long board with a black film stands on the right, loudspeaker boxes sit at both ends, and little silver magnets line the bare floor.
+
+- **Outside:** 178.5 x 247.6 x 6.1 mm, 458 g, USB-C, no water rating. Colours: Grey, Silver, Rose gold, Green, Sky blue.
+- **Screen:** 10.9 inch LCD, 1640 x 2360, 60 Hz. **Cameras:** 12 MP; front 7 MP.
+- **Chip:** PIT-14, 4 GB RAM. **Battery:** Li-ion pouch, 7606 mAh, 3.8 V (full 4.35 V), held by eight strips of glue.
+- **Opens from:** the front. **Screws:** 1 x PH000 1.2 mm (steel plate over the front camera plug); 2 x PH000 1.1 mm (steel plate over the touch plug); 1 x PH000 1.5 mm (steel plate over the two screen plugs); 1 x PH000 1.8 mm (steel plate over the battery plug); 1 x PH000 1.8 mm (steel plate over the rear camera plug); 2 x PH000 1.4 mm (main board); 2 x PH000 2 mm (charge port on a wide flat cable).
+- **Parts:** Aluminium body in one piece $16-32; Screen: glass, touch layer and picture in one piece $40-80; Screen seal $0-0; Keyboard contacts with their long cable $1-4; Steel plate over the front camera plug $0-1; Steel plate over the battery plug $0-1; Steel plate over the two screen plugs $0-1; Steel plate over the touch plug $0-1; Steel plate over the rear camera plug $0-1; Battery with two flat cells side by side $12-26; Rear cameras $16-36; Front camera $6-14; Lower loudspeaker box $2-5; Upper loudspeaker box $2-5; Charge port on a wide flat cable $4-10; Left Wi-Fi aerial $0.5-2; Right Wi-Fi aerial $0.5-2; Cable of the volume keys and of the power key with its fingerprint reader $4-10; Main board $40-80; Steel shield over the main chips $0-1; Memory (RAM) chip $6-12; Storage chip $6-16; Power chip $2-6; Charging chip $1-3.
+- **UNVERIFIED:** mobile version: Our photos show the version with mobile radio. Its card reader, extra aerials and the plastic lines at the edges are left out. arm of the board: On the real one a flat cable joins the small camera board to the main board. We build it as one board. charging of the pencil: The coil in the side is only shown as a magnet bar. battery.fullVolts: Usual value for this kind of cell. price: START VALUE.
+- **Sources:** specs S510 S511; opening S512; board S513; battery S514; frontCamera S515; rearCamera S516; positions S513
 
 ## Mango Slab 9 (2021, model MS9-A)
 
@@ -1738,3 +1751,10 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S507 | Plain tablet of the mango company, 2021: front camera and its holder | https://www.ifixit.com/Guide/iPad+9+Front+Camera+Replacement/152989 |
 | S508 | Plain tablet of the mango company, 2021: battery | https://www.ifixit.com/Guide/iPad+9+Battery+Replacement/151279 |
 | S509 | Plain tablet of the mango company, 2021: picture panel | https://www.ifixit.com/Guide/iPad+9+LCD+Replacement/151285 |
+| S510 | Thin tablet of the mango company, 2020: size, weight, screen, colours | https://support.apple.com/kb/SP828 |
+| S511 | Thin tablet of the mango company, 2020: screen, storage, prices | https://everymac.com/systems/apple/ipad/specs/apple-ipad-air-4th-gen-a2316-wifi-only-specs.html |
+| S512 | Thin tablet of the mango company, 2020: opening, screen, plates, plugs, back of the screen | https://www.ifixit.com/Guide/iPad+Air+4+Screen+Replacement/156568 |
+| S513 | Thin tablet of the mango company, 2020: straight photos of the whole inside; every place in the model, port, aerials | https://www.ifixit.com/Guide/iPad+Air+4+Logic+Board+Replacement/156724 |
+| S514 | Thin tablet of the mango company, 2020: battery, its glue and print | https://www.ifixit.com/Guide/iPad+Air+4+Battery+Replacement/156646 |
+| S515 | Thin tablet of the mango company, 2020: front camera | https://www.ifixit.com/Guide/iPad+Air+4+Front+Camera+Replacement/156570 |
+| S516 | Thin tablet of the mango company, 2020: rear camera | https://www.ifixit.com/Guide/iPad+Air+4+Rear+Camera+Replacement/156643 |

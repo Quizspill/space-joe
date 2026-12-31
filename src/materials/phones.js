@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, portPiece, sideBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as slabair4 } from '../models/phones/specs/slabair4.js';
 import { spec as slab9 } from '../models/phones/specs/slab9.js';
 import { spec as slab8 } from '../models/phones/specs/slab8.js';
 import { spec as flourish27 } from '../models/phones/specs/flourish27.js';
@@ -124,7 +125,7 @@ function back(P, draw, shiny, leathery, two, metal) { // metal: bare blasted alu
     const b = badge && badge[i * 4 + 2] ? badge.subarray(i * 4, i * 4 + 3) : null, dark = !two ? (metal ? 1 - logo * 0.62 : 1) : strip ? 1 - logo * (two.ink ?? 0.6) : two.dark; // the badge brings its own colours; the company word is dark on the metal
     for (let k = 0; k < 3; k++) c[k] = b ? b[k] + (v * dark - b[k]) * Math.min(1, logo + print) : v * dark;
     if (x & 1 || y & 1) return;
-    const j = (y >> 1) * w + (x >> 1); height[j] = shiny ? soft[at512(x, y)] * 0.14 - scratch * 0.9 : g * (1 - logo) - logo * 0.5 - scratch * 0.5 + (two?.grain ? badge[i * 4] / 90 * (1 - logo) : 0); // grain: the light and dark of the badge is also felt
+    const j = (y >> 1) * w + (x >> 1); height[j] = shiny ? soft[at512(x, y)] * 0.14 - scratch * 0.9 : (metal ? fine[at512(x, y)] * 0.35 : g) * (1 - logo) - logo * 0.5 - scratch * 0.5 + (two?.grain ? badge[i * 4] / 90 * (1 - logo) : 0); // grain: the light and dark of the badge is also felt
     const gloss = strip && two.above; if (hide) height[j] = (cell * 1.7 + g * 0.3) * (1 - logo) + logo * 1.2;
     rough[j * 4] = 255; rough[j * 4 + 1] = shiny ? 255 * (0.12 + grip * 0.14 + scratch * 0.1 + g * 0.015 + print * 0.25) : 255 * (((hide ? 0.72 - cell * 0.14 : 0.5) + g * 0.035 - grip * 0.05 + scratch * 0.12) * (1 - logo) + 0.16 * logo - print * 0.1); if (gloss) rough[j * 4 + 1] = 255 * (0.3 + grip * 0.1 + scratch * 0.1); rough[j * 4 + 2] = metal ? 255 : gloss ? 190 : 225 * logo; if (metal) rough[j * 4 + 1] = 255 * (0.42 + g * 0.03 + grip * 0.06 - logo * 0.3 + print * 0.2); rough[j * 4 + 3] = 255;
   });
@@ -135,7 +136,7 @@ const wiped = once(() => { const { cloud, blot, hair } = wear(); return { metall
 
 /** What the screen shows: lock screen (on) or a broken panel (bad): dead bands, bright lines and a black bruise. */
 function screen(P, bad, draw) {
-  const lit = P.front.lit, W = lit ? 2048 : 1024, H = 2048, w = lit ? 600 : 390, h = Math.round(lit ? w * lit[1] / lit[0] : 390 * (P.size.h - 2 * P.front.active) / (P.size.w - 2 * P.front.active)); // lit: a tablet's picture has a size of its own
+  const lit = P.front.lit ?? (P.kind === 'tablet' && [P.size.w - 2 * P.front.active, P.size.h - 2 * P.front.active]), W = lit ? 2048 : 1024, H = 2048, w = lit ? 600 : 390, h = Math.round(lit ? w * lit[1] / lit[0] : 390 * (P.size.h - 2 * P.front.active) / (P.size.w - 2 * P.front.active)); // lit: a tablet's picture has a size of its own
   const px = paint(W, H, w, h, (c) => {
     draw(c, w, h);
     if (!bad) return;
@@ -301,7 +302,7 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
     c.save(); c.translate(w / 2, h / 2); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 1.75px ${FONT}`; c.fillText(mango.madeIn, w / 2, h - 15.4, 50); c.font = `400 1.45px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 12.7, 50);
   };
   const slabBack = (dev, rating) => (c, w, h) => { // tablet: the brand mark twice as big, the line's own word and fine print near the lower edge
-    c.save(); c.translate(w / 2, h / 2); c.scale(1.9, 1.9); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 9px ${FONT}`; c.fillText(dev.short.split(' ')[0], w / 2, h - 31, 60);
+    c.save(); c.translate(w / 2, h / 2); c.scale(1.9, 1.9); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 9px ${FONT}`; c.fillText(dev.short.replace(/ \d+$/, ''), w / 2, h - 31, 60);
     c.font = `500 2.2px ${FONT}`; c.fillText(`${mango.madeIn}   Model ${dev.modelNumber}`, w / 2, h - 23.4, 90); c.fillText(`Rated ${rating}   Serial ${dev.modelNumber.replace('-', '')}F9Q7K2`, w / 2, h - 20, 90);
   };
   const askalotBack = (dev, rating, at = 36, size = 1) => (c, w, h) => { // question mark whose dot is an open ring; at = how far below the middle of the back
@@ -339,6 +340,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(slabair4, {
+      metal: true, mark: slabBack(mango.devices.slabair4, '5 V 4 A'), cell: { brand: mango.name, model: 'MB-SA4', volts: 3.8, limit: 4.35, mah: 7606 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, right: 210, sky: ['#e9f3e2', '#a9d6b2', '#5aa58c', '#2b6a78', '#12283f'], folds: [[0.3, 0.44, 0.34, 0.5, 'rgba(250,196,150,.9)', '#d4637a', 'rgba(255,244,226,.8)'], [0.6, 0.5, 0.64, 0.52, 'rgba(120,190,170,.9)', '#256478', 'rgba(230,255,240,.7)'], [0.78, 0.9, 0.8, 0.88, 'rgba(18,42,70,.95)', '#060f1e', 'rgba(150,210,220,.5)']] }),
+    }),
     ...model(slab9, {
       metal: true, mark: slabBack(mango.devices.slab9, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-S9', volts: 3.73, limit: 4.3, mah: 8686 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, right: 210, sky: ['#0d1f3c', '#1f5b8f', '#59b7c9', '#c9ecd8', '#fbfbe6'], folds: [[0.4, 0.3, 0.5, 0.36, 'rgba(38,120,150,.9)', '#0f3558', 'rgba(210,250,240,.8)'], [0.56, 0.66, 0.5, 0.62, 'rgba(120,206,190,.9)', '#1c6a7c', 'rgba(240,255,240,.7)'], [0.8, 0.74, 0.9, 0.82, 'rgba(12,34,64,.95)', '#040c1a', 'rgba(130,210,220,.5)']] }),

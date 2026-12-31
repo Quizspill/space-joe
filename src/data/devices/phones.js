@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as slabair4 } from '../../models/phones/specs/slabair4.js';
 import { spec as slab9 } from '../../models/phones/specs/slab9.js';
 import { spec as slab8 } from '../../models/phones/specs/slab8.js';
 import { spec as flourish27 } from '../../models/phones/specs/flourish27.js';
@@ -168,7 +169,23 @@ const slabOwn = {
   battery: ['Battery with two flat cells side by side', 'strips of glue; needs solvent and a flat plastic card', 'ribbon', 'sell', [0.08, 0.16]], rear_camera: ['Rear camera', 'under the steel strip', 'ribbon', 'sell', [0.03, 0.08]], loudspeaker: ['Right loudspeaker with an aerial', 'two screws', 'ribbon', 'keep', [0.01, 0.03]], loudspeaker_2: ['Left loudspeaker with an aerial', 'two screws', 'ribbon', 'keep', [0.01, 0.03]],
   port: ['Charge port on a long flat cable', 'two screws, soldered to the board', 'soldered', 'keep', [0.03, 0.06]], buttons_right: ['Cable of the volume and power keys', 'light glue', 'ribbon', 'keep', [0.01, 0.02]],
 };
+const airOwn = {
+  case: ['Aluminium body in one piece', 'everything screws into it', 'none', 'sell', [0.08, 0.16]], screen: ['Screen: glass, touch layer and picture in one piece', 'glue all around; opens to the right, three cables', 'ribbon', 'sell', [0.2, 0.4]], lower_cover: ['Steel plate over the two screen plugs', 'one screw and a small hook', 'none', 'keep', [0.001, 0.004]], screen_cover: ['Steel plate over the touch plug', 'two screws', 'none', 'keep', [0.001, 0.004]],
+  middle_cover: ['Steel plate over the battery plug', 'one screw', 'none', 'keep', [0.001, 0.004]], board_cover: ['Steel plate over the front camera plug', 'one screw', 'none', 'keep', [0.001, 0.004]], camera_cover: ['Steel plate over the rear camera plug', 'one screw', 'none', 'keep', [0.001, 0.004]],
+  battery: ['Battery with two flat cells side by side', 'eight strips of glue; needs solvent and a flat plastic card', 'ribbon', 'sell', [0.06, 0.13]], loudspeaker: ['Lower loudspeaker box', 'glue', 'ribbon', 'keep', [0.01, 0.025]], loudspeaker_2: ['Upper loudspeaker box', 'glue', 'ribbon', 'keep', [0.01, 0.025]], wave_right: ['Right Wi-Fi aerial', 'light glue', 'ribbon', 'keep', [0.003, 0.01]], wave_left: ['Left Wi-Fi aerial', 'light glue', 'ribbon', 'keep', [0.003, 0.01]],
+  port: ['Charge port on a wide flat cable', 'two screws, soldered to the board', 'soldered', 'keep', [0.02, 0.05]], buttons_right: ['Cable of the volume keys and of the power key with its fingerprint reader', 'light glue', 'ribbon', 'keep', [0.02, 0.05]],
+};
 export const phones = [ // tablets are in the same list with kind: 'tablet'
+  sheet({
+    id: 'tab_mango_slabair4', kind: 'tablet', company: 'mango', model: 'slabair4', spec: slabair4, year: 2020, weightG: 458, chargePort: 'USB-C',
+    price: { new: 599, usedWorking: [200, 280], broken: [50, 110] }, chip: 'PIT-14', screen: { inches: 10.9, px: [1640, 2360], hz: 60, kind: 'LCD' }, cameras: { rear: ['12 MP'], front: '7 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 2, mAh: 7606, volts: 3.8, fullVolts: 4.35, connection: 'ribbon', heldBy: 'eight strips of glue' },
+    colours: { grey: 'Grey', silver: 'Silver', rosegold: 'Rose gold', green: 'Green', skyblue: 'Sky blue' },
+    own: airOwn,
+    look: 'A thin tablet with flat sides, like a slice cut from a sheet of coloured aluminium. The screen nearly fills the front, with an even black border and no key. The long power key on the top edge also reads fingerprints. Two volume keys sit on the right near the top, with a smooth strip in the middle of that side where a pencil sticks and charges. Each short edge has two rows of eleven round speaker holes, and the bottom has a USB-C port in the middle. The back has the shiny brand mark, one round camera on a low ring in the corner with a pinhole beside it, and three gold contacts near the bottom edge. The screen is glued on and folds open like a book. Inside, two black battery cells fill the middle, a long board with a black film stands on the right, loudspeaker boxes sit at both ends, and little silver magnets line the bare floor.',
+    unverified: { 'mobile version': 'Our photos show the version with mobile radio. Its card reader, extra aerials and the plastic lines at the edges are left out.', 'arm of the board': 'On the real one a flat cable joins the small camera board to the main board. We build it as one board.', 'charging of the pencil': 'The coil in the side is only shown as a magnet bar.', 'battery.fullVolts': 'Usual value for this kind of cell.', price: 'START VALUE.' },
+    sources: { specs: ['S510', 'S511'], opening: ['S512'], board: ['S513'], battery: ['S514'], frontCamera: ['S515'], rearCamera: ['S516'], positions: ['S513'] },
+  }),
   sheet({
     id: 'tab_mango_slab9', kind: 'tablet', company: 'mango', model: 'slab9', spec: slab9, year: 2021, weightG: 487, chargePort: names.companies.mango.oldPlug,
     price: { new: 329, usedWorking: [130, 190], broken: [30, 70] }, chip: 'PIT-13', screen: { inches: 10.2, px: [1620, 2160], hz: 60, kind: 'LCD' }, cameras: { rear: ['8 MP'], front: '12 MP ultrawide' },

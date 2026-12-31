@@ -5,7 +5,7 @@ import { allSockets } from './board-data.js';
 
 const CHIPS = ['ram', 'storage', 'power_chip', 'charge_chip'];
 const has = (P, slot) => ({
-  back_glass: !P.back.solid, lcd: !!P.front.lcd, home_button: !!P.front.home, jack: P.sides.jack?.slot === 'jack', dock: !!P.sides.dots, vibration_motor: !!P.inside.motor,
+  back_glass: !P.back.solid, lcd: !!P.front.lcd, home_button: !!P.front.home, jack: P.sides.jack?.slot === 'jack', dock: !!P.inside.dock, vibration_motor: !!P.inside.motor,
   battery_strip: !!P.inside.battery.strips?.length, coil: !!P.inside.coil, sim_tray: !!P.sides.sim, sim_reader: !!P.sides.sim, stylus: !!P.sides.pen, stylus_coil: !!P.inside.penCoil, radio_board: !!(P.board.stack || P.inside.side),
   ...Object.fromEntries(['wave_left', 'wave_right', 'wave_top'].map((s) => [s, !!P.inside.waves?.some((w) => w.slot === s)])),
   port_board: !!(P.inside.portFlex.own || P.inside.portFlex.split), port_cable: !!P.inside.leads?.some((c) => c.slot === 'port_cable'), antenna_cable: !!P.inside.leads?.some((c) => c.slot === 'antenna_cable'), screen_cable: !!P.inside.leads?.some((c) => c.slot === 'screen_cable'), board_shield: Object.values(P.board.faces).some((f) => f.cans?.some((c) => c.slot === 'board_shield')),
@@ -33,7 +33,7 @@ export function repairTable(P) {
   };
   Object.assign(parts, P.inside.order?.parts); // a phone with another order of layers says so itself
   const screws = { ...(P.sides.screws.length && { bottom: { part: lid, under: [] } }) };
-  for (const s of P.inside.screws) screws[s.id] ??= { part: s.part, under: P.front.lcd ? parts[s.part].under : s.part.endsWith('cover') ? [coverLid(s.part)] : s.part === 'board' ? inside : parts[s.part].under, ...(/^(board|port|cover)$/.test(s.id) && { live: true }), ...(s.part === 'rear_camera' && { near: 'rear_camera' }) };
+  for (const s of P.inside.screws) screws[s.id] ??= { part: s.part, under: P.kind === 'tablet' ? parts[s.part].under : s.part.endsWith('cover') ? [coverLid(s.part)] : s.part === 'board' ? inside : parts[s.part].under, ...(/^(board|port|cover)$/.test(s.id) && { live: true }), ...(s.part === 'rear_camera' && { near: 'rear_camera' }) };
   const joints = {}, over = (joint) => { // the covers that lie on this plug
     const s = P.board.sockets.find((q) => q.joint === joint), holds = (o) => o.reduce((is, [x, y], i) => { const [u, v] = o.at(i - 1); return (y > s.y) !== (v > s.y) && s.x < (u - x) * (s.y - y) / (v - y) + x ? !is : is; }, false);
     return P.inside.covers.filter((q) => !q.side && !q.under && holds(q.outline)).map((q) => q.slot);

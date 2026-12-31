@@ -103,6 +103,7 @@ export const names = {
       devices: {
         slab8: { name: 'Mango Slab 8', short: 'Slab 8', modelNumber: 'MS8-A' }, // tablets: Slab
         slab9: { name: 'Mango Slab 9', short: 'Slab 9', modelNumber: 'MS9-A' },
+        slabair4: { name: 'Mango Slab Air 4', short: 'Slab Air 4', modelNumber: 'MSA4-A' },
         pulse14: { name: 'Mango Pulse 14', short: 'Pulse 14', modelNumber: 'MP14-A' },
         pulse14jumbo: { name: 'Mango Pulse 14 Plus', short: 'Pulse 14 Plus', modelNumber: 'MP14-J' },
         pulse15: { name: 'Mango Pulse 15', short: 'Pulse 15', modelNumber: 'MP15-A' },
