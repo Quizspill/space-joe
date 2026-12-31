@@ -18,7 +18,7 @@ export function buildPhoneModel(P, { faults = [], colour = Object.keys(P.colours
   else parts.push(...buildInsides(P, { faults: f, variant, mid }));
   if (f.has('bad_display')) parts = parts.map((p) => (p.name === 'display_panel' ? { ...p, material: `${P.screenMaterial}_bad` } : p));
   parts.push(...glassCracks(P, f));
-  for (const p of parts) { const key = COLOUR_KEY[p.material] ?? (p.material === P.back.material ? 'back' : null); if (key) p.tint = tint[key]; }
+  for (const p of parts) { const key = COLOUR_KEY[p.material] ?? (p.material === P.back.material ? 'back' : null); if (key) p.tint = tint[key]; if (p.home.slot === 'back_glass' && tint.swap?.[p.material]) [p.material, p.tint] = tint.swap[p.material]; } // swap: a colour whose back or rings are made of something else
   if (f.has('swollen_battery') && !far) for (const p of parts) if (p.home.slot === (P.opens === 'back' ? 'back_glass' : 'screen') || (P.opens === 'back' && p.home.slot === 'coil')) lift(p, P.size.w, P.opens === 'back' ? -1.4 : 1.4); // the cell pushes the lid up on its open side
   return { name: P.id, parts };
 }

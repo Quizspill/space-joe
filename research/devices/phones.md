@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Smallgrain 15 Ultra | 2025 | $1499 | $760 to $980 | $200 to $370 | 75.3 x 161.3 x 9.35 mm | 5410 mAh | 256, 512, 1024 GB |
 | Smallgrain 15 | 2025 | $999 | $480 to $640 | $130 to $250 | 71.2 x 152.3 x 8.08 mm | 5240 mAh | 256, 512 GB |
 | Smallgrain 14 Ultra | 2024 | $1499 | $560 to $760 | $150 to $290 | 75.3 x 161.4 x 9.2 mm | 5000 mAh | 256, 512, 1024 GB |
 | Smallgrain 13 Ultra | 2023 | $1499 | $400 to $560 | $100 to $220 | 74.64 x 163.18 x 9.06 mm | 5000 mAh | 256, 512, 1024 GB |
@@ -128,6 +129,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Smallgrain 15 Ultra (2025, model SG-15U)
+
+A large camera phone. The back swells up round a big round black glass in a ribbed metal ring. Five thin rings show in the glass: three small ones in a row below, each with a lens, and two wide ones above, one with a square window and one with the letters 50MP running upwards. A long lamp sits at the top. The black one is matte with a black ring and a thin red metal line under it; the white one has a silver ring; the silver one has a strip of silver metal on the left and black leather beside it, with a small black plate with a red line high on the strip. Inside, a black cover with silver corner plates frames the cameras, which wear red, blue and yellow seals. The battery is short and very wide, with an orange dotted strip on one side and a clear ribbed sleeve on the other.
+
+- **Outside:** 75.3 x 161.3 x 9.35 mm, 226 g, USB-C, IP68. Colours: Black, White, Silver and black leather.
+- **Screen:** 6.73 inch OLED, 1440 x 3200, 120 Hz. **Cameras:** 50 MP main, 50 MP ultrawide, 50 MP zoom, 200 MP folded long zoom; front 32 MP.
+- **Chip:** QUORK SD8E, 12 GB RAM. **Battery:** Li-ion pouch, 5410 mAh, 3.69 V (full 4.42 V), held by glue, with an orange strip that pulls it out.
+- **Opens from:** the back. **Screws:** 12 x PH000 4.6 mm (black cover of the main board, open round the cameras, with the curved lamp cable on it; the charging coil hangs on it); 7 x PH000 3.6 mm (black housing over the whole bottom with the loudspeaker in it).
+- **Parts:** Metal frame with middle plate $23-61; Screen with display $152-319; Screen seal $0-0; Back that swells up round a big round camera glass in a ribbed metal ring; three finishes $38-76; Short, very wide and dense battery with two plugs $38-76; Four cameras with coloured seals: a huge main one and a zoom one with red seals, a small wide one with a blue seal, and a long folded zoom one in a flat steel box with a yellow seal $137-258.5; Small round front camera in the middle $23-53; Flat ear speaker that also plays music $7.5-23; Black housing over the whole bottom with the loudspeaker in it $7.5-23; Round vibration motor $4-11.5; One long board with charge port, card reader, microphone and the plug of the screen $15-38; One wide cable under the battery, a wide and a narrow plug at each end $7.5-23; Black cover of the main board, open round the cameras, with the curved lamp cable on it; the charging coil hangs on it $15-38; Right button strip $4-15; SIM tray $4-7.5; SIM reader $3-7.5; Main board shaped like a frame round the cameras $182.5-349.5; Steel shield over the main chips $0-3; Memory (RAM) chip $23-45.5; Storage chip $23-61; Power chip $7.5-23; Charging chip $4-11.5.
+- **UNVERIFIED:** main board: No photo of the real main board was found. Its outline fills what the frame, the cover and the cameras leave free; its parts are laid out like the Smallgrain 14 Ultra. small board: Only its screen side was seen; where the plugs sit on the other side is judged. small aerial board and light sensor strip: Shop photos show them, but not where they sit; they are not in the model yet. loudspeaker housing: Its outer side was only seen in a dark drawing. order of the layers: There was no step-by-step guide; the order follows the Smallgrain 14 Ultra. screw lengths: Our guess. colours: Shades are judged from pictures; the fine streaks of the white back are not drawn. The silver one weighs 229 g and is 0.13 mm thicker, which is not modelled. battery: The home version has 6000 mAh; only the worldwide one is built. price: START VALUE.
+- **Sources:** specs S451 S452; teardown S453; battery S451 S453; outside S454; cameras S453 S454; portBoard S453; colours S451 S454
 
 ## Smallgrain 15 (2025, model SG-15A)
 
@@ -1497,3 +1510,7 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S448 | Small phone of early 2025 from the small-grain company: home and worldwide battery, weights; read through a web search | https://m.gsmarena.com/xiaomi_15-13472.php |
 | S449 | Small phone of early 2025 from the small-grain company: shop photos of the parts: frame, cover with coil, battery label, small board, loudspeaker, cameras, cables, aerial strips; flattened by their screw holes and measured | https://2repair.parts/category/xiaomi-15-1899 |
 | S450 | Small phone of early 2025 from the small-grain company: product page: straight views of the back in every colour, side view | https://www.mi.com/global/product/xiaomi-15/ |
+| S451 | Large camera phone of early 2025 from the small-grain company: size, weight, battery, colours, memory; read through a web search | https://www.mi.com/global/product/xiaomi-15-ultra/specs/ |
+| S452 | Large camera phone of early 2025 from the small-grain company: all versions, home and worldwide battery; read through a web search | https://m.gsmarena.com/xiaomi_15_ultra-13657.php |
+| S453 | Large camera phone of early 2025 from the small-grain company: shop photos of 23 parts: frame, cover with coil, battery label, long bottom board, loudspeaker, four cameras, cables; frame and cover flattened by their screw holes and measured | https://2repair.parts/category/xiaomi-15-ultra-1898 |
+| S454 | Large camera phone of early 2025 from the small-grain company: product page: straight view of back and front, the three finishes, side of the camera ring, see-through drawing of the inside | https://www.mi.com/global/product/xiaomi-15-ultra/ |
