@@ -8,8 +8,13 @@ import { ALL, visibleRooms } from './floor.js';
 
 const SMALL = 256 * 256 * 4; // bytes
 /** Shares one GPU copy of every texture between all materials. kit.material(id, lamps) is lit by those lamps only. */
+// One copy of every texture for all kits. Its pixels are dropped once on the graphics chip, so whoever draws it must use the same renderer.
+const textures = new Map();
+/** The game's renderer, for the listing photos (src/ui/market/photos.js). */
+export const gameRenderer = Promise.withResolvers();
+
 export function createKit(materials) {
-  const textures = new Map(), made = new Map();
+  const made = new Map();
   const textureFor = (tex, normal) => {
     if (!tex) return null;
     if (!textures.has(tex)) {

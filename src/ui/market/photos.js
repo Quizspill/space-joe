@@ -2,7 +2,7 @@
 // Every picture is worked out from the listing (same listing, same pictures) and kept in memory once made.
 import * as THREE from 'three';
 import { HDRLoader } from '../../../vendor/three/addons/HDRLoader.js';
-import { createKit, fixedParts } from '../../world/house-view.js';
+import { createKit, fixedParts, gameRenderer } from '../../world/house-view.js';
 import { createHands } from '../../world/hands.js';
 import { speakerModels } from '../../world/speaker-models.js';
 import { buildMaterials } from '../../materials/library.js';
@@ -23,12 +23,10 @@ export const photoCount = (key) => 2 + (hash(key) % 4);
 let studio; // one renderer for all photos, made at the first photo
 
 async function createStudio() {
-  const renderer = new THREE.WebGPURenderer({ antialias: true });
-  await renderer.init();
-  renderer.setSize(SIZE, SIZE, false);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  const renderer = await gameRenderer.promise; // its textures are only there
+  const target = new THREE.CanvasTarget(document.createElement('canvas'));
+  target.setPixelRatio(2); // drawn twice as big and shrunk in develop(): smooth edges
+  target.setSize(SIZE, SIZE, false);
   const hdr = await new HDRLoader().loadAsync(new URL('../../../assets/hdri/studio_small_09_1k.hdr', import.meta.url).href);
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   const scene = new THREE.Scene();
@@ -45,7 +43,7 @@ async function createStudio() {
   scene.add(key, key.target, fill, rim);
   const materials = new Proxy({}, { get: (_, id) => buildMaterials([id])[id] });
   const kit = createKit(materials), lamps = [key, fill, rim];
-  return { renderer, scene, kit, lamps, key, camera: new THREE.PerspectiveCamera(48, 1, 0.01, 20), models: new Map(), fill, rim, sets: new Map(), items: new Map(), hands: createHands(await loadHands(), kit, lamps) };
+  return { renderer, target, scene, kit, lamps, key, camera: new THREE.PerspectiveCamera(48, 1, 0.01, 20), models: new Map(), fill, rim, sets: new Map(), items: new Map(), hands: createHands(await loadHands(), kit, lamps) };
 }
 
 /** What the listing's condition looks like on the outside. */
@@ -209,9 +207,14 @@ async function shoot(s, key, { item, condition }, n) {
   const dark = item.kind !== 'thing' && ['coal', 'black', 'midnight'].includes(item.colour ?? 'coal');
   s.rim.position.set(aim.x - towards.x * 0.4, aim.y + 0.35, aim.z - towards.z * 0.4);
   s.rim.intensity = dark ? 0.5 : 0;
+  const was = s.renderer.getCanvasTarget(), exposure = s.renderer.toneMappingExposure;
+  s.renderer.setCanvasTarget(s.target);
   s.renderer.toneMappingExposure = (0.85 + random() * 0.3) * set.exposure * (dark ? 1.25 : 1);
+  s.renderer.updateFrame();
   s.renderer.render(s.scene, s.camera);
-  const picture = develop(s.renderer.domElement, random); // in the same task: a WebGPU canvas is wiped afterwards
+  const picture = develop(s.target.domElement, random); // in the same task: a WebGPU canvas is wiped afterwards
+  s.renderer.setCanvasTarget(was);
+  s.renderer.toneMappingExposure = exposure;
   stage.clear(); // the setting, item and hands are kept for the next picture
   s.scene.remove(stage);
   return picture;
