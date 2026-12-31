@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as bitmap6 } from '../../models/phones/specs/bitmap6.js';
 import { spec as bitmap5 } from '../../models/phones/specs/bitmap5.js';
 import { spec as milkyway26ultra } from '../../models/phones/specs/milkyway26ultra.js';
 import { spec as milkyway26plus } from '../../models/phones/specs/milkyway26plus.js';
@@ -125,6 +126,19 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_askalot_bitmap6', company: 'askalot', model: 'bitmap6', spec: bitmap6, year: 2021, weightG: 207, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 599, usedWorking: [110, 170], broken: [30, 65] }, chip: 'CRUNCH G1', screen: { inches: 6.4, px: [1080, 2400], hz: 90, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide'], front: '8 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 4614, volts: 3.86, fullVolts: 4.44, connection: 'ribbon', heldBy: 'glue at the top and bottom end' },
+    colours: { black: 'Stormy black', seafoam: 'Pale sea green', coral: 'Kind of coral' },
+    own: {
+      back_glass: ['Two-colour back glass with camera bar', 'glue all around', 'none', 'sell', [0.05, 0.12]], screen: ['Screen with fingerprint reader behind it', 'glue and clips all around', 'ribbon', 'sell', [0.2, 0.42]], board_cover: ['Long metal cover over the board', 'nine screws', 'none', 'keep', [0.005, 0.015]], middle_cover: ['Metal filler bar at the top', 'one screw', 'none', 'keep', [0.002, 0.005]],
+      lower_cover: ['Strap over the charge port', 'two screws', 'none', 'keep', [0.002, 0.006]], port: ['Charge port', 'soldered to the main board', 'soldered', 'keep', [0.01, 0.03]], loudspeaker: ['Loudspeaker box across the bottom', 'three screws and the port strap', 'contacts', 'keep', [0.01, 0.03]], front_camera: ['Front camera', 'light glue', 'ribbon', 'sell', [0.03, 0.07]],
+    },
+    look: 'A tall, square-cut phone with a black glass bar for the cameras that runs across the whole back, from one edge to the other, and stands out about two millimetres. The back glass has two colours: a small strip above the bar and the big panel below it. The metal frame is dark and dull on every colour. Two lenses sit on the left of the bar and a lamp on the right. The front is flat with a small camera hole in the middle at the top. Under the screen a long silver-grey cover runs down the left side, a black battery with a yellow taped end lies beside it, and a wide steel-topped sound box fills the bottom around the charge port. The fingerprint reader is a green square glued to the back of the screen.',
+    unverified: { 'board.inner': 'No photo of the hidden side of the board was found; the shields there are laid out by us.', 'board.chips': 'Which chip sits under which shield is our reading.', vibration_motor: 'Its place under the lower end of the board is read from the shape of the body.', 'buttons plug': 'Where the side key cable plugs in is our reading.', 'black heat sheets': 'The thin black sheets over the cover and the battery are left out.', 'camera height': 'The bar height comes from one published thickness with the bar.', colours: 'Colour shades are judged from pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S339'], teardown: ['S340', 'S341', 'S342'], parts: ['S343'], outside: ['S339', 'S343'], board: ['S341', 'S342'] },
+  }),
   sheet({
     id: 'phn_askalot_bitmap5', company: 'askalot', model: 'bitmap5', spec: bitmap5, year: 2020, weightG: 151, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 699, usedWorking: [90, 140], broken: [25, 55] }, chip: 'QUORK SD76G', screen: { inches: 6, px: [1080, 2340], hz: 90, kind: 'OLED' }, cameras: { rear: ['12.2 MP main', '16 MP ultrawide'], front: '8 MP' },

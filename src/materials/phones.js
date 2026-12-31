@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as bitmap6 } from '../models/phones/specs/bitmap6.js';
 import { spec as bitmap5 } from '../models/phones/specs/bitmap5.js';
 import { spec as milkyway26ultra } from '../models/phones/specs/milkyway26ultra.js';
 import { spec as milkyway26plus } from '../models/phones/specs/milkyway26plus.js';
@@ -200,6 +201,7 @@ const cableMaps = once(() => { // fine copper lines showing through thin black f
 const SHARED = {
   phone_frame: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.42, ...aluminium(), ...T32, normalScale: FINE * 0.5 }), phone_button: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.28, ...steel(), ...T32, normalScale: FINE * 0.7 }),
   phone_band: () => ({ ...paleplastic([0.9, 0.9, 0.9], 0.6), normalScale: FINE * 0.8 }), phone_tray: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.36, ...aluminium(), ...T32, normalScale: FINE * 0.35 }),
+  phone_back_top: () => ({ ...wiped(), baseColor: [0.9, 0.9, 0.9, 1], roughness: 0.28 }),
   phone_bump_glass: () => ({ ...wiped(), baseColor: [0.9, 0.9, 0.9, 1], roughness: 0.3, uvScale: [0.86, 0.36] }), display_off: () => ({ ...wiped(), baseColor: [0.006, 0.006, 0.0075, 1], roughness: 0.25 }),
   phone_adhesive: () => ({ ...paper([0.016, 0.016, 0.017], 0.7, 1), clearcoat: 0.3, clearcoatRoughness: 0.5 }), glass_crack: () => ({ ...hazy([0.85, 0.88, 0.9], 0.4, 0.85), ior: 1.5 }),
   phone_frame_shiny: () => ({ baseColor: [0.9, 0.9, 0.9, 1], metallic: 1, roughness: 0.2, ...steel(), ...T32, normalScale: FINE * 0.5 }), lens_ring_dark: () => ({ ...metal([0.03, 0.03, 0.034], 0.34), metallic: 0.8 }),
@@ -228,8 +230,8 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   const mangoBack = (dev, rating) => (c, w, h) => {
     c.save(); c.translate(w / 2, h / 2); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 1.75px ${FONT}`; c.fillText(mango.madeIn, w / 2, h - 15.4, 50); c.font = `400 1.45px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 12.7, 50);
   };
-  const askalotBack = (dev, rating) => (c, w, h) => { // question mark whose dot is an open ring; h / 2 + 36 = its height on the first of the line
-    c.save(); c.translate(w / 2, h / 2 + 36); c.strokeStyle = '#f00'; c.lineWidth = 1.25; c.lineCap = 'round'; c.beginPath(); c.arc(0, -1.9, 2.5, Math.PI, Math.PI * 2.32); c.quadraticCurveTo(0, 1.2, 0, 2.1); c.stroke(); c.lineWidth = 0.75; c.beginPath(); c.arc(0, 4.5, 0.85, 0, 7); c.stroke(); c.restore();
+  const askalotBack = (dev, rating, at = 36, size = 1) => (c, w, h) => { // question mark whose dot is an open ring; at = how far below the middle of the back
+    c.save(); c.translate(w / 2, h / 2 + at); c.scale(size, size); c.strokeStyle = '#f00'; c.lineWidth = 1.25; c.lineCap = 'round'; c.beginPath(); c.arc(0, -1.9, 2.5, Math.PI, Math.PI * 2.32); c.quadraticCurveTo(0, 1.2, 0, 2.1); c.stroke(); c.lineWidth = 0.75; c.beginPath(); c.arc(0, 4.5, 0.85, 0, 7); c.stroke(); c.restore();
     c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `400 1.35px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 11, 46); c.fillText(askalot.madeIn, w / 2, h - 8.8, 46);
   };
   const samwichBack = (dev, rating) => (c, w, h) => { // company word low on the back, fine print under it
@@ -238,6 +240,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(bitmap6, {
+      mark: askalotBack(askalot.devices.bitmap6, '9 V 2.5 A', -2, 1.25), cell: { brand: askalot.name, model: 'AQ-06A', volts: 3.86, limit: 4.44, mah: 4614 },
+      wall: (c, w, h) => lock(c, w, h, { brand: askalot.name, sky: ['#dfe6d2', '#a9c4a0', '#4f7a6e'], folds: [[0.58, 0.44, 0.7, 0.5, '#f0b9a6', '#d0705a', 'rgba(255,255,255,.22)'], [0.76, 0.66, 0.84, 0.72, '#6c2f3a', '#2a1420', 'rgba(255,255,255,.14)']] }),
+    }),
     ...model(bitmap5, {
       mark: askalotBack(askalot.devices.bitmap5, '9 V 2 A'), cell: { brand: askalot.name, model: 'AQ-05A', volts: 3.87, limit: 4.45, mah: 4080, light: true },
       wall: (c, w, h) => lock(c, w, h, { brand: askalot.name, left: 58, sky: ['#f0d9c4', '#e6a98a', '#7a5a78'], folds: [[0.62, 0.5, 0.74, 0.56, '#c9d8c8', '#6f9488', 'rgba(255,255,255,.25)'], [0.78, 0.7, 0.86, 0.74, '#31545a', '#142a34', 'rgba(255,255,255,.14)']] }),

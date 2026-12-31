@@ -5,7 +5,7 @@ import { buildInsides, glassCracks } from './insides.js';
 const FAULT_IDS = ['cracked_screen', 'cracked_back', 'cracked_lens', 'dead_display', 'bad_display', 'swollen_battery', 'punctured', 'dead_battery', 'bad_port', 'bent_pins', 'port_dirt', 'worn_buttons', 'blown_speaker', 'torn_wire',
   'corrosion', 'bad_ram', 'bad_storage', 'burnt_power_chip', 'burnt_charge_chip', 'shorted_capacitor', 'damaged_traces', 'dead_board'];
 export const phoneFaults = () => [...FAULT_IDS];
-const COLOUR_KEY = { phone_frame: 'metal', phone_frame_shiny: 'metal', phone_button: 'metal', phone_tray: 'metal', phone_band: 'band', phone_bump_glass: 'bump', phone_plate: 'metal', phone_resin: 'metal' };
+const COLOUR_KEY = { phone_frame: 'metal', phone_frame_shiny: 'metal', phone_button: 'metal', phone_tray: 'metal', phone_band: 'band', phone_bump_glass: 'bump', phone_plate: 'metal', phone_resin: 'metal', phone_back_top: 'top' };
 
 // mid = the same pieces with the same names, but without detail smaller than a screen dot at arm's length; far = the closed phone only.
 export function buildPhoneModel(P, { faults = [], colour = Object.keys(P.colours)[0], variant = P.variants[0].id, on = false, far = false, mid = false } = {}) {
