@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as smallgrain13 } from '../../models/phones/specs/smallgrain13.js';
 import { spec as smallgrain12pro } from '../../models/phones/specs/smallgrain12pro.js';
 import { spec as smallgrain12 } from '../../models/phones/specs/smallgrain12.js';
 import { spec as smallgrain11ultra } from '../../models/phones/specs/smallgrain11ultra.js';
@@ -143,6 +144,22 @@ function sheet({ spec: P, colours, price, own = {}, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_smallgrain_smallgrain13', company: 'smallgrain', model: 'smallgrain13', spec: smallgrain13, year: 2022, weightG: 189, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 999, usedWorking: [230, 340], broken: [55, 130] }, chip: 'QUORK SD8G2', screen: { inches: 6.36, px: [1080, 2400], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '10 MP zoom', '12 MP ultrawide'], front: '32 MP' },
+    battery: { kind: 'Li-ion pouch', mAh: 4500, volts: 3.88, fullVolts: 4.48, connection: 'ribbon', heldBy: 'glue, with two orange pull strips marked A and B' },
+    colours: { black: 'Black', white: 'White', green: 'Pale green' },
+    own: {
+      battery: ['Wide battery with two plugs', 'glue under it; the orange strips marked A and B pull it out', 'ribbon', 'sell', [0.05, 0.1]], coil: ['Black cover of the main board with the lamp on it; the charging coil hangs on it', 'six long black and five short silver screws', 'ribbon', 'sell', [0.02, 0.05]],
+      sensor_cover: ['Tiny aerial board in the corner beside the loudspeaker, at the end of the black wire', 'one screw of the loudspeaker cover', 'ribbon', 'keep', [0.003, 0.01]], port: ['Small board with charge port, card reader, microphone and the plug of the screen', 'the screws of the loudspeaker cover', 'ribbon', 'sell', [0.02, 0.05]],
+      port_cable: ['One very wide cable under the battery with two plugs at each end', 'light glue on the floor', 'ribbon', 'keep', [0.005, 0.015]], antenna_cable: ['Thin aerial wires: blue and black down the side, a white one across the main board', 'clipped in, small round plugs', 'ribbon', 'keep', [0.003, 0.01]],
+      earpiece: ['Large ear speaker in a steel box; it also plays music', 'light glue', 'contacts', 'sell', [0.01, 0.03]], loudspeaker: ['Black cover over the whole bottom with the loudspeaker in it', 'six short screws', 'contacts', 'sell', [0.01, 0.03]],
+      rear_camera: ['Two cameras in one steel frame and a separate wide one', 'the plug of the main camera is on the hidden side of the board, so the board comes out first', 'ribbon', 'sell', [0.1, 0.2]], front_camera: ['Small front camera in the middle', 'light glue', 'ribbon', 'sell', [0.03, 0.07]],
+    },
+    look: 'A small phone with a flat screen, flat metal sides and rounded corners. The camera island is nearly square and has the colour of the back; two fine dark lines split it into one tall field and two small ones, with three flat lenses, a long thin lamp and the letters 50MP. Inside, one black cover with a dotted silver plate hides the main board. A plain black coil sheet with a small white code sticker hangs on it and hides most of the battery. The battery has an orange strip marked A with a pull tab B down one side and a clear ribbed sleeve down the other. Under the battery lies one very wide cable on dotted glue sheets with pale edges. A white wire crosses the big shield of the main board. The bottom is filled by one black cover with silver shields.',
+    unverified: { 'screw lengths': 'The guide only says which screws are long and which are short; the lengths are our guess.', 'black film': 'A loose shiny black film between loudspeaker and battery is left out.', 'chips': 'The shields were not opened in the photos; the chips under them are the usual ones for this processor.', vibration_motor: 'Place measured; it touches the small board with two gold pads that are not drawn.', 'button contact': 'The side buttons touch the board with springs; here they get a small plug.', 'sizes behind the back': 'Heights inside are judged from pictures.', waterproof: 'From memory of the maker\'s sheet; not read again.', colours: 'Colour shades are judged from pictures. The special bright editions sold in one country are not made.', price: 'START VALUE.' },
+    sources: { specs: ['S430', 'S431'], teardown: ['S432'], battery: ['S432'], outside: ['S432', 'S430'], board: ['S432'], colours: ['S430'] },
+  }),
   sheet({
     id: 'phn_smallgrain_smallgrain12pro', company: 'smallgrain', model: 'smallgrain12pro', spec: smallgrain12pro, year: 2021, weightG: 205, chargePort: 'USB-C', waterproof: 'none',
     price: { new: 999, usedWorking: [190, 290], broken: [45, 110] }, chip: 'QUORK SD8G1', screen: { inches: 6.73, px: [1440, 3200], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '50 MP zoom', '50 MP ultrawide'], front: '32 MP' },
