@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Motormoth Ledge 40 Pro | 2023 | $899 | $270 to $380 | $60 to $135 | 74 x 161.16 x 8.59 mm | 4600 mAh | 256 GB |
 | Motormoth Ledge 30 Ultra | 2022 | $899 | $230 to $330 | $50 to $115 | 73.5 x 161.76 x 8.39 mm | 4610 mAh | 128, 256, 512 GB |
 | Motormoth Ledge 30 Pro | 2022 | $799 | $190 to $280 | $40 to $95 | 75.95 x 163.06 x 8.79 mm | 4800 mAh | 128, 256, 256 GB |
 | Motormoth Ledge 20 Pro | 2021 | $699 | $140 to $210 | $30 to $75 | 76 x 163 x 7.99 mm | 4500 mAh | 128, 256, 256 GB |
@@ -135,6 +136,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Motormoth Ledge 40 Pro (2023, model MM-40P)
+
+A slim phone whose screen and frosted glass back both curve deeply into a thin metal frame, with a small camera hole in the middle and a moth in a ring on the back. The square camera plate at the top left is made of the same glass and flows up out of the back; it carries two large lenses with black rings above each other, a small lens and a round lamp beside them. Both buttons sit on the right; three speaker slots at the bottom. Inside, a dark cover carries the charging coil in a long black sheet over the battery. The battery is white with yellow ends and two plugs, and lies over a large copper heat plate, a wide main cable and the screen cable. At the bottom are the loudspeaker, a small port board with an arm and a small card reader board. The big ear speaker sits at the top right.
+
+- **Outside:** 74 x 161.16 x 8.59 mm, 199 g, USB-C, IP68. Colours: Night black, Lake blue.
+- **Screen:** 6.7 inch OLED, 1080 x 2400, 165 Hz. **Cameras:** 50 MP main, 50 MP ultrawide, 12 MP 2x zoom; front 60 MP.
+- **Chip:** QUORK SD8G2, 12 GB RAM. **Battery:** Li-ion pouch, 4600 mAh, 3.89 V (full 4.48 V), held by glue, no pull strip.
+- **Opens from:** the back. **Screws:** 10 x PH000 4.2 mm (dark cover over the main board with printed aerials; the charging coil hangs from it in a long black sheet); 5 x PH000 4 mm (dark cover over the two small boards, with printed aerials); 3 x PH000 3.4 mm (loudspeaker box with a short cable).
+- **Parts:** Metal frame with middle plate $8-21.5; Screen with display $54-113.5; Screen seal $0-0; Back glass with camera housing $8-21.5; Dark cover over the two small boards, with printed aerials $1-2.5; Light sensor with its thin cable beside the front camera $1-2.5; Wide white battery with yellow ends and two plugs at the top $13.5-27; Three rear cameras with red rims: two big ones above each other and a small one $32.5-65; Large front camera in the middle $8-19; Large ear speaker box that also plays music $2.5-8; Loudspeaker box with a short cable $2.5-8; Round vibration motor $1.5-4; Small board with the charge port and a microphone $8-16; Small board with the card reader $2.5-8; Wide cable from the main board to both small boards $1.5-4; Two thin aerial wires, one down each side: black and white $1-2.5; Dark cover over the main board with printed aerials; the charging coil hangs from it in a long black sheet $5.5-13.5; Right button strip $1.5-5.5; SIM tray $1.5-2.5; SIM reader $1-2.5; Main board $54-108; Steel shield over the main chips $0-1; Memory (RAM) chip $8-16; Storage chip $8-21.5; Power chip $2.5-8; Charging chip $1.5-4.
+- **UNVERIFIED:** main board: Not seen. Its outline follows the frame, its screw posts and the windows of the cover; the parts on it are laid out by us with the usual kinds of chips. vibration motor: Not seen; its place at the top right is judged from a free pocket of the frame. lower cover: Not seen; made in the style of the Ledge 30 Pro. main cable: Not seen; its path follows the glue sheet in the frame and the plugs of the small boards. plug places: Where the plugs of the cameras, sensor and wires sit is judged. loudspeaker: Only its front was seen; its back is judged. memory: Sold with one memory size as far as we could find. colours: Colour shades are judged from pictures. price: START VALUE.
+- **Sources:** specs S479 S480; teardown S481; battery S481; outside S481; cameras S481; board S481; portBoard S481; colours S481
 
 ## Motormoth Ledge 30 Ultra (2022, model MM-30U)
 
@@ -1616,3 +1629,6 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S476 | Top phone of the moth company, 2022: memory version, cameras; read through a web search | https://www.notebookcheck.net/Motorola-Edge-30-Ultra-review-The-first-smartphone-with-a-200-MP-camera.659481.0.html |
 | S477 | Top phone of the moth company, 2022: shop photos of 18 parts: frame from behind (flattened and measured: screw posts, pockets, pads), cover with coil, second board, port board, card reader board, cables, cameras, camera plate, battery, loudspeaker, backs | https://2repair.parts/category/motorola-xt2241-edge-30-ultra-1101 |
 | S478 | Top phone of the moth company, 2022: review photos: back with the stepped camera plate, bottom edge with card slot, port and speaker slots, front | https://www.digitalcameraworld.com/uk/reviews/motorola-edge-30-ultra-review |
+| S479 | Top phone of the moth company, 2023: size, weight, water rating, battery, charging, memory; read through a web search | https://m.gsmarena.com/motorola_edge_40_pro-12127.php |
+| S480 | Top phone of the moth company, 2023: release, price, cameras; read through a web search | https://m.gsmarena.com/motorola_edge_40_pro_arrives_with_snapdragon_8_gen_2-news-58115.php |
+| S481 | Top phone of the moth company, 2023: shop photos of 15 parts: frame from behind (measured: screw posts, pockets, pads, screen cable), back in and out, cover with coil, port board, card reader board, cameras, battery with label, speakers | https://2repair.parts/category/motorola-xt2301-edge-40-pro-1309 |
