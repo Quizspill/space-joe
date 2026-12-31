@@ -276,12 +276,12 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     for (const l of C.lenses) {
       const rise = l.rise ?? 0, high = l.flat ? 0 : HI, pose = place(l.x, l.y ?? 0, l.flat), K = C.collar ?? 0, R = l.r - K, dz = high + rise - 1.7 + 1.42 + (C.bare || l.flat ? 0.35 : 0); pose.position[2] -= rise; // K: extra width of the flat ring; dz = depth of the ring's foot; rise: a taller lens
       if (l.slim) { // lens under a flush window: only a thin dark edge shows, the barrel sits deeper
-        own.push(new Mesh().slab(round(l.r, 112), -0.24, 0.015, 0.012, { seg: 1, holes: [round(R - 1.2, 96)], uv: tile }).part(`lens_${l.name}_ring`, C.ringMaterial ?? 'lens_ring', pose), new Mesh().slab(round(R - 1.19, 96), -0.2, 0.003, 0.01, { uv: unitUV(2 * R, 2 * R) }).part(`lens_${l.name}_glass`, 'lens_glass', pose));
+        own.push(new Mesh().slab(round(l.r, 112), -0.24, 0.015, 0.012, { seg: 1, holes: [round(R - 1.2, 96)], uv: tile }).part(`lens_${l.name}_ring`, l.ring ?? C.ringMaterial ?? 'lens_ring', pose), new Mesh().slab(round(R - 1.19, 96), -0.2, 0.003, 0.01, { uv: unitUV(2 * R, 2 * R) }).part(`lens_${l.name}_glass`, 'lens_glass', pose));
         pose.position[2] += 0.56;
       }
       if (l.box) { // steel frame, flat glass, a dark shaft and at its foot the slanted mirror that sends the light sideways
         const [w, h] = l.box.map((v) => v - 2.5), o = form(l, 0, 0), low = -high - rise - 1.3, shaft = form(l, -1.27, 0), uv = unitUV(w, h);
-        own.push(new Mesh().slab(o, -dz, 0.62, 0.22, { seg: n(8, 2), holes: [form(l, -1.24, 0)], uv: tile }).part(`lens_${l.name}_ring`, C.ringMaterial ?? 'lens_ring', pose));
+        own.push(new Mesh().slab(o, -dz, 0.62, 0.22, { seg: n(8, 2), holes: [form(l, -1.24, 0)], uv: tile }).part(`lens_${l.name}_ring`, l.ring ?? C.ringMaterial ?? 'lens_ring', pose));
         own.push(new Mesh().slab(offset(shaft, 0.01), 0.3, 0.45, 0.04, { seg: 1, uv }).part(`lens_${l.name}_glass`, 'lens_glass', pose));
         barrels.push(new Mesh().loft(shaft, new Path(0, low).line(0, 0.24).arc('z', -0.05, 0.28, 2).line(-0.5, 0.28).line(-0.5, -0.4).line(-0.8, -0.4).line(-0.8, low + 0.2), { uv }).cap(offset(shaft, -0.8), [], low + 0.2, true, uv).cap(shaft, [], low, false, uv).part(`lens_${l.name}_barrel`, 'display_border', pose));
         const a = w / 2 - 0.9, z0 = low + 0.35, z1 = -0.7, L = Math.hypot(2 * a, z1 - z0), c = 2 * a / L, s = (z1 - z0) / L;
@@ -289,7 +289,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
         continue;
       }
       if (!l.slim) own.push(ring(l.r, 112, new Path(-0.04, -dz).arc('d', 0, -dz + 0.04, 2).line(0, 0), (p) => p.line(0, 0.75).arc('z', -0.32, 1.05, n(10, 3))
-        .line(-0.6 - K, 1.05).arc('d', -0.95 - K, 0.68, n(10, 3)).line(-0.95 - K, 0.35).line(-1.25 - K, 0.35), (p) => p.line(-1.25 - K, -dz).line(-0.04, -dz)).part(`lens_${l.name}_ring`, C.ringMaterial ?? 'lens_ring', pose));
+        .line(-0.6 - K, 1.05).arc('d', -0.95 - K, 0.68, n(10, 3)).line(-0.95 - K, 0.35).line(-1.25 - K, 0.35), (p) => p.line(-1.25 - K, -dz).line(-0.04, -dz)).part(`lens_${l.name}_ring`, l.ring ?? C.ringMaterial ?? 'lens_ring', pose));
       if (l.dark) { // a sensor behind it, no camera; window: only this [w, h] of the glass is clear, the rest is printed grey
         const pane = round(R - 0.97, 96), uv = unitUV(2 * R, 2 * R), eye = l.window && roundRect(l.window[0], l.window[1], l.window[0] / 2, n(24, 6));
         own.push(new Mesh().slab(pane, 0.3, 0.6, 0.04, { uv, holes: eye ? [eye] : [] }).part(`lens_${l.name}_glass`, eye ? 'foil_slate' : 'sensor_window', pose));
@@ -310,6 +310,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
         .cap(round(r * 0.59, 96), [], -1, true, unitUV(2 * r, 2 * r)).cap(round(r, 96), [], -high - rise - 1.3, false, unitUV(2 * r, 2 * r)).part(`lens_${l.name}_barrel`, 'display_border', pose));
       barrels.push(dome(r * 0.59 - 0.02, -1, -0.75, 0.35, 64).part(`lens_${l.name}_element`, 'lens_glass', pose));
     }
+    if (C.strokes && q > 0.2) { const m = new Mesh(); for (const [x, y, w, h] of C.strokes) m.slab(move(roundRect(w, h, 0.04, 2), x, y), -0.01, 0.008, 0.002, { seg: 1, uv: tile }); own.push(m.part('plateau_letters', 'lens_ring_dark', place(0, 0))); } // letters printed straight on the island, stroke by stroke
     if (C.print) { const [x, y, w, h, label, up, z = 0] = C.print, m = new Mesh().slab(roundRect(w, h, 0.2, 2), z - 0.01, z + 0.006, 0.002, { seg: 1, uv: printUV(label, w, h) });
       if (up) for (const q of [m.p, m.n]) for (let j = 0; j < q.length; j += 3) [q[j], q[j + 1]] = [-q[j + 1], q[j]]; // up: the line of print runs upwards
       own.push(Object.assign(m.part('plateau_print', atlasOf(label), place(x, y)), { tint: '#5a5a5a' })); } // dark, so only the letters show on the black glass
