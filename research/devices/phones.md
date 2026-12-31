@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone or tablet | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Mango Slab Pro 13 (2020) | 2020 | $999 | $320 to $430 | $90 to $180 | 214.9 x 280.6 x 5.9 mm | 9720 mAh | 128, 256, 512, 1024 GB |
 | Mango Slab Pro 11 (2021) | 2021 | $799 | $350 to $450 | $90 to $180 | 178.5 x 247.6 x 5.9 mm | 7680 mAh | 128, 256, 512, 1024, 2048 GB |
 | Mango Slab Pro 11 (2020) | 2020 | $799 | $260 to $350 | $70 to $140 | 178.5 x 247.6 x 5.9 mm | 7540 mAh | 128, 256, 512, 1024 GB |
 | Mango Slab Air 5 | 2022 | $599 | $280 to $370 | $70 to $140 | 178.5 x 247.6 x 6.1 mm | 7606 mAh | 64, 256 GB |
@@ -146,6 +147,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Mango Slab Pro 13 (2020) (2020, model MSP13-A)
+
+The big sister of the Slab Pro 11 of 2020, almost four centimetres wider: flat metal sides, an even black border, the same square black camera plate with two lenses, lamp and depth sensor. Inside, the main board is a long narrow strip from the top edge to the charge port, with an arm to the cameras. Two very wide black cells lie left and right of it. In each corner sits a big loudspeaker box with a round cone in a shiny ribbed ring, and a slim second box at the edge.
+
+- **Outside:** 214.9 x 280.6 x 5.9 mm, 641 g, USB-C, no water rating. Colours: Dark grey, Silver.
+- **Screen:** 12.9 inch LCD, 2048 x 2732, 120 Hz. **Cameras:** 12 MP main, 10 MP ultrawide, depth sensor; front 7 MP with face reader.
+- **Chip:** PIT-12Z, 6 GB RAM. **Battery:** Li-ion pouch, 9720 mAh, 3.76 V (full 4.35 V), held by strips of glue.
+- **Opens from:** the front. **Screws:** 4 x PH000 2/1.1 mm (black steel plate over the plugs at the top); 2 x PH000 1.8/2 mm (small steel plate over the plug of the light sensor); 5 x PH000 2/1.1 mm (big black steel plate over all plugs at the bottom); 1 x PH000 2 mm (small steel plate over the plug of the left loudspeaker); 1 x PH000 1.7 mm (steel plate over the battery plug); 6 x PH000 1.2/1.8/2.6/2.8 mm (steel plate over the plugs of the rear cameras; also holds the cameras); 4 x PH000 1.8 mm (main board); 2 x PH000 1.6 mm (charge port on a flat cable); 2 x PH000 2.2 mm (front camera with the face reader; the reader only works with its own board).
+- **Parts:** Aluminium body in one piece $25.5-51; Screen: glass, touch layer and picture in one piece $70.5-134.5; Screen seal $0-0; Keyboard contacts with their long cable $1.5-6.5; Black steel plate over the plugs at the top $0.5-1.5; Steel plate over the battery plug $0.5-1.5; Big black steel plate over all plugs at the bottom $0.5-1.5; Small steel plate over the plug of the left loudspeaker $0.5-1.5; Small steel plate over the plug of the light sensor $0.5-1.5; Steel plate over the plugs of the rear cameras; also holds the cameras $0.5-1.5; Battery with two flat cells side by side $19-41.5; Two rear cameras in one steel frame $16-35; Lamp and depth sensor on one cable $3-9.5; Front camera with the face reader; the reader only works with its own board $13-29; Two loudspeaker boxes at the bottom right $3-8; Two loudspeaker boxes at the bottom left $3-8; Two loudspeaker boxes at the top right $3-8; Two loudspeaker boxes at the top left $3-8; Charge port on a flat cable $6.5-16; Left Wi-Fi aerial $1-3; Right Wi-Fi aerial $1-3; Cable of the volume keys and the power key $3-9.5; Main board $64-128; Steel shield over the main chips $0-1.5; Two memory (RAM) chips beside the processor $16-38.5; Storage chip $9.5-25.5; Power chip $3-9.5; Charging chip $1.5-5.
+- **UNVERIFIED:** mobile version: Left out, as on the Slab Air 4. chips under the shields: The bright processor lid with its white heat paste, the two memory chips, the storage, the power chip and the port chip lie where our photos show them; most small chips around them are laid out by us. pencil charger: Shown as a metal module, its coil is not modelled. price: START VALUE for used and broken ones.
+- **Sources:** specs S538 S539; opening S540; board S541; battery S542; rearCamera S543; positions S541
 
 ## Mango Slab Pro 11 (2021) (2021, model MSP11-B)
 
@@ -1818,3 +1831,9 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S535 | Strong thin tablet of the mango company, 2021: battery | https://www.ifixit.com/Guide/iPad+Pro+11-Inch+3rd+Gen+Battery+Replacement/151810 |
 | S536 | Strong thin tablet of the mango company, 2021: rear cameras | https://www.ifixit.com/Guide/iPad+Pro+11-Inch+3rd+Gen+Rear+Camera+Replacement/151808 |
 | S537 | Strong thin tablet of the mango company, 2021: front cameras | https://www.ifixit.com/Guide/iPad+Pro+11-Inch+3rd+Gen+Front+Camera+Assembly+Replacement/151807 |
+| S538 | Strong thin big tablet of the mango company, 2020: size, weight, chip, battery | https://nanoreview.net/en/phone/apple-ipad-pro-12-9-4th-gen-2020 |
+| S539 | Strong thin big tablet of the mango company, 2020: start price, memory | https://www.techradar.com/reviews/ipad-pro-2020 |
+| S540 | Strong thin big tablet of the mango company, 2020: screen | https://www.ifixit.com/Guide/iPad+Pro+12.9-Inch+4th+Gen+Screen+Replacement/159087 |
+| S541 | Strong thin big tablet of the mango company, 2020: main board and all plugs | https://www.ifixit.com/Guide/iPad+Pro+12.9-Inch+4th+Gen+Logic+Board+Replacement/156063 |
+| S542 | Strong thin big tablet of the mango company, 2020: battery | https://www.ifixit.com/Guide/iPad+Pro+12.9-Inch+4th+Gen+Battery+Replacement/156066 |
+| S543 | Strong thin big tablet of the mango company, 2020: rear cameras | https://www.ifixit.com/Guide/iPad+Pro+12.9-Inch+4th+Gen+Rear+Cameras+Replacement/156061 |
