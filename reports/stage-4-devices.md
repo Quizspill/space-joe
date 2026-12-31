@@ -66,6 +66,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 60. Askalot Bitmap 9 Pro XL | The large pro model: steel plate with the charging coil across the whole width, two small covers over its plugs, main board measured from bare-board photos, memory and storage side by side | `bitmap9proxl-*.jpg` | 520 | 489,264 / 298,128 / 15,416 |
 | 61. Askalot Bitmap 10 | three cameras in one silver holder, big heat sheet, round green battery tab, charging coil with magnets on the back glass, no card tray | `bitmap10-*.jpg` | 448 | 541,476 / 301,528 / 15,032 |
 | 62. Askalot Bitmap 10 Pro | board that runs around the cameras with one big shield, front camera ribbon looping over the zoom camera, very wide cable under a black battery, lamp and heat sensor in the pill | `bitmap10pro-*.jpg` | 440 | 445,796 / 262,584 / 15,308 |
+| 63. Askalot Bitmap 10 Pro XL | one long shield with a round heat sheet under a big steel plate, Y-shaped cable over the battery, copper plate beside a straight wide cable, one steel plate over the lower end | `bitmap10proxl-*.jpg` | 443 | 501,880 / 296,432 / 15,308 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
