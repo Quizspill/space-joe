@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as smallgrain10 } from '../models/phones/specs/smallgrain10.js';
 import { spec as bitmap10proxl } from '../models/phones/specs/bitmap10proxl.js';
 import { spec as bitmap10pro } from '../models/phones/specs/bitmap10pro.js';
 import { spec as bitmap10 } from '../models/phones/specs/bitmap10.js';
@@ -236,7 +237,7 @@ const model = (P, { mark, wall, cell, shiny }) => {
     [`${id}_board_front`]: () => board(P, 'front'), [`${id}_board_inner`]: () => board(P, 'inner'), ...(P.board.stack && { [`${id}_board_radio`]: () => board(P, 'radio'), [`${id}_board_under`]: () => board(P, 'under') }),
   };
 };
-const mango = names.companies.mango, samwich = names.companies.samwich, askalot = names.companies.askalot;
+const mango = names.companies.mango, samwich = names.companies.samwich, askalot = names.companies.askalot, smallgrain = names.companies.smallgrain;
 export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, in library.js
   const mangoBack = (dev, rating) => (c, w, h) => {
     c.save(); c.translate(w / 2, h / 2); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 1.75px ${FONT}`; c.fillText(mango.madeIn, w / 2, h - 15.4, 50); c.font = `400 1.45px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 12.7, 50);
@@ -245,12 +246,22 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
     c.save(); c.translate(w / 2, h / 2 + at); c.scale(size, size); c.strokeStyle = '#f00'; c.lineWidth = 1.25; c.lineCap = 'round'; c.beginPath(); c.arc(0, -1.9, 2.5, Math.PI, Math.PI * 2.32); c.quadraticCurveTo(0, 1.2, 0, 2.1); c.stroke(); c.lineWidth = 0.75; c.beginPath(); c.arc(0, 4.5, 0.85, 0, 7); c.stroke(); c.restore();
     c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `400 1.35px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 11, 46); c.fillText(askalot.madeIn, w / 2, h - 8.8, 46);
   };
+  const smallgrainBack = (dev, rating) => (c, w, h) => { // three grains on a short stalk beside the company word, low on the back
+    c.save(); c.translate(w / 2 - 12.6, h * 0.845); c.fillStyle = c.strokeStyle = '#f00'; c.lineWidth = 0.4; c.beginPath(); c.moveTo(0, 3); c.lineTo(0, 0.4); c.stroke();
+    for (const [x, y, a] of [[0, -1.7, 0], [-1.6, 0.5, -0.7], [1.6, 0.5, 0.7]]) { c.beginPath(); c.ellipse(x, y, 0.85, 1.75, a, 0, 7); c.fill(); }
+    c.restore(); c.textAlign = 'left'; c.fillStyle = '#f00'; c.font = `600 3.9px ${FONT}`; c.fillText(smallgrain.name.toLowerCase(), w / 2 - 9, h * 0.845 + 1.3, 26);
+    c.textAlign = 'center'; c.fillStyle = '#0f0'; c.font = `400 1.35px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 11, 46); c.fillText(smallgrain.madeIn, w / 2, h - 8.8, 46);
+  };
   const samwichBack = (dev, rating) => (c, w, h) => { // company word low on the back, fine print under it
     c.textAlign = 'center'; c.fillStyle = '#f00'; c.font = `800 4.3px ${FONT}`; c.letterSpacing = '0.35px'; c.fillText(samwich.name.toUpperCase(), w / 2, h * 0.805, 30); c.letterSpacing = '0px';
     c.fillStyle = '#0f0'; c.font = `400 1.35px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 9.4, 46); c.fillText(samwich.madeIn, w / 2, h - 7.2, 46);
   };
   return {
     ...SHARED,
+    ...model(smallgrain10, {
+      shiny: true, mark: smallgrainBack(smallgrain.devices.smallgrain10, '10 V 3.0 A'), cell: { brand: smallgrain.name, model: 'GB-10A', volts: 3.85, limit: 4.4, mah: 4680 },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 84, sky: ['#0d2b2a', '#2f8f7d', '#f0c08a'], folds: [[0.3, 0.4, 0.56, 0.6, '#f6dcae', '#c98a4e', 'rgba(255,255,255,.24)'], [0.7, 0.56, 0.84, 0.6, '#1f6f62', '#082220', 'rgba(255,255,255,.14)']] }),
+    }),
     ...model(bitmap10proxl, {
       mark: askalotBack(askalot.devices.bitmap10proxl, '9 V 3.0 A', -2, 1.4), cell: { brand: askalot.name, model: 'AQ-10X', volts: 3.9, limit: 4.5, mah: 5200 },
       wall: (c, w, h) => lock(c, w, h, { brand: askalot.name, sky: ['#dce6ee', '#8fa3b8', '#1f2c3a'], folds: [[0.24, 0.42, 0.5, 0.6, '#e4ecc8', '#93a56a', 'rgba(255,255,255,.24)'], [0.72, 0.32, 0.82, 0.52, '#46607a', '#101a26', 'rgba(255,255,255,.14)']] }),
