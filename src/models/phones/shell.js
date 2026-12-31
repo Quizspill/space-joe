@@ -241,7 +241,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
       const { len, w, side, y, z, lift = 0, deep = 17.6 } = S.sim, eject = move(round(0.45, 40), 0, -len / 2 + 1.7), face = roundRect(w, len, w / 2, n(24, 4)), tray = new Mesh();
       tray.loft(face, new Path(-0.05, -2.3).arc('d', 0, -2.25, 2).line(0, -0.1).arc('z', -0.1, 0, n(5, 2)));
       tray.cap(offset(face, -0.1), [offset(eject, 0.06)], 0).cap(offset(face, -0.05), [], -2.3, false).pocket(eject, 0.06, 2.1);
-      tray.setBasis([side === 'right' ? -lift : lift, 0, -2.2 - deep / 2], [0, 1, 0], [0, 0, 1], [1, 0, 0]).slab(roundRect(13.4, deep, 0.8, 8), -0.4, 0.4, 0.06, { holes: [move(roundRect(9, 12.5, 0.7, 8), 0, 0.8 - (deep - 12.5) / 2)] }).setBasis(); // lift = the drawer sits off-centre, above the board
+      if (q > 0.2) tray.setBasis([side === 'right' ? -lift : lift, 0, -2.2 - deep / 2], [0, 1, 0], [0, 0, 1], [1, 0, 0]).slab(roundRect(13.4, deep, 0.8, 8), -0.4, 0.4, 0.06, { holes: [move(roundRect(9, 12.5, 0.7, 8), 0, 0.8 - (deep - 12.5) / 2)] }).setBasis(); // lift = the drawer sits off-centre, above the board; not seen on the far version
       const pose = { left: { position: [-W / 2, y, z], rotation: FACE.left }, right: { position: [W / 2, y, z], rotation: FACE.right } }[side];
       parts.push(...at({ slot: 'sim_tray' }, [tray.part('sim_tray', 'phone_tray', pose)]));
     }

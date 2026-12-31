@@ -7,7 +7,7 @@ const has = (P, slot) => ({
   battery_strip: !!P.inside.battery.strips?.length, coil: !!P.inside.coil, sim_tray: !!P.sides.sim, sim_reader: !!P.sides.sim, radio_board: !!P.board.stack,
   buttons_left: P.inside.buttonStrips.some((s) => s.slot === 'buttons_left'), buttons_right: P.inside.buttonStrips.some((s) => s.slot === 'buttons_right'),
 }[slot] ?? (P.inside.covers.some((c) => c.slot === slot) || P.inside.speakers.some((s) => s.slot === slot) || !/cover|earpiece|loudspeaker/.test(slot)));
-export const SLOTS = ['case', 'screen', 'screen_seal', 'back_glass', 'board_cover', 'middle_cover', 'lower_cover', 'screen_cover', 'sensor_cover', 'coil_cover', 'battery_strip', 'battery', 'rear_camera', 'front_camera', 'earpiece', 'loudspeaker', 'vibration_motor', 'port', 'coil', 'buttons_left', 'buttons_right', 'sim_tray', 'sim_reader', 'board', 'radio_board', ...CHIPS];
+export const SLOTS = ['case', 'screen', 'screen_seal', 'back_glass', 'board_cover', 'middle_cover', 'lower_cover', 'screen_cover', 'sensor_cover', 'coil_cover', 'camera_cover', 'battery_strip', 'battery', 'rear_camera', 'front_camera', 'earpiece', 'loudspeaker', 'vibration_motor', 'port', 'coil', 'buttons_left', 'buttons_right', 'sim_tray', 'sim_reader', 'board', 'radio_board', ...CHIPS];
 export const slotsOf = (P) => SLOTS.filter((s) => has(P, s));
 export const backFirst = (P) => P.opens === 'back' || !!P.back.pane; // the back glass comes off before the screen, and the coil with it
 const chipSide = (P, slot) => Object.entries(P.board.faces).find(([, f]) => f.chips.some((c) => c.slot === slot))[0];
@@ -20,17 +20,20 @@ export function repairTable(P) {
     screen: { bond: ['glue', 8] }, screen_seal: { under: ['screen'], bond: ['tape', 4] }, back_glass: { bond: ['glue', 8] },
     ...Object.fromEntries(P.inside.covers.map((c) => [c.slot, { under: [coverLid(c.slot)] }])),
     battery_strip: { under: [lid], bond: ['tape', 1] }, battery: tray ? { under: plugs } : { under: on.includes('battery_strip') ? [lid, 'battery_strip'] : [lid], bond: ['tape', on.includes('battery_strip') ? 1 : 4] },
-    rear_camera: { under: inside }, front_camera: { under: inside }, earpiece: { under: open }, loudspeaker: { under: open }, vibration_motor: { under: open }, port: { under: [...open, P.inside.portUnder ?? 'loudspeaker'] }, coil: backFirst(P) ? { on: 'back_glass', under: ['back_glass'], bond: ['tape', 2] } : { under: [lid, 'battery'], bond: ['tape', 2] },
+    rear_camera: { under: covers.includes('camera_cover') ? [...inside, 'camera_cover'] : inside }, front_camera: { under: inside }, earpiece: { under: open }, loudspeaker: { under: open }, vibration_motor: { under: open }, port: { under: [...open, P.inside.portUnder ?? 'loudspeaker'] }, coil: backFirst(P) ? { on: 'back_glass', under: ['back_glass'], bond: ['tape', 2] } : { under: [lid, 'battery'], bond: ['tape', 2] },
     buttons_left: { under: open, bond: ['tape', 1] }, buttons_right: { under: open, bond: ['tape', 1] }, sim_tray: { bond: ['fit', 1] }, board: { under: inside },
     sim_reader: { on: 'board', under: ['board'], bond: ['solder', 4] }, radio_board: { on: 'board', under: ['board'], bond: ['solder', 8] },
     ...Object.fromEntries(CHIPS.map((c) => [c, { on: chipSide(P, c) === 'radio' ? 'radio_board' : 'board', under: chipSide(P, c) === 'front' ? ['board'] : ['board', ...(P.board.stack ? ['radio_board'] : [])], bond: ['solder', 1] }])),
   };
   const screws = { ...(P.sides.screws.length && { bottom: { part: lid, under: [] } }) };
   for (const s of P.inside.screws) screws[s.id] ??= { part: s.part, under: s.part.endsWith('cover') ? [coverLid(s.part)] : s.part === 'board' ? inside : parts[s.part].under, ...(/^(board|port|cover)$/.test(s.id) && { live: true }), ...(s.part === 'rear_camera' && { near: 'rear_camera' }) };
-  const joints = {};
+  const joints = {}, over = (joint) => { // the covers that lie on this plug
+    const s = P.board.sockets.find((q) => q.joint === joint), holds = (o) => o.reduce((is, [x, y], i) => { const [u, v] = o.at(i - 1); return (y > s.y) !== (v > s.y) && s.x < (u - x) * (s.y - y) / (v - y) + x ? !is : is; }, false);
+    return P.inside.covers.filter((q) => !q.side && !q.under && holds(q.outline)).map((q) => q.slot);
+  };
   for (const c of P.inside.cables) {
     const from = c.from ?? ({ light_sensor: 'screen', camera_main: 'rear_camera', camera_wide: 'rear_camera', camera_tele: 'rear_camera' }[c.joint] ?? c.joint), to = P.inside.portFlex.sockets.some((s) => s.joint === c.joint) ? 'port' : 'board';
-    joints[c.joint] = { from, to, kind: 'ribbon', under: from === 'screen' || (from === 'coil' && backFirst(P)) ? P.inside.covers.filter((q) => q.slot === 'coil_cover').map((q) => q.slot) : to === 'port' ? open : from === 'battery' ? plugs : inside, slack: from === 'screen' || (from === 'coil' && backFirst(P)) ? 60 : 12 };
+    joints[c.joint] = { from, to, kind: 'ribbon', under: from === 'screen' || (from === 'coil' && backFirst(P)) ? P.inside.covers.filter((q) => q.slot === 'coil_cover').map((q) => q.slot) : to === 'port' ? open : tray ? (from === 'battery' ? plugs : inside) : [lid, ...over(c.joint)], slack: from === 'screen' || (from === 'coil' && backFirst(P)) ? 60 : 12 };
   }
   return { parts: Object.fromEntries(on.filter((s) => s !== 'case').map((s) => [s, parts[s]])), screws, joints, port: 'port', buttons: { host: P.inside.buttonStrips[0]?.slot ?? 'board', under: [lid] }, seal: ['screen_seal'],
     revisions: Object.fromEntries(P.variants.slice(1).map((v) => [v.id, { differs: ['storage', 'ram', 'board'].filter((k) => k === 'board' || v[k]?.print !== P.variants[0][k].print) }])) };

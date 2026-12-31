@@ -24,6 +24,8 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 18. Mango Pulse 17 Nectar Jumbo | big sister, own battery, board and body | `pulse17nectarjumbo-*.jpg` | 349 | 459,828 / 265,268 / 19,662 |
 | 19. Mango Pulse 18 Nectar | short cut-out, full-width battery tray, newest chip | `pulse18nectar-*.jpg` | 350 | 442,584 / 255,476 / 19,662 |
 | 20. Mango Pulse 18 Nectar Jumbo | big sister | `pulse18nectarjumbo-*.jpg` | 351 | 462,000 / 264,560 / 19,662 |
+| 21. Mango Pulse 13 Nectar | notch, camera cover, two board covers | `pulse13nectar-*.jpg` | 347 | 515,828 / 277,080 / 19,242 |
+| 22. Mango Pulse 13 Nectar Jumbo | big sister, much larger battery | `pulse13nectarjumbo-*.jpg` | 347 | 516,580 / 277,832 / 19,242 |
 
 **Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB). The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
 
@@ -99,6 +101,13 @@ All phones:
 - Same body as the 17 Nectars, but with a shorter dark cut-out in the screen and a front camera set that reaches into the top left corner on a steel arm.
 - The battery tray covers the full width. It has two windows for the plugs and thirteen screws (fourteen on the big one).
 - **Partly a guess:** at the time of building only the screen, back glass and battery repairs of the copied phone were documented. The board, cameras, speakers and their screw lengths follow the year before.
+
+### Pulse 13 Nectar pair (phones 21 and 22)
+
+- Measured on repair photos: L-shaped battery, short main board with two steel covers, SIM reader soldered on.
+- **New part: a steel cover over the rear cameras** with its own five screws. It has to come off before the cameras. See `pulse13nectar-open.jpg` (with covers) and `-under.jpg` (without).
+- A plug can now only be pulled when the exact cover that lies on it is off. This goes for every phone that opens like this.
+- The far-away version of every phone no longer carries the hidden SIM drawer (about 1,150 triangles less each).
 
 ### For the repair table
 

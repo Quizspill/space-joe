@@ -39,10 +39,11 @@ export function jumbo(small, id, W, H, mm) {
       buttonStrips: I.buttonStrips.map((s) => ({ ...s, from: s.from + DY, to: s.to + DY, at: s.at.map((y) => y + DY) })),
       fingers: I.fingers.map(xy), pads: I.pads.map(xy), antennas: I.antennas.map(xy),
       cables: I.cables.map((c) => ({ ...c, pts: c.pts.map((p) => (c.joint === 'front_camera' && p[1] > 60 ? [p[0], p[1] + DY, p[2]] : xy(p))) })),
-      covers: I.covers.map((c) => ({ ...c, outline: c.outline.map(boardXY), ridges: c.ridges.map(boardXY), foam: c.foam.map(boardXY) })),
+      covers: I.covers.map((c, i, l, to = c.slot === 'camera_cover' ? cornerXY : boardXY) => ({ ...c, outline: c.outline.map(to), ridges: c.ridges.map(to), foam: c.foam.map(to) })),
       screws: I.screws.map((s) => {
         const n = count[s.id] = (count[s.id] ?? -1) + 1;
-        return { ...s, x: s.id === 'port' ? s.x : s.id === 'rear_camera' ? s.x + DX : X(s.x), y: Y(s.y), mm: mm[s.id]?.[n] ?? s.mm };
+        if (s.id === 'camera_cover') return corner(s);
+        return { ...s, x: s.id === 'port' ? s.x : s.id.endsWith('cover') ? s.x - DX : s.id === 'rear_camera' ? s.x + DX : X(s.x), y: Y(s.y), mm: mm[s.id]?.[n] ?? s.mm };
       }),
       screen: {
         ...I.screen, sheet: I.screen.sheet.map(xy), driver: { ...I.screen.driver, x: 14, y: I.screen.driver.y + DY }, hooks: I.screen.hooks.map(xy), pads: I.screen.pads.map(xy), sensor: { x: X(I.screen.sensor.x), y: Y(I.screen.sensor.y) },
