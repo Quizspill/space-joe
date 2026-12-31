@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Smallgrain 13 Ultra | 2023 | $1499 | $400 to $560 | $100 to $220 | 74.64 x 163.18 x 9.06 mm | 5000 mAh | 256, 512, 1024 GB |
 | Smallgrain 14 | 2023 | $999 | $330 to $460 | $80 to $180 | 71.5 x 152.8 x 8.2 mm | 4610 mAh | 256, 256, 512, 1024 GB |
 | Smallgrain 13 Pro | 2022 | $1299 | $300 to $440 | $75 to $170 | 74.6 x 162.9 x 8.38 mm | 4820 mAh | 128, 256, 512 GB |
 | Smallgrain 13 | 2022 | $999 | $230 to $340 | $55 to $130 | 71.5 x 152.8 x 7.98 mm | 4500 mAh | 128, 256, 256, 512 GB |
@@ -125,6 +126,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Smallgrain 13 Ultra (2023, model SG-13U)
+
+A large, heavy camera phone. The back is soft and grained like leather and slopes up to a huge round black glass island with a thin gold edge; it holds four flat lenses, one with a square window, two small lamps and the letters 50MP running upwards. The company word runs upwards low on the left. Inside, a black cover with silver plates frames the four cameras: the main one is huge and shares a steel housing with the wide one, the long zoom one is a flat steel box with a dark window at its end. A thin black cable crosses the cameras to a white double lamp. The coil sheet is a big dark disc with a white code sticker and a tail to the bottom, and a loose shiny black film lies beside it. Under it the battery has a dotted orange strip on one side, a clear ribbed sleeve on the other and white straps. The bottom is filled by three black housings side by side.
+
+- **Outside:** 74.64 x 163.18 x 9.06 mm, 227 g, USB-C, IP68. Colours: Black, Olive green, White.
+- **Screen:** 6.73 inch OLED, 1440 x 3200, 120 Hz. **Cameras:** 50 MP main with an opening that changes size, 50 MP ultrawide, 50 MP zoom, 50 MP folded long zoom; front 32 MP.
+- **Chip:** QUORK SD8G2, 12 GB RAM. **Battery:** Li-ion pouch, 5000 mAh, 3.88 V (full 4.48 V), held by glue, with a wide dotted orange pull strip.
+- **Opens from:** the back. **Screws:** 9 x PH000 5.2 mm (black cover of the main board with the double lamp and the light sensor on it; the charging coil and a loose shiny film hang on it); 5 x PH000 3.4 mm (black housing over the whole bottom with the loudspeaker in it); 3 x PH000 3 mm (black housing over the whole bottom with the loudspeaker in it).
+- **Parts:** Metal frame with middle plate $12-32; Screen with display $80-168; Screen seal $0-0; Soft leather-like back that slopes up to a round camera island with a gold edge $16-36; Tiny board with a microphone beside the charge port, at the end of the black wire $1-4; Wide battery with two plugs $20-40; Four cameras: a huge one and a wide one in one steel housing, a zoom one and a long folded zoom one on top of the board $64-120; Small front camera in the middle $12-28; Ear speaker that also plays music $4-12; Black housing over the whole bottom with the loudspeaker in it $4-12; Round vibration motor $2-6; Charge port on its own very wide cable over the battery $8-20; Small board with card reader, microphone and the plugs of the screen $8-20; Two thin aerial wires down the side, white and black $1-4; Long flat hook-shaped cable along the top and one side of the battery $2-6; Black cover of the main board with the double lamp and the light sensor on it; the charging coil and a loose shiny film hang on it $8-20; Right button strip $2-8; SIM tray $2-4; SIM reader $1.5-4; Main board $80-160; Steel shield over the main chips $0-1.5; Memory (RAM) chip $12-24; Storage chip $12-32; Power chip $4-12; Charging chip $2-6.
+- **UNVERIFIED:** teardown: No step-by-step guide was found. The outside, the open phone and the cover were measured in press pictures; what lies under the cameras and under the bottom housings is laid out like the sister phone. main board: Shape and chips under the cameras are judged; only the edges could be seen. screw lengths: Our guess. moving camera opening: The main camera has an opening that changes size; here it is drawn but does not move. front camera: Its number of megapixels is from memory. screen: Size and dots are from memory of the maker's sheet. colours: Colour shades are judged from pictures. Bright one-country editions are not made. price: START VALUE.
+- **Sources:** specs S439 S440; teardown S441; battery S439; outside S442 S440; board S441; colours S439
 
 ## Smallgrain 14 (2023, model SG-14A)
 
@@ -1446,3 +1459,7 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S436 | Small phone of late 2023 from the small-grain company: size, weight, memory; read through a web search | https://www.mi.com/global/product/xiaomi-14/specs/ |
 | S437 | Small phone of late 2023 from the small-grain company: colours, versions; read through a web search | https://en.wikipedia.org/wiki/Xiaomi_14 |
 | S438 | Small phone of late 2023 from the small-grain company: step-by-step repair guide: outside, all parts, screws, battery label, both sides of the board; measured | https://vrm24.com/instructions/how-to-disassemble-xiaomi-14 |
+| S439 | Large camera phone of spring 2023 from the small-grain company: size, weight, battery, memory, colours; read through a web search | https://www.mi.com/global/product/xiaomi-13-ultra/specs |
+| S440 | Large camera phone of spring 2023 from the small-grain company: product page: pictures of the back, the top edge, the exploded phone and the heat plate | https://www.mi.com/global/product/xiaomi-13-ultra/ |
+| S441 | Large camera phone of spring 2023 from the small-grain company: press pictures of the opened phone: cover, coil, battery, cameras, cables; measured | https://www.notebookcheck.com/Teardown-des-Xiaomi-13-Ultra-zeigt-gigantische-Quad-Kamera-mit-stark-vereinfachter-variabler-Blende.708817.0.html |
+| S442 | Large camera phone of spring 2023 from the small-grain company: straight picture of back and front; measured | https://dxomark.com/smartphones/Xiaomi/13-Ultra |
