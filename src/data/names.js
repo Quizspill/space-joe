@@ -16,6 +16,7 @@ export const names = {
       name: 'Smallgrain',
       madeIn: 'Designed by Smallgrain',
       devices: {
+        smallgrain13ultra: { name: 'Smallgrain 13 Ultra', short: 'Smallgrain 13 Ultra', modelNumber: 'SG-13U' },
         smallgrain14: { name: 'Smallgrain 14', short: 'Smallgrain 14', modelNumber: 'SG-14A' },
         smallgrain13pro: { name: 'Smallgrain 13 Pro', short: 'Smallgrain 13 Pro', modelNumber: 'SG-13P' },
         smallgrain13: { name: 'Smallgrain 13', short: 'Smallgrain 13', modelNumber: 'SG-13A' },
