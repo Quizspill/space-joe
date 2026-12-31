@@ -20,7 +20,8 @@ export function boardData(spec) {
     for (const c of face.chips ?? []) block(c.x, c.y, c.w, c.h);
     for (const c of face.coils ?? []) block(c.x, c.y, ...turned(c.a, c.w + 0.3, c.h));
     for (const c of side === 'front' ? top : side === 'inner' && !B.stack ? low : []) block(c.x, c.y, ...turned(c.a, (c.n ?? 24) / 2 * (c.pitch ?? 0.35) + 1.3, (c.W ?? 2.4) + 0.7), 0.3);
-    for (const c of face.cans ?? []) for (const s of [1, -1]) { block(c.x + s * c.w / 2, c.y, 0.5, c.h + 0.5, 0.1); block(c.x, c.y + s * c.h / 2, c.w + 0.5, 0.5, 0.1); }
+    for (const c of face.cans ?? []) if (c.outline) c.outline.forEach(([u, v], i) => { const [U, V] = c.outline.at(i - 1), f = side === 'front' ? 1 : -1; block(c.x + f * (u + U) / 2, c.y + (v + V) / 2, Math.abs(u - U) + 0.5, Math.abs(v - V) + 0.5, 0.1); }); // the wall follows a stepped shield
+    else for (const s of [1, -1]) { block(c.x + s * c.w / 2, c.y, 0.5, c.h + 0.5, 0.1); block(c.x, c.y + s * c.h / 2, c.w + 0.5, 0.5, 0.1); }
     for (const h of B.holes) block(h.x, h.y, 2 * h.r + 1.1, 2 * h.r + 1.1, 0.1);
     for (const [x0, y0, x1, y1] of face.keep ?? []) blocks.push([x0, y0, x1, y1]);
     const free = (x, y, w, h) => !blocks.some((b) => x + w / 2 > b[0] && x - w / 2 < b[2] && y + h / 2 > b[1] && y - h / 2 < b[3])

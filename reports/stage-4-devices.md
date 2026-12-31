@@ -35,6 +35,8 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 29. Milkyway 20 | The small one of its year from the second maker, two boards, two memory versions, five colours | `milkyway20-*.jpg` | 304 | 476,064 / 265,980 / 15,470 |
 | 30. Milkyway 20 Plus | The middle one of its year, own board, distance camera, fast-radio aerials, three memory versions, six colours | `milkyway20plus-*.jpg` | 364 | 501,532 / 286,308 / 17,012 |
 | 31. Milkyway 20 Ultra | The big one of its year, folded zoom camera, 5000 mAh battery, three memory versions, two colours | `milkyway20ultra-*.jpg` | 376 | 495,508 / 289,100 / 17,362 |
+| 32. Milkyway 21 | The small one of 2021, wrap-round camera corner, two storage versions, four colours | `milkyway21-*.jpg` | 342 | 458,158 / 268,170 / 13,802 |
+| 33. Milkyway 21 Plus | The middle one of 2021, glass back, two storage versions, six colours | `milkyway21plus-*.jpg` | 338 | 462,498 / 266,774 / 13,802 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
@@ -138,6 +140,14 @@ Same order of taking apart as the Milkyway 20, but its own main board, a fourth 
 
 ### Milkyway 20 Ultra: the first folded zoom camera
 Its zoom camera lies on its side in the phone. New in the builder: a square window with a frame, a dark shaft and a slanted mirror under it, and the long steel camera box inside. The processor, memory and storage sit on the screen side of the board under one steel shield, so the board has to come out first. Measured from five straightened repair photos. The real board is a stack of two soldered together; ours is one board with parts on both sides.
+
+### Milkyway 21: the camera corner that wraps round the edge
+New in the builder: a back with a cut-out corner and a metal camera housing that lies on the phone's rim there. The back is matte plastic, the lamp sits in it beside the housing. The whole upper cover is the ear speaker, the round motor sits next to its box, the black heat sheet reaches over the loudspeaker, and the card drawer goes in at the bottom under the port board. Measured from six straightened repair photos.
+Fixed on the way: on the three Milkyway 20 phones the card drawer ran through the main board; it now lies under it, and a check watches it on every phone.
+
+### Milkyway 21 Plus: the main chip moves to the screen side
+Built like the Milkyway 21, but with a glass back, six colours, a square motor, a flat steel speaker box over the screen connector and its own board, measured from five straightened repair photos. The processor with the memory on top sits on the screen side, storage and power chips on the back side. This one has no side aerials, like the phone in the photos.
+Also fixed for all five Samwich phones with stepped shields: the gold line on the board now follows the shield's real shape, and no small parts stand where its walls go.
 
 ### For the repair table
 

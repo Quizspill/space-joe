@@ -4,6 +4,8 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as milkyway21plus } from '../models/phones/specs/milkyway21plus.js';
+import { spec as milkyway21 } from '../models/phones/specs/milkyway21.js';
 import { spec as milkyway20ultra } from '../models/phones/specs/milkyway20ultra.js';
 import { spec as milkyway20plus } from '../models/phones/specs/milkyway20plus.js';
 import { spec as milkyway20 } from '../models/phones/specs/milkyway20.js';
@@ -144,7 +146,7 @@ function board(P, side) {
     for (const q of chips) for (let i = 0.25; i < q.w; i += 0.5) for (let j = 0.25; j < q.h; j += 0.5) { c.beginPath(); c.arc(px(q.x - q.w / 2 + i), py(q.y - q.h / 2 + j), 0.13, 0, 7); c.fill(); } // ball pads: seen once the chip is off
     for (const q of F?.coils ?? []) for (const f of [1, -1]) pad(c, q.x + f * (q.w / 2) * (q.a ? 0 : 1), q.y + f * (q.w / 2) * (q.a ? 1 : 0), 0.6, q.h * 0.95, q.a ?? 0);
     for (const q of F?.sockets ?? []) for (let i = 0; i < q.n / 2; i++) for (const f of [1, -1]) { const u = (i - (q.n / 2 - 1) / 2) * (q.pitch ?? 0.35), v = f * ((q.W ?? 2.4) / 2 + 0.1), t = q.a === 90; pad(c, q.x + (t ? -v : u), q.y + (t ? u : v), t ? 0.5 : 0.24, t ? 0.24 : 0.5); }
-    c.strokeStyle = '#0f0'; c.lineWidth = 0.4; for (const q of F?.cans ?? []) c.strokeRect(px(q.x) - q.w / 2, py(q.y) - q.h / 2, q.w, q.h);
+    c.strokeStyle = '#0f0'; c.lineWidth = 0.4; for (const q of F?.cans ?? []) { c.beginPath(); for (const [u, v] of q.outline ?? [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [a * q.w / 2, b * q.h / 2])) c.lineTo(px(q.x) + u, py(q.y + v)); c.closePath(); c.stroke(); }
     if (side !== 'front' && P.board.stack) { // solder ring that joins the two boards
       const o = D.outline; for (let i = 0; i < o.length; i++) { const p = o[i], q = o[(i + 1) % o.length], l = Math.hypot(q.x - p.x, q.y - p.y), n = Math.floor(l / 0.62); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; if (side !== 'under') pad(c, p.x + (q.x - p.x) * t - p.nx * 0.82, p.y + (q.y - p.y) * t - p.ny * 0.82, 0.4, 0.4); } }
     }
@@ -213,6 +215,14 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(milkyway21plus, {
+      mark: samwichBack(samwich.devices.milkyway21plus, '9 V 2.77 A'), cell: { brand: samwich.name, model: 'SB-21B', volts: 3.88, limit: 4.47, mah: 4800, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#1f1a33', '#5b4a86', '#c9a2b8'], flowers: { seed: 24, colours: [['#b59be6', '#54408f'], ['#e8b8c6', '#a2566f'], ['#6f63c4', '#2b2162'], ['#f1d9c6', '#b3836b']] } }),
+    }),
+    ...model(milkyway21, {
+      mark: samwichBack(samwich.devices.milkyway21, '9 V 2.77 A'), cell: { brand: samwich.name, model: 'SB-21A', volts: 3.88, limit: 4.47, mah: 4000, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#3a2f5e', '#7d6aa8', '#d9b7c4'], flowers: { seed: 23, colours: [['#cdb6ee', '#6f55a8'], ['#f0c3b4', '#b06a5c'], ['#8f7fd0', '#3d2f78'], ['#f4dfd2', '#b48f86']] } }),
+    }),
     ...model(milkyway20ultra, {
       mark: samwichBack(samwich.devices.milkyway20ultra, '10 V 4.5 A'), shiny: true, cell: { brand: samwich.name, model: 'SB-20C', volts: 3.86, limit: 4.4, mah: 5000, light: true },
       wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#1d1f26', '#474b57', '#8d8f98'], flowers: { seed: 22, colours: [['#e9e4dc', '#9a8f86'], ['#c9ccd6', '#666b7c'], ['#f0c9a8', '#a8643c'], ['#aeb4c8', '#4a5068']] } }),

@@ -25,6 +25,8 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Samwich Milkyway 21 Plus | 2021 | $999 | $160 to $250 | $40 to $95 | 75.6 x 161.5 x 7.8 mm | 4800 mAh | 128, 256 GB |
+| Samwich Milkyway 21 | 2021 | $799 | $130 to $210 | $30 to $80 | 71.2 x 151.7 x 7.9 mm | 4000 mAh | 128, 256 GB |
 | Samwich Milkyway 20 Ultra | 2020 | $1399 | $160 to $260 | $40 to $100 | 76 x 166.9 x 8.8 mm | 5000 mAh | 128, 256, 512 GB |
 | Samwich Milkyway 20 Plus | 2020 | $1199 | $130 to $210 | $30 to $80 | 73.7 x 161.9 x 7.8 mm | 4500 mAh | 128, 128, 256 GB |
 | Samwich Milkyway 20 | 2020 | $999 | $110 to $180 | $25 to $70 | 69.1 x 151.7 x 7.9 mm | 4000 mAh | 128, 128 GB |
@@ -83,6 +85,30 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Samwich Milkyway 21 Plus (2021, model SW-21B)
+
+The bigger brother of the Milkyway 21: flat screen with a small round camera hole at its top middle, matte glass back with a cut-out corner. A shiny metal camera housing sits there and wraps round the edge into the rim, with three equal lenses in a column; the lamp is a small round lens in the back beside it. Under the back lie a steel plate with foil and a black heat sheet that reaches down over the loudspeaker, which sits in a flat steel box over the screen connector. The whole upper plastic cover is the ear speaker.
+
+- **Outside:** 75.6 x 161.5 x 7.8 mm, 200 g, USB-C, IP68. Colours: Black, Silver, Violet with rose gold metal, Pink, Gold, Red.
+- **Screen:** 6.7 inch OLED, 1080 x 2400, 120 Hz. **Cameras:** 12 MP main, 64 MP tele, 12 MP ultrawide; front 10 MP.
+- **Chip:** QUORK SD88G, 8 GB RAM. **Battery:** Li-ion pouch, 4800 mAh, 3.88 V (full 4.47 V), held by strong glue.
+- **Opens from:** the back. **Screws:** 5 x PH000 3.9 mm (charging coil with its steel plate); 7 x PH000 3.9 mm (ear speaker); 6 x PH000 3.9 mm (loudspeaker with the lower cover); 1 x PH000 3.9 mm (main board); 3 x PH000 2 mm (small board with the charge port).
+- **Parts:** Metal frame with middle plate $5-13; Screen with display $32-67; Screen seal $0-0; Back glass with camera housing $5-13; Battery $6.5-16; Rear cameras $13-29; Front camera $5-11; Ear speaker $1.5-5; Loudspeaker with the lower cover $1.5-5; Round vibration motor $1-2.5; Small board with the charge port $3-8; Long cable to the charge port $1-3; Long aerial cable $1-3; Charging coil with its steel plate $1.5-5; Right button strip $1-3; SIM tray $1-1.5; SIM reader $0.5-1.5; Main board $32-64; Steel shield over the main chips $0-0.5; Memory (RAM) chip $5-9.5; Storage chip $5-13; Power chip $1.5-5; Charging chip $1-2.5.
+- **UNVERIFIED:** screws.port: Drawn shorter than the real ones because they end in the middle plate. camera height: How far the housing stands out is judged from pictures. ram: Read through a web search summary only. board: Which chips lie under which shield is partly a guess: no source shows this board without its shields. The heat pad on the screen side speaks for the processor being there. frame: The real rim is cut lower where the camera housing sits; ours runs on under it. The small metal bracket at the top right edge of the real one is left out.
+- **Sources:** specs S229 S230; board S231 S232; portBoard S233; loudspeaker S234; motor S235
+
+## Samwich Milkyway 21 (2021, model SW-21A)
+
+Small and light, with a flat screen and a small round camera hole at its top middle. The back is matte plastic with a cut-out corner: a shiny metal camera housing sits there and wraps round the edge into the rim, with three equal lenses in a column. The lamp is a small round lens in the back beside it. Under the back lie a steel plate and a black heat sheet that reaches down over the loudspeaker; the whole upper plastic cover is the ear speaker, and the card drawer goes in at the bottom.
+
+- **Outside:** 71.2 x 151.7 x 7.9 mm, 169 g, USB-C, IP68. Colours: Grey, White, Violet with rose gold metal, Pink.
+- **Screen:** 6.2 inch OLED, 1080 x 2400, 120 Hz. **Cameras:** 12 MP main, 64 MP tele, 12 MP ultrawide; front 10 MP.
+- **Chip:** QUORK SD88G, 8 GB RAM. **Battery:** Li-ion pouch, 4000 mAh, 3.88 V (full 4.47 V), held by strong glue.
+- **Opens from:** the back. **Screws:** 5 x PH000 4 mm (charging coil with its steel plate); 7 x PH000 4 mm (ear speaker); 6 x PH000 4 mm (loudspeaker with the lower cover); 2 x PH000 3.4 mm (fast-radio aerial, left side); 1 x PH000 3.4 mm (fast-radio aerial, right side); 1 x PH000 4 mm (main board); 3 x PH000 2 mm (small board with the charge port).
+- **Parts:** Metal frame with middle plate $4-10.5; Screen with display $26-54.5; Screen seal $0-0; Back glass with camera housing $4-10.5; Battery $5-13; Rear cameras $10.5-23.5; Front camera $4-9; Ear speaker $1.5-4; Loudspeaker with the lower cover $1.5-4; Round vibration motor $0.5-2; Small board with the charge port $2.5-6.5; Long cable to the charge port $0.5-2.5; Long aerial cable $0.5-2.5; Fast-radio aerial, left side $0.5-2.5; Fast-radio aerial, right side $0.5-2.5; Charging coil with its steel plate $1.5-4; Right button strip $0.5-2.5; SIM tray $0.5-1.5; SIM reader $0.5-1.5; Main board $26-52; Steel shield over the main chips $0-0.5; Memory (RAM) chip $4-8; Storage chip $4-10.5; Power chip $1.5-4; Charging chip $0.5-2.
+- **UNVERIFIED:** screws.port: Drawn shorter than the real ones because they end in the middle plate. screws.wave_left: Length of the side aerial screws is a guess. screws.wave_right: Length of the side aerial screws is a guess. camera height: How far the housing stands out is judged from pictures. board: Which chips lie under which shield is partly a guess: no source shows this board without its shields. frame: The real rim is cut lower where the camera housing sits; ours runs on under it.
+- **Sources:** specs S224 S225; board S226 S227; portBoard S228
 
 ## Samwich Milkyway 20 Ultra (2020, model SW-20C)
 
@@ -685,3 +711,15 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S221 | big top model of 2020 from the big rival: board, covers, cables and fast-radio aerials, step by step; four straight photos, measured | https://www.ifixit.com/Guide/Guide/135444 |
 | S222 | big top model of 2020 from the big rival: teardown: chips on both sides of the board, folded zoom camera, battery | https://www.ifixit.com/Teardown/Teardown/131607 |
 | S223 | big top model of 2020 from the big rival: port board; three straight photos, measured | https://www.ifixit.com/Guide/Guide/151725 |
+| S224 | small top model of 2021 from the big rival: size, weight, screen, battery, colours; read through a web search | https://m.gsmarena.com/samsung_galaxy_s21_5g-10626.php |
+| S225 | small top model of 2021 from the big rival: memory and cameras; read through a web search | https://www.androidauthority.com/samsung-galaxy-s21-specs-1188268/ |
+| S226 | small top model of 2021 from the big rival: board, covers, cables and screws, step by step; three straight photos, measured | https://www.ifixit.com/Guide/Guide/148811 |
+| S227 | small top model of 2021 from the big rival: cameras on the board, seen from both sides | https://www.ifixit.com/Guide/Guide/148779 |
+| S228 | small top model of 2021 from the big rival: port board, loudspeaker cover; three straight photos, measured | https://www.ifixit.com/Guide/Guide/151727 |
+| S229 | middle top model of 2021 from the big rival: size, weight, battery, storage; read through a web search | https://www.samsung.com/us/app/smartphones/galaxy-s21-5g/models |
+| S230 | middle top model of 2021 from the big rival: colours, screen; read through a web search | https://m.gsmarena.com/samsung_galaxy_s21+_5g-10625.php |
+| S231 | middle top model of 2021 from the big rival: board, covers, cables and screws, step by step; three straight photos, measured | https://www.ifixit.com/Guide/Guide/149370 |
+| S232 | middle top model of 2021 from the big rival: cameras, seen from both sides | https://www.ifixit.com/Guide/Guide/149371 |
+| S233 | middle top model of 2021 from the big rival: port board, cables, card drawer; one straight photo, measured | https://www.ifixit.com/Guide/Guide/149373 |
+| S234 | middle top model of 2021 from the big rival: loudspeaker cover; one straight photo, measured | https://www.ifixit.com/Guide/Guide/148577 |
+| S235 | middle top model of 2021 from the big rival: motor | https://www.ifixit.com/Guide/Guide/149372 |
