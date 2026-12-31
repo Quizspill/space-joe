@@ -3,7 +3,7 @@
 // Views and signs as in pulse15.js (inside and board: seen from BEHIND, +z towards the back glass). Millimetres.
 const PH = 'PH000', top = 0.55, F = 2.27; // F = height of the flat cables that lie on the battery
 const COIL = [[-6.5, 42.7], [29.7, 44.3], [-27.3, 24.7], [-8.7, 23.4], [29.7, 24.2]], UPPER = [[-23.4, 71.4], [-9.2, 57], [7.6, 61.3], [30.2, 61]], LOWER = [[-27, -67.5], [-6.5, -60.5], [4.5, -59.5], [28.6, -53.8], [28.3, -66.8]];
-const screws = (id, part, list, mm, z, more = {}) => list.map(([x, y]) => ({ id, part, x, y, mm, z, under: 0.15, drive: PH, ...more }));
+export const screws = (id, part, list, mm, z, more = {}) => list.map(([x, y]) => ({ id, part, x, y, mm, z, under: 0.15, drive: PH, ...more }));
 const open = ['back_glass', 'coil'], deep = [...open, 'board_cover'], low = [...open, 'loudspeaker'];
 
 export const spec = {
@@ -33,7 +33,7 @@ export const spec = {
 
   inside: {
     z: { plate: [-2.2, -1.95], top: 2.35 }, plateMaterial: 'phone_plate', tornCable: 'buttons_right',
-    plateHoles: [[-0.5, 70.4, 9.4, 5], [-15.2, -57.3, 27, 8.4], [0, 58, 5, 2.4, 0.6]], ribs: [[-0.4, -50.1, 60, 0.9, 2.6]],
+    plateHoles: [[-0.5, 70.4, 9.4, 5], [-18.2, -57.3, 21, 8.4], [0, 58, 5, 2.4, 0.6]], ribs: [[-0.4, -50.1, 60, 0.9, 2.6]],
     coil: {
       x: -3, y: -11, r: 21, bracket: {
         z: 2.18, sheetZ: 2.76, paper: [2.3, 24.6, 37.8, 12.4, -8.7, 23.4], springs: [[-24, 26.6], [-20.6, 26.6]],
@@ -100,7 +100,7 @@ export const spec = {
       ...screws('coil', 'coil', COIL, 4, 2.33, { post: false }), ...screws('cover', 'board_cover', UPPER, 4, 2.31, { under: 0.45 }), ...screws('loudspeaker', 'loudspeaker', LOWER, 4, 2.33, { under: 0.7 }),
       { id: 'board', part: 'board', x: -29.6, y: 62, mm: 4, z: 2.3, under: 0.45, drive: PH }, { id: 'board', part: 'board', x: -11.2, y: 44.4, mm: 2.6, z: top, drive: PH, post: false }, ...screws('port', 'port', [[-6.9, -68.2], [7.1, -68.2], [15.2, -64.1]], 3.4, -0.2, { post: false, mm: 1.7 }),
     ],
-    screen: { z: 2.5, foil: 'phone_copper', sheet: [[-29, -50], [29, -50], [29, 64], [-29, 64]], driver: { x: 15.2, y: -57.3, w: 26, h: 7.8 }, driverChips: [[-9, 0, 6.6, 6.6], [9.4, -1, 3.2, 2.2]], hooks: [], pads: [[31, 12], [31, -8], [-31, -14], [-31, 20]], sensor: { x: -8, y: 70 } },
+    screen: { z: 2.5, foil: 'phone_copper', sheet: [[-29, -50], [29, -50], [29, 64], [-29, 64]], driver: { x: 18.2, y: -57.3, w: 20, h: 7.8 }, driverChips: [[-6, 0, 6.6, 6.6], [7, -1, 3.2, 2.2]], hooks: [], pads: [[31, 12], [31, -8], [-31, -14], [-31, 20]], sensor: { x: -8, y: 70 } },
     // glued-in layers come out in their own order here: coil plate, lower cover, long cables, battery; the cameras leave the phone on the board
     order: {
       parts: {

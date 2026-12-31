@@ -33,6 +33,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 27. Mango Pulse 12 Pro Max | short main board of its own, L-shaped battery, SIM reader halfway down | `pulse12nectarjumbo-*.jpg` | 356 | 478,364 / 264,676 / 18,978 |
 | 28. Mango Pulse 12 mini | small body, wide notch, two lenses above each other, SIM reader soldered to the board | `pulse12bite-*.jpg` | 331 | 445,464 / 240,804 / 16,968 |
 | 29. Milkyway 20 | The small one of its year from the second maker, two boards, two memory versions, five colours | `milkyway20-*.jpg` | 304 | 476,064 / 265,980 / 15,470 |
+| 30. Milkyway 20 Plus | The middle one of its year, own board, distance camera, fast-radio aerials, three memory versions, six colours | `milkyway20plus-*.jpg` | 364 | 501,532 / 286,308 / 17,012 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
@@ -130,6 +131,9 @@ All phones:
 
 ### Milkyway 20: a new way of building
 The first phone of the second maker (Samwich). It comes apart in another order: back glass, charging coil on its steel plate (5 screws), lower cover with the loudspeaker (5 screws), two long cables, upper cover (4 screws), then the main board with the cameras still on it. New pieces the repair rules now know: two long cables, a shield over the memory and storage chips that has to be heated off first, a small board with the charge port, and a SIM tray in the top edge that also takes a memory card. The colours and the wallpaper are my own picks.
+
+### Milkyway 20 Plus: more than a bigger copy
+Same order of taking apart as the Milkyway 20, but its own main board, a fourth camera that measures distance, a coil with its own plug, and three small aerials for fast radio (two on the sides behind screws, one glued on the board). Measured from five straightened repair photos. One screw of the lower cover sits 1.5 mm lower than in the real one, so the cover does not touch the battery.
 
 ### For the repair table
 
