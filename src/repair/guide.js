@@ -137,7 +137,7 @@ const good = (u) => u && !u.dead && u.wire === 'ok' && u.coil === 'ok' && u.cone
 export function nextStep(r, T) {
   const bench = r.benchDevice && r.devices[r.benchDevice], all = Object.values(r.devices).filter((d) => d.done !== 'return');
   if (!bench) { const d = all.find((x) => x.role === 'customer') ?? all.find((x) => x.role === 'own' && !x.done); return d ? { bench: d.id, say: d.role === 'customer' ? 'Start with the neighbour’s speaker' : 'Now fix Joe’s own speaker' } : null; }
-  if (bench.sheet.startsWith('phn_')) return { say: 'Practice phone: hold any part to take it apart, then drag it back' };
+  if (bench.sheet.startsWith('phn_')) return phoneSteps(r, T, bench).next().value;
   // the donor is only opened for the part another speaker waits for
   const patient = bench.role === 'donor' ? all.find((d) => d.role !== 'donor' && !d.done && d.sheet === bench.sheet && needsPart(r, d)) ?? null : bench;
   // never a dead end: with nothing left to do here, the next speaker goes on the table
@@ -253,6 +253,22 @@ function* repairs(r, T, dev) {
     else yield* open(r, T, dev, slot, `The ${name} sits crooked. `);
   }
 }
+const PHONE_FAULTS = { battery: ['The battery is swollen. ', 'new battery'], back_glass: ['The back glass is cracked. ', 'new back glass'] };
+
+/** The practice phone: a new part for each bad one, then shut it and switch it on. With nothing wrong it is his to play with. */
+function* phoneSteps(r, T, dev) {
+  if (!dev.truth.length && !dev.repaired) { yield { say: 'Practice phone: hold any part to take it apart, then drag it back' }; return; }
+  for (const [slot, [why, fresh]] of Object.entries(PHONE_FAULTS)) {
+    const u = unitIn(r, dev, slot);
+    if (!u || (good(u) && !u.cracks)) continue;
+    if (dev.slots[slot].state !== 'removed') yield* take(r, T, dev, slot, why);
+    else yield { fresh: slot, name: `a ${fresh}`, say: `The old one is out. Now get a ${fresh}` };
+  }
+  yield* closing(r, T, dev);
+  for (const step of testing(r, T, dev)) if (!step.job) yield step;
+  yield { say: dev.on ? 'Fixed! The phone powers on and works' : 'The phone will not switch on yet' };
+}
+
 const drying = (r, dev) => ({ wait: true, say: `Let the alcohol dry: ${plural(wetFor(r, dev), 'more minute')}` });
 
 /** Everything back, inside first. */
@@ -278,6 +294,7 @@ function* closing(r, T, dev) {
     for (const [joint, j] of Object.entries(plan.joints)) if (j.under.includes(slot)) yield* plugIn(joint);
     for (const hole of Object.keys(plan.holes)) if (plan.holes[hole].under.includes(slot)) yield* screwDown(hole);
     yield* reach(r, T, dev, plan.parts[slot].under, 'Something was put back too early. ');
+    for (const [joint, j] of Object.entries(plan.joints)) if (j.onLid === slot) yield* plugIn(joint);
     yield { thing: { slot }, flow: 'in', say: `Drag the ${partName(plan, slot)} back into the box` };
   }
   for (const slot of Object.keys(plan.parts)) if (inPlace(dev, slot)) for (const hole of Object.keys(plan.holes)) if (plan.holes[hole].part === slot) yield* screwDown(hole);

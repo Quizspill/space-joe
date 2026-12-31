@@ -37,7 +37,7 @@ const GRIP = { pry: 'pry', toothpick: 'probe', swab: 'probe', glue: 'pinch', cab
 const NAMES = { driver: 'Screwdriver', pry: 'Pry tool', meter: 'Multimeter', toothpick: 'Toothpick', swab: 'Cotton swab with alcohol', glue: 'Glue', cable: 'Charging cable' };
 
 /** Loads the models the game's speakers need. A speaker without a finished model is left out (readySpeakers keeps those out of new games). */
-/** ?phone=pulse15 or ?phone=pulse15jumbo in the address puts a practice phone on the table. */
+/** ?phone=pulse15 (or another model) in the address puts a phone with a swollen battery on the table, &fault=back cracks its back too. */
 const PRACTICE = typeof location === 'object' ? new URLSearchParams(location.search).get('phone') : null;
 const practiceSheet = speakerModels[`phn_mango_${PRACTICE}`] ? `phn_mango_${PRACTICE}` : null;
 
@@ -177,7 +177,10 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     const w = world(), isMap = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
     if (!isMap(w.places)) w.places = {};
     if (!isMap(w.turns)) w.turns = {};
-    if (practiceSheet && R().devices) game.repair.addPractice(practiceSheet);
+    if (practiceSheet && R().devices) {
+      game.repair.addPractice(practiceSheet, ['battery', ...new URLSearchParams(location.search).getAll('fault')]);
+      R().benchDevice ??= 'practice'; // the phone he asked for is in front of him
+    }
     const taken = new Set();
     for (const [id, dev] of Object.entries(R().devices ?? {})) {
       if (dev.done === 'return') continue; // the neighbour has it back
@@ -367,10 +370,14 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     if (slot === plan.root) { world().turns[c.id] = showing(c, way).toArray(); settle = 1; }
     else if (faces < 0) { const key = `${c.id}.${slot}`; turned.set(key, { ...spots.turned(key), over: !spots.turned(key).over }); settle = 1; }
   }
+  let wasLit = false;
   function guide(dt) {
     const c = current();
     step = nextStep(R(), game.repair.tuning);
-    const key = step ? JSON.stringify([step.thing, step.bench, step.swap, step.job]) : '';
+    const key = step ? JSON.stringify([step.thing, step.bench, step.swap, step.job, step.fresh]) : '';
+    const lit = c?.id === 'practice' && R().devices.practice.on;
+    if (lit && !wasLit) { world().turns[c.id] = showing(c, [0, 0, 1]).toArray(); settle = 1; } // it switched on: its screen turns up
+    wasLit = lit;
     stepFor = key === stepKey ? stepFor + dt : 0;
     stepKey = key;
     const on = game.settings.hints && !metering;
@@ -390,7 +397,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     shine(piece);
     BOX.visible = !!dragging;
     const f = hand.now, ring = f && { ...mouse, share: f.share };
-    const detail = { say: step?.say ?? '', button: step?.job ? 'job' : step?.bench ? step.bench : null, name: step?.bench ? { customer: 'the neighbour’s speaker', donor: 'the cracked speaker' }[R().devices[step.bench].role] ?? 'Joe’s speaker' : '', spot, ring };
+    const detail = { say: step?.say ?? '', button: step?.job ? 'job' : step?.fresh ? `new:${step.fresh}` : step?.bench ? step.bench : null, name: step?.fresh ? step.name : step?.bench ? { customer: 'the neighbour’s speaker', donor: 'the cracked speaker' }[R().devices[step.bench].role] ?? 'Joe’s speaker' : '', spot, ring };
     const text = JSON.stringify(detail);
     if (text !== shownGuide) { shownGuide = text; game.events.dispatchEvent(new CustomEvent('guide', { detail })); }
   }
@@ -475,7 +482,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
   addEventListener('blur', () => { if (game.repair) stopHold(); turning = dragging = null; });
   addEventListener('contextmenu', (e) => { if (active() && !onUI(e)) e.preventDefault(); });
   addEventListener('wheel', (e) => { if (active() && !onUI(e)) zoom = Math.min(1, Math.max(-1, zoom - Math.sign(e.deltaY) * 0.15)); }, { passive: true });
-  game.events.addEventListener('fetch', ({ detail }) => { if (active()) toWork(detail.id); }); // the button in the hint
+  game.events.addEventListener('fetch', ({ detail }) => { if (!active()) return; if (detail.id.startsWith('new:')) { game.repair.freshPart(detail.id.slice(4)); for (const s of Object.values(speakers)) s.build(); } else toWork(detail.id); }); // the button in the hint
 
   // ---------- from across the room ----------
   function acrossTheRoom(on) {
@@ -590,7 +597,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     for (const list of [laid, beside, turned]) for (const key of list.keys()) if (!asked.has(key)) list.delete(key);
   }
 
-  const tipAt = V(), tipAxis = V(), side = V(), RIGHT = V(0.3, 0.86, 0.36), eased = { at: RIGHT.clone(), axis: UP.clone() }, ARM = V(0.85, 0.35, 0.5).normalize(), ARM_LEFT = V(-0.85, 0.35, 0.5).normalize(), REST = V(0.35, 0.42, 0.84).normalize(), REST_LEFT = V(-0.45, 0.42, 0.84).normalize();
+  const spare = V(), tipAt = V(), tipAxis = V(), side = V(), RIGHT = V(0.3, 0.86, 0.36), eased = { at: RIGHT.clone(), axis: UP.clone() }, ARM = V(0.85, 0.35, 0.5).normalize(), ARM_LEFT = V(-0.85, 0.35, 0.5).normalize(), REST = V(0.35, 0.42, 0.84).normalize(), REST_LEFT = V(-0.45, 0.42, 0.84).normalize();
   const STROKE = 5.5, wrist = V(); // START VALUE: radians of screw turning per stroke of the hand
   let inHand = null, roll = 0, keep = 0; // the tool he used last stays in his hand for a moment
   /** The hand works on what the button is held on, and else rests beside the towel, out of the way. It shakes when he is tired. */
@@ -621,7 +628,8 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
     eased.axis.lerp(tipAxis, share).normalize();
 
     const rest = (group, r) => { group.position.lerp(r.at, travel); group.quaternion.slerp(r.turn, travel); };
-    const bitId = BIT_OF[R().tools?.bit] ?? null, reach = (28 - 8.5) / 1000; // the bit sticks out of the driver this far
+    const bitId = BIT_OF[R().tools?.bit] ?? (R().tools?.bit ? Object.keys(bits)[0] : null), // a bit with no model of its own (a phone's P2) still has to fill the gap to the screw
+       reach = (28 - 8.5) / 1000; // the bit sticks out of the driver this far
     for (const [id, bit] of Object.entries(bits)) if (id !== bitId) rest(bit.group, { at: side.set(...bit.slot.position).add(caseAt), turn: turnBy.setFromEuler(new THREE.Euler(...bit.slot.rotation, 'ZYX')) });
     if (tool !== 'driver') rest(driver, tools.driver.rest);
     for (const id of ['pry', 'toothpick', 'swab', 'glue']) if (tool !== id) rest(tools[id].group, tools[id].rest);
@@ -636,8 +644,10 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
       // Fingers and wrist turn the handle in one slow stroke and come back quickly. Because it follows the screw, unscrewing strokes the other way round than screwing in
       const turning = now?.action === 'turn', phase = ((roll / STROKE) % 1 + 1) % 1, t = phase < 0.75 ? phase / 0.75 : (1 - phase) / 0.25, ease = t * t * (3 - 2 * t);
       const from = turning ? wrist.copy(ARM).applyAxisAngle(eased.axis, (ease - 0.5) * 0.6) : ARM;
-      driver.quaternion.slerp(hands.hold('r', turning ? 'screwdriver_turn_a' : 'screwdriver', at, eased.axis, from, dt, turning ? { to: 'screwdriver_turn_b', t: ease } : null).multiply(turnBy.setFromAxisAngle(UP, roll)), take);
+      driver.quaternion.slerp(hands.hold('r', turning ? 'screwdriver_turn_a' : 'screwdriver', at.clone(), eased.axis, from, dt, turning ? { to: 'screwdriver_turn_b', t: ease } : null).multiply(turnBy.setFromAxisAngle(UP, roll)), take);
       driver.position.lerp(at, take);
+      // the hand may be held up by the table: the driver still points straight into its screw
+      if (turning) driver.quaternion.premultiply(turnBy.setFromUnitVectors(spare.set(0, 1, 0).applyQuaternion(driver.quaternion), eased.axis));
       if (bitId) { bits[bitId].group.position.copy(driver.position); bits[bitId].group.quaternion.copy(driver.quaternion); }
     } else if (GRIP[tool]) {
       const at = eased.at.clone(), turn = hands.hold('r', GRIP[tool], at, eased.axis, ARM, dt), group = tool === 'cable' ? cable.group : tools[tool].group;
@@ -736,7 +746,7 @@ export function createTable({ game, kit, lamps, scene, camera, canvas, bench, ha
         } else f = hand.update(dt);
         if (sitting) guide(dt);
         if (f.reading) reading = f.reading;
-        if (f.events.some((e) => ['part_cracked', 'battery_punctured', 'wire_torn', 'cleaned', 'finished'].includes(e.type))) for (const s of Object.values(speakers)) s.build();
+        if (f.events.some((e) => ['part_cracked', 'battery_punctured', 'wire_torn', 'cleaned', 'finished', 'power_on', 'power_off'].includes(e.type))) for (const s of Object.values(speakers)) s.build();
         if (probing || hand.now || f.tint > 0 || tinted) feel({ tint: f.tint, risk: f.risk, reading });
         tinted = f.tint > 0;
         if (sitting) inspect(dt);

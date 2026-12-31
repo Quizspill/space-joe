@@ -3,6 +3,7 @@
 //   node tools/playthrough.mjs                                  the paid repair of the neighbour's speaker
 //   node tools/playthrough.mjs --speaker spk_big_puck --games 1,2,3
 //   node tools/playthrough.mjs --own                            Joe's own old speaker, with parts from the donor
+//   node tools/playthrough.mjs --phone 'pulse15&fault=back'              the phone with a swollen battery, from New game
 //   node tools/playthrough.mjs --pictures DIR                   also saves pictures
 // --games = seeds. Loading takes a minute, a repair 1 to 3.
 import { createRequire } from 'node:module';
@@ -13,8 +14,8 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const { values: args } = parseArgs({ options: { speaker: { type: 'string' }, games: { type: 'string', default: '1' }, own: { type: 'boolean', default: false }, both: { type: 'boolean', default: false }, pictures: { type: 'string' } } });
-const folder = args.pictures, role = args.own ? 'own' : 'neighbour', jobs = args.games.split(',').flatMap((seed) => (args.both ? [{ seed: Number(seed), role: 'neighbour' }, { seed: Number(seed), role: 'own', carry: true }] : [{ seed: Number(seed), role }]));
+const { values: args } = parseArgs({ options: { speaker: { type: 'string' }, games: { type: 'string', default: '1' }, own: { type: 'boolean', default: false }, phone: { type: 'string' }, both: { type: 'boolean', default: false }, pictures: { type: 'string' } } });
+const folder = args.pictures, role = args.phone ? 'practice' : args.own ? 'own' : 'neighbour', jobs = args.games.split(',').flatMap((seed) => (args.both ? [{ seed: Number(seed), role: 'neighbour' }, { seed: Number(seed), role: 'own', carry: true }] : [{ seed: Number(seed), role }]));
 const SHEETS = ['spk_square_loop', 'spk_nibble2', 'spk_loudbar_pint', 'spk_big_puck'];
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch { playwright = createRequire(`${execSync('npm root -g').toString().trim()}/`)('playwright'); }
@@ -59,14 +60,19 @@ const read = () => page.evaluate(() => {
 let start = Date.now(), failed = 0;
 const note = (text) => console.log(`${String(Math.round((Date.now() - start) / 1000)).padStart(3)} s  ${text}`);
 
-await page.goto(`http://localhost:${server.address().port}/`);
+await page.goto(`http://localhost:${server.address().port}/${args.phone ? `?phone=${args.phone}` : ''}`);
 await page.waitForFunction(() => globalThis.game?.world, null, { timeout: 200000 });
 await page.click('[data-do=new]:visible', { timeout: 30000 });
 await page.waitForFunction(() => globalThis.game.isPlaying);
 
 /** -> '' or where he got stuck */
 async function play({ seed, role, carry }) { // carry: straight on from the game before, as a player would
-  if (!carry) {
+  if (args.phone) { // exactly as the player: New game, walk to the table, press E
+    await page.evaluate(() => Object.assign(globalThis.game.state.world, { x: 1.45, z: 2.3, facing: -Math.PI / 2 }));
+    await sleep(800);
+    for (let i = 0; i < 6 && await page.evaluate(() => globalThis.game.world.mode !== 'bench'); i++) { await page.keyboard.press('KeyE'); await sleep(3000); }
+    await sleep(1800);
+  } else if (!carry) {
   for (let i = 0; i < 4 && await page.locator('.screen').count(); i++) await page.keyboard.press('Escape'); // a game that got stuck may have left a paper open
   await page.evaluate(() => { const g = globalThis.game; if (g.world.mode === 'bench') g.world.stand(); });
   await sleep(800);
@@ -85,14 +91,15 @@ async function play({ seed, role, carry }) { // carry: straight on from the game
   note(await page.evaluate((r) => { const d = globalThis.game.state.repair.devices[r]; return `${d.sheet}: ${(d.truth ?? []).map((t) => t.type).join(', ')}`; }, role));
 
   const before = await page.evaluate(() => globalThis.game.state.money);
-  let stuck = '', last = '', tries = 0, done = false;
+  let stuck = '', last = '', tries = 0, waits = 0, done = false;
   while (!done && !stuck) {
     const s = await read();
-    if (s.say !== last) { note(s.say + (s.button ? `  [${s.button}]` : '')); last = s.say; tries = 0; await sleep(350); await shot('step', { seed, role }); }
-    if (s.button.startsWith('Open')) { await page.click('.next-step button'); done = true; }
+    if (s.say !== last) { note(s.say + (s.button ? `  [${s.button}]` : '')); last = s.say; tries = 0; waits = 0; await sleep(350); await shot('step', { seed, role }); }
+    if (/^Fixed/.test(s.say)) done = true;
+    else if (s.button.startsWith('Open')) { await page.click('.next-step button'); done = true; }
     else if (s.button) { await page.click('.next-step button'); await sleep(600); }
     else if (/^Let the alcohol|on the cable/.test(s.say)) await sleep(400);
-    else if (!s.spot) await sleep(150);
+    else if (!s.spot) { await sleep(150); if (++waits < 80) continue; } // waiting for something to settle is not a try
     else {
       const { spot } = await read(); // it may have turned
       if (!spot) continue;
@@ -124,7 +131,8 @@ async function play({ seed, role, carry }) { // carry: straight on from the game
   note(`screwdriver tip at most ${(offTip * 1000).toFixed(1)} mm off the screw`);
   note(`lowest finger joint: ${Math.round(lowest * 1000)} mm above the table`);
   if (lowest < 0) stuck = 'A hand went into the table';
-  if (done && !stuck) {
+  if (done && !stuck && args.phone) { await sleep(2500); await shot('fixed', { seed, role }); }
+  if (done && !stuck && !args.phone) {
     await sleep(300); await shot('card', { seed, role });
     const card = await page.innerText('.paper');
     note(card.replace(/\n+/g, ' / '));

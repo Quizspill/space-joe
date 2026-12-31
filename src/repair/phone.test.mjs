@@ -2,8 +2,32 @@
 import assert from 'node:assert/strict';
 import { planFor } from './device.js';
 import { createHand } from './hand.js';
+import { nextStep } from './guide.js';
 import { sheets } from './mechanics.js';
 import { setup } from './robot.mjs';
+
+// The problem it can arrive with: the guide alone leads from a swollen battery (and a cracked back) to a phone that switches on
+for (const sheet of ['phn_mango_pulse15', 'phn_mango_pulse15jumbo']) {
+  const { game, repair } = setup(1);
+  repair.newGame(1);
+  repair.toBench(repair.addPractice(sheet, ['battery', 'back']));
+  const hand = createHand(repair, () => game.state.repair), r = () => game.state.repair, dev = () => r().devices.practice, said = new Set();
+  for (let i = 0; i < 400 && !/^Fixed/.test(nextStep(r(), repair.tuning).say); i++) {
+    const step = nextStep(r(), repair.tuning);
+    said.add(step.say);
+    if (step.flow === 'in' && step.thing?.slot === 'back_glass' && /^Drag/.test(step.say)) assert.ok(dev().joints.coil.seat >= 1, 'the coil cable goes in before the back is shut');
+    if (step.fresh) { assert.ok(repair.freshPart(step.fresh).ok); continue; }
+    assert.ok(step.thing, `stuck at: ${step.say}`);
+    const offer = hand.start(step.thing, step.flow);
+    assert.ok(offer.ok, `${step.say}: ${JSON.stringify(offer)}`);
+    for (let t = 0; t < 900 && hand.now; t++) { game.step(1 / 30); if (game.clock.isExhausted) game.clock.passNight(); if (hand.update(1 / 30).tint > 0.1) hand.letGo(); }
+    hand.stop();
+  }
+  assert.ok(dev().on, 'it switches on');
+  assert.ok([...said].some((s) => /swollen/.test(s)) && [...said].some((s) => /cracked/.test(s)));
+  assert.equal(r().units[dev().slots.battery.unit].swollen, 0);
+  console.log(`ok: ${sheet} repaired`);
+}
 
 for (const sheet of Object.keys(sheets).filter((id) => id.startsWith('phn_'))) {
   const { game, repair } = setup(1), R = () => game.state.repair;

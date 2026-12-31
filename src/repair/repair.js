@@ -1,4 +1,5 @@
 // The repair simulation as the rest of the game sees it. How to use it: src/repair/API.md
+import { newUnit } from './instance.js';
 import { faultTypes } from '../data/devices/bluetooth-speakers.js';
 import { rng, clamp01 } from '../materials/tex.js';
 import { actions, exchange, findUnit, hurt, misfit, turnsOf } from './actions.js';
@@ -155,11 +156,29 @@ export function createRepair({ game, tuning: T = repairTuning }) {
       return Object.keys(r.devices);
     },
 
-    /** A whole phone to take apart and put together again, with nothing wrong with it and no job. */
-    addPractice(sheet) {
+    /** A phone with no job, to take apart and put together again. faults: 'battery' (swollen) and 'back' (cracked back glass). */
+    addPractice(sheet, faults = []) {
       const r = R(), id = 'practice';
-      if (!r.devices[id]) Object.assign(buildDevice(r, id, sheet, null, sheets[sheet].variants.find((v) => v.kind === 'colour').id), { role: 'donor' });
+      if (!r.devices[id]) {
+        Object.assign(buildDevice(r, id, sheet, null, sheets[sheet].variants.find((v) => v.kind === 'colour').id), { role: 'donor' });
+        const dev = r.devices[id], unit = (slot) => dev.slots[slot] && r.units[dev.slots[slot].unit];
+        if (faults.includes('battery')) { Object.assign(unit('battery'), { swollen: 0.7, health: 0.4 }); dev.truth.push({ type: 'swollen_battery', at: 'battery' }); }
+        if (faults.includes('back') && unit('back_glass')) { unit('back_glass').cracks = 2; dev.truth.push({ type: 'cracked_back', at: 'back_glass' }); }
+      }
       return id;
+    },
+
+    /** A new part out of its box for the one that was taken out of the practice phone. */
+    freshPart(slot) {
+      const r = R(), dev = bench(), s = dev?.slots[slot];
+      if (!s || dev.id !== 'practice' || s.state !== 'removed') return no('nothing', 'Take the old one out first.');
+      repair.release();
+      const old = r.units[s.unit];
+      r.units[s.unit] = newUnit(old.type, old.sheet, old.revision, 'shop');
+      s.broken.fill(false);
+      dev.truth = dev.truth.filter((f) => f.at !== slot);
+      dev.repaired = true;
+      return { ok: true };
     },
 
     toBench(id) {
