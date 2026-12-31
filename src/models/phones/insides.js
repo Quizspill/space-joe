@@ -53,7 +53,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
       k.as('back_sheet', () => { const y1 = P.camera.y - P.camera.h / 2 - 3, y0 = -H / 2 + P.frame.wall + 6, w = W - 2 * P.frame.wall - 9; k.m('graphite_sheet').slab(move(roundRect(w, y1 - y0, 3, 6), 0, (y0 + y1) / 2), Z.plate[0] - 0.1, Z.plate[0] + 0.01, 0.02, { seg: 1, holes: c ? [move(circle(c.r + 0.2, 72), c.x, c.y)] : [] }); });
       if (IN.magnets) k.as('magnets', () => magnets(k, c, Z.plate[0] - 0.28));
     }
-    if (IN.floor) k.as('floor_sheets', () => { for (const [m, o] of IN.floor) k.m(m).slab(roundPoly(o, 1.2, 5), Z.plate[1] - 0.01, Z.plate[1] + 0.03, 0.01, { seg: 1 }); }); // sheets and stickers on the floor of the body
+    if (IN.floor) k.as('floor_sheets', () => { for (const [m, o, up = 0] of IN.floor) k.m(m).slab(roundPoly(o, 1.2, 5), Z.plate[1] - 0.01 + up, Z.plate[1] + 0.03 + up, 0.01, { seg: 1 }); }); // sheets and stickers on the floor of the body
     if (IN.backMarks) k.as('back_marks', () => { for (const [x, y, w, h, r = 0.6] of IN.backMarks) k.m('sticker_black').slab(move(roundRect(w, h, r, r > 3 ? 24 : 6), x, y), Z.plate[0] - 0.05, Z.plate[0] + 0.01, 0.02, { seg: 1 }); }); // black field under the charging coil and stickers, seen when the pane is off
     k.as('posts', () => { for (const s of IN.screws) if (s.post !== false && !s.back) k.in([s.x, s.y, 0], {}, () => post(k, s.postR ?? 1.05, Z.plate[1] - 0.05, s.z - (s.under ?? 0.3) - 0.01)); });
     // gold spring fingers around the rim ground the screen; small pads carry the frame's antennas
