@@ -84,9 +84,10 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
   if (IN.coil) unit({ slot: 'coil' }, (k) => {
     const { x, y, r, bracket: C } = IN.coil, z = C ? C.sheetZ : BACK ? P.glassIn - 0.62 : PANE ? backIn(P) - 0.32 : Z.plate[0] + 0.08;
     if (C) { // screwed on instead: thin steel plates over the board, a black heat sheet over the battery with the coil under it, a paper label
-      const holes = IN.screws.filter((s) => s.part === 'coil').map((s) => move(circle(0.75, 16), s.x, s.y)), inside = (o) => holes.filter((h) => { const b = [0, 1].map((i) => o.map((p) => p[i])); return h.every((q) => q.x > Math.min(...b[0]) && q.x < Math.max(...b[0]) && q.y > Math.min(...b[1]) && q.y < Math.max(...b[1])); });
+      const holes = [...IN.screws.filter((s) => s.part === 'coil').map((s) => move(circle(0.75, 16), s.x, s.y)), ...(C.cuts ?? []).map(([u, v, w, h]) => move(roundRect(w, h, 0.8, 6), u, v))], inside = (o) => holes.filter((h) => { const b = [0, 1].map((i) => o.map((p) => p[i])); return h.every((q) => q.x > Math.min(...b[0]) && q.x < Math.max(...b[0]) && q.y > Math.min(...b[1]) && q.y < Math.max(...b[1])); });
       k.as('plates', () => { for (const o of C.plates) k.m('stiffener_steel').slab(roundPoly(o, 0.5, 4), C.z, C.z + 0.15, 0.04, { seg: 1, holes: inside(o) }); });
       k.as('sheets', () => { k.m('graphite_sheet').slab(roundPoly(C.sheet, 1, 5), z, z + 0.08, 0.02, { seg: 1, holes: (C.sheetHoles ?? []).map(([u, v, q]) => move(circle(q, 32), u, v)) }); for (const o of C.films) k.m(C.filmMaterial ?? 'graphite_sheet').slab(roundPoly(o, 1, 5), C.z + 0.14, C.z + 0.22, 0.02, { seg: 1 }); for (const [u, v, w, h] of C.patches ?? []) k.box('graphite_sheet', w, h, C.z + 0.21, C.z + 0.25, { cx: u, cy: v, e: 0.01, r: 0.6 }); });
+      if (C.dots) k.as('dots', () => { for (const [u, v, q] of C.dots) k.m('sticker_black').slab(move(circle(q, 40), u, v), z + 0.07, z + 0.1, 0.01, { seg: 1 }); });
       k.as('paper', () => { if (Array.isArray(C.paper[0])) { k.m(C.paperMaterial ?? 'paper_blue').slab(roundPoly(C.paper, 0.4, 3), z + 0.07, z + 0.12, 0.01, { seg: 1 }); if (C.tag) { const [u, v, w, h, print] = C.tag; k.box(atlasOf(print), w, h, z + 0.07, z + 0.12, { cx: u, cy: v, e: 0.01, r: 0.8, uv: (a, b) => printUV(print, w, h)(a - u, b - v) }); } return; } const [px, py, w, h, hx, hy] = C.paper; k.m(C.paperMaterial ?? 'paper_blue').slab(move(roundRect(w, h, 1.6, 6), px, py), z + 0.07, z + 0.12, 0.01, { seg: 1, holes: hx === undefined ? [] : [move(roundRect(4.4, 3, 0.8, 6), hx, hy)] }); });
       k.as('springs', () => { for (const [u, v] of C.springs) k.in([u, v, C.z], { ry: 180 }, () => finger(k, 90, { h: 0.5, L: 1.8 })); });
     }
@@ -219,6 +220,12 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     k.as('parts', () => k.in([0, 0, F.z + 0.16], {}, () => { F.tiny.forEach(([x, y, a], i) => tiny(k, i % 3 ? '0201' : '0402', x, y, a, i % 4 ? 'cap' : 'res')); for (const s of F.sockets) k.in([s.x, s.y, 0], { rz: s.a ?? 0 }, () => socket(k, s)); }));
     k.as('ears', () => { for (const s of IN.screws.filter((v) => v.part === 'port')) k.m('stiffener_steel').slab(move(circle(1.35, 20), s.x, s.y), s.z - 0.3, s.z, 0.05, { seg: 1, holes: [move(circle(0.72, 14), s.x, s.y)] }); });
   });
+
+  if (P.sides.pen) { // plastic tube that takes the pen, with the flat coil that charges it glued on top
+    const { x, z, w, h, len } = P.sides.pen, Q = IN.penCoil, y0 = P.frame.wall - 0.05 - H / 2, y1 = len + 0.6 - H / 2, wall = 0.35;
+    unit({ slot: 'case' }, (k) => k.as('pen_tube', () => k.in([-x, y0, -z], { rx: 90 }, () => { const o = roundRect(w + 1.2, h + 2 * wall, 1, 6); k.m('port_insert').slab(o, y0 - y1, 0, 0.05, { seg: 1, holes: [roundRect(w + 0.24, h + 0.24, h * 0.48 + 0.12, 10)] }).slab(o, y0 - y1 - 0.5, y0 - y1 + 0.02, 0.05, { seg: 1 }); })), 'pen_tube');
+    unit({ slot: 'stylus_coil' }, (k) => { k.as('coil', () => k.box('flex_black', Q.w, Q.h, Q.z, Q.z + 0.12, { cx: Q.x, cy: Q.y, e: 0.02, r: 0.6 })); k.as('film', () => k.box('paper_blue', Q.w - 0.5, Q.h - 0.5, Q.z + 0.1, Q.z + 0.17, { cx: Q.x, cy: Q.y, e: 0.01, r: 0.5 })); });
+  }
 
   // ---------- side buttons: a cable strip along the wall with a dome switch behind every button ----------
   for (const s of IN.buttonStrips) unit({ slot: s.slot }, (k) => {
