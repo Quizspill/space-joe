@@ -93,6 +93,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 87. Motormoth Flourish | the thin top phone of 2026: woven back, flat square glass plate with four equal rings, short wide thin battery on two shaped glue pads, one long bottom board | `flourish-*.jpg` | 431 | 452,724 / 247,960 / 18,250 |
 | 88. Motormoth Flourish 27 | the big top phone of late 2026: the back rises into a ribbed and brushed top, three lenses in a row and a folded zoom, a ring lamp with its own cable, 7000 mAh battery | `flourish27-*.jpg` | 437 | 444,186 / 245,998 / 18,136 |
 | 89. Mango Slab 8 | first tablet: glued touch glass with a round key, screwed picture panel, two-cell battery, long side board, headphone jack, two speakers | `slab8-*.jpg` | 291 | 586,076 / 302,452 / 17,958 |
+| 90. Mango Slab 9 | same body as Slab 8; new board with a window, big front camera, second light sensor | `slab9-*.jpg` | 281 | 529,792 / 279,564 / 17,958 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 

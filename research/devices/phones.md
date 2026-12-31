@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone or tablet | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Mango Slab 9 | 2021 | $329 | $130 to $190 | $30 to $70 | 174.1 x 250.6 x 7.5 mm | 8686 mAh | 64, 256 GB |
 | Mango Slab 8 | 2020 | $329 | $90 to $140 | $20 to $50 | 174.1 x 250.6 x 7.5 mm | 8686 mAh | 32, 128 GB |
 | Motormoth Flourish 27 | 2026 | $1599 | $980 to $1250 | $220 to $420 | 77 x 162 x 7.99 mm | 7000 mAh | 256, 512, 512 GB |
 | Motormoth Flourish | 2026 | $999 | $560 to $740 | $110 to $230 | 76.4 x 162.1 x 6.99 mm | 5200 mAh | 256, 512, 1024 GB |
@@ -141,6 +142,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Mango Slab 9 (2021, model MS9-A)
+
+From outside almost the same as the tablet of the year before: one smooth piece of matte aluminium, wide borders, a round key with a thin metal ring, a headphone jack and the old narrow port. It comes only in grey and silver, and the dot of the front camera is a little bigger. Inside, a big square front camera sits in a black holder in the middle of the top edge, a small white light sensor lies beside the headphone jack, and the long board has an empty window near its upper end through which the aluminium shows.
+
+- **Outside:** 174.1 x 250.6 x 7.5 mm, 487 g, Pip, no water rating. Colours: Grey with a black front, Silver with a white front.
+- **Screen:** 10.2 inch LCD, 1620 x 2160, 60 Hz. **Cameras:** 8 MP; front 12 MP ultrawide.
+- **Chip:** PIT-13, 3 GB RAM. **Battery:** Li-ion pouch, 8686 mAh, 3.73 V (full 4.3 V), held by strips of glue under both cells.
+- **Opens from:** the front. **Screws:** 4 x PH000 4.2 mm (picture panel under the touch glass); 3 x PH000 1.4 mm (steel strip over the plugs along the top); 3 x PH000 1.4 mm (steel plate over the screen plugs); 1 x PH000 2.3 mm (small steel plate over the battery plug); 2 x PH000 1.9 mm (main board); 2 x PH000 2.3 mm (right loudspeaker with an aerial); 2 x PH000 2.3 mm (left loudspeaker with an aerial); 2 x PH000 1.8 mm (charge port on a long flat cable); 1 x PH000 3.3 mm (headphone jack).
+- **Parts:** Aluminium body in one piece $6.5-15.5; Touch glass $15.5-32.5; Screen seal $0-0; Round key that reads fingerprints; only works fully with its own board $2.5-6.5; Picture panel under the touch glass $13-32.5; Headphone jack $1.5-4; Keyboard contacts with their long cable $0.5-2.5; Steel strip over the plugs along the top $0.5-1; Small steel plate over the battery plug $0.5-1; Steel plate over the screen plugs $0.5-1; Second light sensor beside the headphone jack $0.5-2; Battery with two flat cells side by side $10.5-21; Rear camera $4-10.5; Wide front camera in a black holder $4-9; Right loudspeaker with an aerial $1.5-4; Left loudspeaker with an aerial $1.5-4; Charge port on a long flat cable $4-8; Cable of the volume and power keys $1.5-2.5; Main board $26-52; Steel shield over the main chips $0-0.5; Memory (RAM) chip $4-8; Storage chip $4-10.5; Power chip $1.5-4; Charging chip $0.5-2.
+- **UNVERIFIED:** mobile version: The real one is also sold with mobile radio and a card tray. We only build the plain Wi-Fi version. chip places: Outline, window, shields and plugs are measured; the chips under the shields are laid out by us. battery print: Same energy as the year before; charge and voltage on the label are the ones of our Slab 8. price: START VALUE.
+- **Sources:** specs S504 S505; board S506; frontCamera S507; battery S508; screen S509
 
 ## Mango Slab 8 (2020, model MS8-A)
 
@@ -1719,3 +1732,9 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S501 | Plain tablet of the mango company, 2020: headphone jack | https://www.ifixit.com/Guide/iPad+8+Headphone+Jack+Replacement/150932 |
 | S502 | Plain tablet of the mango company, 2020: loudspeakers | https://www.ifixit.com/Guide/iPad+8+Left+Speaker+Replacement/150936 |
 | S503 | Plain tablet of the mango company, 2020: round key | https://www.ifixit.com/Guide/iPad+8+Home+Button+Assembly+Replacement/150933 |
+| S504 | Plain tablet of the mango company, 2021: years and models of the line | https://everymac.com/systems/apple/ipad/ |
+| S505 | Plain tablet of the mango company, 2021: support dates and model list | https://endoflife.date/ipad |
+| S506 | Plain tablet of the mango company, 2021: main board with its window, plugs, steel strip, light sensor, jack | https://www.ifixit.com/Guide/iPad+9+Logic+Board+Replacement/151288 |
+| S507 | Plain tablet of the mango company, 2021: front camera and its holder | https://www.ifixit.com/Guide/iPad+9+Front+Camera+Replacement/152989 |
+| S508 | Plain tablet of the mango company, 2021: battery | https://www.ifixit.com/Guide/iPad+9+Battery+Replacement/151279 |
+| S509 | Plain tablet of the mango company, 2021: picture panel | https://www.ifixit.com/Guide/iPad+9+LCD+Replacement/151285 |
