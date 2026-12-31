@@ -13,8 +13,10 @@ import { execSync } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { phones } from '../src/data/devices/phones.js';
 
 const { values: args } = parseArgs({ options: { speaker: { type: 'string' }, games: { type: 'string', default: '1' }, own: { type: 'boolean', default: false }, phone: { type: 'string' }, both: { type: 'boolean', default: false }, pictures: { type: 'string' } } });
+const [model, fault] = args.phone?.split(':') ?? [], phoneJob = model && { id: phones.find((p) => p.model === model).id, fault };
 const folder = args.pictures, role = args.phone ? 'phone' : args.own ? 'own' : 'neighbour', jobs = args.games.split(',').flatMap((seed) => (args.both ? [{ seed: Number(seed), role: 'neighbour' }, { seed: Number(seed), role: 'own', carry: true }] : [{ seed: Number(seed), role }]));
 const SHEETS = ['spk_square_loop', 'spk_nibble2', 'spk_loudbar_pint', 'spk_big_puck'];
 let playwright;
@@ -76,9 +78,9 @@ async function play({ seed, role, carry }) { // carry: straight on from the game
     Object.assign(w, { turns: {}, places: {}, x: 1.45, z: 2.3, facing: -Math.PI / 2 }); // in front of the table
     game.repair.newGame(seed, { sheets });
     if (role === 'own') game.state.repair.devices.neighbour.done = 'return';
-    if (phone) { const [model, fault] = phone.split(':'); game.repair.phoneJob(`phn_${model.startsWith('milkyway') ? 'samwich' : 'mango'}_${model}`, fault ? [fault] : undefined); }
+    if (phone) game.repair.phoneJob(phone.id, phone.fault ? [phone.fault] : undefined);
     game.events.dispatchEvent(new CustomEvent('loaded'));
-  }, { seed, sheets: args.speaker ? [args.speaker] : SHEETS, role, phone: args.phone });
+  }, { seed, sheets: args.speaker ? [args.speaker] : SHEETS, role, phone: phoneJob });
   await sleep(500);
   for (let i = 0; i < 6 && await page.evaluate(() => globalThis.game.world.mode !== 'bench'); i++) { await page.keyboard.press('KeyE'); await sleep(3000); }
   await page.waitForFunction(() => globalThis.game.world.mode === 'bench', null, { timeout: 30000 });
