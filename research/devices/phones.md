@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Askalot Bitmap 8 Pro | 2023 | $999 | $290 to $420 | $85 to $170 | 76.5 x 162.6 x 8.8 mm | 5050 mAh | 128, 256, 512, 1024 GB |
 | Askalot Bitmap 8 | 2023 | $699 | $200 to $290 | $60 to $115 | 70.8 x 150.5 x 8.9 mm | 4575 mAh | 128, 256 GB |
 | Askalot Bitmap 7 Pro | 2022 | $899 | $190 to $280 | $55 to $110 | 76.6 x 162.9 x 8.9 mm | 5000 mAh | 128, 256, 512 GB |
 | Askalot Bitmap 7 | 2022 | $599 | $140 to $210 | $40 to $80 | 73.2 x 155.6 x 8.7 mm | 4355 mAh | 128, 256 GB |
@@ -108,6 +109,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Askalot Bitmap 8 Pro (2023, model AB-08P)
+
+A tall phone with a shiny metal bar for the cameras across the whole back that runs into the shiny frame at both ends. One very long black glass pill in the bar holds two round lenses and the square opening of the folded zoom; to its right a round lamp sits above a round heat sensor. The back glass has one colour, the screen is flat. Under the screen a flat black aerial cable runs over a large silver cover on the left side, and a tall black battery fills the rest. At the top three grey camera blocks fill the width and an orange ribbon runs from the front camera down over them. Under the cover the biggest shield wears a black sheet with a grey heat pad, the shield below it a small copper square, and the card reader has a see-through yellow film. The loudspeaker with its steel lid fills the bottom right corner. The back of the screen is copper with a grey fingerprint reader.
+
+- **Outside:** 76.5 x 162.6 x 8.8 mm, 213 g, USB-C, IP68. Colours: Glass black, Porcelain, Bay, Mint.
+- **Screen:** 6.7 inch OLED, 1344 x 2992, 120 Hz. **Cameras:** 50 MP main, 48 MP ultrawide, 48 MP folded 5x zoom; front 10.5 MP.
+- **Chip:** CRUNCH G3, 12 GB RAM. **Battery:** Li-ion pouch, 5050 mAh, 3.88 V (full 4.48 V), held by glue at the top and bottom end, with pull tabs.
+- **Opens from:** the front. **Screws:** 7 x TRI0 5 mm (large metal cover over the board); 2 x TRI0 5 mm (strap over the charge port); 1 x TRI0 5 mm (loudspeaker); 2 x TRI0 3.5/5 mm (three rear cameras in one holder); 1 x TRI0 3.5 mm (ear speaker); 2 x TRI0 5 mm (holder with the fast-radio aerial); 1 x TRI0 3.5 mm (small board with the nearness sensor); 1 x TRI0 3.5 mm (main board).
+- **Parts:** Metal frame with middle plate $8.5-23; Flat screen with fingerprint reader behind it $64-130.5; Screen seal $0-0; Back glass with metal camera bar $14.5-35; Large metal cover over the board $1.5-5; Holder with the fast-radio aerial $1-3; Strap over the charge port $0.5-1.5; Spring clip over the screen plug $0.5-1; Small board with the nearness sensor $3-8.5; Battery $11.5-29; Three rear cameras in one holder $23-52; Front camera on a long ribbon $8.5-20.5; Ear speaker $3-8.5; Loudspeaker $3-8.5; Vibration motor $3-6; Charge port $3-8.5; Flat aerial cable over the metal cover $1-3; Wireless charging coil $3-8.5; Right button strip $1.5-6; SIM tray $1.5-3; SIM reader $1-3; Main board $58-116; Steel shield over the main chips $0-1; Memory (RAM) chip $8.5-17.5; Storage chip $8.5-23; Power chip $3-8.5; Charging chip $1.5-4.5.
+- **UNVERIFIED:** board.inner chips: The shields on both sides are measured from photos; which chip sits under which shield is our reading; the storage chip is put on the side you can reach. coil contacts: Where the wireless charging coil and the side keys touch the hidden side of the board is our reading. plug of the sensor board: The plugs for the small sensor board and the short-range radio aerial are drawn as part of the board, they cannot be pulled. thin aerial wires: The thin black and white round aerial wires are left out. small ground clamp: The small clamp at the bottom right corner is left out. black heat sheet: The black heat sheet over cover and battery is left out. cameras: The megapixel figures and the lens places under the glass pill are partly from memory. battery: The voltage is from memory. colours: Colour shades are judged from pictures. price: START VALUE.
+- **Sources:** specs S362; teardown S363 S364; parts S365; outside S362 S365; board S363
 
 ## Askalot Bitmap 8 (2023, model AB-08A)
 
@@ -1148,3 +1161,7 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S359 | small top model of 2023 from the search company: main board repair guide: the whole order of taking apart, every screw, photos from above with and without the cover, measured | https://www.ifixit.com/Guide/Google+Pixel+8+Logic+Board+Replacement/166181 |
 | S360 | small top model of 2023 from the search company: ear speaker repair guide: its screw and plug | https://www.ifixit.com/Guide/Google+Pixel+8+Earpiece+Speaker+Replacement/166196 |
 | S361 | small top model of 2023 from the search company: spare parts one by one: body with back glass, screen from behind, cameras, both speakers, screen clip, battery; photos | https://2repair.parts/product/google-pixel-8-back-battery-cover-hazel |
+| S362 | big top model of 2023 from the search company: size, weight, screen, battery, cameras, memory, colours; read through a web search | https://www.gsmarena.com/google_pixel_8_pro-12545.php |
+| S363 | big top model of 2023 from the search company: main board repair guide: the whole order of taking apart, every screw, the board from both sides; photos measured | https://www.ifixit.com/Guide/Google+Pixel+8+Pro+Logic+Board+Replacement/165775 |
+| S364 | big top model of 2023 from the search company: ear speaker repair guide: its screw | https://www.ifixit.com/Guide/Google+Pixel+8+Pro+Earpiece+Speaker+Replacement/165771 |
+| S365 | big top model of 2023 from the search company: spare parts one by one: body with back glass, screen from behind, cameras, both speakers, metal cover, small boards, battery; photos | https://2repair.parts/product/google-pixel-8-pro-main-shield-31467 |
