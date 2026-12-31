@@ -377,16 +377,6 @@ export async function createWorld(canvas, { game, house, joe, hands, materials, 
   const culled = [];
   scene.traverse((o) => { o.visible = true; if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
   await (post ? post.compile() : renderer.compileAsync(scene, camera));
-  // Compiling is not all: a room's first real picture still makes its buffers and shadow work, so take one from each room now.
-  for (const { id, floors, ceilingY } of house.rooms) {
-    const [x, z] = [0, 1].map((k) => { const l = floors[0].polygon.map((p) => p[k]); return (Math.min(...l) + Math.max(...l)) / 2; });
-    camera.position.set(x, ceilingY - 1.15, z);
-    camera.updateMatrixWorld();
-    view.update(0, [id], camera);
-    view.moved(id, true);
-    renderer.updateFrame();
-    if (post) post.render(); else renderer.render(scene, camera);
-  }
   for (const mesh of culled) mesh.frustumCulled = true;
   for (const id of Object.keys(view.rooms)) view.lookAround(id); // the second look comes when he sees the room
   if (game.isPlaying) enter(); // the player was quicker than the download
