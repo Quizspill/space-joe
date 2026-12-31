@@ -306,6 +306,8 @@ function* closing(r, T, dev) {
     for (const [joint, j] of Object.entries(plan.joints)) if (j.onLid === slot) yield* plugIn(joint);
     yield { thing: { slot }, flow: 'in', say: `Drag the ${partName(plan, slot)} back into the box` };
   }
+  // knocked loose and then covered: before anything else goes back, or the lid would come off and on in turns
+  for (const [hole, h] of Object.entries(plan.holes)) if (!h.inside && inPlace(dev, h.part) && h.under.some((x) => inPlace(dev, x)) && unscrewed(hole)) { yield* reach(r, T, dev, h.under, 'A screw is loose underneath. '); yield* screwDown(hole); }
   for (const slot of Object.keys(plan.parts)) yield* close(slot);
   for (const joint of Object.keys(plan.joints)) yield* plugIn(joint);
   // screws of what is already in place go in last: a plug forgotten under it must not be screwed over and opened again in turns
