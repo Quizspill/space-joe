@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, portPiece, sideBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as ledge50ultra } from '../models/phones/specs/ledge50ultra.js';
 import { spec as ledge40pro } from '../models/phones/specs/ledge40pro.js';
 import { spec as ledge30ultra } from '../models/phones/specs/ledge30ultra.js';
 import { spec as ledge30pro } from '../models/phones/specs/ledge30pro.js';
@@ -104,17 +105,17 @@ const leather = once(() => { // rounded cells with creases between them, about 1
   });
 });
 /** Glass back in light grey (each colour tints it), matte or shiny: brand mark, fine print, faint marks from hands. */
-function back(P, draw, shiny, leathery, two) { // leathery: a soft leather-like back; two: { from, dark, badge } = metal-like strip on the left, black leather from x on
+function back(P, draw, shiny, leathery, two) { // leathery: a soft leather-like back, a number below 1 = finer grain; two: { from, dark, badge } = metal-like strip on the left, black leather from x on
   const mw = P.back.pane?.w ?? P.size.w - 2 * (P.frame.seat + 0.03), mh = P.back.pane?.h ?? P.size.h - 2 * (P.frame.seat + 0.03), W = 1024, H = 2048, { fine, soft, cloud, hair, blot } = wear();
   const badge = two && paint(W, H, mw, mh, (c) => two.badge(c, mw, mh)), ink = paint(W, H, mw, mh, (c) => draw(c, mw, mh)); // red = polished mark, green = fine print
   const w = W / 2, height = new Float32Array(w * H / 2), rough = new Uint8Array(w * H * 2); // relief and gloss at half size: 7 dots per mm is finer than their grain
   const baseColorMap = fill(W, H, 'srgb', 'clamp', (i, x, y, c) => {
     const logo = ink[i * 4] / 255, print = ink[i * 4 + 1] / 255, g = fine[at512(x, y)] * 0.4 + soft[at512(x, y)] * 0.6, grip = smooth(0.05, 0.75, blot[at512(x >> 1, y >> 2)]) * smooth(0, 0.35, Math.abs(x / W - 0.5)), scratch = hair[at512(x, y)] * smooth(0.55, 0.05, y / H);
-    const metal = two && x / W * mw < two.from, hide = two ? !metal : leathery, cell = hide ? leather()[at512(x >> 1, y >> 1)] : 1, v = 236 - (1 - cell) * 34 * (1 - logo) + cloud[at512(x >> 1, y >> 2)] * 3 + g * 1.6 * (1 - logo) - grip * 1.5 + scratch * 8 + logo * 14 - print * 88;
+    const metal = two && x / W * mw < two.from, hide = two ? !metal : leathery, cell = hide ? 1 - (1 - leather()[at512(x >> 1, y >> 1)]) * (leathery || 1) : 1, v = 236 - (1 - cell) * 34 * (1 - logo) + cloud[at512(x >> 1, y >> 2)] * 3 + g * 1.6 * (1 - logo) - grip * 1.5 + scratch * 8 + logo * 14 - print * 88;
     const b = badge && badge[i * 4 + 2] ? badge.subarray(i * 4, i * 4 + 3) : null, dark = !two ? 1 : metal ? 1 - logo * (two.ink ?? 0.6) : two.dark; // the badge brings its own colours; the company word is dark on the metal
     for (let k = 0; k < 3; k++) c[k] = b ? b[k] + (v * dark - b[k]) * Math.min(1, logo + print) : v * dark;
     if (x & 1 || y & 1) return;
-    const j = (y >> 1) * w + (x >> 1); height[j] = shiny ? soft[at512(x, y)] * 0.14 - scratch * 0.9 : g * (1 - logo) - logo * 0.5 - scratch * 0.5;
+    const j = (y >> 1) * w + (x >> 1); height[j] = shiny ? soft[at512(x, y)] * 0.14 - scratch * 0.9 : g * (1 - logo) - logo * 0.5 - scratch * 0.5 + (two?.grain ? badge[i * 4] / 90 * (1 - logo) : 0); // grain: the light and dark of the badge is also felt
     if (hide) height[j] = (cell * 1.7 + g * 0.3) * (1 - logo) + logo * 1.2;
     rough[j * 4] = 255; rough[j * 4 + 1] = shiny ? 255 * (0.12 + grip * 0.14 + scratch * 0.1 + g * 0.015 + print * 0.25) : 255 * (((hide ? 0.72 - cell * 0.14 : 0.5) + g * 0.035 - grip * 0.05 + scratch * 0.12) * (1 - logo) + 0.16 * logo - print * 0.1); rough[j * 4 + 2] = 225 * logo; rough[j * 4 + 3] = 255;
   });
@@ -318,6 +319,14 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(ledge50ultra, {
+      hide: 0.3, mark: motormothBack(motormoth.devices.ledge50ultra, '20 V 6.25 A', 0, 0.85), cell: { brand: motormoth.name, model: 'MB-50U', volts: 3.89, limit: 4.48, mah: 4500, light: true },
+      two: { from: 999, ink: 0.35, grain: true, badge: (c, w, h) => { // second material: pale wood, the grain runs from top to bottom
+        c.fillStyle = '#d6c6a2'; c.fillRect(0, 0, w, h);
+        for (let i = 0; i < 5200; i++) { const u = (i * 0.754877666) % 1, v = (i * 0.569840291) % 1, k = (i * 0.618033989) % 1; c.fillStyle = `rgba(${k > 0.45 ? '146,118,74' : '244,234,208'},${0.12 + 0.34 * k * k})`; c.fillRect((u + 0.02 * Math.sin(i * 12.9898)) * w, (v * 1.3 - 0.3) * h, 0.08 + 0.22 * ((k * 7) % 1), h * (0.04 + 0.26 * ((k * 13) % 1))); }
+      } },
+      wall: (c, w, h) => lock(c, w, h, { brand: motormoth.name, sky: ['#2a1a12', '#a8562e', '#f3c08e'], folds: [[0.36, 0.5, 0.56, 0.42, '#ffd9ae', '#c2703a', 'rgba(255,245,225,.8)'], [0.6, 0.72, 0.58, 0.7, '#7a8f86', '#22332e', 'rgba(225,240,230,.6)'], [0.88, 0.76, 0.86, 0.82, '#3a2418', '#0c0705', 'rgba(255,200,150,.4)']] }),
+    }),
     ...model(ledge40pro, {
       mark: motormothBack(motormoth.devices.ledge40pro, '20 V 6.25 A', 0, 0.9), cell: { brand: motormoth.name, model: 'MB-40P', volts: 3.89, limit: 4.48, mah: 4600, light: true },
       wall: (c, w, h) => lock(c, w, h, { brand: motormoth.name, sky: ['#071a2e', '#1d5a86', '#9fd0e6'], folds: [[0.44, 0.52, 0.4, 0.56, '#e8f3f8', '#3a86b4', 'rgba(255,255,255,.8)'], [0.64, 0.58, 0.72, 0.5, '#f0a27a', '#7a2a4a', 'rgba(255,225,205,.7)'], [0.84, 0.76, 0.8, 0.9, '#2a6a9a', '#04101e', 'rgba(170,220,250,.6)']] }),

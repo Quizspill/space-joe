@@ -88,6 +88,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 82. Motormoth Ledge 30 Pro | 2022 flagship of the moth company: three lenses in a soft glass pill, cover with the coil, two S-shaped cables, two small bottom boards | `ledge30pro-*.jpg` | 495 | 609,590 / 333,450 / 16,712 |
 | 83. Motormoth Ledge 30 Ultra | 2022 top phone: stepped camera plate with a 200 MP lens, second board beside the main one, two bottom boards | `ledge30ultra-*.jpg` | 443 | 467,326 / 263,618 / 18,364 |
 | 84. Motormoth Ledge 40 Pro | 2023 top phone: curved glass front and back, screen cable under the battery, port board beside a card reader board | `ledge40pro-*.jpg` | 420 | 496,548 / 282,172 / 16,250 |
+| 85. Motormoth Ledge 50 Ultra | 2024 top phone: leather-like or wooden back, folded zoom camera, S-shaped screen cable under the battery | `ledge50ultra-*.jpg` | 432 | 470,966 / 267,270 / 17,178 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 
