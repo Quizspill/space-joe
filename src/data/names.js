@@ -12,6 +12,17 @@ export const names = {
 
   // Companies that make things
   companies: {
+    motormoth: { // phones and radios, an old maker with screens that run over the edge
+      name: 'Motormoth',
+      madeIn: 'Designed by Motormoth',
+      devices: {
+        ledgeplus: { name: 'Motormoth Ledge+', short: 'Ledge+', modelNumber: 'MM-01P' },
+        ledge20pro: { name: 'Motormoth Ledge 20 Pro', short: 'Ledge 20 Pro', modelNumber: 'MM-20P' },
+        ledge30pro: { name: 'Motormoth Ledge 30 Pro', short: 'Ledge 30 Pro', modelNumber: 'MM-30P' },
+        ledge30ultra: { name: 'Motormoth Ledge 30 Ultra', short: 'Ledge 30 Ultra', modelNumber: 'MM-30U' },
+        ledge40pro: { name: 'Motormoth Ledge 40 Pro', short: 'Ledge 40 Pro', modelNumber: 'MM-40P' },
+      },
+    },
     smallgrain: { // phones, much phone for little money
       name: 'Smallgrain',
       madeIn: 'Designed by Smallgrain',
