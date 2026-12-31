@@ -83,7 +83,9 @@ async function play({ seed, role, carry }) { // carry: straight on from the game
   for (let i = 0; i < 6 && await page.evaluate(() => globalThis.game.world.mode !== 'bench'); i++) { await page.keyboard.press('KeyE'); await sleep(3000); }
   await page.waitForFunction(() => globalThis.game.world.mode === 'bench', null, { timeout: 30000 });
   await sleep(1800);
-  if (args.phone) { await shot('table', { seed, role }); await page.evaluate(() => globalThis.game.events.dispatchEvent(new CustomEvent('fetch', { detail: { id: 'phone' } }))); await sleep(2500); }
+  if (args.phone) await shot('table', { seed, role });
+  // the neighbour's phone is on the table too: take up the one to repair, as a click on it does
+  if (args.phone || role === 'own') { await page.evaluate((id) => globalThis.game.events.dispatchEvent(new CustomEvent('fetch', { detail: { id } })), args.phone ? 'phone' : 'own'); await sleep(2500); }
   }
   note(await page.evaluate((r) => { const d = globalThis.game.state.repair.devices[r]; return `${d.sheet}: ${(d.truth ?? []).map((t) => t.type).join(', ')}`; }, role));
 
