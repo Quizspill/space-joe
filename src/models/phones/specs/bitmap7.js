@@ -14,7 +14,7 @@ export const spec = {
   front: { active: 3, curve: 1, cut: { w: 4.4, h: 4.4, x: 0, y: 70.8, lens: 0, r: 1.7 }, earpiece: { kind: 'edge', w: 14 } },
   back: { material: 'phone_bitmap7_back', curve: 0.9, split: [BAR - 10.7, BAR + 10.7] },
   camera: {
-    x: 0, y: BAR, w: 73.2, h: 22.6, r: 1.6, ramp: 0, high: 2, soft: 1, hug: true, material: 'phone_frame', ringMaterial: 'lens_ring_dark', pill: { x: -10.9, w: 30, h: 14.4 },
+    x: 0, y: BAR, w: 73.2, h: 22.6, r: 1.6, ramp: 0, high: 2, soft: 1, hug: true, material: 'phone_frame', ringMaterial: 'lens_ring_dark', pills: [[-10.9, 0, 30, 14.4]],
     lenses: [{ name: 'main', x: -18.6, y: 0, r: 5.6, slim: true }, { name: 'ultrawide', x: -3.1, y: 0, r: 4.8, slim: true }], extras: { sensor: { x: 16.4, y: 0, r: 0.9 }, flash: { x: 24.8, y: 0, r: 2.5 } },
   },
   sides: {
