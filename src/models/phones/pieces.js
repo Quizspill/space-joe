@@ -107,11 +107,11 @@ export function crustOn(k, w, h, count, seed = 5) {
 }
 
 // ---------- cables, screws, posts ----------
-// Flat cable along points; it lies flat, w wide. t = thickness
-export function flex(k, pts, w, { t = 0.12, step = 1.2, material = 'flex_black', round } = {}) {
+// Flat cable along points; it lies flat, w wide. t = thickness; side: the direction across the cable, needed only for a hairpin bend
+export function flex(k, pts, w, { t = 0.12, step = 1.2, material = 'flex_black', round, side } = {}) {
   const line = pts.length > 2 ? curve(pts, step) : pts;
   if (round) return k.sweep(material, line, circle(w / 2, 10), { up: [0, 0, 1], uv: (u, v) => [u / w, v / UV_TILE_MM] }); // aerial wire
-  k.sweep(material, line, roundRect(t, w, t * 0.3, 2), { up: [0, 0, 1], uv: (u, v) => [Math.min(1, u / (w + t)), v / UV_TILE_MM] });
+  k.sweep(material, line, side ? roundRect(w, t, t * 0.3, 2) : roundRect(t, w, t * 0.3, 2), { up: side ?? [0, 0, 1], uv: (u, v) => [Math.min(1, u / (w + t)), v / UV_TILE_MM] });
 }
 // Small machine screw. Origin = where the head bears, +z = the way it comes out. kinds: cross (PH000), three-point (TRI0), hexagon post
 export function smallScrew({ drive, mm, headR = 0.85, headH = 0.38, threadR = 0.6, turn = 0, stripped = 0 }) {

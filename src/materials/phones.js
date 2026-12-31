@@ -2,8 +2,13 @@
 import { noise, fbm, scratches, fill, orm, normalTex, paint, tex, smooth, clamp01, rng } from './tex.js';
 import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, paleplastic, metal, paper, foam, lumps, hazy } from './surfaces.js';
 import { names } from '../data/names.js';
-import { boardData, portBoard, portPiece, TINY_SIZE } from '../models/phones/board-data.js';
+import { boardData, portBoard, portPiece, sideBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as ledge40pro } from '../models/phones/specs/ledge40pro.js';
+import { spec as ledge30ultra } from '../models/phones/specs/ledge30ultra.js';
+import { spec as ledge30pro } from '../models/phones/specs/ledge30pro.js';
+import { spec as ledge20pro } from '../models/phones/specs/ledge20pro.js';
+import { spec as ledgeplus } from '../models/phones/specs/ledgeplus.js';
 import { spec as smallgrain17ultra } from '../models/phones/specs/smallgrain17ultra.js';
 import { spec as smallgrain17 } from '../models/phones/specs/smallgrain17.js';
 import { spec as smallgrain15ultra } from '../models/phones/specs/smallgrain15ultra.js';
@@ -269,10 +274,11 @@ const model = (P, { mark, wall, cell, shiny, hide, two }) => {
     ...(P.camera.mini && { [`${id}_mini`]: () => mini(P.camera.mini) }),
     ...(P.inside.portFlex.board && { [`${id}_port_front`]: () => board(portBoard(P), 'front'), ...(P.inside.portFlex.board.faces.inner && { [`${id}_port_inner`]: () => board(portBoard(P), 'inner') }) }),
     ...(P.inside.portFlex.piece && { [`${id}_port2_front`]: () => board(portPiece(P), 'front') }),
+    ...(P.inside.side && { [`${id}_side_front`]: () => board(sideBoard(P), 'front') }),
     [`${id}_board_front`]: () => board(P, 'front'), [`${id}_board_inner`]: () => board(P, 'inner'), ...(P.board.stack && { [`${id}_board_radio`]: () => board(P, 'radio'), [`${id}_board_under`]: () => board(P, 'under') }),
   };
 };
-const mango = names.companies.mango, samwich = names.companies.samwich, askalot = names.companies.askalot, smallgrain = names.companies.smallgrain;
+const mango = names.companies.mango, samwich = names.companies.samwich, askalot = names.companies.askalot, smallgrain = names.companies.smallgrain, motormoth = names.companies.motormoth;
 export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, in library.js
   const mangoBack = (dev, rating) => (c, w, h) => {
     c.save(); c.translate(w / 2, h / 2); drawMango(c, '#f00'); c.restore(); c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `500 1.75px ${FONT}`; c.fillText(mango.madeIn, w / 2, h - 15.4, 50); c.font = `400 1.45px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 12.7, 50);
@@ -292,12 +298,47 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
     const dev = smallgrain.devices.smallgrain17ultra; smallgrainBack(dev, '20 V 4.5 A', [-26.6, -54.4])(c, w, h);
     c.save(); c.translate(w / 2 - 29.3, h / 2 - 71); c.rotate(-Math.PI / 2); c.fillStyle = '#f00'; c.textAlign = 'center'; c.font = `italic 600 2.7px ${FONT}`; c.fillText(dev.name.split(' ').at(-1), 0, 0.6, 5.8); c.restore();
   };
+  const motormothBack = (dev, rating, y = -18, size = 1) => (c, w, h) => { // a moth in a thin ring; y = how far below the middle of the back
+    c.save(); c.translate(w / 2, h / 2 + y); c.scale(size, size); c.strokeStyle = c.fillStyle = '#f00'; c.lineWidth = 0.35; c.beginPath(); c.arc(0, 0, 6.9, 0, 7); c.stroke();
+    for (const s of [-1, 1]) {
+      c.beginPath(); c.moveTo(s * 0.5, -0.9); c.bezierCurveTo(s * 1.8, -3.2, s * 4, -4, s * 5.3, -3.4); c.bezierCurveTo(s * 5.4, -1.6, s * 4.3, 0.1, s * 2.6, 0.5); c.lineTo(s * 0.6, 0.3); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(s * 0.6, 0.8); c.lineTo(s * 2.8, 1); c.bezierCurveTo(s * 3.9, 2, s * 3.3, 3.7, s * 2.2, 4.1); c.bezierCurveTo(s * 1.4, 3.2, s * 0.9, 2.2, s * 0.6, 0.8); c.closePath(); c.fill();
+      c.lineWidth = 0.28; c.beginPath(); c.moveTo(s * 0.15, -1.8); c.quadraticCurveTo(s * 0.3, -3.6, s * 1.4, -4.4); c.stroke();
+    }
+    c.beginPath(); c.ellipse(0, 0.5, 0.42, 2.5, 0, 0, 7); c.fill(); c.restore();
+    c.fillStyle = '#0f0'; c.textAlign = 'center'; c.font = `400 1.35px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 11, 46); c.fillText(motormoth.madeIn, w / 2, h - 8.8, 46);
+  };
+  const ledgeplusBack = (c, w, h) => { // two small lines run upwards beside the cameras; a pinhole for the microphone
+    motormothBack(motormoth.devices.ledgeplus, '9 V 2 A')(c, w, h);
+    c.save(); c.translate(w / 2 - 8.3, h / 2 - 51); c.rotate(-Math.PI / 2); c.textAlign = 'left'; c.fillStyle = '#0f0'; c.font = `400 2.6px ${FONT}`; c.fillText('108MP', 0, 0, 9); c.font = `400 1.1px ${FONT}`; c.fillText('13-81 mm', 9.8, -1.05, 6); c.fillText('STEADY x2', 9.8, 0, 6); c.restore();
+  };
   const samwichBack = (dev, rating) => (c, w, h) => { // company word low on the back, fine print under it
     c.textAlign = 'center'; c.fillStyle = '#f00'; c.font = `800 4.3px ${FONT}`; c.letterSpacing = '0.35px'; c.fillText(samwich.name.toUpperCase(), w / 2, h * 0.805, 30); c.letterSpacing = '0px';
     c.fillStyle = '#0f0'; c.font = `400 1.35px ${FONT}`; c.fillText(`${dev.short}   Model ${dev.modelNumber}   Rated ${rating}`, w / 2, h - 9.4, 46); c.fillText(samwich.madeIn, w / 2, h - 7.2, 46);
   };
   return {
     ...SHARED,
+    ...model(ledge40pro, {
+      mark: motormothBack(motormoth.devices.ledge40pro, '20 V 6.25 A', 0, 0.9), cell: { brand: motormoth.name, model: 'MB-40P', volts: 3.89, limit: 4.48, mah: 4600, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: motormoth.name, sky: ['#071a2e', '#1d5a86', '#9fd0e6'], folds: [[0.44, 0.52, 0.4, 0.56, '#e8f3f8', '#3a86b4', 'rgba(255,255,255,.8)'], [0.64, 0.58, 0.72, 0.5, '#f0a27a', '#7a2a4a', 'rgba(255,225,205,.7)'], [0.84, 0.76, 0.8, 0.9, '#2a6a9a', '#04101e', 'rgba(170,220,250,.6)']] }),
+    }),
+    ...model(ledge30ultra, {
+      mark: motormothBack(motormoth.devices.ledge30ultra, '20 V 6.25 A', -2, 0.8), cell: { brand: motormoth.name, model: 'MB-30U', volts: 3.89, limit: 4.48, mah: 4610 },
+      wall: (c, w, h) => lock(c, w, h, { brand: motormoth.name, sky: ['#0b0b10', '#2a1c3a', '#c2542e'], folds: [[0.46, 0.34, 0.6, 0.24, '#ffb25a', '#6a1a2c', 'rgba(255,230,190,.8)'], [0.7, 0.5, 0.76, 0.44, '#8a4ad8', '#160a2c', 'rgba(225,205,255,.6)'], [0.88, 0.72, 0.94, 0.7, '#d83a5a', '#0c0614', 'rgba(255,200,205,.5)']] }),
+    }),
+    ...model(ledge30pro, {
+      mark: motormothBack(motormoth.devices.ledge30pro, '10 V 6.8 A', -16, 0.9), cell: { brand: motormoth.name, model: 'MB-30P', volts: 3.87, limit: 4.45, mah: 4800, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: motormoth.name, sky: ['#081a24', '#0f4a5c', '#e8b04a'], folds: [[0.48, 0.26, 0.66, 0.32, '#58d6c8', '#0a2a4a', 'rgba(210,255,245,.8)'], [0.7, 0.46, 0.86, 0.5, '#ff8a4a', '#3a0f2c', 'rgba(255,225,190,.7)'], [0.88, 0.68, 0.98, 0.7, '#2f7ad0', '#050a1a', 'rgba(180,215,255,.5)']] }),
+    }),
+    ...model(ledge20pro, {
+      shiny: true, two: { from: -1, dark: 1, ink: 0, badge: () => {} }, mark: motormothBack(motormoth.devices.ledge20pro, '9 V 3 A', -14.4, 0.9), // second material: the leather back
+      cell: { brand: motormoth.name, model: 'MB-20P', volts: 3.89, limit: 4.48, mah: 4500, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: motormoth.name, sky: ['#05060f', '#141a4a', '#1c6fd6'], folds: [[0.5, 0.2, 0.62, 0.3, '#48c2ff', '#2a1a8c', 'rgba(200,240,255,.8)'], [0.72, 0.42, 0.8, 0.46, '#ff5fb0', '#1a0a3c', 'rgba(255,210,240,.7)'], [0.86, 0.7, 0.96, 0.66, '#2a48e0', '#04050f', 'rgba(170,200,255,.5)']] }),
+    }),
+    ...model(ledgeplus, {
+      mark: ledgeplusBack, cell: { brand: motormoth.name, model: 'MB-01P', volts: 3.87, limit: 4.45, mah: 5000, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: motormoth.name, left: 84, sky: ['#0a1022', '#1d2f5e', '#d8566a'], folds: [[0.44, 0.3, 0.7, 0.36, '#ff9f6b', '#5a1236', 'rgba(255,220,190,.8)'], [0.74, 0.5, 0.92, 0.56, '#3f63d8', '#070a1c', 'rgba(190,210,255,.6)']] }),
+    }),
     ...model(smallgrain17ultra, {
       mark: seventeen, cell: { brand: smallgrain.name, model: 'GB-17U', volts: 3.81, limit: 4.55, mah: 6000 },
       two: { from: 999, ink: 0.15, badge: (c, w, h) => { // green version: pale mineral specks in the paint
