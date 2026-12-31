@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as smallgrain14 } from '../models/phones/specs/smallgrain14.js';
 import { spec as smallgrain13pro } from '../models/phones/specs/smallgrain13pro.js';
 import { spec as smallgrain13 } from '../models/phones/specs/smallgrain13.js';
 import { spec as smallgrain12pro } from '../models/phones/specs/smallgrain12pro.js';
@@ -237,7 +238,7 @@ const SHARED = {
   tape_mint: () => paleplastic([0.36, 0.72, 0.4], 0.5, 0.4), pcb_blue: () => deepplastic([0.012, 0.075, 0.12], 0.5), cable_blue: () => paleplastic([0.02, 0.2, 0.42], 0.45, 0.4), phone_copper: () => ({ ...metal([0.78, 0.43, 0.3], 0.42), ...T32 }), aerial_print: () => ({ ...metal([0.56, 0.52, 0.44], 0.52), metallic: 0.55 }), speaker_plate: () => metal([0.82, 0.82, 0.8], 0.36), paper_blue: () => paper([0.5, 0.6, 0.76], 0.7, 0.5),
   switch_orange: () => paleplastic([0.85, 0.2, 0.02], 0.6), camera_steel: () => ({ ...metal([0.6, 0.57, 0.53], 0.4), ...T32 }),
   alu_inner: innerAlu, phone_plate: () => ({ ...innerAlu(), baseColor: [0.9, 0.9, 0.9, 1] }), cover_steel: () => ({ ...metal([0.035, 0.035, 0.038], 0.62), metallic: 0.5 }), display_steel: () => metal([0.2, 0.2, 0.21], 0.5),
-  glue_dots_slate: () => dotted([84, 88, 104], [26, 26, 30]), glue_dots_copper: () => dotted([226, 178, 128], [160, 116, 66], 0.35), glue_dots_black: () => dotted([44, 44, 47], [18, 18, 19]),
+  glue_dots_slate: () => dotted([84, 88, 104], [26, 26, 30]), glue_dots_copper: () => dotted([226, 178, 128], [160, 116, 66], 0.35), glue_dots_black: () => dotted([44, 44, 47], [18, 18, 19]), glue_dots_grey: () => dotted([92, 92, 94], [48, 48, 51]), glue_dots_amber: () => dotted([200, 122, 34], [120, 68, 18]), steel_dots: () => ({ ...dotted([168, 168, 166], [212, 212, 210], 1), uvScale: [16, 16] }),
   foil_slate: () => ({ ...paper([0.2, 0.215, 0.27], 0.5, 0.6), metallic: 0.35 }), graphite_sheet: () => ({ ...paper([0.05, 0.05, 0.054], 0.55, 0.6), metallic: 0.35 }), stiffener_steel: () => metal([0.55, 0.55, 0.54], 0.44), sticker_black: () => paper([0.014, 0.014, 0.015], 0.75, 0.6),
   battery_black: () => ({ ...deepplastic([0.022, 0.022, 0.024], 0.5, 2), normalMap: normalTex(new Float32Array(512 * 512).map((_, i) => wear().blot[i] * 7 + wear().fine[i] * 0.1), 512, 512, 0.5), normalScale: 0.6 }),
   strip_white: () => paper([0.72, 0.72, 0.7], 0.6, 0.5), flex_black: () => ({ baseColor: [1, 1, 1, 1], metallic: 0, roughness: 1, ...cableMaps(), normalScale: 0.6 }), inductor_plain: () => paleplastic([0.085, 0.085, 0.09], 0.78),
@@ -275,6 +276,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(smallgrain14, {
+      mark: smallgrainBack(smallgrain.devices.smallgrain14, '20 V 4.5 A'), cell: { brand: smallgrain.name, model: 'GB-14A', volts: 3.87, limit: 4.5, mah: 4610 },
+      wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 81, sky: ['#0f1a2c', '#3f6f9c', '#e6c7a4'], folds: [[0.24, 0.4, 0.52, 0.64, '#f1d9b8', '#6d8fb0', 'rgba(255,255,255,.24)'], [0.62, 0.52, 0.88, 0.74, '#5c86ad', '#16233a', 'rgba(255,255,255,.16)']] }),
+    }),
     ...model(smallgrain13pro, {
       shiny: true, mark: smallgrainBack(smallgrain.devices.smallgrain13pro, '20 V 6 A'), cell: { brand: smallgrain.name, model: 'GB-13P', volts: 3.89, limit: 4.48, mah: 4820 },
       wall: (c, w, h) => lock(c, w, h, { brand: smallgrain.name, left: 73, sky: ['#141418', '#5a4a3c', '#d9c3a3'], folds: [[0.16, 0.42, 0.46, 0.68, '#efe0c8', '#8a6c50', 'rgba(255,255,255,.22)'], [0.66, 0.46, 0.92, 0.72, '#a98a68', '#231d1a', 'rgba(255,255,255,.16)']] }),

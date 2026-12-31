@@ -310,7 +310,7 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
         .cap(round(r * 0.59, 96), [], -1, true, unitUV(2 * r, 2 * r)).cap(round(r, 96), [], -high - rise - 1.3, false, unitUV(2 * r, 2 * r)).part(`lens_${l.name}_barrel`, 'display_border', pose));
       barrels.push(dome(r * 0.59 - 0.02, -1, -0.75, 0.35, 64).part(`lens_${l.name}_element`, 'lens_glass', pose));
     }
-    if (C.strokes && q > 0.2) { const m = new Mesh(); for (const [x, y, w, h] of C.strokes) m.slab(move(roundRect(w, h, 0.04, 2), x, y), -0.01, 0.008, 0.002, { seg: 1, uv: tile }); own.push(m.part('plateau_letters', C.strokesMaterial ?? 'lens_ring_dark', place(0, 0))); } // letters printed straight on the island, stroke by stroke
+    if (C.strokes && q > 0.2) { const m = new Mesh(); for (const [x, y, w, h] of C.strokes) m.slab(move(roundRect(w, h, 0.04, 2), x, y), (C.strokesZ ?? 0) - 0.01, (C.strokesZ ?? 0) + 0.008, 0.002, { seg: 1, uv: tile }); own.push(m.part('plateau_letters', C.strokesMaterial ?? 'lens_ring_dark', place(0, 0))); } // letters printed straight on the island, stroke by stroke
     if (C.print) { const [x, y, w, h, label, up, z = 0] = C.print, m = new Mesh().slab(roundRect(w, h, 0.2, 2), z - 0.01, z + 0.006, 0.002, { seg: 1, uv: printUV(label, w, h) });
       if (up) for (const q of [m.p, m.n]) for (let j = 0; j < q.length; j += 3) [q[j], q[j + 1]] = [-q[j + 1], q[j]]; // up: the line of print runs upwards
       own.push(Object.assign(m.part('plateau_print', atlasOf(label), place(x, y)), { tint: '#5a5a5a' })); } // dark, so only the letters show on the black glass
