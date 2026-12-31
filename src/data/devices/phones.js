@@ -65,7 +65,7 @@ function sheet({ spec: P, colours, price, ...rest }) {
     ...Object.values(group).map((g) => ({ id: g.id, drive: g.drive, mm: Math.max(...g.lengths), lengths: g.lengths, count: g.lengths.length, holds: g.part, hiddenUnder: g.back ? 'screen' : g.part.endsWith('cover') ? lid : P.inside.covers.some((c) => c.slot === 'board_cover') && ['board', 'rear_camera'].includes(g.part) ? 'board_cover' : lid }))];
   const weights = Object.entries(WEIGHTS).filter(([k]) => !(k === 'worn_buttons' && !slots.includes('buttons_right'))), total = weights.reduce((s, [, w]) => s + w, 0);
   return {
-    ...rest, price, tier: 3, opens: P.opens ?? 'front', sizeMm: { w: P.size.w, h: P.size.h, d: P.size.d },
+    ...rest, price, tier: 3, spec: P, opens: P.opens ?? 'front', sizeMm: { w: P.size.w, h: P.size.h, d: P.size.d },
     memory: { storageGB: P.variants[0].gb, ramGB: P.variants[0].ram.gb },
     buttons: P.sides.buttons.map((b) => b.name.replace('button_', '').replace('_', ' ')),
     variants: [...Object.entries(colours).map(([id, label]) => ({ id, kind: 'colour', label, hex: P.colours[id].back })),
