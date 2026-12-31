@@ -98,7 +98,7 @@ async function sell(id, seed) {
   await sleep(600);
   const before = await page.evaluate(() => globalThis.game.state.money);
   await page.click('.phone [data-do=close]');
-  for (let i = 0; i < 40; i++) await page.evaluate(() => { const g = globalThis.game; g.clock.advance(30); if (g.clock.isExhausted) g.clock.passNight(); });
+  for (let i = 0; i < 9; i++) await page.evaluate(() => globalThis.game.clock.advance(30)); // a buyer comes within 4 game hours
   await openEbuy(); // the market catches up when the phone comes out
   await sleep(600);
   const after = await page.evaluate((id) => ({ money: globalThis.game.state.money, left: !!globalThis.game.state.repair.devices[id], listing: globalThis.game.state.market.mine[0] }), id);

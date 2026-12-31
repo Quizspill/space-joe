@@ -171,7 +171,7 @@ async function shoot(s, key, { item, condition }, n) {
   const inHand = name === 'hand', lying = item.kind === 'part' || (item.kind === 'phone' && n === 2) ? true : item.kind === 'speaker' ? n === 3 && random() < 0.5 : item.key === 'multimeter' || item.key === 'screwdriverSet';
   const long = item.key === 'deskLamp' || item.key === 'screwdriverSet'; // shown side-on, long way across the picture
   thing.rotation.set(lying ? -Math.PI / 2 : 0, 0, 0, 'YXZ'); // tipped over first, then turned on the spot
-  thing.rotation.y = (long && !lying && size.z > size.x ? Math.PI / 2 : 0) + (long && lying ? Math.PI / 2 : 0) + (random() - 0.5) * 0.3 + [0, 0.6, -0.8, Math.PI, 1.5][n % 5]; // 0 = the front
+  thing.rotation.y = (long && !lying && size.z > size.x ? Math.PI / 2 : 0) + (long && lying ? Math.PI / 2 : 0) + (random() - 0.5) * 0.3 + (item.kind === 'phone' && n === 1 ? Math.PI - 0.5 : [0, 0.6, -0.8, Math.PI, 1.5][n % 5]); // 0 = the front
   thing.position.set(0, 0, 0);
   thing.updateMatrixWorld(true);
   const at = set.spot.clone().add(new THREE.Vector3((random() - 0.5) * 0.03, inHand ? 0.16 : 0, (random() - 0.5) * 0.03));
@@ -206,7 +206,7 @@ async function shoot(s, key, { item, condition }, n) {
   s.fill.position.set(-s.key.position.x, aim.y + 0.5, aim.z + 0.6);
   s.fill.color.set(set.light);
   // black things get more exposure and a light from behind, so their edges read
-  const dark = item.kind === 'speaker' && (item.colour ?? 'coal') === 'coal';
+  const dark = item.kind !== 'thing' && ['coal', 'black', 'midnight'].includes(item.colour ?? 'coal');
   s.rim.position.set(aim.x - towards.x * 0.4, aim.y + 0.35, aim.z - towards.z * 0.4);
   s.rim.intensity = dark ? 0.5 : 0;
   s.renderer.toneMappingExposure = (0.85 + random() * 0.3) * set.exposure * (dark ? 1.25 : 1);

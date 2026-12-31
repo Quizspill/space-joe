@@ -30,3 +30,17 @@ Full screen from page open until the 3D world is ready, then it fades into the t
 
 ## Found outside my files
 Clicking New game before the 3D world has loaded stops the picture (`world.js`, `placeCamera`, room undefined).
+
+## Live game hookup (Dec 31)
+
+The two market apps now work with the repair game.
+
+- **Buy:** a broken or working phone or speaker becomes a real thing on the table. If the table is full it is kept, and "Put on the table" gets it out (Marketplace, your profile).
+- **Parts:** phone parts are sold on both apps. Fitting one on your own phone uses it up. The neighbour's parts stay free. If a phone of yours needs a part, one is always on e-Buy.
+- **Sell:** your own phones and speakers, Joe's old speaker included, can be listed. A repaired one is worth the working price. It leaves the table while listed and is gone when sold.
+- **Check:** `node tools/playthrough.mjs --market` bought a Pulse 15 with a cracked screen ($40) and its screen, repaired it, and sold it for $250. Money went from $151 to $376. The test gives Joe $200 first and sets that one listing's price and fault.
+- **Photos:** `stage-4-ui/live-photos.jpg`.
+
+Choices I made (change on request): 5 things fit on the table and shelf at once. Parts are sold for phones only; speakers still take parts from a donor speaker. A working thing is valued at the middle of its working price.
+
+Not checked: nothing was tried on the Dell. Speakers bought on the market were not repaired in the browser (the data test covers phones only). Listings are still stand-ins.

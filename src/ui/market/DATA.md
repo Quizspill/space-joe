@@ -22,7 +22,8 @@ Saved in `game.state.market`:
 Bought items go to `game.state.hooks.inventory`: `{ id, kind, sheet?, colour?, key?, name, title, category, condition, paid, from, day, value, listed }`.
 Pictures are not part of the game save: `photos.js` renders them from the item's 3D model (`takePhoto(key, { item, condition }, n)`), 2 to 5
 per listing, the same every time, in the places of `photo-sets.js`, and keeps them in their own IndexedDB store. Screens put `photo(x)` or `gallery(market, listing)` (parts.js); the
-phone fills them in. A new kind of item (phones) needs its model added to `itemModel` in `photos.js`.
+phone fills them in. `item.kind` is `speaker`, `phone` (with `faults`), `part` (with `sheet`, `slot`) or `thing`.
+A bought or own phone or speaker is a device in `state.repair.devices` (`item.dev`); `place(itemId)` puts it on the table or away (`stored`).
 
 FUTURE HOOKS in `data.js`: the local pick-up meeting, delivery days on e-Buy, packing and the FedUp Express depot.
 The save check keeps `state.market` as it is (unknown keys are kept); the screens escape every text they show.

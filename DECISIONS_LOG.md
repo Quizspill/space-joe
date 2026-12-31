@@ -113,3 +113,5 @@ Both hold the screen's 60 fps cap up to 16 phones; under heavy load three.js is 
 - 2026-12-31 (phones): Pulse 18 Nectar and Jumbo: the parts under the battery tray follow the Pulse 17 Nectar, because no repair guide for them existed yet. Claude's call, change on request.
 - 2026-12-31 (phones): Pulse 13 family: the steel cover over the rear cameras is its own part, and a plug can only be pulled once the cover lying on it is off. On Pulse 13 and 13 Bite the SIM reader is a separate screwed part with its own cable, so swapping it needs no hot air. Why: the real ones are built like that. Claude's call, change on request.
 - 2026-12-31 (phones): on Pulse 12 and older Mango phones the ear speaker is screwed to the back of the screen, so a new screen needs the old ear speaker moved over. Why: the real ones are built like that. Claude's call, change on request.
+
+- 2026-12-31: Market hookup: 5 things on table and shelf at once, phone parts only for Joe's own phones are paid, working value = middle of the working price. Claude's call, change on request.
