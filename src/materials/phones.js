@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as milkyway25plus } from '../models/phones/specs/milkyway25plus.js';
 import { spec as milkyway25 } from '../models/phones/specs/milkyway25.js';
 import { spec as milkyway24ultra } from '../models/phones/specs/milkyway24ultra.js';
 import { spec as milkyway24plus } from '../models/phones/specs/milkyway24plus.js';
@@ -226,6 +227,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(milkyway25plus, {
+      mark: samwichBack(samwich.devices.milkyway25plus, '10 V 4.5 A'), cell: { brand: samwich.name, model: 'SB-25B', volts: 3.88, limit: 4.47, mah: 4900, light: true },
+      wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#0f1f2a', '#3c8a96', '#d5f0e6'], flowers: { seed: 59, colours: [['#c9ece0', '#4f9f92'], ['#eef6ea', '#a8c7a0'], ['#8fd0d8', '#2f6f86']] } }),
+    }),
     ...model(milkyway25, {
       mark: samwichBack(samwich.devices.milkyway25, '9 V 2.77 A'), cell: { brand: samwich.name, model: 'SB-25A', volts: 3.9, limit: 4.5, mah: 4000, light: true },
       wall: (c, w, h) => lock(c, w, h, { brand: samwich.name, sky: ['#10182e', '#3f6aa8', '#cfe6f4'], flowers: { seed: 53, colours: [['#bfe0f5', '#5a94c8'], ['#e9f3f2', '#9fc4c0'], ['#8fb4f0', '#3a56a8']] } }),

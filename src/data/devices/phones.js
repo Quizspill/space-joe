@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as milkyway25plus } from '../../models/phones/specs/milkyway25plus.js';
 import { spec as milkyway25 } from '../../models/phones/specs/milkyway25.js';
 import { spec as milkyway24ultra } from '../../models/phones/specs/milkyway24ultra.js';
 import { spec as milkyway24plus } from '../../models/phones/specs/milkyway24plus.js';
@@ -117,6 +118,15 @@ function sheet({ spec: P, colours, price, ...rest }) {
 }
 
 export const phones = [
+  sheet({
+    id: 'phn_samwich_milkyway25plus', company: 'samwich', model: 'milkyway25plus', spec: milkyway25plus, year: 2025, weightG: 190, chargePort: 'USB-C', waterproof: 'IP68',
+    price: { new: 999, usedWorking: [440, 620], broken: [120, 240] }, chip: 'QUORK SD8E', screen: { inches: 6.7, px: [1440, 3120], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide', '10 MP tele 3x'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 4900, volts: 3.88, fullVolts: 4.47, connection: 'ribbon', heldBy: 'a wrap with pull tabs' },
+    colours: { navy: 'Navy', silver: 'Silver shadow', ice: 'Icy blue', mint: 'Mint', rose: 'Pink gold', coral: 'Coral red', blueblack: 'Blue black' },
+    look: 'The bigger sister of the Milkyway 25: the same flat, thin body and the same three bare lenses with wide flat black rings. Inside, the black heat sheet reaches far down over the lower cover, and a small aerial for very fast radio stands at the side opposite the cameras. The main board has two screw rings at its upper edge, a long tongue beside the front camera and an ear at the side; its back carries one big stepped shield, its screen side one shield over nearly everything with both big camera plugs beside it.',
+    unverified: { 'screws.port': 'Drawn shorter than the real ones because they end in the middle plate.', vibration_motor: 'No source shows it; put in a free spot beside the port board.', board: 'Both outer faces are measured; what lies under the shields and between the two boards is laid out by us with the same kinds of chips as the Milkyway 25, because no source shows this board opened.', wave_right: 'The steel bracket that holds this aerial in the real phone is left out.', buttons_right: 'The real side keys touch the board with springs; ours has a small plug.', cables: 'Where the hidden parts of the charging and screen cables run is our reading.', 'camera height': 'How far the lenses stand out is judged from pictures.', colours: 'Colour shades are judged from descriptions and pictures.', price: 'START VALUE.' },
+    sources: { specs: ['S305', 'S306'], colours: ['S301'], battery: ['S307'], board: ['S308', 'S309'], portBoard: ['S310'], outside: ['S305'] },
+  }),
   sheet({
     id: 'phn_samwich_milkyway25', company: 'samwich', model: 'milkyway25', spec: milkyway25, year: 2025, weightG: 162, chargePort: 'USB-C', waterproof: 'IP68',
     price: { new: 799, usedWorking: [360, 500], broken: [100, 200] }, chip: 'QUORK SD8E', screen: { inches: 6.2, px: [1080, 2340], hz: 120, kind: 'OLED' }, cameras: { rear: ['50 MP main', '12 MP ultrawide', '10 MP tele 3x'], front: '12 MP' },
