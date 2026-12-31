@@ -19,7 +19,7 @@ export const spec = {
   front: { ...base.front, active: 1.6, curve: 0.5, cut: { ...base.front.cut, y: 69.3 } },
   back: { material: 'phone_smallgrain13_back', curve: 1.2 }, screenMaterial: 'phone_smallgrain13_screen', batteryMaterial: 'phone_smallgrain13_battery', boardMaterial: 'phone_smallgrain13_board',
   camera: {
-    ...base.camera, x: -11.3, y: 52.8, w: 36.8, h: 36, r: 7,
+    ...base.camera, strokesMaterial: 'lens_ring', x: -11.3, y: 52.8, w: 36.8, h: 36, r: 7,
     pills: [[-10.9, 0, 0.3, 35, 0.14, 'lens_ring_dark', 0.02], [-20.1, -0.4, 17.8, 0.3, 0.14, 'lens_ring_dark', 0.025], [-3.6, -10.7, 7.4, 2.2, 1.1, 'flash_lens', 0.04]], strokes: LETTERS(0, 0, 1.15).map(([x, y, w, h]) => [y - 6, -6 - x, h, w]),
     lenses: [{ name: 'main', x: LX, y: 7, r: 7.6, rise: -0.5 }, { name: 'tele', x: SX, y: -7.8, r: 6, rise: -0.6 }, { name: 'ultrawide', x: WX, y: 7, r: 4.6, rise: -0.7 }],
   },
@@ -38,8 +38,8 @@ export const spec = {
     floor: [ // grey paste on the black floor, speckled foam strips around it, black pads under the cameras; dotted glue sheets with a pale edge under the battery
       ['sticker_black', box(-26.4, 52.6, -10.4, 68)], ['strip_white', box(-24.6, 39.4, -13.4, 50.4)], ['sticker_black', box(-23.6, 40.4, -14.4, 49.4), 0.03], ['graphite_sheet', [[-7, 33.6], [3.6, 33.6], [6, 36], [6, 43.6], [2.4, 44.6], [-1.6, 41], [-7, 40.6]]],
       ['foam_tape', [[-15.4, 28.6], [-13.8, 28.6], [-13.8, 36], [-10.6, 39], [-8.4, 41], [-8.4, 45.4], [-5.6, 48.2], [9, 48.2], [13.4, 45.6], [18, 45.4], [18, 35.6], [19.6, 35.6], [19.6, 47], [13.8, 47.2], [9.4, 49.8], [-6.4, 49.8], [-10, 46], [-10, 41.6], [-15.4, 36.8]].map((q) => [...q, 0.4])],
-      ['foam_tape', box(23, 28, 24.8, 36).map((q) => [...q, 0.4])], ['strip_white', box(21.6, 38.6, 28.6, 45.6)], ['graphite_sheet', box(-25, -46.6, 26, 19.4)], ['strip_white', [[-23.6, -28.6], [-12.8, -28.6], [-12.8, 8.8], [-18, 18.8], [-23.6, 18.8]], 0.03], ['sticker_black', [[-22.6, -27.6], [-13.8, -27.6], [-13.8, 8.6], [-18.6, 17.8], [-22.6, 17.8]], 0.05],
-      ['strip_white', [[9.2, -28.6], [22, -28.6], [22, 18.8], [15, 18.8], [9.2, 9.8]], 0.03], ['sticker_black', [[10.2, -27.6], [21, -27.6], [21, 17.8], [15.6, 17.8], [10.2, 9.4]], 0.05], ['sticker_black', [[-24, -45.6], [-7.6, -45.6], [-7.6, -39.6], [-13.6, -30.2], [-24, -30.2]], 0.03], ['sticker_black', [[21.6, -45.6], [25.2, -45.6], [25.2, -30.2], [12, -30.2]], 0.03],
+      ['foam_tape', box(23, 28, 24.8, 36).map((q) => [...q, 0.4])], ['strip_white', box(21.6, 38.6, 28.6, 45.6)], ['graphite_sheet', box(-25, -46.6, 26, 19.4)], ['strip_white', [[-23.6, -28.6], [-12.8, -28.6], [-12.8, 8.8], [-18, 18.8], [-23.6, 18.8]], 0.03], ['glue_dots_black', [[-22.6, -27.6], [-13.8, -27.6], [-13.8, 8.6], [-18.6, 17.8], [-22.6, 17.8]], 0.05],
+      ['strip_white', [[9.2, -28.6], [22, -28.6], [22, 18.8], [15, 18.8], [9.2, 9.8]], 0.03], ['glue_dots_black', [[10.2, -27.6], [21, -27.6], [21, 17.8], [15.6, 17.8], [10.2, 9.4]], 0.05], ['sticker_black', [[-24, -45.6], [-7.6, -45.6], [-7.6, -39.6], [-13.6, -30.2], [-24, -30.2]], 0.03], ['sticker_black', [[21.6, -45.6], [25.2, -45.6], [25.2, -30.2], [12, -30.2]], 0.03],
     ],
     coil: {
       x: 0.4, y: -6, r: 25.6, bracket: { // cover of the board: black plastic with a perforated steel plate; it carries the lamp, a colour sensor and the coil sheet
