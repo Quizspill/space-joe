@@ -155,16 +155,18 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
     const o = roundPoly(b.outline, 1.8, 5), [z0, z1] = b.z;
     k.as('body', () => { k.m(material).slab(o, z0, z1 - 0.25, 0.15, { seg: 2 }).slab(offset(o, -0.7), z1 - 0.3, z1 - 0.1, 0.06, { seg: 1 }); });
     k.as('lid', () => k.m('stiffener_steel').slab(offset(o, -1.5), z1 - 0.12, z1, 0.04, { seg: 1 }));
-    k.as('ears', () => { for (const s of IN.screws.filter((v) => v.part === b.slot)) k.m('stiffener_steel').slab(move(circle(1.35, 20), s.x, s.y), s.z - 0.3, s.z, 0.05, { seg: 1, holes: [move(circle(0.72, 14), s.x, s.y)] }); });
+    k.as('ears', () => { for (const s of IN.screws.filter((v) => v.part === b.slot).map((v) => (b.on === 'screen' ? { ...v, x: -v.x, z: -v.z } : v))) k.m('stiffener_steel').slab(move(circle(1.35, 20), s.x, s.y), s.z - 0.3, s.z, 0.05, { seg: 1, holes: [move(circle(0.72, 14), s.x, s.y)] }); });
   };
-  for (const b of IN.speakers) unit({ slot: b.slot }, (k) => {
+  const turned = (b) => ({ ...b, outline: b.outline.map(([x, ...r]) => [-x, ...r]).reverse(), z: [-b.z[1], -b.z[0]], mouth: [-b.mouth[0], ...b.mouth.slice(1)], vent: [-b.vent[0], b.vent[1]], contacts: b.contacts.map(([x, y]) => [-x, y]) });
+  for (const q of IN.speakers) unit({ slot: q.slot }, (k) => k.in([0, 0, 0], q.on === 'screen' ? { ry: 180 } : {}, () => { // on: 'screen' = screwed to the back of the screen, seen from behind
+    const b = q.on === 'screen' ? turned(q) : q;
     box(k, b);
     k.as('gasket', () => { const [x, y, w, h] = b.mouth; k.m('foam_tape').slab(move(roundRect(w, h, Math.min(0.6, h * 0.45), 4), x, y), b.z[0] + 0.6, b.z[1] - 0.6, 0.1, { seg: 1 }); });
     if (b.print) k.as('label', () => { const [x, y, w, h] = b.label; k.box(atlasOf(b.print), w, h, b.z[1] - 0.01, b.z[1] + 0.04, { cx: x, cy: y, e: 0.01, r: 0.4, uv: (u, v) => printUV(b.print, w, h)(u - x, v - y) }); });
     k.as('vent', () => { const [x, y] = b.vent; k.in([x, y, b.z[1]], {}, () => { k.m('speaker_mesh').slab(roundRect(5, 2.6, 0.8, 6), -0.02, 0.04, 0.01, { seg: 1 }); }); });
     k.as('contacts', () => { for (const [x, y] of b.contacts) k.in([x, y, b.z[0]], { ry: 180 }, () => finger(k, 0, { h: 0.35, L: 1.6 })); });
     if (has('blown_speaker') && b.slot === 'loudspeaker') k.as('burn', () => k.in([b.vent[0], b.vent[1], b.z[1] + 0.05], {}, () => soot(k, 2.6)));
-  });
+  }));
   unit({ slot: 'vibration_motor' }, (k) => {
     const m = IN.motor, [z0, z1] = m.z;
     k.in([m.x, m.y, 0], {}, () => {

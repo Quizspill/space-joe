@@ -132,9 +132,12 @@ export function buildShell(P, { q = 1, on = false, faults = new Set() } = {}) {
     const uv = unitUV(W - 2 * G, H - 2 * G), INK = GLASS_IN - 0.015, SHELF_UP = SHELF, lay = F.shelf + 0.05;
     const glass = new Mesh();
     glass.loft(edge, new Path(-0.05, GLASS_IN).arc('d', 0, GLASS_IN + 0.05, 3).line(0, gz).arc('z', -dome0, TOP, n(12, 4)), { uv });
-    glass.cap(offset(edge, -dome0), [], TOP, true, uv).cap(offset(edge, -0.05), [], GLASS_IN, false, uv);
+    const slit = E?.kind === 'slit' ? [move(slot(E.w, E.h, n(24, 6)), E.x ?? 0, E.y)] : []; // ear speaker slit cut through the glass, inside the notch
+    glass.cap(offset(edge, -dome0), slit, TOP, true, uv).cap(offset(edge, -0.05), slit, GLASS_IN, false, uv);
+    for (const s of slit) glass.loft(s, new Path(0, TOP).line(0, GLASS_IN));
     parts.push(glass.part('cover_glass', 'cover_glass', { origin: [0, 0, GLASS_IN] }));
 
+    for (const s of slit) parts.push(new Mesh().slab(offset(move(s, -(E.x ?? 0), -E.y), -0.02), 0, 0.2, 0.03).part('earpiece_mesh', 'speaker_mesh', { position: [E.x ?? 0, E.y, GLASS_IN + 0.1] }));
     const cut = move(slot(C.w, C.h, 24), C.x ?? 0, C.y);
     parts.push(new Mesh().slab(active, lay, INK - UNDER, 0.004, { holes: C.notch ? [] : [cut], uv: unitUV(W - 2 * A, H - 2 * A) })
       .part('display_panel', on ? P.screenMaterial : 'display_off', { origin: [0, 0, lay] }));

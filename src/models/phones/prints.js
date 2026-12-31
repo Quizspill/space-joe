@@ -35,6 +35,7 @@ export const PRINTS = [
   ['PIT-20N', 'MGA2002', 'L08KW631', '2627'], ['MSP-18N', 'L 8R', '2628'], ['MVB-18N', '0.18A'], ['MSP-18NJ', 'L 8R', '2628'], ['MVB-18NJ', '0.2A'],
   // Pulse 13 family
   ['MSP-13N', 'L 8R', '2136'], ['MVB-13N', '0.17A'], ['QUORK', 'SD60M', 'JE128GMW', '001'], ['RIMECO', 'LP4X 4GB', 'R4X-4266', '2130 KTB'], ['MSP-13', 'L 8R', '2136'], ['MVB-13', '0.17A'], ['MCM-12B', 'F1.6', '21360512'],
+  ['PIT-14', 'MGA1402', 'L05KW512', '2036'], ['QUORK', 'SD55M', 'JE036GMW', '001'], ['STASHA', 'NV-064G', 'S7F064T', '2034'], ['MSP-12', 'L 8R', '2037'], ['MVB-12', '0.17A'],
 ];
 function indexOf(print) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0;

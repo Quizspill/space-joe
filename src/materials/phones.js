@@ -15,6 +15,7 @@ import { spec as pulse17 } from '../models/phones/specs/pulse17.js';
 import { spec as pulse17slice } from '../models/phones/specs/pulse17slice.js';
 import { spec as pulse17peel } from '../models/phones/specs/pulse17peel.js';
 import { spec as pulse16nectarjumbo } from '../models/phones/specs/pulse16nectarjumbo.js';
+import { spec as pulse12 } from '../models/phones/specs/pulse12.js';
 import { spec as pulse13bite } from '../models/phones/specs/pulse13bite.js';
 import { spec as pulse13 } from '../models/phones/specs/pulse13.js';
 import { spec as pulse13nectar } from '../models/phones/specs/pulse13nectar.js';
@@ -251,6 +252,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
     ...model(pulse16nectarjumbo, {
       mark: mangoBack(mango.devices.pulse16nectarjumbo, '5 V 3 A'), cell: { brand: mango.name, model: 'MB-16NJ', volts: 3.88, limit: 4.5, mah: 4685, w: 44 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#120d0a', '#3b2a20', '#8a6a4e', '#cdb08c', '#f3e6d0'], folds: [[0.36, 0.56, 0.4, 0.5, 'rgba(176,138,102,.9)', '#33241a', 'rgba(255,226,180,.7)'], [0.6, 0.5, 0.68, 0.56, 'rgba(92,60,40,.92)', '#170d07', 'rgba(255,190,130,.6)'], [0.84, 0.92, 0.78, 0.84, 'rgba(24,14,10,.95)', '#060302', 'rgba(255,220,180,.45)']] }),
+    }),
+    ...model(pulse12, {
+      mark: mangoBack(mango.devices.pulse12, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-12A', volts: 3.83, limit: 4.4, mah: 2815, x: 13.6, w: 26 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, sky: ['#141735', '#3a3f8c', '#7f86dc', '#c3c0f4', '#f2eefc'], folds: [[0.4, 0.4, 0.52, 0.5, 'rgba(40,44,110,.9)', '#0a0c22', 'rgba(200,204,255,.9)'], [0.6, 0.66, 0.56, 0.62, 'rgba(126,134,220,.88)', '#2a2e72', 'rgba(238,234,255,.8)'], [0.84, 0.78, 0.88, 0.82, 'rgba(18,20,52,.95)', '#05060f', 'rgba(160,166,240,.6)']] }),
     }),
     ...model(pulse13bite, {
       mark: mangoBack(mango.devices.pulse13bite, '5 V 2.4 A'), cell: { brand: mango.name, model: 'MB-13B', volts: 3.84, limit: 4.45, mah: 2438, x: 9.8, w: 22.6 },

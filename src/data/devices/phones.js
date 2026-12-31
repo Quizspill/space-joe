@@ -16,6 +16,7 @@ import { spec as pulse17 } from '../../models/phones/specs/pulse17.js';
 import { spec as pulse17slice } from '../../models/phones/specs/pulse17slice.js';
 import { spec as pulse17peel } from '../../models/phones/specs/pulse17peel.js';
 import { spec as pulse16nectarjumbo } from '../../models/phones/specs/pulse16nectarjumbo.js';
+import { spec as pulse12 } from '../../models/phones/specs/pulse12.js';
 import { spec as pulse13bite } from '../../models/phones/specs/pulse13bite.js';
 import { spec as pulse13 } from '../../models/phones/specs/pulse13.js';
 import { spec as pulse13nectar } from '../../models/phones/specs/pulse13nectar.js';
@@ -86,7 +87,7 @@ function sheet({ spec: P, colours, price, ...rest }) {
     buttons: P.sides.buttons.map((b) => b.name.replace('button_', '').replace('_', ' ')),
     variants: [...Object.entries(colours).map(([id, label]) => ({ id, kind: 'colour', label, hex: P.colours[id].back })),
       ...P.variants.slice(1).map((v) => ({ id: v.id, kind: 'revision', label: `${v.gb} GB, ${v.ram.gb} GB RAM`, storageGB: v.gb, ramGB: v.ram.gb, priceTimes: v.priceTimes ?? 1, changes: 'Other storage or memory chip on the main board.' }))],
-    parts: slots.map((id) => { const [name, heldBy, connection, harvest, value] = (pane && METAL_BACK[id]) || (tray && id === 'battery' && ['Battery in its steel tray', 'screws', ...PART.battery.slice(2)]) || (id === 'sim_reader' && P.inside.simReader.own && ['SIM reader', 'screws', 'ribbon', ...PART.sim_reader.slice(3)]) || PART[id]; return { id, name, count: id === 'battery_strip' ? P.inside.battery.strips.length : 1, where: ['screen', 'back_glass', 'sim_tray', 'case'].includes(id) ? 'outside' : ['ram', 'storage', 'power_chip', 'charge_chip', 'radio_board'].includes(id) || (id === 'sim_reader' && !P.inside.simReader.own) ? 'on the main board' : 'inside', heldBy, connection, harvest, value: value.map((k) => Math.round(k * price.usedWorking[0] * 2) / 2) }; }),
+    parts: slots.map((id) => { const [name, heldBy, connection, harvest, value] = (pane && METAL_BACK[id]) || (tray && id === 'battery' && ['Battery in its steel tray', 'screws', ...PART.battery.slice(2)]) || (id === 'sim_reader' && P.inside.simReader.own && ['SIM reader', 'screws', 'ribbon', ...PART.sim_reader.slice(3)]) || (id === 'earpiece' && P.inside.speakers.some((s) => s.on === 'screen') && ['Ear speaker with light sensor, on the back of the screen', ...PART.earpiece.slice(1)]) || PART[id]; return { id, name, count: id === 'battery_strip' ? P.inside.battery.strips.length : 1, where: ['screen', 'back_glass', 'sim_tray', 'case'].includes(id) ? 'outside' : ['ram', 'storage', 'power_chip', 'charge_chip', 'radio_board'].includes(id) || (id === 'sim_reader' && !P.inside.simReader.own) ? 'on the main board' : 'inside', heldBy, connection, harvest, value: value.map((k) => Math.round(k * price.usedWorking[0] * 2) / 2) }; }),
     screws,
     faults: weights.map(([type, w]) => ({ type, tier: FIX[type][0], weight: w * 100 / total, fix: HOW[type] ?? `Fit a good ${(pane && type === 'cracked_lens' ? METAL_BACK.case : PART[FIX[type][1]])[0].toLowerCase()}.` })),
   };
@@ -234,6 +235,15 @@ export const phones = [
     look: 'The Pulse 16 Nectar grown by 6 mm in width and 13 mm in height: the same very thin black edges, flat matte metal sides, quiet matte glass back and square island with three big ringed lenses. The touch key for the camera sits low on the right side. Inside, the battery is a black pouch here instead of a metal can, with a taller foot that reaches up to the same narrow main board.',
     unverified: { 'screws.board': 'The real ones are hexagon standoffs of 3.4 to 4.5 mm; ours are cross screws of 2.9 mm.', 'screws.loudspeaker': 'One of the real ones is a 4.1 mm hexagon standoff; ours is a 2.9 mm cross screw.', 'screws.earpiece': 'The real one has a sixth screw.', positions: 'Same places as in the smaller phone, moved with the edges.', price: 'START VALUE.' },
     sources: { specs: ['S93'], opening: ['S94'], battery: ['S95'], board: ['S96'], cameras: ['S97'], speakers: ['S95', 'S96'], motor: ['S95'] },
+  }),
+  sheet({
+    id: 'phn_mango_pulse12', company: 'mango', model: 'pulse12', spec: pulse12,  year: 2020, weightG: 164, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',
+    price: { new: 799, usedWorking: [115, 180], broken: [30, 75] }, chip: 'PIT-14', screen: { inches: 6.1, px: [1170, 2532], hz: 60, kind: 'OLED' }, cameras: { rear: ['12 MP main', '12 MP ultrawide'], front: '12 MP' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 2815, volts: 3.83, fullVolts: 4.4, connection: 'ribbon', heldBy: 'four pull strips' },
+    colours: { black: 'Black', white: 'White', red: 'Red', green: 'Green', blue: 'Blue', purple: 'Purple' },
+    look: 'Flat matte metal sides with crisp edges and a glossy glass back in the same colour. A wide black notch at the top of the screen with the ear speaker slit in its middle and the front camera beside it. A raised square island in the top left corner with two ringed lenses one above the other. A silent switch and two volume buttons on the left with the SIM tray low below them, the power button on the right, the old narrow port at the bottom. It opens from the front.',
+    unverified: { 'screws.board': 'No source gave their length.', 'screws.sim_reader': 'The real one also has a 2.8 mm hexagon standoff and a small cover over its plug.', 'screws.vibration_motor': 'Two of the real ones are hexagon standoffs.', 'battery.fullVolts': 'Usual value for this kind of cell.', price: 'START VALUE.' },
+    sources: { specs: ['S163'], opening: ['S164'], battery: ['S165'], cover: ['S165'], earSpeaker: ['S164', 'S166'], frontCamera: ['S167'], speakers: ['S168'], cameras: ['S169', 'S172'], simReader: ['S170'], motor: ['S171'], positions: ['S172'] },
   }),
   sheet({
     id: 'phn_mango_pulse13bite', company: 'mango', model: 'pulse13bite', spec: pulse13bite,  year: 2021, weightG: 141, chargePort: names.companies.mango.oldPlug, waterproof: 'IP68',

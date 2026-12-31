@@ -28,6 +28,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 22. Mango Pulse 13 Nectar Jumbo | big sister, much larger battery | `pulse13nectarjumbo-*.jpg` | 347 | 516,580 / 277,832 / 19,242 |
 | 23. Mango Pulse 13 Bite | mini, two cameras on a diagonal, separate SIM reader | `pulse13bite-*.jpg` | 338 | 386,248 / 217,680 / 17,232 |
 | 24. Mango Pulse 13 | everyday model of its year | `pulse13-*.jpg` | 338 | 388,004 / 219,256 / 17,232 |
+| 25. Mango Pulse 12 | wide notch, ear speaker on the screen | `pulse12-*.jpg` | 342 | 452,308 / 250,560 / 17,592 |
 
 **Names in this line:** Nectar = the top class, Jumbo = the big size. "Mango Pulse 15" alone is kept for the base model (6 GB). The first phone was called "Pulse 15" before; it always copied the top model with 8 GB.
 
@@ -116,6 +117,12 @@ All phones:
 - Straight battery, narrow board on the left, steel cover over the two rear cameras.
 - **New: the SIM reader is its own part**, with two screws and its own cable. On newer phones it is soldered to the board.
 - Both use the same main board. The normal one has a taller vibration motor and loudspeaker.
+
+### Pulse 12 (phone 25)
+
+- Every size measured on a straight photo of the real one opened.
+- **New: the ear speaker is screwed to the back of the screen** (four screws) and shares a cable with the light sensor. When you swap the screen, you have to move it over. See `pulse12-lid.jpg`.
+- The wide older notch, with the ear speaker slit cut through the glass.
 
 ### For the repair table
 
