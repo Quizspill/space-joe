@@ -1,8 +1,8 @@
 // UNFINISHED DRAFT (2027-01-01, work stopped on request): builds without errors, but is not in names.js or the device list, has no textures or data sheet, and nobody has looked at pictures of it yet.
 // Mango Slab Pro 13 of 2022 (names.companies.mango.devices.slabpro13c): body, screen, cells and boxes of the 2021 one. New: the second computer chip with faster memory, a stepped shield over it, two small steel
 // plates that hold the edges of the main board, other plugs for the upper loudspeakers, dotted steel plates and a bright camera plate with five soft pads. Millimetres, seen from the front, measured on photos.
-import { spec as B } from './slabpro13b.js';
-import { spec as S } from './slabpro11c.js';
+import { spec as B } from '../specs/slabpro13b.js';
+import { spec as S } from '../specs/slabpro11c.js';
 
 const I = B.inside, top = B.board.z[0], cover = 0.45, L = top + 1.02, W = 0.11, F = B.board.faces.front, open = ['screen'], [C0, C1] = [[-10.4, -44.4], [19.4, -40.4]]; // C0, C1: screws of the two plates at the board edges
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], shape = (x, y, o) => o.map(([a, b]) => [+(a - x).toFixed(2), +(b - y).toFixed(2)]);
