@@ -318,7 +318,7 @@ export function buildInsides(P, { faults = new Set(), variant, mid: coarse = fal
 
   // ---------- covers and screws ----------
   for (const c of IN.covers) unit({ slot: c.slot }, (k) => {
-    const o = roundPoly(c.outline, 0.8, 4), holes = [...IN.screws.filter((s) => s.part === c.slot && !c.film).map((s) => move(circle(0.75, 16), s.x, s.y)), ...(c.windows ?? []).map(([x, y, w, h, r = 0.6]) => move(roundRect(w, h, r, 6), x, y))];
+    const o = roundPoly(c.outline, 0.8, 4), holes = [...IN.screws.filter((s) => s.part === c.slot && !c.film && (!s.plate || s.plate === c.name)).map((s) => move(circle(0.75, 16), s.x, s.y)), ...(c.windows ?? []).map(([x, y, w, h, r = 0.6]) => move(roundRect(w, h, r, 6), x, y))];
     k.as('plate', () => { const m = k.m(c.material ?? 'cover_steel'); m.slab(o, c.z, c.z + (c.t ?? 0.15), c.t ? 0.12 : 0.03, { seg: c.t ? 2 : 1, holes }); for (const [x, y, w, h] of c.ridges ?? []) k.box(c.material ?? 'cover_steel', w, h, c.z + 0.14, c.z + 0.22, { cx: x, cy: y, e: 0.035, r: 0.7, n: 4 }); });
     if (c.aerials) aerials(k, c.z + c.t, c.aerials);
     if (c.sheets) k.as('sheets', () => { for (const [m, o, z0, z1] of c.sheets) k.m(m).slab(roundPoly(o, 1.2, 5), z0, z1, 0.02, { seg: 1 }); }); // heat sheets of any shape glued onto the plate

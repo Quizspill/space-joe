@@ -111,6 +111,7 @@ export const names = {
         slabpro13b: { name: 'Mango Slab Pro 13 (2021)', short: 'Slab Pro 13 (2021)', modelNumber: 'MSP13-B' },
         slabmini6: { name: 'Mango Slab Mini 6', short: 'Slab Mini 6', modelNumber: 'MSM6-A' },
         slab10: { name: 'Mango Slab 10', short: 'Slab 10', modelNumber: 'MS10-A' },
+        slabpro11c: { name: 'Mango Slab Pro 11 (2022)', short: 'Slab Pro 11', modelNumber: 'MSP11-C' },
         pulse14: { name: 'Mango Pulse 14', short: 'Pulse 14', modelNumber: 'MP14-A' },
         pulse14jumbo: { name: 'Mango Pulse 14 Plus', short: 'Pulse 14 Plus', modelNumber: 'MP14-J' },
         pulse15: { name: 'Mango Pulse 15', short: 'Pulse 15', modelNumber: 'MP15-A' },

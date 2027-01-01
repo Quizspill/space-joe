@@ -101,6 +101,7 @@ One section per finished model. Pictures are in `reports/stage-4-devices/`.
 | 95. Mango Slab Pro 13 (2020) | Four storage sizes, two colours; long narrow board redrawn from photos scaled to true size, two wide cells, eight loudspeaker boxes with round ribbed cones, six cover plates | `slabpro13a-*.jpg` | 428 | 887,260 / 479,528 / 20,200 |
 | 96. Mango Slab Pro 13 (2021) | Five storage sizes, two colours; 0.5 mm thicker, dark screen back with four plugs, four battery cells joined in the middle, eight loudspeaker boxes with oval cones, long board redrawn from photos scaled to true size | `slabpro13b-*.jpg` | 423 | 885,488 / 464,952 / 20,200 |
 | 97. Mango Slab Mini 6 | Small tablet of 2021: two storage sizes, four colours, all keys on the top edge, one battery cell on four pull-out strips, board with an arm along the top and the bottom, three steel plates, two square-coned loudspeakers | `slabmini6-*.jpg` | 294 | 605,010 / 305,794 / 15,804 |
+| 99. Mango Slab Pro 11 (2022) | Pro tablet 11 of 2022: body of the 2021 one, second computer chip with faster memory, a fourth screen plug, bare silver screen back, bright camera plate with dark film and three pads | `slabpro11c-*.jpg` | 408 | 782,372 / 414,724 / 20,808 |
 
 **Names in this line:** Nate asked for the real variant words: Pro, Pro Max, Plus, mini, e and Air. The keys in the code (and picture file names) keep the first working words: nectar, nectarjumbo, jumbo, bite, slice, peel. Pictures 1 to 26 were taken before the change, so the fine print on their backs still shows the old words.
 

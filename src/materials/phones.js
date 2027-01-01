@@ -4,6 +4,7 @@ import { FINE, FONT, once, aluminium, steel, plastic, moulded, deepplastic, pale
 import { names } from '../data/names.js';
 import { boardData, portBoard, portPiece, sideBoard, TINY_SIZE } from '../models/phones/board-data.js';
 import { PRINT_ATLASES, printsOn } from '../models/phones/prints.js';
+import { spec as slabpro11c } from '../models/phones/specs/slabpro11c.js';
 import { spec as slab10 } from '../models/phones/specs/slab10.js';
 import { spec as slabmini6 } from '../models/phones/specs/slabmini6.js';
 import { spec as slabpro13b } from '../models/phones/specs/slabpro13b.js';
@@ -347,6 +348,10 @@ export const phoneMaterials = (drawMango) => { // the brand mark is drawn once, 
   };
   return {
     ...SHARED,
+    ...model(slabpro11c, {
+      metal: true, mark: slabBack(mango.devices.slabpro11c, '9 V 2.2 A'), cell: { brand: mango.name, model: 'MB-SP11C', volts: 3.78, limit: 4.35, mah: 7680 },
+      wall: (c, w, h) => lock(c, w, h, { brand: mango.name, right: 210, sky: ['#120a06', '#4a1a10', '#b0482a', '#f0a050', '#ffe6b8'], folds: [[0.22, 0.5, 0.3, 0.46, 'rgba(40,150,150,.9)', '#0c3c48', 'rgba(190,245,240,.75)'], [0.54, 0.34, 0.58, 0.46, 'rgba(244,120,70,.92)', '#7a2018', 'rgba(255,222,180,.75)'], [0.84, 0.9, 0.78, 0.86, 'rgba(24,14,20,.95)', '#060204', 'rgba(255,180,130,.5)']] }),
+    }),
     ...model(slab10, {
       metal: true, mark: slabBack(mango.devices.slab10, '5 V 4 A'), cell: { brand: mango.name, model: 'MB-S10', volts: 3.8, limit: 4.35, mah: 7606 },
       wall: (c, w, h) => lock(c, w, h, { brand: mango.name, right: 210, sky: ['#08204f', '#1463b8', '#35a8e6', '#9fe0f2', '#f4f7ff'], folds: [[0.24, 0.36, 0.22, 0.4, 'rgba(255,214,84,.92)', '#c7582a', 'rgba(255,246,200,.8)'], [0.5, 0.4, 0.62, 0.48, 'rgba(244,112,140,.92)', '#7a1f5c', 'rgba(255,220,230,.75)'], [0.8, 0.74, 0.86, 0.72, 'rgba(16,58,128,.96)', '#041230', 'rgba(150,210,255,.5)']] }),

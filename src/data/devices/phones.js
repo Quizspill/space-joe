@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as slabpro11c } from '../../models/phones/specs/slabpro11c.js';
 import { spec as slab10 } from '../../models/phones/specs/slab10.js';
 import { spec as slabmini6 } from '../../models/phones/specs/slabmini6.js';
 import { spec as slabpro13b } from '../../models/phones/specs/slabpro13b.js';
@@ -190,6 +191,17 @@ const proOwn = {
   ram: ['Two memory (RAM) chips beside the processor', 'solder', 'soldered', 'sell', [0.05, 0.12]], port: ['Charge port on a flat cable', 'two screws', 'ribbon', 'keep', [0.02, 0.05]], buttons_right: ['Cable of the volume keys and the power key', 'light glue', 'ribbon', 'keep', [0.01, 0.03]],
 };
 export const phones = [ // tablets are in the same list with kind: 'tablet'
+  sheet({
+    id: 'tab_mango_slabpro11c', kind: 'tablet', company: 'mango', model: 'slabpro11c', spec: slabpro11c,
+    year: 2022, weightG: 466, chargePort: 'USB-C',
+    price: { new: 799, usedWorking: [430, 540], broken: [110, 220] }, chip: 'STONE 2', screen: { inches: 11, px: [1668, 2388], hz: 120, kind: 'LCD' }, cameras: { rear: ['12 MP main', '10 MP ultrawide', 'depth sensor'], front: '12 MP ultrawide with face reader' },
+    battery: { kind: 'Li-ion pouch', cells: 2, mAh: 7680, volts: 3.78, fullVolts: 4.35, connection: 'ribbon', heldBy: 'strips of glue' },
+    colours: { grey: 'Dark grey', silver: 'Silver' },
+    own: { ...proOwn, lower_cover: ['Big black steel plate over all plugs at the bottom', 'five screws', 'none', 'keep', [0.001, 0.004]], board_cover: ['Black steel plate over all plugs at the top', 'three screws and light glue', 'none', 'keep', [0.001, 0.004]], camera_cover: ['Bright steel plate with a dark film and three soft pads over the plugs of the rear cameras; also holds the cameras', 'six screws', 'none', 'keep', [0.001, 0.004]], rear_camera: ['Two rear cameras in one steel frame', 'held by the plate over them', 'ribbon', 'sell', [0.05, 0.11]], port: ['Charge port on a wide flat cable', 'two screws', 'ribbon', 'keep', [0.02, 0.05]], ram: ['Two fast memory (RAM) chips beside the computer chip', 'solder', 'soldered', 'sell', [0.07, 0.16]] },
+    look: 'From the outside the same as the Slab Pro 11 of 2021: flat metal sides, an even black border, the square black camera plate with two lenses, lamp and depth sensor, thin lines let into the back and three gold contacts. Inside, the back of the screen is bare silver metal with two small dark pads and orange stickers. The steel plate at the cameras is bright, with a dark film and three soft pads on it. Under the big black plate at the bottom sit four screen plugs instead of three, and under the film of the main board the second, faster computer chip.',
+    unverified: { 'mobile version': 'Our photos show the version with mobile radio. Its card reader, its short-wave aerials with their stiff cables and the plastic edge lines are left out.', memory: '8 GB and 16 GB are the usual values; we found no page that states them for this year.', 'chips under the shields': 'Their places are laid out by us; the shields, plugs and screws follow our photos.', price: 'START VALUE for used and broken ones.' },
+    sources: { specs: ['S565', 'S566'], opening: ['S567'], board: ['S568'], battery: ['S567'], rearCamera: ['S569'], frontCamera: ['S570'], port: ['S571'], positions: ['S567', 'S568'] },
+  }),
   sheet({
     id: 'tab_mango_slab10', kind: 'tablet', company: 'mango', model: 'slab10', spec: slab10,
     year: 2022, weightG: 477, chargePort: 'USB-C',

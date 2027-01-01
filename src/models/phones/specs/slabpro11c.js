@@ -12,13 +12,13 @@ export const spec = {
   variants: B.variants.map((v) => ({ ...v, ram: { ...v.ram, print: v.ram.gb === 8 ? 'RIMECO LP5 4GB' : 'RIMECO LP5 8GB' } })),
   colours: { grey: { ...B.colours.grey, back: '#66676c', metal: '#66676c' }, silver: B.colours.silver },
   inside: {
-    ...I,
+    ...I, waves: I.waves.map((w) => ({ ...w, material: 'port_insert' })),
     cables: [
       ...I.cables.map((c) => (left[c.joint] ? { ...c, pts: c.pts.map(([x, ...r]) => [x > (c.joint === 'battery' ? 19 : 0) ? +(x - left[c.joint]).toFixed(2) : x, ...r]) } : c.joint === 'touch' ? { ...c, pts: [[-30, -65.5, 0.6], [-14, -65.5, 0.58], [-6.6, -65.5, 0.36], [-4.2, -65.5, L]] } : c)),
-      { joint: 'touch_2', from: 'screen', w: 2.2, pts: [[-30, -60.6, 0.6], [-14, -60.6, 0.56], [-6, -60.6, 0.38], [4, -60.5, 0.36], [7, -60.9, 0.36], [8.4, -61.8, 0.32], [8.6, -62.7, L]] },
+      { joint: 'touch_2', from: 'screen', w: 1.8, pts: [[-30, -60.3, 0.6], [-14, -60.3, 0.56], [-6, -60.3, 0.38], [3, -60.3, 0.36], [5.8, -60.5, 0.36], [7.7, -61.2, 0.35], [8.5, -62.2, 0.31], [8.6, -63, L]] },
     ],
     covers: I.covers.map((c) => (c.slot === 'middle_cover' ? { ...c, outline: rect(12.5, -93.2, 20.6, -76.5), foam: [[16.4, -80.4, 5, 4]] }
-      : c.slot === 'camera_cover' ? { ...c, material: 'stiffener_steel', ridges: [], sheets: [['graphite_sheet', [[58.8, 90.4], [71.8, 90.4], [71.8, 103.8], [67.2, 103.8], [67.2, 112.6], [58.8, 112.6]], 0.52, 0.57], ...[102.6, 98.6, 94.6].map((y) => ['foam_tape', rect(58.9, y - 1.7, 63.5, y + 1.7), 0.56, 0.72]), ['strip_white', rect(58.6, 82.8, 74, 86.4), 0.52, 0.56]] } : c)),
+      : c.slot === 'camera_cover' ? { ...c, material: 'stiffener_steel', ridges: [], sheets: [['graphite_sheet', [[58.8, 90.4], [71.8, 90.4], [71.8, 103.8], [67.2, 103.8], [67.2, 112.6], [58.8, 112.6]], 0.52, 0.57], ...[102.6, 98.6, 94.6].map((y) => ['foam_tape', rect(58.9, y - 1.7, 63.5, y + 1.7), 0.56, 0.72])] } : c)),
     screws: I.screws.map((s) => (s.part === 'middle_cover' ? { ...s, x: 18.7 } : s)),
     screen: {
       ...I.screen, foil: 'shield_can',
