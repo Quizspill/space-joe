@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone or tablet | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Mango Slab Mini 6 | 2021 | $499 | $200 to $270 | $50 to $110 | 134.8 x 195.4 x 6.3 mm | 5034 mAh | 64, 256 GB |
 | Mango Slab Pro 13 (2021) | 2021 | $1099 | $430 to $560 | $110 to $220 | 214.9 x 280.6 x 6.4 mm | 10566 mAh | 128, 256, 512, 1024, 2048 GB |
 | Mango Slab Pro 13 (2020) | 2020 | $999 | $320 to $430 | $90 to $180 | 214.9 x 280.6 x 5.9 mm | 9720 mAh | 128, 256, 512, 1024 GB |
 | Mango Slab Pro 11 (2021) | 2021 | $799 | $350 to $450 | $90 to $180 | 178.5 x 247.6 x 5.9 mm | 7680 mAh | 128, 256, 512, 1024, 2048 GB |
@@ -148,6 +149,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Mango Slab Mini 6 (2021, model MSM6-A)
+
+A tablet so small that it fits in one hand, like a thick slate from a school long ago, but in soft colours with flat metal sides. An even black border runs around the screen. All keys sit on the top edge: two volume keys on the left and the long power key with its fingerprint reader on the right. A pencil sticks to the right side. The back has one round camera in the corner with a pinhole and a small lamp under it. Inside, one big black cell fills most of the body, held by four pull-out strips. The main board stands on the right and reaches along the top and the bottom, its plugs under three steel plates. Two loudspeakers with square cones sit in the two left corners.
+
+- **Outside:** 134.8 x 195.4 x 6.3 mm, 293 g, USB-C, no water rating. Colours: Dark grey, Pink, Purple, Warm white.
+- **Screen:** 8.3 inch LCD, 1488 x 2266, 60 Hz. **Cameras:** 12 MP; front 12 MP ultrawide.
+- **Chip:** PIT-15, 4 GB RAM. **Battery:** Li-ion pouch, 5034 mAh, 3.81 V (full 4.35 V), held by four pull-out strips of glue.
+- **Opens from:** the front. **Screws:** 2 x PH000 1.2 mm (small steel plate over the plugs of the front camera and the volume keys); 5 x PH000 1.2 mm (steel plate over the plugs of the screen, the battery and the charge port); 2 x PH000 1.2 mm (steel plate over the plugs of the rear camera and its lamp); 2 x PH000 1.4 mm (main board); 2 x PH000 1.7 mm (charge port on a wide flat cable).
+- **Parts:** Aluminium body in one piece $16-32; Screen: glass, touch layer and picture in one piece $40-80; Screen seal $0-0; Small steel plate over the plugs of the front camera and the volume keys $0-1; Steel plate over the plugs of the screen, the battery and the charge port $0-1; Steel plate over the plugs of the rear camera and its lamp $0-1; Battery pull strip x4 $0-0; Battery with one flat cell and a small guard board under black tape $10-24; Rear camera $10-22; Lamp and microphone beside the rear camera on one small board $2-6; Front camera $6-14; Lower loudspeaker box $2-5; Upper loudspeaker box $2-5; Charge port on a wide flat cable $4-10; Left Wi-Fi aerial $0.5-2; Fast-radio aerial on the main board $1-4; Cable with the switches of the two volume keys $2-4; Power key with its fingerprint reader on a flat cable $4-10; Main board $40-80; Steel shield over the main chips $0-1; Memory (RAM) chip $6-12; Storage chip $6-16; Power chip $2-6; Charging chip $1-3.
+- **UNVERIFIED:** mobile version: Our photos show the version with mobile radio. Its card reader and extra aerials are left out. chips under the shields: Their places are laid out by us; the shields, plugs and screws follow our photos. battery.fullVolts: Usual value for this kind of cell. price: START VALUE. We found no source for the launch price.
+- **Sources:** specs S549 S550; opening S551; battery S551 S550; port S552; frontCamera S553; rearCamera S554; buttons S555 S556; positions S551 S557
 
 ## Mango Slab Pro 13 (2021) (2021, model MSP13-B)
 
@@ -1855,3 +1868,12 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S546 | Strong thin big tablet of the mango company, 2021: screen | https://www.ifixit.com/Guide/iPad+Pro+12.9-Inch+5th+Gen+Screen+Replacement/160063 |
 | S547 | Strong thin big tablet of the mango company, 2021: main board and all plugs | https://www.ifixit.com/Guide/iPad+Pro+12.9-Inch+5th+Gen+Logic+Board+Replacement/156335 |
 | S548 | Strong thin big tablet of the mango company, 2021: battery | https://www.ifixit.com/Guide/iPad+Pro+12.9-Inch+5th+Gen+Battery+Replacement/156369 |
+| S549 | Small tablet of the mango company, 2021: size, weight, colours | https://support.apple.com/en-us/111886 |
+| S550 | Small tablet of the mango company, 2021: memory, battery | https://en.wikipedia.org/wiki/IPad_Mini_(6th_generation) |
+| S551 | Small tablet of the mango company, 2021: opening, battery | https://www.ifixit.com/Guide/iPad+Mini+6+Battery+Replacement/150236 |
+| S552 | Small tablet of the mango company, 2021: charge port | https://www.ifixit.com/Guide/iPad+Mini+6+USB-C+Port+Replacement/150240 |
+| S553 | Small tablet of the mango company, 2021: front camera | https://www.ifixit.com/Guide/iPad+Mini+6+Front+Camera+Replacement/150262 |
+| S554 | Small tablet of the mango company, 2021: rear camera | https://www.ifixit.com/Guide/iPad+Mini+6+Rear+Camera+Replacement/150266 |
+| S555 | Small tablet of the mango company, 2021: power key | https://www.ifixit.com/Guide/iPad+Mini+6+Power+Button+Replacement/150272 |
+| S556 | Small tablet of the mango company, 2021: volume keys | https://www.ifixit.com/Guide/iPad+Mini+6+Volume+Buttons+Replacement/150279 |
+| S557 | Small tablet of the mango company, 2021: whole inside | https://www.ifixit.com/Guide/iPad+Mini+6+Screen+Replacement/150235 |

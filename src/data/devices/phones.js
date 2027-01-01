@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as slabmini6 } from '../../models/phones/specs/slabmini6.js';
 import { spec as slabpro13b } from '../../models/phones/specs/slabpro13b.js';
 import { spec as slabpro13a } from '../../models/phones/specs/slabpro13a.js';
 import { spec as slabpro11b } from '../../models/phones/specs/slabpro11b.js';
@@ -188,6 +189,17 @@ const proOwn = {
   ram: ['Two memory (RAM) chips beside the processor', 'solder', 'soldered', 'sell', [0.05, 0.12]], port: ['Charge port on a flat cable', 'two screws', 'ribbon', 'keep', [0.02, 0.05]], buttons_right: ['Cable of the volume keys and the power key', 'light glue', 'ribbon', 'keep', [0.01, 0.03]],
 };
 export const phones = [ // tablets are in the same list with kind: 'tablet'
+  sheet({
+    id: 'tab_mango_slabmini6', kind: 'tablet', company: 'mango', model: 'slabmini6', spec: slabmini6,
+    year: 2021, weightG: 293, chargePort: 'USB-C',
+    price: { new: 499, usedWorking: [200, 270], broken: [50, 110] }, chip: 'PIT-15', screen: { inches: 8.3, px: [1488, 2266], hz: 60, kind: 'LCD' }, cameras: { rear: ['12 MP'], front: '12 MP ultrawide' },
+    battery: { kind: 'Li-ion pouch', cells: 1, mAh: 5034, volts: 3.81, fullVolts: 4.35, connection: 'ribbon', heldBy: 'four pull-out strips of glue' },
+    colours: { grey: 'Dark grey', pink: 'Pink', purple: 'Purple', starlight: 'Warm white' },
+    own: { ...airOwn, battery: ['Battery with one flat cell and a small guard board under black tape', 'four pull-out strips of glue, their tabs on the left edge', 'ribbon', 'sell', [0.05, 0.12]], lower_cover: ['Steel plate over the plugs of the screen, the battery and the charge port', 'five screws', 'none', 'keep', [0.001, 0.004]], board_cover: ['Small steel plate over the plugs of the front camera and the volume keys', 'two screws', 'none', 'keep', [0.001, 0.004]], camera_cover: ['Steel plate over the plugs of the rear camera and its lamp', 'two screws', 'none', 'keep', [0.001, 0.004]], rear_camera: ['Rear camera', 'glue', 'ribbon', 'sell', [0.05, 0.11]], lamp: ['Lamp and microphone beside the rear camera on one small board', 'tape', 'ribbon', 'keep', [0.01, 0.03]], port: ['Charge port on a wide flat cable', 'two screws', 'ribbon', 'keep', [0.02, 0.05]], buttons_left: ['Cable with the switches of the two volume keys', 'tape', 'ribbon', 'keep', [0.01, 0.02]], buttons_right: ['Power key with its fingerprint reader on a flat cable', 'tape', 'ribbon', 'keep', [0.02, 0.05]] },
+    look: 'A tablet so small that it fits in one hand, like a thick slate from a school long ago, but in soft colours with flat metal sides. An even black border runs around the screen. All keys sit on the top edge: two volume keys on the left and the long power key with its fingerprint reader on the right. A pencil sticks to the right side. The back has one round camera in the corner with a pinhole and a small lamp under it. Inside, one big black cell fills most of the body, held by four pull-out strips. The main board stands on the right and reaches along the top and the bottom, its plugs under three steel plates. Two loudspeakers with square cones sit in the two left corners.',
+    unverified: { 'mobile version': 'Our photos show the version with mobile radio. Its card reader and extra aerials are left out.', 'chips under the shields': 'Their places are laid out by us; the shields, plugs and screws follow our photos.', 'battery.fullVolts': 'Usual value for this kind of cell.', price: 'START VALUE. We found no source for the launch price.' },
+    sources: { specs: ['S549', 'S550'], opening: ['S551'], battery: ['S551', 'S550'], port: ['S552'], frontCamera: ['S553'], rearCamera: ['S554'], buttons: ['S555', 'S556'], positions: ['S551', 'S557'] },
+  }),
   sheet({
     id: 'tab_mango_slabpro13b', kind: 'tablet', company: 'mango', model: 'slabpro13b', spec: slabpro13b,
     year: 2021, weightG: 682, chargePort: 'USB-C',

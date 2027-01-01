@@ -41,7 +41,7 @@ export function boardData(spec) {
     }
     faces[side] = { ...face, sockets: socketsOn(side), tiny, margin };
   }
-  const box = (o) => { const u = o.map((p) => p.x), v = o.map((p) => p.y); return [Math.min(...u), Math.min(...v), Math.max(...u), Math.max(...v)]; }, out = { outline, bounds: box(outline), faces, ring: frame, lower: { outline: lower, bounds: box(lower) } };
+  const box = (o) => { const u = o.map((p) => p.x), v = o.map((p) => p.y); return [Math.min(...u) - (B.fold?.pad ?? 0), Math.min(...v), Math.max(...u), Math.max(...v)]; }, out = { outline, bounds: box(outline), faces, ring: frame, lower: { outline: lower, bounds: box(lower) } };
   cache.set(spec.id, out);
   return out;
 }

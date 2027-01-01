@@ -178,3 +178,4 @@ Both hold the screen's 60 fps cap up to 16 phones; under heavy load three.js is 
 - 2026-12-31 (phones): Mango Slab Pro 11 (2021): the two Pro 11 tablets are told apart by their year in the name. Memory of the small versions (8 GB) is the usual value. Also repaired: the lower half of the main board of the 2020 one showed the wrong part of its picture; the builder now refuses such a mistake. Claude's call, change on request.
 - 2026-12-31 (phones): Mango Slab Pro 13 (2020): the big Pro tablet (12.9 inch) is called 13 in our names, as its later sisters will be. Claude's call, change on request.
 - 2026-12-31 (phones): Mango Slab Pro 13 (2021): battery of 10566 mAh as printed on the real label (spec sites say 10758). Claude's call, change on request.
+- 2027-01-01 (phones): Mango Slab Mini 6: battery of 5034 mAh as printed on the real label (one spec site says 5078); launch price 499 is a START VALUE without a source. Claude's call, change on request.

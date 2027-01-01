@@ -77,6 +77,8 @@ export const PRINTS = [
   ['MWL-61C', '339S01', '2130'], ['MTC-16', '343S', '2127'], ['PIT-13', 'MGA1301', 'L05KW121', '2133'],
   // Slab Air 4
   ['MSP-SA4', 'L 4R', '2039'],
+  // Slab Mini 6
+  ['MSP-SM6', 'L 4R', '2134'],
 ];
 function indexOf(print) {
   const i = print ? PRINTS.findIndex((p) => p[0] === print || (Array.isArray(p) && p.slice(0, 2).join(' ') === print)) : 0;
