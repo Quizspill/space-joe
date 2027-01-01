@@ -179,3 +179,4 @@ Both hold the screen's 60 fps cap up to 16 phones; under heavy load three.js is 
 - 2026-12-31 (phones): Mango Slab Pro 13 (2020): the big Pro tablet (12.9 inch) is called 13 in our names, as its later sisters will be. Claude's call, change on request.
 - 2026-12-31 (phones): Mango Slab Pro 13 (2021): battery of 10566 mAh as printed on the real label (spec sites say 10758). Claude's call, change on request.
 - 2027-01-01 (phones): Mango Slab Mini 6: battery of 5034 mAh as printed on the real label (one spec site says 5078); launch price 499 is a START VALUE without a source. Claude's call, change on request.
+- 2027-01-01 (phones): Mango Slab 10: name follows Slab 8 and 9; only the Wi-Fi version is built; the middle steel clip on the board is treated as the cover of the keyboard plug. Claude's call, change on request.

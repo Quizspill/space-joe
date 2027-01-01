@@ -25,6 +25,7 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 
 | Phone or tablet | Year | New | Used, working | Broken | Size | Battery | Memory versions |
 |---|---|---|---|---|---|---|---|
+| Mango Slab 10 | 2022 | $449 | $170 to $230 | $40 to $90 | 179.5 x 248.6 x 7 mm | 7606 mAh | 64, 256 GB |
 | Mango Slab Mini 6 | 2021 | $499 | $200 to $270 | $50 to $110 | 134.8 x 195.4 x 6.3 mm | 5034 mAh | 64, 256 GB |
 | Mango Slab Pro 13 (2021) | 2021 | $1099 | $430 to $560 | $110 to $220 | 214.9 x 280.6 x 6.4 mm | 10566 mAh | 128, 256, 512, 1024, 2048 GB |
 | Mango Slab Pro 13 (2020) | 2020 | $999 | $320 to $430 | $90 to $180 | 214.9 x 280.6 x 5.9 mm | 9720 mAh | 128, 256, 512, 1024 GB |
@@ -149,6 +150,18 @@ The same data in code form: `src/data/devices/phones.js`. The 3D models' numbers
 | Shorted capacitor | Dead, and one spot on the board gets hot. | A tiny part failed and connects power straight to ground. | The power line beeps to ground. On the bench supply the current jumps up: find the hot part. |
 | Cut board traces | One function is dead after a repair by someone else. | A slipped tool cut the thin copper lines. | Find the scrape with the magnifier and check each line across it with the multimeter on beep. |
 | Dead main board | Nothing at all, with a good battery, port and screen. | Several chips burnt after water or a short. | Every power test fails at more than one place. Often cheaper to sell for parts. |
+
+## Mango Slab 10 (2022, model MS10-A)
+
+The plain tablet gets a new body: flat metal sides, an even black border, no round key any more, and strong toy-like colours. The long power key with its fingerprint reader sits on the top edge, the two volume keys on the right side. The front camera is in the middle of the long right side, so it is on top when the tablet lies on its side. Three metal dots for a keyboard sit in the left side. The touch glass and the picture panel are still two parts, so a cracked glass is a cheap repair. Inside, two black cells fill the middle. One long board stands on the right, with a silver, a black and a cream-coloured lid and six small steel plates, and the charge port hangs on its own wide black ribbon.
+
+- **Outside:** 179.5 x 248.6 x 7 mm, 477 g, USB-C, no water rating. Colours: Strong blue, Warm pink, Yellow, Silver.
+- **Screen:** 10.9 inch LCD, 1640 x 2360, 60 Hz. **Cameras:** 12 MP; front 12 MP ultrawide.
+- **Chip:** PIT-14, 4 GB RAM. **Battery:** Li-ion pouch, 7606 mAh, 3.8 V (full 4.35 V), held by four pull-out strips of glue.
+- **Opens from:** the front. **Screws:** 10 x PH000 3.2/3.5 mm (picture panel under the touch glass); 2 x PH000 1.1 mm (small steel plate over the plugs of the front camera and the light sensor); 2 x PH000 1.1 mm (steel plate over the upper plug of the touch glass); 2 x PH000 1.1 mm (steel plate over the plugs of the picture panel and the touch glass); 1 x PH000 1.7 mm (steel plate over the battery plug); 1 x PH000 1.7 mm (steel plate over the plug of the keyboard contacts); 1 x PH000 1.7 mm (steel plate with six soft pads over the plugs of the rear camera and the power key); 2 x PH000 2 mm (charge port on a wide flat cable); 2 x PH000 2 mm (left aerial in the top edge); 2 x PH000 2 mm (middle aerial in the top edge); 2 x PH000 2 mm (right aerial in the top edge).
+- **Parts:** Aluminium body in one piece $13.5-27; Touch glass with the black border $8.5-20.5; Screen seal $0-0; Picture panel under the touch glass $17-34; Keyboard contacts in the left edge; their flat cable runs under the battery $1.5-3.5; Small steel plate over the plugs of the front camera and the light sensor $0-0.5; Steel plate over the battery plug $0-0.5; Steel plate over the plugs of the picture panel and the touch glass $0-0.5; Steel plate over the upper plug of the touch glass $0-0.5; Steel plate over the plug of the keyboard contacts $0-0.5; Steel plate with six soft pads over the plugs of the rear camera and the power key $0-0.5; Battery pull strip x4 $0-0; Battery with two flat cells side by side $10-22; Rear cameras $13.5-30.5; Front camera $5-12; Lower loudspeaker box $1.5-5; Upper loudspeaker box, made of two joined halves $1.5-7; Charge port on a wide flat cable $3.5-8.5; Left aerial in the top edge $1-2.5; Right aerial in the top edge $1-2.5; Middle aerial in the top edge $1-2.5; Cable with the switches of the two volume keys $1.5-3.5; Power key with its fingerprint reader on a flat cable $3.5-8.5; Main board $34-68; Steel shield over the main chips $0-0.5; Memory (RAM) chip $5-10; Storage chip $5-13.5; Power chip $1.5-5; Charging chip $1-2.5.
+- **UNVERIFIED:** mobile version: The real one is also sold with mobile radio and a card tray. We only build the plain Wi-Fi version. chips under the shields: The main chips, plugs and shields follow our photos of the board; the smallest chips are laid out by us. battery.fullVolts: Usual value for this kind of cell. price: Launch price from news reports; used prices are START VALUES.
+- **Sources:** specs S558 S559 S560; opening S561; battery S561; board S562; screen S563; frontCamera S564; positions S561 S562
 
 ## Mango Slab Mini 6 (2021, model MSM6-A)
 
@@ -1877,3 +1890,10 @@ The Pulse 15 Pro grown by 5 mm in width and 13 mm in height, with the same flat 
 | S555 | Small tablet of the mango company, 2021: power key | https://www.ifixit.com/Guide/iPad+Mini+6+Power+Button+Replacement/150272 |
 | S556 | Small tablet of the mango company, 2021: volume keys | https://www.ifixit.com/Guide/iPad+Mini+6+Volume+Buttons+Replacement/150279 |
 | S557 | Small tablet of the mango company, 2021: whole inside | https://www.ifixit.com/Guide/iPad+Mini+6+Screen+Replacement/150235 |
+| S558 | Plain tablet of the mango company, 2022: size, weight, colours | https://support.apple.com/111840 |
+| S559 | Plain tablet of the mango company, 2022: memory, chip | https://everymac.com/systems/apple/ipad/specs/apple-ipad-10-9-inch-10th-gen-2022-a2696-wi-fi-only-specs.html |
+| S560 | Plain tablet of the mango company, 2022: launch price | https://www.neowin.net/news/apple-unveils-new-449-ipad-with-all-screen-design-usb-c-and-a14-cpu/ |
+| S561 | Plain tablet of the mango company, 2022: opening, battery | https://www.ifixit.com/Guide/iPad+10+Battery+Replacement/226868 |
+| S562 | Plain tablet of the mango company, 2022: board with chips | https://www.ifixit.com/Teardown/iPad+10+Chip+ID/155642 |
+| S563 | Plain tablet of the mango company, 2022: touch glass | https://www.ifixit.com/Guide/iPad+10+Front+Glass+Replacement/222064 |
+| S564 | Plain tablet of the mango company, 2022: front camera | https://www.ifixit.com/Guide/iPad+10+Front+Camera+Replacement/230289 |

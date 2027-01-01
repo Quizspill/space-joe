@@ -5,6 +5,7 @@
 // A sheet has the shape of a speaker sheet (bluetooth-speakers.js) plus: chip, memory, screen, cameras, opens ('front' = the screen comes off first).
 import { slotsOf } from '../../models/phones/repair-plan.js';
 import { names } from '../names.js';
+import { spec as slab10 } from '../../models/phones/specs/slab10.js';
 import { spec as slabmini6 } from '../../models/phones/specs/slabmini6.js';
 import { spec as slabpro13b } from '../../models/phones/specs/slabpro13b.js';
 import { spec as slabpro13a } from '../../models/phones/specs/slabpro13a.js';
@@ -189,6 +190,23 @@ const proOwn = {
   ram: ['Two memory (RAM) chips beside the processor', 'solder', 'soldered', 'sell', [0.05, 0.12]], port: ['Charge port on a flat cable', 'two screws', 'ribbon', 'keep', [0.02, 0.05]], buttons_right: ['Cable of the volume keys and the power key', 'light glue', 'ribbon', 'keep', [0.01, 0.03]],
 };
 export const phones = [ // tablets are in the same list with kind: 'tablet'
+  sheet({
+    id: 'tab_mango_slab10', kind: 'tablet', company: 'mango', model: 'slab10', spec: slab10,
+    year: 2022, weightG: 477, chargePort: 'USB-C',
+    price: { new: 449, usedWorking: [170, 230], broken: [40, 90] }, chip: 'PIT-14', screen: { inches: 10.9, px: [1640, 2360], hz: 60, kind: 'LCD' }, cameras: { rear: ['12 MP'], front: '12 MP ultrawide' },
+    battery: { kind: 'Li-ion pouch', cells: 2, mAh: 7606, volts: 3.8, fullVolts: 4.35, connection: 'ribbon', heldBy: 'four pull-out strips of glue' },
+    colours: { blue: 'Strong blue', pink: 'Warm pink', yellow: 'Yellow', silver: 'Silver' },
+    own: {
+      ...airOwn, screen: ['Touch glass with the black border', 'glue all around; opens to the right', 'three ribbons', 'sell', [0.05, 0.12]], lcd: ['Picture panel under the touch glass', 'ten screws along the two long sides', 'ribbon', 'sell', [0.1, 0.2]], screen_cover: ['Steel plate over the upper plug of the touch glass', 'two screws', 'none', 'keep', [0.001, 0.004]],
+      lower_cover: ['Steel plate over the plugs of the picture panel and the touch glass', 'two screws', 'none', 'keep', [0.001, 0.004]], board_cover: ['Small steel plate over the plugs of the front camera and the light sensor', 'two screws', 'none', 'keep', [0.001, 0.004]], sensor_cover: ['Steel plate over the plug of the keyboard contacts', 'one screw', 'none', 'keep', [0.001, 0.004]],
+      camera_cover: ['Steel plate with six soft pads over the plugs of the rear camera and the power key', 'one screw', 'none', 'keep', [0.001, 0.004]], battery: ['Battery with two flat cells side by side', 'four pull-out strips of glue, their tabs on the left edge', 'ribbon', 'sell', [0.06, 0.13]],
+      loudspeaker: ['Lower loudspeaker box', 'glue', 'wire', 'sell', [0.01, 0.03]], loudspeaker_2: ['Upper loudspeaker box, made of two joined halves', 'glue, under the three aerials', 'wire', 'sell', [0.01, 0.04]], wave_left: ['Left aerial in the top edge', 'two screws', 'thin round cable', 'keep', [0.005, 0.015]], wave_top: ['Middle aerial in the top edge', 'two screws', 'thin round cable', 'keep', [0.005, 0.015]], wave_right: ['Right aerial in the top edge', 'two screws', 'thin round cable', 'keep', [0.005, 0.015]],
+      buttons_left: ['Cable with the switches of the two volume keys', 'tape', 'ribbon', 'keep', [0.01, 0.02]], buttons_right: ['Power key with its fingerprint reader on a flat cable', 'tape', 'ribbon', 'keep', [0.02, 0.05]], dock: ['Keyboard contacts in the left edge; their flat cable runs under the battery', 'light glue', 'ribbon', 'keep', [0.01, 0.02]],
+    },
+    look: 'The plain tablet gets a new body: flat metal sides, an even black border, no round key any more, and strong toy-like colours. The long power key with its fingerprint reader sits on the top edge, the two volume keys on the right side. The front camera is in the middle of the long right side, so it is on top when the tablet lies on its side. Three metal dots for a keyboard sit in the left side. The touch glass and the picture panel are still two parts, so a cracked glass is a cheap repair. Inside, two black cells fill the middle. One long board stands on the right, with a silver, a black and a cream-coloured lid and six small steel plates, and the charge port hangs on its own wide black ribbon.',
+    unverified: { 'mobile version': 'The real one is also sold with mobile radio and a card tray. We only build the plain Wi-Fi version.', 'chips under the shields': 'The main chips, plugs and shields follow our photos of the board; the smallest chips are laid out by us.', 'battery.fullVolts': 'Usual value for this kind of cell.', price: 'Launch price from news reports; used prices are START VALUES.' },
+    sources: { specs: ['S558', 'S559', 'S560'], opening: ['S561'], battery: ['S561'], board: ['S562'], screen: ['S563'], frontCamera: ['S564'], positions: ['S561', 'S562'] },
+  }),
   sheet({
     id: 'tab_mango_slabmini6', kind: 'tablet', company: 'mango', model: 'slabmini6', spec: slabmini6,
     year: 2021, weightG: 293, chargePort: 'USB-C',
